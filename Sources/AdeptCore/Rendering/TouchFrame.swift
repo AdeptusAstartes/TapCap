@@ -40,7 +40,7 @@ public struct TouchFrame: Equatable, Sendable {
 /// A band of flames along the path a swipe took, burning hottest where the finger just was and
 /// dying down behind it.
 ///
-/// The layout matches `FireTrailDraw` in `Shaders.swift` (40 bytes).
+/// The layout matches `FireTrailDraw` in `ShaderLayouts.swift` (40 bytes).
 public struct FireTrailDraw: Equatable, Sendable {
 
     /// The rectangle the flames fit in, in video pixels.
@@ -88,7 +88,7 @@ public enum FireMode: String, CaseIterable, Codable, Sendable {
 
 /// One ring of fire for the GPU. The shader works out where the fire fronts are from `age`.
 ///
-/// The layout matches `FireDraw` in `Shaders.swift` (48 bytes).
+/// The layout matches `FireDraw` in `ShaderLayouts.swift` (48 bytes).
 public struct FireDraw: Equatable, Sendable {
 
     /// The ring's center and radius, in video pixels.

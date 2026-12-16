@@ -82,19 +82,26 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
 
     /// Each effect, tuned for this preset (`enabled` is ignored).
     public var neon = Neon()
+    public var plasma = Plasma()
     public var radiant = Radiant()
+    public var prism = Prism()
     public var sparks = Sparks()
+    public var glint = Glint()
+    public var charge = Charge()
 
     public var id: String {
         return "\(self.style.indicator.rawValue).\(self.name)"
     }
 
-    public init(name: String, style: TouchStyle, neon: Neon = Neon(), radiant: Radiant = Radiant(), sparks: Sparks = Sparks()) {
+    public init(name: String, style: TouchStyle, neon: Neon = Neon(), radiant: Radiant = Radiant(), sparks: Sparks = Sparks(),
+                glint: Glint = Glint(), charge: Charge = Charge()) {
         self.name = name
         self.style = style
         self.neon = neon
         self.radiant = radiant
         self.sparks = sparks
+        self.glint = glint
+        self.charge = charge
     }
 
     /// The preset's look, keeping another style's color, size and effects. Effects that are on
@@ -122,8 +129,12 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
     public func matches(style: TouchStyle) -> Bool {
         var preset = self.applied(keeping: style)
         preset.neon = style.neon
+        preset.plasma = style.plasma
         preset.radiant = style.radiant
+        preset.prism = style.prism
         preset.sparks = style.sparks
+        preset.glint = style.glint
+        preset.charge = style.charge
         return preset == style
     }
 }
@@ -204,10 +215,22 @@ extension TouchStyle {
             boldSparks.reach = 1.5
             boldSparks.size = 0.045
 
+            // Glint and Charge: smaller and quicker for Subtle, bigger for Bold.
+            var subtleGlint = Glint()
+            subtleGlint.size = 0.6
+            subtleGlint.life = 0.28
+
+            var boldGlint = Glint()
+            boldGlint.size = 1.2
+
+            var boldCharge = Charge()
+            boldCharge.flash = 2
+            boldCharge.motes = 12
+
             return [
                 StylePreset(name: "Filled", style: base, neon: filledNeon),
-                StylePreset(name: "Subtle", style: subtle, neon: subtleNeon, sparks: subtleSparks),
-                StylePreset(name: "Bold", style: bold, neon: boldNeon, sparks: boldSparks),
+                StylePreset(name: "Subtle", style: subtle, neon: subtleNeon, sparks: subtleSparks, glint: subtleGlint),
+                StylePreset(name: "Bold", style: bold, neon: boldNeon, sparks: boldSparks, glint: boldGlint, charge: boldCharge),
                 StylePreset(name: "Outline", style: outline, neon: outlineNeon)
             ]
 
@@ -363,11 +386,23 @@ extension TouchStyle {
         case .neon:
             return self.neon.enabled
 
+        case .plasma:
+            return self.plasma.enabled
+
         case .radiant:
             return self.radiant.enabled
 
+        case .prism:
+            return self.prism.enabled
+
         case .sparks:
             return self.sparks.enabled
+
+        case .glint:
+            return self.glint.enabled
+
+        case .charge:
+            return self.charge.enabled
         }
     }
 
@@ -402,12 +437,40 @@ extension TouchStyle {
 
             self.radiant.enabled = on
 
+        case .plasma:
+            if on {
+                self.plasma = preset?.plasma ?? Plasma()
+            }
+
+            self.plasma.enabled = on
+
+        case .prism:
+            if on {
+                self.prism = preset?.prism ?? Prism()
+            }
+
+            self.prism.enabled = on
+
         case .sparks:
             if on {
                 self.sparks = preset?.sparks ?? Sparks()
             }
 
             self.sparks.enabled = on
+
+        case .glint:
+            if on {
+                self.glint = preset?.glint ?? Glint()
+            }
+
+            self.glint.enabled = on
+
+        case .charge:
+            if on {
+                self.charge = preset?.charge ?? Charge()
+            }
+
+            self.charge.enabled = on
         }
     }
 
@@ -425,16 +488,16 @@ extension IndicatorKind {
     public var effects: [Effect] {
         switch self {
         case .ring:
-            return [.neon, .sparks]
+            return [.neon, .plasma, .prism, .sparks, .glint, .charge]
 
         case .halo:
-            return [.radiant]
+            return [.radiant, .prism, .glint, .charge]
 
         case .sonar:
-            return [.neon]
+            return [.neon, .plasma, .prism]
 
         case .ringBurst:
-            return [.neon, .sparks]
+            return [.neon, .plasma, .prism, .sparks, .glint, .charge]
 
         case .fire:
             return []
@@ -468,11 +531,23 @@ extension Effect {
         case .neon:
             return "Neon"
 
+        case .plasma:
+            return "Plasma"
+
         case .radiant:
             return "Radiant"
 
+        case .prism:
+            return "Prism"
+
         case .sparks:
             return "Sparks"
+
+        case .glint:
+            return "Glint"
+
+        case .charge:
+            return "Charge"
         }
     }
 }

@@ -78,6 +78,21 @@ final class StyleEditorViewModel {
         return self.kind.effects
     }
 
+    /// The effects that are on, for the Effects menu's title: "None", "Neon", "Neon, Sparks".
+    var effectsSummary: String {
+        let on = self.effects.filter { effect in
+            return self.isOn(effect: effect)
+        }
+
+        if on.isEmpty {
+            return "None"
+        }
+
+        return on.map { effect in
+            return effect.title
+        }.joined(separator: ", ")
+    }
+
     /// The style's color as "#RRGGBB", exactly as stored in the Adept file and drawn.
     var hexColor: String {
         return self.style.color.uppercased()

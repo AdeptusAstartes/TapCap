@@ -49,17 +49,17 @@ struct StyleEditorView: View {
 
                 if !self.viewModel.effects.isEmpty {
                     LabeledContent("Effects") {
-                        HStack {
+                        Menu(self.viewModel.effectsSummary) {
                             ForEach(self.viewModel.effects, id: \.self) { effect in
                                 Toggle(effect.title, isOn: self.binding(effect: effect))
-                                    .toggleStyle(.checkbox)
                             }
                         }
+                        .fixedSize()
                     }
                 }
 
-                // Fire burns in fire colors.
-                if self.viewModel.kind != .fire {
+                // Fire burns in fire colors, and Prism in the rainbow's.
+                if self.viewModel.kind != .fire && !self.viewModel.isOn(effect: .prism) {
                     ColorRow(viewModel: self.viewModel)
                 }
 
@@ -112,6 +112,19 @@ struct StyleEditorView: View {
             }
         }
 
+        if self.viewModel.isOn(effect: .plasma) {
+            Section("Plasma Effect") {
+                SettingSlider(title: "Turbulence", value: self.$viewModel.style.plasma.turbulence, range: 0...1)
+                SettingSlider(title: "Speed", value: self.$viewModel.style.plasma.speed, range: 0...8)
+
+                // With Neon on, Plasma uses Neon's light.
+                if !self.viewModel.isOn(effect: .neon) {
+                    SettingSlider(title: "Core heat", value: self.$viewModel.style.plasma.core, range: 0...1)
+                    SettingSlider(title: "Bloom", value: self.$viewModel.style.plasma.bloom, range: 0.05...0.8)
+                }
+            }
+        }
+
         if self.viewModel.isOn(effect: .radiant) {
             Section("Radiant Effect") {
                 SettingSlider(title: "Core heat", value: self.$viewModel.style.radiant.core, range: 0...1)
@@ -119,6 +132,31 @@ struct StyleEditorView: View {
                 SettingSlider(title: "Falloff", value: self.$viewModel.style.radiant.falloff, range: 1...10)
                 SettingSlider(title: "Opacity", value: self.$viewModel.style.radiant.opacity, range: 0...1)
                 SettingSlider(title: "Shimmer", value: self.$viewModel.style.radiant.shimmer, range: 0...1)
+            }
+        }
+
+        if self.viewModel.isOn(effect: .prism) {
+            Section("Prism Effect") {
+                SettingSlider(title: "Amount", value: self.$viewModel.style.prism.amount, range: 0...1)
+                SettingSlider(title: "Speed", value: self.$viewModel.style.prism.speed, range: 0...2)
+                SettingSlider(title: "Rainbows", value: self.$viewModel.style.prism.bands, range: 0...4)
+            }
+        }
+
+        if self.viewModel.isOn(effect: .glint) {
+            Section("Glint Effect") {
+                SettingSlider(title: "Size", value: self.$viewModel.style.glint.size, range: 0.2...2, unit: "×")
+                SettingSlider(title: "Life", value: self.$viewModel.style.glint.life, range: 0.1...1, unit: "s")
+                SettingSlider(title: "Spin", value: self.$viewModel.style.glint.spin, range: 0...180, unit: "°")
+            }
+        }
+
+        if self.viewModel.isOn(effect: .charge) {
+            Section("Charge Effect") {
+                SettingSlider(title: "Long press full after", value: self.$viewModel.style.charge.fullAfter, range: 0.2...3, unit: "s")
+                SettingSlider(title: "Flash size", value: self.$viewModel.style.charge.flash, range: 1...3, unit: "×")
+                SettingSlider(title: "Flash length", value: self.$viewModel.style.charge.flashLength, range: 0.1...1, unit: "s")
+                Stepper("Motes: \(self.viewModel.style.charge.motes)", value: self.$viewModel.style.charge.motes, in: 0...24)
             }
         }
 

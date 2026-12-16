@@ -55,6 +55,14 @@ public struct TouchDrawer: Sendable {
             end = max(end, self.travelTime(of: touch) + look.sparks.life)
         }
 
+        if let glintStart = self.glintStart(of: touch) {
+            end = max(end, glintStart + look.glint.life)
+        }
+
+        if self.charges(touch: touch) {
+            end = max(end, lift + look.charge.flashLength)
+        }
+
         return touch.start + end
     }
 
@@ -76,7 +84,10 @@ public struct TouchDrawer: Sendable {
 
     private func drawShapes(touch: Touch, now: Double, age: Double, into shapes: inout [ShapeDraw]) {
         let look = self.style
-        let paint = look.rgbColor
+        let first = shapes.count
+
+        // Prism shapes are painted pure red, the hue the shader turns through the rainbow.
+        let paint = look.isOn(effect: .prism) ? RGBColor(red: 1, green: 0, blue: 0) : look.rgbColor
         let lift = liftTime(of: touch, look: look)
 
         // After the finger lifts, the indicator fades and swells a little.
@@ -98,6 +109,10 @@ public struct TouchDrawer: Sendable {
             let radius = look.touchSize * look.glowSize * scale / 2
             shapes.append(ShapeDraw(center: Self.simdPoint(from: here), outerRadius: Float(radius), strokeWidth: 0,
                                     fill: paint.premultiplied(opacity: look.glowOpacity * opacity), stroke: .zero, softness: Float(radius)))
+        }
+
+        if self.charges(touch: touch) && age < lift {
+            self.drawCharging(touch: touch, at: here, age: age, lift: lift, paint: paint, into: &shapes)
         }
 
         switch look.indicator {
@@ -123,6 +138,34 @@ public struct TouchDrawer: Sendable {
 
         if self.streamsSparks(touch: touch) {
             self.drawSparkStream(touch: touch, age: age, paint: paint, into: &shapes)
+        }
+
+        if self.charges(touch: touch) && age >= lift {
+            self.drawFlash(touch: touch, at: here, age: age, lift: lift, paint: paint, into: &shapes)
+        }
+
+        if let glintStart = self.glintStart(of: touch) {
+            self.drawGlint(touch: touch, age: age, start: glintStart, scale: scale, paint: paint, into: &shapes)
+        }
+
+        // Everything that moves on its own needs the time, and Prism and Plasma apply to every
+        // shape of the touch.
+        let prism = look.isOn(effect: .prism) ? look.prism : nil
+        let plasma = look.isOn(effect: .plasma) ? look.plasma : nil
+
+        for index in first..<shapes.count {
+            shapes[index].time = Float(now)
+
+            if let prism {
+                shapes[index].prism = Float(prism.amount)
+                shapes[index].prismSpeed = Float(prism.speed)
+                shapes[index].prismBands = Float(prism.bands)
+            }
+
+            if let plasma {
+                shapes[index].plasma = Float(plasma.turbulence)
+                shapes[index].plasmaSpeed = Float(plasma.speed)
+            }
         }
     }
 
@@ -507,6 +550,140 @@ public struct TouchDrawer: Sendable {
         return SIMD2<Float>(Float(center.x + cos(angle) * distance), Float(center.y + sin(angle) * distance + drop))
     }
 
+    // MARK: - Glint
+
+    /// Seconds into the touch when its glint twinkles, or nil if it has none: as the finger lands
+    /// on a tap or long press, as it lifts from a swipe (a swipe moves the moment it lands), and as
+    /// a Ring Burst bursts.
+    private func glintStart(of touch: Touch) -> Double? {
+        let look = self.style
+
+        if !look.isOn(effect: .glint) {
+            return nil
+        }
+
+        if look.indicator == .ringBurst {
+            return self.burstDelay(of: touch)
+        }
+
+        return touch.kind == .swipe ? self.travelTime(of: touch) : 0.03
+    }
+
+    // A four-point star on the top right of the ring's edge: four long arms and four short
+    // diagonal ones, each a tapering line of white-hot light. It flares up and dies away,
+    // turning a little.
+    private func drawGlint(touch: Touch, age: Double, start: Double, scale: Double, paint: RGBColor, into shapes: inout [ShapeDraw]) {
+        let look = self.style
+        let glint = look.glint
+        let progress = (age - start) / glint.life
+
+        if progress <= 0 || progress >= 1 {
+            return
+        }
+
+        let flare = pow(sin(Double.pi * progress), 0.7)
+        let ring = look.indicator == .ringBurst ? look.touchSize * look.settings.burstStart / 2 : look.touchSize * scale / 2
+        let finger = self.position(of: touch, at: touch.start + start)
+        let center = SIMD2<Float>(Float(finger.x + ring * cos(-Double.pi / 4)), Float(finger.y + ring * sin(-Double.pi / 4)))
+        let length = look.touchSize * glint.size / 2 * flare
+        let width = look.touchSize * 0.022 * flare
+        let turn = glint.spin * Double.pi / 180 * progress
+        let color = RGBColor(red: 0.3 * paint.red + 0.7, green: 0.3 * paint.green + 0.7, blue: 0.3 * paint.blue + 0.7)
+            .premultiplied(opacity: 1)
+
+        for arm in 0..<8 {
+            let long = arm % 2 == 0
+            let angle = turn + Double(arm) * Double.pi / 4
+            let reach = long ? length : length * 0.45
+            let tip = center + SIMD2<Float>(Float(cos(angle) * reach), Float(sin(angle) * reach))
+            var line = ShapeDraw(lineFrom: tip, to: center, headRadius: Float(long ? width : width * 0.7), tailRadius: Float(width * 0.12),
+                                 color: color, tailOpacity: 0.15)
+            line.core = 1
+            line.bloom = Float(width * 5)
+            line.bloomOpacity = 0.8
+            shapes.append(line)
+        }
+
+        var heart = ShapeDraw(center: center, outerRadius: Float(width * 7), strokeWidth: 0, fill: color, stroke: .zero)
+        heart.radiant = 1
+        heart.falloff = 6
+        shapes.append(heart)
+    }
+
+    // MARK: - Charge
+
+    /// Whether this touch charges: taps and long presses, with Charge on. (A swipe moves the
+    /// moment it lands, so there's nothing to gather around.)
+    private func charges(touch: Touch) -> Bool {
+        return self.style.isOn(effect: .charge) && touch.kind != .swipe
+    }
+
+    /// How charged a touch is, 0 to 1, this many seconds in. A tap charges fully in its brief
+    /// hold; a long press over `fullAfter`, so a longer press flashes brighter.
+    private func chargeLevel(touch: Touch, age: Double, lift: Double) -> Double {
+        let full = touch.kind == .tap ? lift : self.style.charge.fullAfter
+        return Self.clamp(value: age / max(full, 0.05))
+    }
+
+    // While the finger is held: light fills the touch from the middle out, and motes of light
+    // spiral in from outside, faster and brighter as it charges.
+    private func drawCharging(touch: Touch, at point: VideoPoint, age: Double, lift: Double, paint: RGBColor, into shapes: inout [ShapeDraw]) {
+        let look = self.style
+        let level = self.chargeLevel(touch: touch, age: age, lift: lift)
+        let center = Self.simdPoint(from: point)
+        var light = ShapeDraw(center: center, outerRadius: Float(look.touchSize / 2 * (0.2 + 0.8 * level)), strokeWidth: 0,
+                              fill: paint.premultiplied(opacity: 0.35 + 0.55 * level), stroke: .zero)
+        light.radiant = Float(0.3 + 0.7 * level)
+        light.falloff = 2
+        shapes.append(light)
+
+        let motes = max(look.charge.motes, 0)
+        let period = 0.55 - 0.25 * level
+
+        for mote in 0..<motes {
+            let phase = (age / period + Double(mote) / Double(max(motes, 1))).truncatingRemainder(dividingBy: 1)
+            let angle = 2 * Double.pi * Self.random(seed: touch.start, index: mote, salt: 20) + phase * 1.2
+            let distance = look.touchSize * (0.95 - 0.45 * phase)
+            let radius = look.touchSize * 0.018 * (0.6 + 0.4 * level)
+            let spot = center + SIMD2<Float>(Float(cos(angle) * distance), Float(sin(angle) * distance))
+            var dot = ShapeDraw(center: spot, outerRadius: Float(radius), strokeWidth: 0,
+                                fill: paint.premultiplied(opacity: sin(Double.pi * phase) * (0.4 + 0.6 * level)), stroke: .zero)
+            dot.core = 1
+            dot.bloom = Float(radius * 4)
+            dot.bloomOpacity = 0.7
+            shapes.append(dot)
+        }
+    }
+
+    // As the finger lifts: the gathered light flashes out in a burst of light and a ring,
+    // brighter the more it charged.
+    private func drawFlash(touch: Touch, at point: VideoPoint, age: Double, lift: Double, paint: RGBColor, into shapes: inout [ShapeDraw]) {
+        let look = self.style
+        let charge = look.charge
+        let progress = (age - lift) / max(charge.flashLength, 0.05)
+
+        if progress < 0 || progress >= 1 {
+            return
+        }
+
+        let level = self.chargeLevel(touch: touch, age: lift, lift: lift)
+        let center = Self.simdPoint(from: point)
+        let radius = look.touchSize / 2 * (1 + (charge.flash - 1) * Self.easeOut(value: progress))
+        let strength = level * (1 - progress)
+        var light = ShapeDraw(center: center, outerRadius: Float(radius), strokeWidth: 0,
+                              fill: paint.premultiplied(opacity: 0.9 * strength * (1 - progress)), stroke: .zero)
+        light.radiant = 1
+        light.falloff = 2.5
+        shapes.append(light)
+
+        var ring = ShapeDraw(center: center, outerRadius: Float(radius), strokeWidth: Float(look.touchSize * 0.03 * (1 - progress) + 1),
+                             fill: .zero, stroke: paint.premultiplied(opacity: strength))
+        ring.core = 0.8
+        ring.bloom = Float(look.touchSize * 0.25)
+        ring.bloomOpacity = 0.7
+        shapes.append(ring)
+    }
+
     // MARK: - Comet
 
     // A glowing streak, white-hot near the finger and tapering behind it, shedding sparkles
@@ -592,18 +769,21 @@ public struct TouchDrawer: Sendable {
 
     // MARK: - Neon
 
-    /// The shape drawn lit, if Neon is on; otherwise unchanged (flat).
+    /// The shape drawn lit, if Neon or Plasma is on (Neon's light if both); otherwise unchanged (flat).
     private func lit(shape: ShapeDraw) -> ShapeDraw {
-        let neon = self.style.neon
+        let look = self.style
+        var lit = shape
 
-        if !self.style.isOn(effect: .neon) {
-            return shape
+        if look.isOn(effect: .neon) {
+            lit.core = Float(look.neon.core)
+            lit.bloom = Float(look.touchSize * look.neon.bloom)
+            lit.bloomOpacity = Float(look.neon.bloomOpacity)
+        } else if look.isOn(effect: .plasma) {
+            lit.core = Float(look.plasma.core)
+            lit.bloom = Float(look.touchSize * look.plasma.bloom)
+            lit.bloomOpacity = 0.7
         }
 
-        var lit = shape
-        lit.core = Float(neon.core)
-        lit.bloom = Float(self.style.touchSize * neon.bloom)
-        lit.bloomOpacity = Float(neon.bloomOpacity)
         return lit
     }
 

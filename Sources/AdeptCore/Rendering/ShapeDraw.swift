@@ -8,7 +8,7 @@
 /// One antialiased shape for the GPU: a disc or ring, or (when `tail` differs from `center`) a
 /// tapered, fading line from the tail to the center, used for swipe trails.
 ///
-/// The layout matches `ShapeDraw` in `Shaders.swift` (112 bytes, 16-byte aligned colors), so an
+/// The layout matches `ShapeDraw` in `ShaderLayouts.swift` (128 bytes, 16-byte aligned colors), so an
 /// array of these is copied straight into a Metal buffer.
 public struct ShapeDraw: Equatable, Sendable {
 
@@ -59,12 +59,25 @@ public struct ShapeDraw: Equatable, Sendable {
     /// (seconds) the shimmer moves with.
     public var falloff: Float = 0
     public var shimmer: Float = 0
+
+    /// Seconds, for anything that moves on its own (radiant shimmer, prism, plasma).
     public var time: Float = 0
 
-    // Separate floats, not a SIMD3 (alignment would break the layout).
+    /// Prism: how much the color turns through the rainbow (0 is not at all; the shape must be
+    /// painted pure red, see the shader), how fast (turns a second) and how many rainbows go
+    /// around the shape.
+    public var prism: Float = 0
+    public var prismSpeed: Float = 0
+    public var prismBands: Float = 1
+
+    /// Plasma, on a lit ring: how turbulent its flowing energy is (0 is none) and how fast it
+    /// flows around (radians a second).
+    public var plasma: Float = 0
+    public var plasmaSpeed: Float = 0
+
+    // Separate floats, not a SIMD2 (alignment would break the layout).
     private var padding1: Float = 0
     private var padding2: Float = 0
-    private var padding3: Float = 0
 
     public init(center: SIMD2<Float>, outerRadius: Float, strokeWidth: Float, fill: SIMD4<Float>, stroke: SIMD4<Float>, softness: Float = 1) {
         self.center = center

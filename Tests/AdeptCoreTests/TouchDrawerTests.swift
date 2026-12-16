@@ -36,7 +36,7 @@ struct TouchDrawerTests {
 
     // MARK: - Filled matches the Python prototype
     @Test func shapeLayoutMatchesTheShader() {
-        #expect(MemoryLayout<ShapeDraw>.stride == 112)
+        #expect(MemoryLayout<ShapeDraw>.stride == 128)
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.fill) == 32)
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.tailOpacity) == 64)
         #expect(MemoryLayout<FireDraw>.stride == 48)
@@ -332,6 +332,43 @@ struct StylePresetTests {
         // Halo doesn't offer Sparks, so a stray setting draws nothing.
         style.indicator = .halo
         #expect(!style.isOn(effect: .sparks))
+    }
+
+    @Test func chargeGathersWhileHeldThenFlashes() {
+        let press = Touch(kind: .longPress, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 1)
+        let preset = TouchStyle.presets(kind: .ring)[0]
+        let charged = TouchDrawer(style: preset.tuned(effect: .charge, on: true))
+        let plain = TouchDrawer(style: preset.style)
+
+        // Held: the light and its motes.
+        #expect(Self.shapes(touch: press, at: 1.8, drawer: charged).count > Self.shapes(touch: press, at: 1.8, drawer: plain).count + 5)
+
+        // Lifted: the flash outlasts the plain ring's fade.
+        #expect(charged.endTime(of: press) >= plain.endTime(of: press))
+        #expect(!Self.shapes(touch: press, at: 2.1, drawer: charged).isEmpty)
+
+        // Taps charge too, in their brief hold; swipes don't.
+        let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 0)
+        #expect(Self.shapes(touch: tap, at: 1.1, drawer: charged).count > Self.shapes(touch: tap, at: 1.1, drawer: plain).count)
+        let swipe = Touch(kind: .swipe, start: 1, from: VideoPoint(x: 100, y: 400), to: VideoPoint(x: 100, y: 100), move: 0.4)
+        #expect(Self.shapes(touch: swipe, at: 1.2, drawer: charged).count == Self.shapes(touch: swipe, at: 1.2, drawer: plain).count)
+    }
+
+    @Test func prismPaintsRedForTheShaderAndGlintTwinkles() {
+        let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 0)
+        var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .prism, on: true)
+        style = style.turning(effect: .glint, on: true)
+        style.color = "#00FF00"
+        let shapes = Self.shapes(touch: tap, at: 1.15, drawer: TouchDrawer(style: style))
+        let ring = shapes.first { shape in
+            return shape.prism > 0 && shape.stroke.w > 0
+        }
+
+        #expect(ring?.stroke.x == ring?.stroke.w)
+        #expect(ring?.stroke.y == 0)
+
+        // The glint's eight arms and its heart.
+        #expect(shapes.count >= 9 + 2)
     }
 
     @Test func cometShedsTheSameSparklesEveryTime() {

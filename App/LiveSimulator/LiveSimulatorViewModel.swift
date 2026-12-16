@@ -311,10 +311,12 @@ final class LiveSimulatorViewModel: FrameSource {
         return CACurrentMediaTime() - self.startTime
     }
 
-    /// The touch being made, as it stands right now: held this long, or moved this far.
+    /// The touch being made, as it stands right now. The finger is still down, so it's drawn as
+    /// lifting a moment from now (pushed back every frame); drawn as lifting right now, anything
+    /// that happens while a finger is held, like Charge gathering, would never show.
     private func liveTouch(pressing: Touch, now: Double) -> Touch {
         var touch = pressing
-        touch.move = max(now - touch.start, 0)
+        touch.move = max(now - touch.start, 0) + 0.5
         return touch
     }
 

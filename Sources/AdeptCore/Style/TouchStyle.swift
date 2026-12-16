@@ -139,11 +139,24 @@ public enum Effect: String, CaseIterable, Codable, Sendable {
     /// Light only: outlines, pulses and trails become tubes of light.
     case neon
 
+    /// Light only: the ring becomes turbulent energy flowing around it.
+    case plasma
+
     /// Light only: a light source at the finger, white-hot in the middle, shimmering.
     case radiant
 
+    /// The color turns through the rainbow, like oil on water. Replaces the style's color.
+    case prism
+
     /// Light only: sparks thrown out from the touch, slowing and fading.
     case sparks
+
+    /// Light only: a four-point star twinkles on the ring's edge, like light catching glass.
+    case glint
+
+    /// Light only, taps and long presses: light gathers while the finger is down, then flashes
+    /// out as it lifts.
+    case charge
 }
 
 /// The Neon effect: outlines, pulses and line trails are drawn as tubes of light, white-hot
@@ -189,6 +202,83 @@ public struct Radiant: Equatable, Codable, Sendable {
 
     /// How much the light shimmers (0 is steady).
     public var shimmer: Double = 0.3
+
+    public init() {
+    }
+}
+
+/// The Plasma effect: the ring is drawn as turbulent energy flowing around it, which wobbles
+/// the tube and swells and thins its light. Uses Neon's light when Neon is on too.
+public struct Plasma: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// How turbulent it is (0 is a steady tube).
+    public var turbulence: Double = 0.8
+
+    /// How fast it flows around the ring, in radians a second.
+    public var speed: Double = 2.5
+
+    /// How white-hot the middle of the tube is, and how far its light blooms (a fraction of the
+    /// touch size), when Neon isn't on.
+    public var core: Double = 0.5
+    public var bloom: Double = 0.3
+
+    public init() {
+    }
+}
+
+/// The Prism effect: the color turns through the rainbow, around the indicator and over time.
+/// White-hot light (a neon core, a spark) stays white.
+public struct Prism: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// How strongly (1 is full rainbow colors).
+    public var amount: Double = 1
+
+    /// Turns of the color wheel a second.
+    public var speed: Double = 0.35
+
+    /// Rainbows around the indicator.
+    public var bands: Double = 1
+
+    public init() {
+    }
+}
+
+/// The Glint effect: a four-point star twinkles on the top right of the ring's edge, like light
+/// catching glass. As the finger lands on a tap or long press, as it lifts from a swipe, and as
+/// a Ring Burst bursts.
+public struct Glint: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// The star's width, as a multiple of the touch size.
+    public var size: Double = 0.9
+
+    /// Seconds it lasts.
+    public var life: Double = 0.35
+
+    /// How far it turns while it lasts, in degrees.
+    public var spin: Double = 25
+
+    public init() {
+    }
+}
+
+/// The Charge effect, for taps and long presses: light fills the touch and motes are drawn in
+/// while the finger is down, then it flashes out as it lifts. A tap charges fully in its brief
+/// hold; a long press over `fullAfter`, so it flashes brighter the longer it was held.
+public struct Charge: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// Seconds of holding a long press to charge fully.
+    public var fullAfter: Double = 1
+
+    /// How big the flash gets, as a multiple of the touch size, and how long it lasts.
+    public var flash: Double = 1.6
+    public var flashLength: Double = 0.3
+
+    /// Motes of light drawn in while charging.
+    public var motes: Int = 8
 
     public init() {
     }
@@ -282,8 +372,12 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var pulse = Pulse()
     public var trail = Trail()
     public var neon = Neon()
+    public var plasma = Plasma()
     public var radiant = Radiant()
+    public var prism = Prism()
     public var sparks = Sparks()
+    public var glint = Glint()
+    public var charge = Charge()
     public var settings = IndicatorSettings()
 
     /// Maestro's flings can be shorter than a frame (0.03 s), so swipes are drawn over at least this long.
