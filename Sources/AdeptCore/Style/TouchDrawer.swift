@@ -26,8 +26,8 @@ public struct TouchDrawer: Sendable {
         let lift = liftTime(of: touch, look: look)
         var end = lift + look.timing.fadeOut
 
-        if touch.kind != .swipe && look.ripple.enabled {
-            end = max(end, look.ripple.delay + look.ripple.length)
+        if touch.kind != .swipe && look.pulse.enabled {
+            end = max(end, look.pulse.delay + look.pulse.length)
         }
 
         switch look.indicator {
@@ -45,6 +45,14 @@ public struct TouchDrawer: Sendable {
 
         default:
             break
+        }
+
+        if let sparksStart = self.sparksStart(of: touch) {
+            end = max(end, sparksStart + look.sparks.life)
+        }
+
+        if self.streamsSparks(touch: touch) {
+            end = max(end, self.travelTime(of: touch) + look.sparks.life)
         }
 
         return touch.start + end
@@ -73,7 +81,7 @@ public struct TouchDrawer: Sendable {
 
         // After the finger lifts, the indicator fades and swells a little.
         let fading = Self.clamp(value: (age - lift) / look.timing.fadeOut)
-        let opacity = 1 - fading
+        let opacity = (1 - fading) * self.flicker(age: age)
         let scale = appearScale(age: age, timing: look.timing) * (1 + look.timing.swell * fading)
         let here = position(of: touch, at: now)
 
@@ -81,11 +89,12 @@ public struct TouchDrawer: Sendable {
             drawTrail(touch: touch, look: look, paint: paint, scale: scale, opacity: opacity, now: now, into: &shapes)
         }
 
-        if touch.kind != .swipe && look.ripple.enabled {
-            drawRipple(at: here, age: age, look: look, paint: paint, into: &shapes)
+        if touch.kind != .swipe && look.pulse.enabled {
+            drawPulse(at: here, age: age, look: look, paint: paint, into: &shapes)
         }
 
-        if look.glowOpacity > 0 && look.indicator != .ringBurst {
+        // Neon's bloom takes the place of the soft glow.
+        if look.glowOpacity > 0 && look.indicator != .ringBurst && !look.isOn(effect: .neon) {
             let radius = look.touchSize * look.glowSize * scale / 2
             shapes.append(ShapeDraw(center: Self.simdPoint(from: here), outerRadius: Float(radius), strokeWidth: 0,
                                     fill: paint.premultiplied(opacity: look.glowOpacity * opacity), stroke: .zero, softness: Float(radius)))
@@ -96,7 +105,7 @@ public struct TouchDrawer: Sendable {
             drawCircle(at: here, look: look, paint: paint, scale: scale, opacity: opacity, filled: true, into: &shapes)
 
         case .halo:
-            drawHalo(at: here, look: look, paint: paint, scale: scale, opacity: opacity, into: &shapes)
+            drawHalo(at: here, now: now, look: look, paint: paint, scale: scale, opacity: opacity, into: &shapes)
 
         case .sonar:
             drawSonar(touch: touch, age: age, look: look, paint: paint, into: &shapes)
@@ -106,6 +115,14 @@ public struct TouchDrawer: Sendable {
 
         case .fire:
             break
+        }
+
+        if let sparksStart = self.sparksStart(of: touch) {
+            self.drawSparks(touch: touch, age: age, start: sparksStart, paint: paint, into: &shapes)
+        }
+
+        if self.streamsSparks(touch: touch) {
+            self.drawSparkStream(touch: touch, age: age, paint: paint, into: &shapes)
         }
     }
 
@@ -134,19 +151,31 @@ public struct TouchDrawer: Sendable {
 
         let size = look.touchSize * scale
         let fill = filled ? paint.premultiplied(opacity: look.fillOpacity * opacity) : SIMD4<Float>.zero
-        shapes.append(ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2), strokeWidth: Float(size * look.outlineWidth),
-                                fill: fill, stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity)))
+        shapes.append(self.lit(shape: ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2), strokeWidth: Float(size * look.outlineWidth),
+                                                fill: fill, stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity))))
     }
 
     // A band of light with no hard edge anywhere: it fades smoothly outward and inward, around a
     // faint glow at the center.
-    private func drawHalo(at point: VideoPoint, look: TouchStyle, paint: RGBColor, scale: Double, opacity: Double, into shapes: inout [ShapeDraw]) {
+    private func drawHalo(at point: VideoPoint, now: Double, look: TouchStyle, paint: RGBColor, scale: Double, opacity: Double, into shapes: inout [ShapeDraw]) {
         if opacity <= 0.01 {
             return
         }
 
         let size = look.touchSize * scale
         let spread = size * look.settings.haloSoftness
+
+        if look.isOn(effect: .radiant) {
+            let radiant = look.radiant
+            var light = ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size * radiant.reach), strokeWidth: 0,
+                                  fill: paint.premultiplied(opacity: radiant.opacity * opacity), stroke: .zero)
+            light.radiant = Float(max(radiant.core, 0.001))
+            light.falloff = Float(radiant.falloff)
+            light.shimmer = Float(radiant.shimmer)
+            light.time = Float(now)
+            shapes.append(light)
+        }
+
         var band = ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2 + spread), strokeWidth: Float(size * look.settings.haloWidth + spread * 2),
                              fill: paint.premultiplied(opacity: look.fillOpacity * opacity), stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity),
                              softness: Float(max(spread, 1)))
@@ -167,9 +196,20 @@ public struct TouchDrawer: Sendable {
             }
 
             let size = look.touchSize * (0.3 + (settings.sonarGrowth - 0.3) * Self.easeOut(value: progress))
-            let center = position(of: touch, at: touch.start + sent)
-            shapes.append(ShapeDraw(center: Self.simdPoint(from: center), outerRadius: Float(size / 2), strokeWidth: Float(look.touchSize * look.outlineWidth),
-                                    fill: .zero, stroke: paint.premultiplied(opacity: look.outlineOpacity * (1 - progress))))
+            let center = Self.simdPoint(from: position(of: touch, at: touch.start + sent))
+            let opacity = look.outlineOpacity * (1 - progress) * self.flicker(age: age - sent)
+
+            // Neon's wake: light fading inward behind the ring, longer as it speeds out.
+            if look.isOn(effect: .neon) && look.neon.wake > 0 {
+                let wake = look.touchSize * look.neon.wake
+                var trail = ShapeDraw(center: center, outerRadius: Float(size / 2), strokeWidth: Float(wake),
+                                      fill: .zero, stroke: paint.premultiplied(opacity: opacity * 0.45))
+                trail.innerSoftness = Float(wake)
+                shapes.append(trail)
+            }
+
+            shapes.append(self.lit(shape: ShapeDraw(center: center, outerRadius: Float(size / 2), strokeWidth: Float(look.touchSize * look.outlineWidth),
+                                                    fill: .zero, stroke: paint.premultiplied(opacity: opacity))))
         }
     }
 
@@ -180,9 +220,11 @@ public struct TouchDrawer: Sendable {
         let travel = self.burstDelay(of: touch)
 
         if age < travel {
+            // The dot is a ring whose outline fills it, so it bursts open without a jump.
             let radius = look.touchSize * settings.burstStart / 2
-            shapes.append(ShapeDraw(center: Self.simdPoint(from: position(of: touch, at: touch.start + age)), outerRadius: Float(radius), strokeWidth: 0,
-                                    fill: paint.premultiplied(opacity: look.outlineOpacity), stroke: .zero))
+            shapes.append(self.lit(shape: ShapeDraw(center: Self.simdPoint(from: position(of: touch, at: touch.start + age)), outerRadius: Float(radius),
+                                                    strokeWidth: Float(radius + 1), fill: .zero,
+                                                    stroke: paint.premultiplied(opacity: look.outlineOpacity * self.flicker(age: age)))))
             return
         }
 
@@ -196,8 +238,8 @@ public struct TouchDrawer: Sendable {
             return
         }
 
-        shapes.append(ShapeDraw(center: Self.simdPoint(from: touch.to), outerRadius: Float(outer), strokeWidth: Float(stroke),
-                                fill: .zero, stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity)))
+        shapes.append(self.lit(shape: ShapeDraw(center: Self.simdPoint(from: touch.to), outerRadius: Float(outer), strokeWidth: Float(stroke),
+                                                fill: .zero, stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity))))
     }
 
     // A ring of fire around the finger: fire fronts light it (the shader works out where they
@@ -269,23 +311,23 @@ public struct TouchDrawer: Sendable {
         return max(lift, settings.fireTravel) + settings.fireDwell
     }
 
-    private func drawRipple(at point: VideoPoint, age: Double, look: TouchStyle, paint: RGBColor, into shapes: inout [ShapeDraw]) {
-        let ripple = look.ripple
-        let progress = (age - ripple.delay) / ripple.length
+    private func drawPulse(at point: VideoPoint, age: Double, look: TouchStyle, paint: RGBColor, into shapes: inout [ShapeDraw]) {
+        let pulse = look.pulse
+        let progress = (age - pulse.delay) / pulse.length
 
         if progress < 0 || progress > 1 {
             return
         }
 
-        let opacity = ripple.opacity * (1 - progress)
+        let opacity = pulse.opacity * (1 - progress)
 
         if opacity <= 0.01 {
             return
         }
 
-        let size = look.touchSize * (1 + (ripple.growth - 1) * Self.easeOut(value: progress))
-        shapes.append(ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2), strokeWidth: Float(size * ripple.width),
-                                fill: .zero, stroke: paint.premultiplied(opacity: opacity)))
+        let size = look.touchSize * (1 + (pulse.growth - 1) * Self.easeOut(value: progress))
+        shapes.append(self.lit(shape: ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2), strokeWidth: Float(size * pulse.width),
+                                                fill: .zero, stroke: paint.premultiplied(opacity: opacity))))
     }
 
     // MARK: - Trails
@@ -332,12 +374,15 @@ public struct TouchDrawer: Sendable {
                 let headEnd = tailTime + (now - tailTime) * Double(piece + 1) / Double(pieces)
                 let tailShare = (now - tailEnd) / trail.length
                 let headShare = (now - headEnd) / trail.length
-                shapes.append(ShapeDraw(lineFrom: Self.simdPoint(from: self.position(of: touch, at: tailEnd)),
-                                        to: Self.simdPoint(from: self.position(of: touch, at: headEnd)),
-                                        headRadius: Float(headRadius * (1 - trail.taper * headShare)),
-                                        tailRadius: Float(headRadius * (1 - trail.taper * tailShare)),
-                                        color: color * Float(1 - headShare), tailOpacity: Float((1 - tailShare) / max(1 - headShare, 0.001))))
+                shapes.append(self.lit(shape: ShapeDraw(lineFrom: Self.simdPoint(from: self.position(of: touch, at: tailEnd)),
+                                                        to: Self.simdPoint(from: self.position(of: touch, at: headEnd)),
+                                                        headRadius: Float(headRadius * (1 - trail.taper * headShare)),
+                                                        tailRadius: Float(headRadius * (1 - trail.taper * tailShare)),
+                                                        color: color * Float(1 - headShare), tailOpacity: Float((1 - tailShare) / max(1 - headShare, 0.001)))))
             }
+
+        case .comet:
+            self.drawComet(touch: touch, look: look, paint: paint, scale: scale, opacity: opacity, now: now, tailTime: tailTime, into: &shapes)
 
         case .dots:
             let count = max(trail.count, 1)
@@ -355,6 +400,231 @@ public struct TouchDrawer: Sendable {
                                         fill: paint.premultiplied(opacity: trail.opacity * opacity * share), stroke: .zero))
             }
         }
+    }
+
+    // MARK: - Sparks
+
+    /// Seconds into the touch when its sparks fly in one burst, or nil if it has none that way:
+    /// as the finger lands on a tap or long press, and as a Ring Burst bursts (after its swipe
+    /// has streamed them, see `streamsSparks`).
+    private func sparksStart(of touch: Touch) -> Double? {
+        let look = self.style
+
+        if !look.isOn(effect: .sparks) {
+            return nil
+        }
+
+        if look.indicator == .ringBurst {
+            return self.burstDelay(of: touch)
+        }
+
+        return touch.kind == .swipe ? nil : 0
+    }
+
+    /// Whether sparks stream off the finger for the whole of this touch: a swipe moves the
+    /// moment the finger lands, so a burst there would be left behind unseen. A Ring Burst's dot
+    /// streams them too, then bursts with more where it lifts.
+    private func streamsSparks(touch: Touch) -> Bool {
+        return self.style.isOn(effect: .sparks) && touch.kind == .swipe
+    }
+
+    // A burst of streaks flying out from the edge of the touch, each its own direction, speed
+    // and life (fixed per touch, so a frame always draws the same).
+    private func drawSparks(touch: Touch, age: Double, start: Double, paint: RGBColor, into shapes: inout [ShapeDraw]) {
+        let sparks = self.style.sparks
+        let center = touch.kind == .tap ? touch.to : self.position(of: touch, at: touch.start + start)
+        let count = max(sparks.count, 1)
+
+        for index in 0..<count {
+            let life = sparks.life * (0.6 + 0.4 * Self.random(seed: touch.start, index: index, salt: 1))
+            let angle = 2 * Double.pi * (Double(index) + 0.8 * Self.random(seed: touch.start, index: index, salt: 2)) / Double(count)
+            let speed = 0.55 + 0.45 * Self.random(seed: touch.start, index: index, salt: 3)
+            self.drawSpark(center: center, angle: angle, speed: speed, progress: (age - start) / life, paint: paint, into: &shapes)
+        }
+    }
+
+    // Sparks thrown off the finger the whole time it moves, backward against its travel and
+    // fanned out, like a grinder on metal. They come from fixed moments along the swipe (about
+    // four times `count` a second), so each keeps its path from frame to frame.
+    private func drawSparkStream(touch: Touch, age: Double, paint: RGBColor, into shapes: inout [ShapeDraw]) {
+        let sparks = self.style.sparks
+        let spacing = 1 / (Double(max(sparks.count, 1)) * 4)
+        let travel = self.travelTime(of: touch)
+        let first = max(0, Int((age - sparks.life) / spacing))
+        let last = Int(min(age, travel) / spacing)
+
+        if last < first {
+            return
+        }
+
+        for slot in first...last {
+            let thrown = Double(slot) * spacing
+            let life = sparks.life * (0.5 + 0.5 * Self.random(seed: touch.start, index: slot, salt: 1))
+            let progress = (age - thrown) / life
+
+            if progress <= 0 || progress >= 1 {
+                continue
+            }
+
+            // Backward: the way the finger came from, give or take 50°.
+            let here = self.position(of: touch, at: touch.start + thrown)
+            let before = self.position(of: touch, at: touch.start + max(thrown - 0.03, 0))
+            let after = self.position(of: touch, at: touch.start + thrown + 0.03)
+            let back = atan2(before.y - after.y, before.x - after.x)
+            let fan = (Self.random(seed: touch.start, index: slot, salt: 2) - 0.5) * 1.75
+            let speed = 0.4 + 0.6 * Self.random(seed: touch.start, index: slot, salt: 3)
+            self.drawSpark(center: here, angle: back + fan, speed: speed, progress: progress, paint: paint, into: &shapes)
+        }
+    }
+
+    // One spark: a short streak that slows down, drops a little and fades, white-hot at first
+    // and cooling to the style's color.
+    private func drawSpark(center: VideoPoint, angle: Double, speed: Double, progress: Double, paint: RGBColor, into shapes: inout [ShapeDraw]) {
+        if progress <= 0 || progress >= 1 {
+            return
+        }
+
+        let look = self.style
+        let head = self.sparkPoint(center: center, angle: angle, speed: speed, progress: progress)
+        let tail = self.sparkPoint(center: center, angle: angle, speed: speed, progress: max(progress - 0.12, 0))
+        let width = look.touchSize * look.sparks.size / 2 * (1 - progress * 0.5)
+        let heat = 1 - progress
+        let color = RGBColor(red: paint.red + (1 - paint.red) * heat * 0.7,
+                             green: paint.green + (1 - paint.green) * heat * 0.7,
+                             blue: paint.blue + (1 - paint.blue) * heat * 0.7)
+        var streak = ShapeDraw(lineFrom: tail, to: head, headRadius: Float(width), tailRadius: Float(width * 0.3),
+                               color: color.premultiplied(opacity: 1 - progress * progress), tailOpacity: 0.2)
+        streak.core = 0.8
+        streak.bloom = Float(width * 4)
+        streak.bloomOpacity = 0.7
+        shapes.append(streak)
+    }
+
+    private func sparkPoint(center: VideoPoint, angle: Double, speed: Double, progress: Double) -> SIMD2<Float> {
+        let size = self.style.touchSize
+        let distance = size * (0.3 + self.style.sparks.reach * speed * Self.easeOut(value: progress))
+        let drop = size * 0.25 * progress * progress
+        return SIMD2<Float>(Float(center.x + cos(angle) * distance), Float(center.y + sin(angle) * distance + drop))
+    }
+
+    // MARK: - Comet
+
+    // A glowing streak, white-hot near the finger and tapering behind it, shedding sparkles
+    // that drift off it, twinkle and fade.
+    private func drawComet(touch: Touch, look: TouchStyle, paint: RGBColor, scale: Double, opacity: Double, now: Double, tailTime: Double,
+                           into shapes: inout [ShapeDraw]) {
+        let trail = look.trail
+        let headRadius = look.touchSize * scale * trail.width / 2
+        let color = paint.premultiplied(opacity: trail.opacity * opacity)
+        let pieces = 24
+
+        for piece in 0..<pieces {
+            let tailEnd = tailTime + (now - tailTime) * Double(piece) / Double(pieces)
+            let headEnd = tailTime + (now - tailTime) * Double(piece + 1) / Double(pieces)
+            let tailShare = (now - tailEnd) / trail.length
+            let headShare = (now - headEnd) / trail.length
+            var line = ShapeDraw(lineFrom: Self.simdPoint(from: self.position(of: touch, at: tailEnd)),
+                                 to: Self.simdPoint(from: self.position(of: touch, at: headEnd)),
+                                 headRadius: Float(headRadius * (1 - trail.taper * headShare)),
+                                 tailRadius: Float(headRadius * (1 - trail.taper * tailShare)),
+                                 color: color * Float(1 - headShare), tailOpacity: Float((1 - tailShare) / max(1 - headShare, 0.001)))
+            line.core = Float(0.9 * (1 - headShare))
+            line.bloom = Float(headRadius * 3)
+            line.bloomOpacity = 0.8
+            shapes.append(line)
+        }
+
+        if trail.sparkle <= 0 {
+            return
+        }
+
+        // Sparkles are shed from fixed moments along the swipe, so each one keeps its place
+        // from frame to frame. Each lives up to twice the trail's length.
+        let spacing = 1.0 / 90
+        let longest = trail.length * 2
+        let travelEnd = touch.start + self.travelTime(of: touch)
+        let first = max(0, Int(((now - longest) - touch.start) / spacing))
+        let last = Int((min(now, travelEnd) - touch.start) / spacing)
+
+        if last < first {
+            return
+        }
+
+        for slot in first...last {
+            let shed = touch.start + Double(slot) * spacing
+
+            if Self.random(seed: touch.start, index: slot, salt: 10) > trail.sparkle {
+                continue
+            }
+
+            let life = longest * (0.5 + 0.5 * Self.random(seed: touch.start, index: slot, salt: 11))
+            let progress = (now - shed) / life
+
+            if progress < 0 || progress >= 1 {
+                continue
+            }
+
+            let angle = 2 * Double.pi * Self.random(seed: touch.start, index: slot, salt: 12)
+            let drift = headRadius * (0.6 + 2.4 * Self.random(seed: touch.start, index: slot, salt: 13)) * (0.4 + progress)
+            let origin = self.position(of: touch, at: shed)
+            let point = SIMD2<Float>(Float(origin.x + cos(angle) * drift), Float(origin.y + sin(angle) * drift))
+            let twinkle = 0.6 + 0.4 * sin((now - shed) * 40 + 6.28 * Self.random(seed: touch.start, index: slot, salt: 14))
+            let radius = headRadius * 0.3 * (0.5 + Self.random(seed: touch.start, index: slot, salt: 15)) * (1 - progress)
+            var sparkle = ShapeDraw(center: point, outerRadius: Float(max(radius, 0.6)), strokeWidth: 0,
+                                    fill: paint.premultiplied(opacity: trail.opacity * opacity * (1 - progress) * twinkle), stroke: .zero)
+            sparkle.fill = SIMD4<Float>(sparkle.fill.w, sparkle.fill.w, sparkle.fill.w, sparkle.fill.w) * 0.5 + sparkle.fill * 0.5
+            sparkle.core = 1
+            sparkle.bloom = Float(radius * 4)
+            sparkle.bloomOpacity = 0.6
+            shapes.append(sparkle)
+        }
+    }
+
+    /// A fixed pseudo-random value in 0..<1 for one touch (`seed`, its start time), an index, and
+    /// a salt that picks which property it's for. SplitMix64.
+    static func random(seed: Double, index: Int, salt: Int) -> Double {
+        var value = seed.bitPattern &+ UInt64(truncatingIfNeeded: index) &* 0x9E37_79B9_7F4A_7C15 &+ UInt64(truncatingIfNeeded: salt) &* 0xBF58_476D_1CE4_E5B9
+        value = (value ^ (value >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        value = (value ^ (value >> 27)) &* 0x94D0_49BB_1331_11EB
+        value = value ^ (value >> 31)
+        return Double(value >> 11) / Double(UInt64(1) << 53)
+    }
+
+    // MARK: - Neon
+
+    /// The shape drawn lit, if Neon is on; otherwise unchanged (flat).
+    private func lit(shape: ShapeDraw) -> ShapeDraw {
+        let neon = self.style.neon
+
+        if !self.style.isOn(effect: .neon) {
+            return shape
+        }
+
+        var lit = shape
+        lit.core = Float(neon.core)
+        lit.bloom = Float(self.style.touchSize * neon.bloom)
+        lit.bloomOpacity = Float(neon.bloomOpacity)
+        return lit
+    }
+
+    /// How brightly the light is on as it switches on: a neon tube striking stutters off and on
+    /// for its first few frames. Always 1 when Neon is off or doesn't flicker.
+    func flicker(age: Double) -> Double {
+        let neon = self.style.neon
+
+        if !self.style.isOn(effect: .neon) || neon.flicker <= 0 {
+            return 1
+        }
+
+        // On, off, on, dim, on: a fixed pattern in steps of about one video frame.
+        let pattern: [Double] = [1, 0.1, 0.85, 0.35, 1]
+        let step = Int(age / 0.033)
+
+        if step < 0 || step >= pattern.count {
+            return 1
+        }
+
+        return 1 - neon.flicker * (1 - pattern[step])
     }
 
     // MARK: - Timing

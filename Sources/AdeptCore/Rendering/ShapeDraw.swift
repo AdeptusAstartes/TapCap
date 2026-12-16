@@ -8,7 +8,7 @@
 /// One antialiased shape for the GPU: a disc or ring, or (when `tail` differs from `center`) a
 /// tapered, fading line from the tail to the center, used for swipe trails.
 ///
-/// The layout matches `ShapeDraw` in `Shaders.swift` (80 bytes, 16-byte aligned colors), so an
+/// The layout matches `ShapeDraw` in `Shaders.swift` (112 bytes, 16-byte aligned colors), so an
 /// array of these is copied straight into a Metal buffer.
 public struct ShapeDraw: Equatable, Sendable {
 
@@ -43,9 +43,28 @@ public struct ShapeDraw: Equatable, Sendable {
     /// soft, edges fade along a smooth curve, like light, not a straight ramp.
     public var innerSoftness: Float = 0
 
-    // Two floats, not a SIMD2 or SIMD3 (alignment would break the layout).
+    /// Lit drawing: how white-hot the middle of the outline (or line) is, 0 to 1.
+    public var core: Float = 0
+
+    /// Lit drawing: how many pixels the outline's (or line's) light blooms out past its edges,
+    /// and how strongly. 0 draws flat.
+    public var bloom: Float = 0
+    public var bloomOpacity: Float = 0
+
+    /// Radiant light: a disc of `fill` that's white-hot in the middle by this much and falls off
+    /// like light. 0 draws it as an ordinary shape.
+    public var radiant: Float = 0
+
+    /// Radiant light: how tightly it gathers in the middle, how much it shimmers, and the time
+    /// (seconds) the shimmer moves with.
+    public var falloff: Float = 0
+    public var shimmer: Float = 0
+    public var time: Float = 0
+
+    // Separate floats, not a SIMD3 (alignment would break the layout).
     private var padding1: Float = 0
     private var padding2: Float = 0
+    private var padding3: Float = 0
 
     public init(center: SIMD2<Float>, outerRadius: Float, strokeWidth: Float, fill: SIMD4<Float>, stroke: SIMD4<Float>, softness: Float = 1) {
         self.center = center

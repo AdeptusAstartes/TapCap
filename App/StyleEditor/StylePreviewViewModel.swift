@@ -79,7 +79,7 @@ final class StylePreviewViewModel: FrameSource {
     }
 
     /// The box's size in video pixels: room for the largest touch size (200 px) and the
-    /// ripples, rings and flames that reach beyond it. Drawn scaled down to fit the panel.
+    /// pulses, rings and flames that reach beyond it. Drawn scaled down to fit the panel.
     static let canvasSize = 500
 
     /// The pause between one gesture finishing and the next starting, in seconds.

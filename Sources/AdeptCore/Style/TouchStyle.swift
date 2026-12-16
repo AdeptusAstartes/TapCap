@@ -81,8 +81,8 @@ public struct Timing: Equatable, Codable, Sendable {
     }
 }
 
-/// An expanding ring under a tap.
-public struct Ripple: Equatable, Codable, Sendable {
+/// A ring that spreads out from a tap. (Called "ripple" before format 3; Ripple is now the water effect.)
+public struct Pulse: Equatable, Codable, Sendable {
     public var enabled: Bool = true
     public var delay: Double = 0.05
     public var length: Double = 0.45
@@ -103,6 +103,9 @@ public enum TrailKind: String, CaseIterable, Codable, Sendable {
     case ghosts
     case line
     case dots
+
+    /// A glowing, tapering streak, white-hot near the finger, shedding fine sparkles.
+    case comet
 }
 
 /// What a moving finger leaves behind.
@@ -121,6 +124,90 @@ public struct Trail: Equatable, Codable, Sendable {
 
     /// How much the trail narrows toward its tail (0 is not at all, 1 is to a point).
     public var taper: Double = 0.45
+
+    /// Comet: how many sparkles it sheds (0 is none, 1 is a lot).
+    public var sparkle: Double = 0.5
+
+    public init() {
+    }
+}
+
+/// Shader effects, added on top of a preset. Curated: each style offers only the effects tuned
+/// for it (`IndicatorKind.effects`), and a preset can tune an effect its own way.
+public enum Effect: String, CaseIterable, Codable, Sendable {
+
+    /// Light only: outlines, pulses and trails become tubes of light.
+    case neon
+
+    /// Light only: a light source at the finger, white-hot in the middle, shimmering.
+    case radiant
+
+    /// Light only: sparks thrown out from the touch, slowing and fading.
+    case sparks
+}
+
+/// The Neon effect: outlines, pulses and line trails are drawn as tubes of light, white-hot
+/// along their middle, that bloom out into the surrounding screen and flicker on like a neon
+/// sign. Replaces the soft glow while it's on.
+public struct Neon: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// How white-hot the middle of each line is (0 is the plain color, 1 is white).
+    public var core: Double = 0.55
+
+    /// How far the light blooms past each line, as a fraction of the touch size.
+    public var bloom: Double = 0.3
+
+    public var bloomOpacity: Double = 0.7
+
+    /// How much the light flickers as it switches on, like a neon tube striking (0 is not at all).
+    public var flicker: Double = 0.6
+
+    /// Sonar: a fading wake of light inside each ring as it travels out, as a fraction of the
+    /// touch size (0 is none).
+    public var wake: Double = 0
+
+    public init() {
+    }
+}
+
+/// The Radiant effect: a light source at the finger, white-hot in the middle and falling off like
+/// real light, with a slow shimmer.
+public struct Radiant: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// How white-hot the middle is (0 is the plain color, 1 is white).
+    public var core: Double = 0.8
+
+    /// How far the light reaches, as a multiple of the touch size.
+    public var reach: Double = 1.1
+
+    /// How tightly the light gathers in the middle (higher falls off faster).
+    public var falloff: Double = 4
+
+    public var opacity: Double = 0.9
+
+    /// How much the light shimmers (0 is steady).
+    public var shimmer: Double = 0.3
+
+    public init() {
+    }
+}
+
+/// The Sparks effect: sparks thrown out from the touch that slow down, drop a little and fade.
+/// From a tap or long press as the finger lands; from a Ring Burst as it bursts.
+public struct Sparks: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+    public var count: Int = 14
+
+    /// How far they fly, as a multiple of the touch size.
+    public var reach: Double = 1.1
+
+    /// Seconds each lives.
+    public var life: Double = 0.5
+
+    /// Thickness, as a fraction of the touch size.
+    public var size: Double = 0.035
 
     public init() {
     }
@@ -168,12 +255,12 @@ public struct IndicatorSettings: Equatable, Codable, Sendable {
     }
 }
 
-/// The whole style: how every touch is drawn. Ripples apply to taps and long presses; trails to swipes.
+/// The whole style: how every touch is drawn. Pulses apply to taps and long presses; trails to swipes.
 public struct TouchStyle: Equatable, Codable, Sendable {
     public var indicator: IndicatorKind = .ring
 
     /// The touch's own size: the diameter of the area the finger covers, in video pixels.
-    /// Ripples, rings, bursts and flames can reach beyond it.
+    /// Pulses, rings, bursts and flames can reach beyond it.
     public var touchSize: Double = 117
 
     /// "#RRGGBB". A string, so the Adept file stays readable without a hand-written coder.
@@ -192,8 +279,11 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var glowSize: Double = 1.6
 
     public var timing = Timing()
-    public var ripple = Ripple()
+    public var pulse = Pulse()
     public var trail = Trail()
+    public var neon = Neon()
+    public var radiant = Radiant()
+    public var sparks = Sparks()
     public var settings = IndicatorSettings()
 
     /// Maestro's flings can be shorter than a frame (0.03 s), so swipes are drawn over at least this long.

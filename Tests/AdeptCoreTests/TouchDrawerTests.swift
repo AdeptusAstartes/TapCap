@@ -36,7 +36,7 @@ struct TouchDrawerTests {
 
     // MARK: - Filled matches the Python prototype
     @Test func shapeLayoutMatchesTheShader() {
-        #expect(MemoryLayout<ShapeDraw>.stride == 80)
+        #expect(MemoryLayout<ShapeDraw>.stride == 112)
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.fill) == 32)
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.tailOpacity) == 64)
         #expect(MemoryLayout<FireDraw>.stride == 48)
@@ -75,9 +75,9 @@ struct TouchDrawerTests {
         #expect(frame(touch: tap, at: 1.3, drawer: fire).fireTrails.isEmpty)
     }
 
-    @Test func tapEndsWhenTheRippleDoes() {
+    @Test func tapEndsWhenThePulseDoes() {
 
-        // max(hold 0.2 + fade 0.22, ripple delay 0.05 + length 0.45) = 0.5
+        // max(hold 0.2 + fade 0.22, pulse delay 0.05 + length 0.45) = 0.5
         #expect(abs(filled.endTime(of: tap) - 1.5) < 1e-9)
         #expect(shapes(touch: tap, at: 0.999).isEmpty)
         #expect(shapes(touch: tap, at: 1.501).isEmpty)
@@ -93,7 +93,7 @@ struct TouchDrawerTests {
 
     @Test func tapIsFullSizeAndOpaqueWhileHeld() throws {
 
-        // At 0.15 s: popped in, not fading yet, and the ripple (from 0.05 s) is under the circle.
+        // At 0.15 s: popped in, not fading yet, and the pulse (from 0.05 s) is under the circle.
         let drawn = shapes(touch: tap, at: 1.15)
         #expect(drawn.count == 2)
 
@@ -150,7 +150,9 @@ struct TouchDrawerTests {
     @Test func ringBurstFollowsASwipeThenBurstsWhereItLifts() throws {
         let burst = drawer(kind: .ringBurst)
         let moving = try #require(shapes(touch: fling, at: 2.06, drawer: burst).last)
-        #expect(moving.strokeWidth == 0)
+
+        // Still a dot: a ring whose outline fills it.
+        #expect(moving.strokeWidth >= moving.outerRadius)
 
         let bursting = try #require(shapes(touch: fling, at: 2.2, drawer: burst).last)
         #expect(bursting.center == SIMD2<Float>(0, 300))
@@ -274,7 +276,10 @@ struct StylePresetTests {
 
     @Test func presetsKeepColorAndSizeAndAreRecognized() {
         let bold = TouchStyle.presets(kind: .ring)[2]
-        var style = bold.applied(color: "#FF0000", touchSize: 200)
+        var current = TouchStyle()
+        current.color = "#FF0000"
+        current.touchSize = 200
+        var style = bold.applied(keeping: current)
 
         #expect(style.color == "#FF0000")
         #expect(style.touchSize == 200)
@@ -282,6 +287,63 @@ struct StylePresetTests {
 
         style.timing.hold = 0.9
         #expect(style.preset == nil)
+    }
+
+    @Test func effectsSurviveSwitchingPresetsWithEachPresetsTuning() {
+        let presets = TouchStyle.presets(kind: .ring)
+        let bold = presets[2]
+        let outline = presets[3]
+        let neonBold = bold.tuned(effect: .neon, on: true)
+
+        #expect(neonBold.neon.enabled)
+        #expect(neonBold.preset?.name == "Bold")
+
+        let neonOutline = outline.applied(keeping: neonBold)
+        #expect(neonOutline.neon.enabled)
+        #expect(neonOutline.neon.bloom == outline.neon.bloom)
+        #expect(neonOutline.neon.core == outline.neon.core)
+        #expect(neonOutline.preset?.name == "Outline")
+
+        let flat = outline.applied(keeping: outline.style)
+        #expect(!flat.neon.enabled)
+    }
+
+    static func shapes(touch: Touch, at time: Double, drawer: TouchDrawer) -> [ShapeDraw] {
+        var frame = TouchFrame()
+        drawer.draw(touch: touch, at: time, into: &frame)
+        return frame.shapes
+    }
+
+    @Test func sparksFlyOnlyWhereOffered() {
+        let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 0)
+        var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .sparks, on: true)
+        let flat = TouchStyle.presets(kind: .ring)[0].style
+        let withSparks = Self.shapes(touch: tap, at: 1.15, drawer: TouchDrawer(style: style))
+        let without = Self.shapes(touch: tap, at: 1.15, drawer: TouchDrawer(style: flat))
+
+        #expect(withSparks.count >= without.count + 10)
+
+        // A swipe streams them off the finger as it moves.
+        let swipe = Touch(kind: .swipe, start: 3, from: VideoPoint(x: 100, y: 400), to: VideoPoint(x: 100, y: 100), move: 0.4)
+        let streaming = Self.shapes(touch: swipe, at: 3.3, drawer: TouchDrawer(style: style))
+        let plain = Self.shapes(touch: swipe, at: 3.3, drawer: TouchDrawer(style: flat))
+        #expect(streaming.count >= plain.count + 10)
+
+        // Halo doesn't offer Sparks, so a stray setting draws nothing.
+        style.indicator = .halo
+        #expect(!style.isOn(effect: .sparks))
+    }
+
+    @Test func cometShedsTheSameSparklesEveryTime() {
+        let swipe = Touch(kind: .swipe, start: 2, from: VideoPoint(x: 100, y: 400), to: VideoPoint(x: 100, y: 100), move: 0.4)
+        var style = TouchStyle()
+        style.trail.kind = .comet
+        style.trail.sparkle = 1
+        let drawer = TouchDrawer(style: style)
+        let first = Self.shapes(touch: swipe, at: 2.3, drawer: drawer)
+
+        #expect(first.count > 30)
+        #expect(first == Self.shapes(touch: swipe, at: 2.3, drawer: drawer))
     }
 
     @Test func presetsLookDifferent() {

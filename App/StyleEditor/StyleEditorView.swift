@@ -47,6 +47,17 @@ struct StyleEditorView: View {
                     }
                 }
 
+                if !self.viewModel.effects.isEmpty {
+                    LabeledContent("Effects") {
+                        HStack {
+                            ForEach(self.viewModel.effects, id: \.self) { effect in
+                                Toggle(effect.title, isOn: self.binding(effect: effect))
+                                    .toggleStyle(.checkbox)
+                            }
+                        }
+                    }
+                }
+
                 // Fire burns in fire colors.
                 if self.viewModel.kind != .fire {
                     ColorRow(viewModel: self.viewModel)
@@ -76,9 +87,47 @@ struct StyleEditorView: View {
             self.shapeSettings
         }
 
+        // Effects are add-ons, so their settings come after everything else.
+        self.effectSettings
+
         Section {
             Button("Reset \(self.viewModel.kind.title)") {
                 self.viewModel.reset()
+            }
+        }
+    }
+
+    /// The settings of each effect that's on.
+    @ViewBuilder private var effectSettings: some View {
+        if self.viewModel.isOn(effect: .neon) {
+            Section("Neon Effect") {
+                SettingSlider(title: "Core heat", value: self.$viewModel.style.neon.core, range: 0...1)
+                SettingSlider(title: "Bloom", value: self.$viewModel.style.neon.bloom, range: 0.05...0.8)
+                SettingSlider(title: "Bloom opacity", value: self.$viewModel.style.neon.bloomOpacity, range: 0...1)
+                SettingSlider(title: "Flicker", value: self.$viewModel.style.neon.flicker, range: 0...1)
+
+                if self.viewModel.kind == .sonar {
+                    SettingSlider(title: "Wake", value: self.$viewModel.style.neon.wake, range: 0...0.8)
+                }
+            }
+        }
+
+        if self.viewModel.isOn(effect: .radiant) {
+            Section("Radiant Effect") {
+                SettingSlider(title: "Core heat", value: self.$viewModel.style.radiant.core, range: 0...1)
+                SettingSlider(title: "Reach", value: self.$viewModel.style.radiant.reach, range: 0.3...2, unit: "×")
+                SettingSlider(title: "Falloff", value: self.$viewModel.style.radiant.falloff, range: 1...10)
+                SettingSlider(title: "Opacity", value: self.$viewModel.style.radiant.opacity, range: 0...1)
+                SettingSlider(title: "Shimmer", value: self.$viewModel.style.radiant.shimmer, range: 0...1)
+            }
+        }
+
+        if self.viewModel.isOn(effect: .sparks) {
+            Section("Sparks Effect") {
+                Stepper("Count: \(self.viewModel.style.sparks.count)", value: self.$viewModel.style.sparks.count, in: 1...40)
+                SettingSlider(title: "Reach", value: self.$viewModel.style.sparks.reach, range: 0.2...3, unit: "×")
+                SettingSlider(title: "Life", value: self.$viewModel.style.sparks.life, range: 0.1...1.5, unit: "s")
+                SettingSlider(title: "Size", value: self.$viewModel.style.sparks.size, range: 0.01...0.1)
             }
         }
     }
@@ -108,15 +157,15 @@ struct StyleEditorView: View {
             }
         }
 
-        Section("Ripple (taps and long presses)") {
-            Toggle("Ripple", isOn: self.$viewModel.style.ripple.enabled)
+        Section("Pulse (taps and long presses)") {
+            Toggle("Pulse", isOn: self.$viewModel.style.pulse.enabled)
 
-            if self.viewModel.style.ripple.enabled {
-                SettingSlider(title: "Delay", value: self.$viewModel.style.ripple.delay, range: 0...0.5, unit: "s")
-                SettingSlider(title: "Length", value: self.$viewModel.style.ripple.length, range: 0.05...1.5, unit: "s")
-                SettingSlider(title: "Growth", value: self.$viewModel.style.ripple.growth, range: 1...4, unit: "×")
-                SettingSlider(title: "Opacity", value: self.$viewModel.style.ripple.opacity, range: 0...1)
-                SettingSlider(title: "Width", value: self.$viewModel.style.ripple.width, range: 0.005...0.2)
+            if self.viewModel.style.pulse.enabled {
+                SettingSlider(title: "Delay", value: self.$viewModel.style.pulse.delay, range: 0...0.5, unit: "s")
+                SettingSlider(title: "Length", value: self.$viewModel.style.pulse.length, range: 0.05...1.5, unit: "s")
+                SettingSlider(title: "Growth", value: self.$viewModel.style.pulse.growth, range: 1...4, unit: "×")
+                SettingSlider(title: "Opacity", value: self.$viewModel.style.pulse.opacity, range: 0...1)
+                SettingSlider(title: "Width", value: self.$viewModel.style.pulse.width, range: 0.005...0.2)
             }
         }
 
@@ -133,6 +182,10 @@ struct StyleEditorView: View {
                 SettingSlider(title: "Opacity", value: self.$viewModel.style.trail.opacity, range: 0...1)
                 SettingSlider(title: "Width", value: self.$viewModel.style.trail.width, range: 0.05...1.2)
                 SettingSlider(title: "Taper", value: self.$viewModel.style.trail.taper, range: 0...1)
+
+                if self.viewModel.style.trail.kind == .comet {
+                    SettingSlider(title: "Sparkle", value: self.$viewModel.style.trail.sparkle, range: 0...1)
+                }
                 Stepper("Count: \(self.viewModel.style.trail.count)", value: self.$viewModel.style.trail.count, in: 1...20)
             }
 
@@ -189,6 +242,17 @@ struct StyleEditorView: View {
             },
             set: { kind in
                 self.viewModel.select(kind: kind)
+            }
+        )
+    }
+
+    private func binding(effect: Effect) -> Binding<Bool> {
+        return Binding(
+            get: {
+                return self.viewModel.isOn(effect: effect)
+            },
+            set: { on in
+                self.viewModel.set(effect: effect, on: on)
             }
         )
     }

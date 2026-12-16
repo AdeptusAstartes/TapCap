@@ -69,8 +69,13 @@ final class StyleEditorViewModel {
                 return
             }
 
-            self.style = preset.applied(color: self.style.color, touchSize: self.style.touchSize)
+            self.style = preset.applied(keeping: self.style)
         }
+    }
+
+    /// The effects the style showing offers.
+    var effects: [Effect] {
+        return self.kind.effects
     }
 
     /// The style's color as "#RRGGBB", exactly as stored in the Adept file and drawn.
@@ -128,6 +133,15 @@ final class StyleEditorViewModel {
         next.color = self.style.color
         next.touchSize = self.style.touchSize
         self.style = next
+    }
+
+    func isOn(effect: Effect) -> Bool {
+        return self.style.isOn(effect: effect)
+    }
+
+    /// Turns an effect on (with the preset's tuning for it) or off.
+    func set(effect: Effect, on: Bool) {
+        self.style = self.style.turning(effect: effect, on: on)
     }
 
     /// Puts the current style back to its tuned values.

@@ -24,7 +24,14 @@ enum Shaders {
             float4 stroke;
             float tailOpacity;
             float innerSoftness;
-            float padding[2];
+            float core;
+            float bloom;
+            float bloomOpacity;
+            float radiant;
+            float falloff;
+            float shimmer;
+            float time;
+            float padding[3];
         };
 
         struct ShapeVertex {
@@ -39,7 +46,7 @@ enum Shaders {
                                        constant ShapeDraw *shapes [[buffer(0)]],
                                        constant float2 &viewport [[buffer(1)]]) {
             ShapeDraw shape = shapes[instanceID];
-            float extent = max(shape.outerRadius, shape.tailRadius) + 1.0;
+            float extent = max(shape.outerRadius, shape.tailRadius) + shape.bloom + 1.0;
             float2 low = min(shape.center, shape.tail) - extent;
             float2 high = max(shape.center, shape.tail) + extent;
             float2 pixel = float2((vertexID & 1) ? high.x : low.x, (vertexID & 2) ? high.y : low.y);
@@ -49,6 +56,25 @@ enum Shaders {
             out.pixel = pixel;
             out.index = instanceID;
             return out;
+        }
+
+        // Lit drawing. `across` is how far from a line's middle a pixel is, as a share of half its
+        // width (0 in the middle, 1 at its edge); the middle runs white-hot.
+        static float4 litLine(float4 color, float across, float core) {
+            float heat = core * pow(saturate(1.0 - across), 2.0);
+            return float4(mix(color.rgb, float3(color.a), heat), color.a);
+        }
+
+        // The light a line sheds into the screen around it, `outside` pixels past its edge: a
+        // tight bright glow plus a wide faint one, reaching zero at `bloom` pixels.
+        static float bloomFalloff(float outside, float bloom) {
+            float x = outside / max(bloom, 1.0);
+            return (0.6 * exp(-6.0 * x) + 0.4 * exp(-2.5 * x)) * (1.0 - smoothstep(0.6, 1.0, x));
+        }
+
+        // Premultiplied `top` over `bottom`.
+        static float4 over(float4 top, float4 bottom) {
+            return top + bottom * (1.0 - top.a);
         }
 
         // Signed distances: crisp edges get one pixel of antialiasing, soft edges fade over
@@ -65,10 +91,50 @@ enum Shaders {
                 float radius = mix(shape.tailRadius, shape.outerRadius, along);
                 float distance = length(in.pixel - (shape.tail + span * along));
                 float coverage = clamp(radius - distance + 0.5, 0.0, 1.0);
-                return shape.fill * coverage * mix(shape.tailOpacity, 1.0, along);
+                float4 color = shape.fill * mix(shape.tailOpacity, 1.0, along);
+
+                if (shape.bloom > 0.0) {
+                    float4 glow = color * shape.bloomOpacity * bloomFalloff(max(distance - radius, 0.0), shape.bloom);
+                    return over(litLine(color, distance / max(radius, 0.5), shape.core) * coverage, glow);
+                }
+
+                return color * coverage;
             }
 
             float distance = length(in.pixel - shape.center);
+
+            // Radiant light: falls off like light from a source (an inverse square, eased to zero
+            // at the edge), white-hot in the middle, with a slow shimmer turning around it.
+            if (shape.radiant > 0.0) {
+                float r = distance / max(shape.outerRadius, 1.0);
+
+                if (r >= 1.0) {
+                    return float4(0.0);
+                }
+
+                float a = shape.falloff;
+                float edge = 1.0 / (1.0 + a * a);
+                float light = (1.0 / (1.0 + (r * a) * (r * a)) - edge) / (1.0 - edge);
+                float2 offset = in.pixel - shape.center;
+                float angle = atan2(offset.y, offset.x);
+                float wave = sin(angle * 5.0 + shape.time * 3.0) * sin(angle * 3.0 - shape.time * 2.3 + r * 6.0);
+                light *= 1.0 - shape.shimmer * 0.5 * (1.0 - wave) * smoothstep(0.0, 0.3, r);
+                float heat = shape.radiant * exp(-r * r * 10.0);
+                float4 color = shape.fill;
+                return float4(mix(color.rgb, float3(color.a), heat), color.a) * light;
+            }
+
+            // A lit ring: the outline is a tube of light that blooms both ways, over the fill.
+            if (shape.bloom > 0.0) {
+                float halfWidth = max(shape.strokeWidth * 0.5, 0.5);
+                float middle = shape.outerRadius - halfWidth;
+                float fromMiddle = abs(distance - middle);
+                float tube = clamp(halfWidth - fromMiddle + 0.5, 0.0, 1.0);
+                float4 lit = litLine(shape.stroke, fromMiddle / halfWidth, shape.core) * tube;
+                float4 glow = shape.stroke * shape.bloomOpacity * bloomFalloff(max(fromMiddle - halfWidth, 0.0), shape.bloom);
+                float4 inside = shape.fill * clamp(middle - distance + 0.5, 0.0, 1.0);
+                return over(lit, over(glow, inside));
+            }
 
             // Soft shapes (glows, halos): both edges fade along a smooth curve.
             if (shape.softness > 1.0 || shape.innerSoftness > 0.0) {

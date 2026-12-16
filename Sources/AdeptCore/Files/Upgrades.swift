@@ -28,6 +28,27 @@ enum Upgrades {
             upgraded["style"] = style
         }
 
+        // Format 3: "style.ripple" became "style.pulse": Ripple is now the water effect, which
+        // bends the app's pixels, so the ring that spreads out from a tap got its own name.
+        if version < 3, var style = upgraded["style"] as? [String: Any], let ripple = style["ripple"] {
+            if style["pulse"] == nil {
+                style["pulse"] = ripple
+            }
+
+            style["ripple"] = nil
+            upgraded["style"] = style
+        }
+
+        // Before format 3 was released, Neon was briefly saved as "style.light".
+        if version < 3, var style = upgraded["style"] as? [String: Any], let light = style["light"] {
+            if style["neon"] == nil {
+                style["neon"] = light
+            }
+
+            style["light"] = nil
+            upgraded["style"] = style
+        }
+
         upgraded["adept"] = max(version, AdeptFile.formatVersion)
         return upgraded
     }

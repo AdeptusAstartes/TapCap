@@ -104,9 +104,49 @@ struct RenderingTests {
         // Outline: 5 px wide just inside radius 58.5, white at 235/255.
         #expect(Pixels.read(buffer: buffer, x: 128 + 56, y: 128) == SIMD4<Int>(235, 235, 235, 235))
 
-        // Outside the circle: transparent (the ripple at this moment is further out).
+        // Outside the circle: transparent (the pulse at this moment is further out).
         #expect(Pixels.read(buffer: buffer, x: 128 + 62, y: 128).w < 100)
         #expect(Pixels.read(buffer: buffer, x: 2, y: 2) == SIMD4<Int>(0, 0, 0, 0))
+    }
+
+    @Test func neonRingIsWhiteHotInTheMiddleAndBlooms() throws {
+        let outline = try #require(TouchStyle.presets(kind: .ring).first { preset in
+            return preset.name == "Outline"
+        })
+        var style = outline.tuned(effect: .neon, on: true)
+        style.color = "#FF0000"
+        let lit = TouchOverlay(touches: self.overlay.touches, style: style)
+        let buffer = try Pixels.makeBuffer(width: 256, height: 256)
+        try renderer.render(frame: lit.frame(at: 0.15), into: buffer, clear: true)
+
+        // The tube's middle (radius about 54) runs toward white, so red picks up green.
+        let middle = Pixels.read(buffer: buffer, x: 128 + 54, y: 128)
+        #expect(middle.w > 240)
+        #expect(middle.y > 60)
+
+        // Past the tube's edge, red light blooms out and fades, still premultiplied (no
+        // channel above alpha).
+        let near = Pixels.read(buffer: buffer, x: 128 + 64, y: 128)
+        let far = Pixels.read(buffer: buffer, x: 128 + 76, y: 128)
+        #expect(near.w > 20)
+        #expect(near.w > far.w)
+        #expect(near.x <= near.w)
+        #expect(near.y <= near.w)
+    }
+
+    @Test func radiantHaloIsWhiteHotInTheMiddle() throws {
+        var style = TouchStyle.presets(kind: .halo)[0].tuned(effect: .radiant, on: true)
+        style.color = "#0000FF"
+        let lit = TouchOverlay(touches: self.overlay.touches, style: style)
+        let buffer = try Pixels.makeBuffer(width: 256, height: 256)
+        try renderer.render(frame: lit.frame(at: 0.3), into: buffer, clear: true)
+
+        // Blue light, running white in the middle: red and green climb toward the center.
+        let middle = Pixels.read(buffer: buffer, x: 128, y: 128)
+        let out = Pixels.read(buffer: buffer, x: 128 + 40, y: 128)
+        #expect(middle.w > out.w)
+        #expect(middle.y > out.y)
+        #expect(middle.y <= middle.w)
     }
 
     @Test func overlayKeepsItsAlphaThroughProRes() async throws {

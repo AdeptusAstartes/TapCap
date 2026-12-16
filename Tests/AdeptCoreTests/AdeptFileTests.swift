@@ -104,6 +104,16 @@ struct AdeptFileTests {
         #expect(file.unknownSettings.isEmpty)
     }
 
+    @Test func formatTwoRippleBecomesPulse() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"adept": 2, "flow": "a.yaml", "style": {"ripple": {"enabled": false, "growth": 3}}}"#, in: folder)
+        let file = try AdeptFile.load(url: url)
+
+        #expect(file.settings.style.pulse.enabled == false)
+        #expect(file.settings.style.pulse.growth == 3)
+        #expect(file.unknownSettings.isEmpty)
+    }
+
     @Test func newerFormatIsRefused() throws {
         let folder = try self.makeFolder()
         let url = try self.write(json: #"{"adept": 99, "flow": "a.yaml"}"#, in: folder)
