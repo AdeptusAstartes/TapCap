@@ -1,0 +1,52 @@
+// swift-tools-version: 6.2
+//
+//  Package.swift
+//  Adept
+//
+//  Created on 12/15/26.
+//
+
+import PackageDescription
+
+// Swift 6 with approachable concurrency (what Xcode's SWIFT_APPROACHABLE_CONCURRENCY turns on),
+// and nonisolated by default, matching the app target.
+let swiftSettings: [SwiftSetting] = [
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances")
+]
+
+let package = Package(
+    name: "Adept",
+    platforms: [
+        .macOS(.v26)
+    ],
+    products: [
+        .library(name: "AdeptCore", targets: ["AdeptCore"]),
+        .executable(name: "adept", targets: ["adept"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0")
+    ],
+    targets: [
+        .target(
+            name: "AdeptCore",
+            swiftSettings: swiftSettings
+        ),
+        .executableTarget(
+            name: "adept",
+            dependencies: [
+                "AdeptCore",
+                .product(name: "ArgumentParser", package: "swift-argument-parser")
+            ],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "AdeptCoreTests",
+            dependencies: ["AdeptCore"],
+            resources: [
+                .copy("Fixtures")
+            ],
+            swiftSettings: swiftSettings
+        )
+    ]
+)

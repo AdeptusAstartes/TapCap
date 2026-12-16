@@ -1,0 +1,127 @@
+//
+//  AdeptFileTests.swift
+//  Adept
+//
+//  Created on 12/15/26.
+//
+
+import Foundation
+import Testing
+@testable import AdeptCore
+
+struct AdeptFileTests {
+
+    private func makeFolder() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("adept-tests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    private func write(json: String, in folder: URL, name: String = "demo.adept.json") throws -> URL {
+        let url = folder.appendingPathComponent(name)
+        try Data(json.utf8).write(to: url)
+        return url
+    }
+
+    @Test func newFileIsExhaustiveAndRoundTrips() throws {
+        let folder = try self.makeFolder()
+        let flow = folder.appendingPathComponent("preview.yaml")
+        let file = AdeptFile.makeNew(flow: flow)
+        try file.save()
+
+        #expect(file.url.lastPathComponent == "preview.adept.json")
+        #expect(file.settings.flow == "preview.yaml")
+        #expect(file.settings.takesFolder == "~/Movies/Adept/preview")
+
+        let text = String(decoding: try Data(contentsOf: file.url), as: UTF8.self)
+        #expect(text.contains("\"sampleColor\""))
+        #expect(text.contains("\"burstHoleSpeed\""))
+        #expect(text.contains("\"springBounce\""))
+
+        let loaded = try AdeptFile.load(url: file.url)
+        #expect(loaded.settings == file.settings)
+        #expect(loaded.unknownSettings.isEmpty)
+    }
+
+    @Test func missingSettingsGetDefaults() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"adept": 1, "flow": "flows/a.yaml", "style": {"size": 200, "timing": {"hold": 1}}}"#, in: folder)
+        let file = try AdeptFile.load(url: url)
+
+        #expect(file.settings.style.size == 200)
+        #expect(file.settings.style.timing.hold == 1)
+        #expect(file.settings.style.timing.fadeOut == Timing().fadeOut)
+        #expect(file.settings.takesFolder == "~/Movies/Adept/demo")
+        #expect(file.flowURL.path == folder.appendingPathComponent("flows/a.yaml").standardizedFileURL.path)
+    }
+
+    @Test func badValueNamesTheSettingAndFile() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"adept": 1, "flow": "a.yaml", "style": {"timing": {"hold": "long"}}}"#, in: folder)
+
+        do {
+            _ = try AdeptFile.load(url: url)
+            Issue.record("Expected an error")
+        } catch {
+            let message = String(describing: error)
+            #expect(message.contains("style.timing.hold"))
+            #expect(message.contains(url.path))
+        }
+    }
+
+    @Test func unknownIndicatorIsAnError() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"adept": 1, "flow": "a.yaml", "style": {"indicator": "circle"}}"#, in: folder)
+
+        #expect(throws: AdeptFileError.self) {
+            try AdeptFile.load(url: url)
+        }
+    }
+
+    @Test func badColorIsAnError() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"adept": 1, "flow": "a.yaml", "style": {"color": "orange"}}"#, in: folder)
+
+        #expect(throws: AdeptFileError.self) {
+            try AdeptFile.load(url: url)
+        }
+    }
+
+    @Test func unknownSettingsAreReported() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: ##"{"adept": 1, "flow": "a.yaml", "style": {"colr": "#FF0000"}}"##, in: folder)
+        let file = try AdeptFile.load(url: url)
+
+        #expect(file.unknownSettings == ["style.colr"])
+    }
+
+    @Test func newerFormatIsRefused() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"adept": 2, "flow": "a.yaml"}"#, in: folder)
+
+        #expect(throws: AdeptFileError.self) {
+            try AdeptFile.load(url: url)
+        }
+    }
+
+    @Test func takeRecordRoundTrips() throws {
+        let takesFolder = try self.makeFolder()
+        let folder = takesFolder.appendingPathComponent("2026-12-15 13.07.27")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let touch = Touch(kind: .tap, start: 1.5, from: VideoPoint(x: 10, y: 20), to: VideoPoint(x: 10, y: 20), move: 0)
+        let record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
+                                device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type"), scale: 3,
+                                recordingStart: Date(timeIntervalSince1970: 1_000_000.125), driverLog: nil, touches: [touch], passed: true,
+                                maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
+        let take = Take(folder: folder, record: record)
+        try take.save()
+
+        let loaded = try Take.load(folder: folder)
+        #expect(loaded.record == record)
+
+        let listed = Take.list(in: takesFolder).map { take in
+            return take.record
+        }
+        #expect(listed == [record])
+    }
+}
