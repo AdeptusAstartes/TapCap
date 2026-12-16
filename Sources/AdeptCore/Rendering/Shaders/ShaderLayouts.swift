@@ -79,7 +79,9 @@ extension Shaders {
             float second;
             float third;
             float fourth;
-            float padding[3];
+            float fifth;
+            float sixth;
+            float padding;
         };
 
         // What every shape's vertex hands its fragment: the pixel in video coordinates, and

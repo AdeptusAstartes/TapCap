@@ -90,6 +90,10 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
     public var charge = Charge()
     public var ripple = WaterRipple()
     public var glass = Glass()
+    public var dent = Dent()
+    public var shockwave = Shockwave()
+    public var smear = Smear()
+    public var glitch = Glitch()
 
     public var id: String {
         return "\(self.style.indicator.rawValue).\(self.name)"
@@ -139,6 +143,10 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
         preset.charge = style.charge
         preset.ripple = style.ripple
         preset.glass = style.glass
+        preset.dent = style.dent
+        preset.shockwave = style.shockwave
+        preset.smear = style.smear
+        preset.glitch = style.glitch
         return preset == style
     }
 }
@@ -380,10 +388,10 @@ extension TouchStyle {
         }
     }
 
-    /// Whether any effect that's on bends the app's pixels.
-    public var bendsTheApp: Bool {
+    /// Whether a distortion effect is on.
+    public var hasDistortion: Bool {
         return Effect.allCases.contains { effect in
-            return effect.bendsTheApp && self.isOn(effect: effect)
+            return effect.isDistortion && self.isOn(effect: effect)
         }
     }
 
@@ -420,11 +428,25 @@ extension TouchStyle {
 
         case .glass:
             return self.glass.enabled
+
+        case .dent:
+            return self.dent.enabled
+
+        case .shockwave:
+            return self.shockwave.enabled
+
+        case .smear:
+            return self.smear.enabled
+
+        case .glitch:
+            return self.glitch.enabled
         }
     }
 
     /// This style with an effect turned on or off. Turning one on loads the current preset's
-    /// tuning for it (the effect's defaults, if the style is Custom).
+    /// tuning for it (the effect's defaults, if the style is Custom). Distortions are one at a
+    /// time (each redraws the app its own way), so turning one on turns the others off;
+    /// lighting effects only add light, and any number can be on.
     public func turning(effect: Effect, on: Bool) -> TouchStyle {
         var style = self
 
@@ -432,7 +454,20 @@ extension TouchStyle {
             style.set(effect: effect, on: on, tunedBy: self.preset)
         }
 
+        if on && effect.isDistortion {
+            for other in Effect.allCases where other.isDistortion && other != effect {
+                style.set(effect: other, on: false, tunedBy: self.preset)
+            }
+        }
+
         return style
+    }
+
+    /// The distortion effect that's on, if any.
+    public var distortion: Effect? {
+        return Effect.allCases.first { effect in
+            return effect.isDistortion && self.isOn(effect: effect)
+        }
     }
 
     /// Turns an effect on, with a preset's tuning for it (the defaults, with no preset), or off.
@@ -502,6 +537,34 @@ extension TouchStyle {
             }
 
             self.glass.enabled = on
+
+        case .dent:
+            if on {
+                self.dent = preset?.dent ?? Dent()
+            }
+
+            self.dent.enabled = on
+
+        case .shockwave:
+            if on {
+                self.shockwave = preset?.shockwave ?? Shockwave()
+            }
+
+            self.shockwave.enabled = on
+
+        case .smear:
+            if on {
+                self.smear = preset?.smear ?? Smear()
+            }
+
+            self.smear.enabled = on
+
+        case .glitch:
+            if on {
+                self.glitch = preset?.glitch ?? Glitch()
+            }
+
+            self.glitch.enabled = on
         }
     }
 
@@ -519,16 +582,16 @@ extension IndicatorKind {
     public var effects: [Effect] {
         switch self {
         case .ring:
-            return [.neon, .plasma, .prism, .sparks, .glint, .charge, .ripple, .glass]
+            return [.neon, .plasma, .prism, .sparks, .glint, .charge, .ripple, .glass, .dent, .shockwave, .smear, .glitch]
 
         case .halo:
-            return [.radiant, .prism, .glint, .charge, .ripple, .glass]
+            return [.radiant, .prism, .glint, .charge, .ripple, .glass, .dent, .shockwave, .smear, .glitch]
 
         case .sonar:
-            return [.neon, .plasma, .prism, .ripple]
+            return [.neon, .plasma, .prism, .ripple, .shockwave]
 
         case .ringBurst:
-            return [.neon, .plasma, .prism, .sparks, .glint, .charge, .ripple]
+            return [.neon, .plasma, .prism, .sparks, .glint, .charge, .ripple, .dent, .shockwave, .smear, .glitch]
 
         case .fire:
             return []
@@ -585,6 +648,18 @@ extension Effect {
 
         case .glass:
             return "Glass"
+
+        case .dent:
+            return "Dent"
+
+        case .shockwave:
+            return "Shockwave"
+
+        case .smear:
+            return "Smear"
+
+        case .glitch:
+            return "Glitch"
         }
     }
 }

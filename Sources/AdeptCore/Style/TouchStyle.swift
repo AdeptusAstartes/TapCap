@@ -7,40 +7,56 @@
 
 import Foundation
 
-/// A color without alpha. Files store colors as "#RRGGBB" strings (see `TouchStyle.color`).
+/// A color and its opacity. Files store colors as "#RRGGBB", or "#RRGGBBAA" when they aren't
+/// fully opaque (see `TouchStyle.color`).
 public struct RGBColor: Equatable, Hashable, Sendable {
     public var red: Double
     public var green: Double
     public var blue: Double
 
+    /// Opacity, 0 to 1. Everything drawn in the color fades with it.
+    public var alpha: Double
+
     public static let white = RGBColor(red: 1, green: 1, blue: 1)
 
-    public init(red: Double, green: Double, blue: Double) {
+    public init(red: Double, green: Double, blue: Double, alpha: Double = 1) {
         self.red = red
         self.green = green
         self.blue = blue
+        self.alpha = alpha
     }
 
+    /// "#RRGGBB" or "#RRGGBBAA", with or without the "#".
     public init?(hex: String) {
         let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
 
-        guard digits.count == 6, let value = Int(digits, radix: 16) else {
+        guard digits.count == 6 || digits.count == 8, let value = UInt32(digits, radix: 16) else {
             return nil
         }
 
-        red = Double((value >> 16) & 0xFF) / 255
-        green = Double((value >> 8) & 0xFF) / 255
-        blue = Double(value & 0xFF) / 255
+        let rgb = digits.count == 8 ? value >> 8 : value
+        red = Double((rgb >> 16) & 0xFF) / 255
+        green = Double((rgb >> 8) & 0xFF) / 255
+        blue = Double(rgb & 0xFF) / 255
+        alpha = digits.count == 8 ? Double(value & 0xFF) / 255 : 1
     }
 
+    /// "#RRGGBB" when fully opaque, "#RRGGBBAA" otherwise.
     public var hex: String {
         let red = Int((self.red * 255).rounded())
         let green = Int((self.green * 255).rounded())
         let blue = Int((self.blue * 255).rounded())
-        return String(format: "#%02X%02X%02X", red, green, blue)
+        let alpha = Int((min(max(self.alpha, 0), 1) * 255).rounded())
+
+        if alpha == 255 {
+            return String(format: "#%02X%02X%02X", red, green, blue)
+        }
+
+        return String(format: "#%02X%02X%02X%02X", red, green, blue, alpha)
     }
 
-    /// Premultiplied RGBA for the GPU.
+    /// Premultiplied RGBA for the GPU, ignoring `alpha` (the drawer applies it to everything a
+    /// touch draws at once, including colors made from this one, like white-hot sparks).
     func premultiplied(opacity: Double) -> SIMD4<Float> {
         let alpha = Float(min(max(opacity, 0), 1))
         return SIMD4<Float>(Float(red) * alpha, Float(green) * alpha, Float(blue) * alpha, alpha)
@@ -158,17 +174,29 @@ public enum Effect: String, CaseIterable, Codable, Sendable {
     /// out as it lifts.
     case charge
 
-    /// Bends the app: a water ripple spreads out through the app's pixels from the touch.
+    /// Distortion: a water ripple spreads out through the app's pixels from the touch.
     case ripple
 
-    /// Bends the app: a glass lens magnifies what's under the finger and bends it at its rim.
+    /// Distortion: a glass lens magnifies what's under the finger and bends it at its rim.
     case glass
 
-    /// Whether it bends the app's pixels, so the overlay video carries a copy of them under the
+    /// Distortion: the screen sinks under the finger like a rubber sheet, then springs back.
+    case dent
+
+    /// Distortion: one sharp ring of distortion races out, its edge split into colors.
+    case shockwave
+
+    /// Distortion, swipes only: the app is dragged along behind the finger like wet paint.
+    case smear
+
+    /// Distortion: slices of the screen jump sideways and its colors split, briefly.
+    case glitch
+
+    /// Whether it distorts the app's pixels, so the overlay video carries a copy of them under the
     /// touch (grade the recording and the overlay together, or the copy won't match).
-    public var bendsTheApp: Bool {
+    public var isDistortion: Bool {
         switch self {
-        case .ripple, .glass:
+        case .ripple, .glass, .dent, .shockwave, .smear, .glitch:
             return true
 
         case .neon, .plasma, .radiant, .prism, .sparks, .glint, .charge:
@@ -350,6 +378,92 @@ public struct Glass: Equatable, Codable, Sendable {
     }
 }
 
+/// The Dent effect: the screen sinks under the finger like a rubber sheet, drawing the app in
+/// toward the touch and shading the hollow, then springs back with a wobble as it lifts. It
+/// follows the finger.
+public struct Dent: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// The dent's size, as a multiple of the touch size.
+    public var size: Double = 1.6
+
+    /// How deep it sinks (0 is flat, 1 is a lot).
+    public var depth: Double = 0.4
+
+    /// How much it wobbles springing back (0 settles at once, 1 rings on).
+    public var wobble: Double = 0.45
+
+    /// Shade in the hollow and light on its rim (0 is none).
+    public var shade: Double = 0.5
+
+    public init() {
+    }
+}
+
+/// The Shockwave effect: one sharp ring of distortion races out from the touch, squeezing the
+/// app as it passes, its edge split into colors. As the finger lands on a tap or long press,
+/// where it lifts from a swipe, and as a Ring Burst bursts.
+public struct Shockwave: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// How hard it squeezes, as a fraction of the touch size.
+    public var strength: Double = 0.12
+
+    /// The ring's thickness, as a fraction of the touch size.
+    public var width: Double = 0.14
+
+    /// How far it races out, as a multiple of the touch size, and in how many seconds.
+    public var reach: Double = 3.5
+    public var length: Double = 0.5
+
+    /// How much its edge splits into colors (0 is none).
+    public var split: Double = 0.5
+
+    public init() {
+    }
+}
+
+/// The Smear effect, for swipes: the app is dragged along behind the finger like wet paint,
+/// then settles back after it lifts.
+public struct Smear: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// How far the app is dragged, as a fraction of the touch size.
+    public var amount: Double = 0.4
+
+    /// How wide the smeared band is, as a fraction of the touch size.
+    public var width: Double = 0.6
+
+    /// Seconds of the finger's path that are smeared, and how long it takes to settle back.
+    public var length: Double = 0.25
+    public var settle: Double = 0.35
+
+    public init() {
+    }
+}
+
+/// The Glitch effect: around the touch, slices of the screen jump sideways and its colors split,
+/// flickering for a moment. As the finger lands on a tap or long press, where it lifts from a
+/// swipe, and as a Ring Burst bursts.
+public struct Glitch: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// The glitching area's width, as a multiple of the touch size (it's half as tall).
+    public var size: Double = 2
+
+    /// Seconds it lasts.
+    public var length: Double = 0.4
+
+    /// How far slices jump, as a fraction of the area's width.
+    public var shift: Double = 0.25
+
+    /// How far colors split, as a fraction of the touch size.
+    public var split: Double = 0.06
+
+    public init() {
+    }
+}
+
 /// The Sparks effect: sparks thrown out from the touch that slow down, drop a little and fade.
 /// From a tap or long press as the finger lands; from a Ring Burst as it bursts.
 public struct Sparks: Equatable, Codable, Sendable {
@@ -419,7 +533,8 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     /// Pulses, rings, bursts and flames can reach beyond it.
     public var touchSize: Double = 117
 
-    /// "#RRGGBB". A string, so the Adept file stays readable without a hand-written coder.
+    /// "#RRGGBB", or "#RRGGBBAA" when it isn't fully opaque. A string, so the Adept file stays
+    /// readable without a hand-written coder.
     public var color: String = "#FFFFFF"
 
     /// Inside the outline.
@@ -446,12 +561,16 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var charge = Charge()
     public var ripple = WaterRipple()
     public var glass = Glass()
+    public var dent = Dent()
+    public var shockwave = Shockwave()
+    public var smear = Smear()
+    public var glitch = Glitch()
     public var settings = IndicatorSettings()
 
     /// Maestro's flings can be shorter than a frame (0.03 s), so swipes are drawn over at least this long.
     public var minimumSwipe: Double = 0.12
 
-    /// The look's color, or white if `color` isn't a valid "#RRGGBB".
+    /// The look's color, or white if `color` isn't a valid "#RRGGBB" or "#RRGGBBAA".
     public var rgbColor: RGBColor {
         return RGBColor(hex: self.color) ?? .white
     }

@@ -14,7 +14,7 @@ import VideoToolbox
 public enum OverlayWriter {
 
     /// - Parameters:
-    ///   - recording: the recording, read only when the style has effects that bend the app: the
+    ///   - recording: the recording, read only when the style has a distortion effect: the
     ///     overlay then carries the bent copy of the app's pixels under each touch.
     ///   - progress: called after each frame with (frames done, total frames).
     @concurrent
@@ -43,7 +43,7 @@ public enum OverlayWriter {
         let total = Int((size.duration * Double(fps)).rounded(.up))
         var footage: FootageReader?
 
-        if let recording, overlay.drawer.style.bendsTheApp {
+        if let recording, overlay.drawer.style.hasDistortion {
             footage = try await FootageReader(url: recording)
         }
 

@@ -194,7 +194,7 @@ struct MetalView: NSViewRepresentable {
             blit.copy(from: background, to: drawable.texture)
             blit.endEncoding()
 
-            // The frame (not the drawable it was copied into) is what effects that bend the app read.
+            // The frame (not the drawable it was copied into) is what distortion effects read.
             try? renderer.encode(frame: self.source.currentTouches(), into: drawable.texture, clear: false, commandBuffer: commandBuffer,
                                  footage: background)
             commandBuffer.present(drawable)

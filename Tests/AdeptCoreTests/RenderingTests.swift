@@ -169,6 +169,59 @@ struct RenderingTests {
         #expect(Pixels.read(buffer: without, x: 128, y: 128).w == 0)
     }
 
+    @Test func eachDistortionMovesTheFootage() throws {
+        let size = 400
+
+        // A diagonal gradient, so moving any pixel changes it.
+        let footage = try Pixels.makeBuffer(width: size, height: size)
+        CVPixelBufferLockBaseAddress(footage, [])
+        let rowBytes = CVPixelBufferGetBytesPerRow(footage)
+        let base = CVPixelBufferGetBaseAddress(footage)!.assumingMemoryBound(to: UInt8.self)
+
+        for y in 0..<size {
+            for x in 0..<size {
+                let pixel = base + y * rowBytes + x * 4
+                pixel[0] = UInt8(x * 255 / size)
+                pixel[1] = UInt8(y * 255 / size)
+                pixel[2] = UInt8((x + y) * 127 / size)
+                pixel[3] = 255
+            }
+        }
+
+        CVPixelBufferUnlockBaseAddress(footage, [])
+
+        let tap = Touch(kind: .tap, start: 0, from: VideoPoint(x: 200, y: 200), to: VideoPoint(x: 200, y: 200), move: 0)
+        let swipe = Touch(kind: .swipe, start: 0, from: VideoPoint(x: 200, y: 330), to: VideoPoint(x: 200, y: 70), move: 0.4)
+        let outline = try #require(TouchStyle.presets(kind: .ring).first { preset in
+            return preset.name == "Outline"
+        })
+        let cases: [(Effect, Touch, Double)] = [(.dent, tap, 0.15), (.shockwave, tap, 0.03), (.glitch, tap, 0.05), (.smear, swipe, 0.3)]
+
+        for (effect, touch, time) in cases {
+            var style = outline.tuned(effect: effect, on: true)
+            style.outlineOpacity = 0
+            style.pulse.enabled = false
+            style.trail.kind = .none
+            let frame = TouchOverlay(touches: [touch], style: style).frame(at: time)
+            let output = try Pixels.makeBuffer(width: size, height: size)
+            try renderer.render(frame: frame, over: footage, into: output)
+            var moved = 0
+
+            for y in stride(from: 0, to: size, by: 4) {
+                for x in stride(from: 0, to: size, by: 4) {
+                    let before = Pixels.read(buffer: footage, x: x, y: y)
+                    let after = Pixels.read(buffer: output, x: x, y: y)
+
+                    if abs(before.x - after.x) + abs(before.y - after.y) + abs(before.z - after.z) > 6 {
+                        moved += 1
+                    }
+                }
+            }
+
+            #expect(moved > 30, "\(effect) moved \(moved) sampled pixels")
+        }
+    }
+
     @Test func overlayKeepsItsAlphaThroughProRes() async throws {
         let url = try temporaryFolder.appendingPathComponent("touches.mov")
         try await OverlayWriter.write(overlay: overlay, size: VideoInfo(width: 256, height: 256, duration: 1), to: url, renderer: renderer)

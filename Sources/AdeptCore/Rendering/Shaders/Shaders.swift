@@ -16,8 +16,8 @@
 /// - `light` (LightShaders.swift): the lighting effects (Neon's tubes of light and bloom,
 ///   Radiant, Plasma, Prism) as functions the shapes call.
 /// - `shapes` (ShapeShaders.swift): discs, rings and lines for every style but Fire.
-/// - `lenses` (LensShaders.swift): the effects that bend the app (Ripple, Glass), which
-///   redraw the footage under the touch.
+/// - `lenses` (LensShaders.swift): the distortion effects (Ripple, Glass, Dent, Shockwave,
+///   Smear, Glitch), which redraw the footage under the touch.
 /// - `fire` (FireShaders.swift): rings of fire and their swipe trails.
 enum Shaders {
     static var source: String {

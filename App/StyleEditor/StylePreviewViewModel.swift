@@ -88,7 +88,7 @@ final class StylePreviewViewModel: FrameSource {
     private let editor: StyleEditorViewModel
     @ObservationIgnored private var background: CVPixelBuffer?
 
-    // A stand-in app screen, shown while an effect that bends the app is on (a plain background
+    // A stand-in app screen, shown while a distortion effect is on (a plain background
     // has nothing to bend).
     @ObservationIgnored private var pattern: CVPixelBuffer?
 
@@ -105,7 +105,7 @@ final class StylePreviewViewModel: FrameSource {
     }
 
     func currentFrame() -> CVPixelBuffer? {
-        if self.editor.style.bendsTheApp {
+        if self.editor.style.hasDistortion {
             return self.pattern
         }
 

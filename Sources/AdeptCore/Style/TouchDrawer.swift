@@ -63,8 +63,18 @@ public struct TouchDrawer: Sendable {
             end = max(end, lift + look.charge.flashLength)
         }
 
-        if let rippleStart = self.rippleStart(of: touch) {
-            end = max(end, rippleStart + look.ripple.length)
+        for (effect, length) in [(Effect.ripple, look.ripple.length), (.shockwave, look.shockwave.length), (.glitch, look.glitch.length)] {
+            if let start = self.impactStart(of: touch, effect: effect) {
+                end = max(end, start + length)
+            }
+        }
+
+        if look.isOn(effect: .dent) {
+            end = max(end, lift + Self.dentSettle)
+        }
+
+        if look.isOn(effect: .smear) && touch.kind == .swipe {
+            end = max(end, self.travelTime(of: touch) + look.smear.settle)
         }
 
         return touch.start + end
@@ -87,14 +97,19 @@ public struct TouchDrawer: Sendable {
         self.drawLenses(touch: touch, now: now, age: age, into: &frame.lenses)
     }
 
-    // MARK: - Effects that bend the app
+    // MARK: - Distortion effects
 
-    /// Seconds into the touch when its water ripple starts, or nil if it has none: as the finger
-    /// lands on a tap or long press, as it lifts from a swipe, and as a Ring Burst bursts.
-    private func rippleStart(of touch: Touch) -> Double? {
+    /// Seconds a dent takes to press in, and to spring back after the finger lifts.
+    static let dentPress = 0.12
+    static let dentSettle = 0.6
+
+    /// Seconds into the touch when an effect that happens once (Ripple, Shockwave, Glitch)
+    /// starts, or nil if it's off: as the finger lands on a tap or long press, as it lifts from
+    /// a swipe (which moves the moment it lands), and as a Ring Burst bursts.
+    private func impactStart(of touch: Touch, effect: Effect) -> Double? {
         let look = self.style
 
-        if !look.isOn(effect: .ripple) {
+        if !look.isOn(effect: effect) {
             return nil
         }
 
@@ -105,12 +120,16 @@ public struct TouchDrawer: Sendable {
         return touch.kind == .swipe ? self.travelTime(of: touch) : 0
     }
 
-    // The lenses for one touch: a ripple spreading from where it started, and a glass lens under
-    // the finger that appears and fades with the indicator.
+    // The lenses for one touch: the ones that happen once (a ripple, a shockwave, a glitch), a
+    // dent and a glass lens under the finger, and a smear along a swipe.
     private func drawLenses(touch: Touch, now: Double, age: Double, into lenses: inout [LensDraw]) {
         let look = self.style
+        self.drawShockwave(touch: touch, age: age, into: &lenses)
+        self.drawGlitch(touch: touch, age: age, into: &lenses)
+        self.drawDent(touch: touch, now: now, age: age, into: &lenses)
+        self.drawSmear(touch: touch, age: age, into: &lenses)
 
-        if let start = self.rippleStart(of: touch) {
+        if let start = self.impactStart(of: touch, effect: .ripple) {
             let ripple = look.ripple
             let progress = (age - start) / max(ripple.length, 0.05)
 
@@ -219,13 +238,19 @@ public struct TouchDrawer: Sendable {
             self.drawGlint(touch: touch, age: age, start: glintStart, scale: scale, paint: paint, into: &shapes)
         }
 
-        // Everything that moves on its own needs the time, and Prism and Plasma apply to every
-        // shape of the touch.
+        // Everything that moves on its own needs the time; the color's opacity, Prism and Plasma
+        // apply to every shape of the touch.
         let prism = look.isOn(effect: .prism) ? look.prism : nil
         let plasma = look.isOn(effect: .plasma) ? look.plasma : nil
+        let alpha = Float(look.rgbColor.alpha)
 
         for index in first..<shapes.count {
             shapes[index].time = Float(now)
+
+            if alpha < 1 {
+                shapes[index].fill *= alpha
+                shapes[index].stroke *= alpha
+            }
 
             if let prism {
                 shapes[index].prism = Float(prism.amount)
@@ -514,6 +539,134 @@ public struct TouchDrawer: Sendable {
                                         fill: paint.premultiplied(opacity: trail.opacity * opacity * share), stroke: .zero))
             }
         }
+    }
+
+    private func drawShockwave(touch: Touch, age: Double, into lenses: inout [LensDraw]) {
+        guard let start = self.impactStart(of: touch, effect: .shockwave) else {
+            return
+        }
+
+        let look = self.style
+        let shockwave = look.shockwave
+        let progress = (age - start) / max(shockwave.length, 0.05)
+
+        if progress <= 0 || progress >= 1 {
+            return
+        }
+
+        // Fast out of the gate, slowing as it goes, and fading as it slows.
+        let width = look.touchSize * shockwave.width
+        let front = look.touchSize * (0.3 + shockwave.reach * Self.easeOut(value: progress))
+        let origin = self.position(of: touch, at: touch.start + start)
+        var lens = LensDraw(center: Self.simdPoint(from: origin), radius: Float(front + width * 3), kind: .shockwave,
+                            opacity: Float(1 - progress * progress))
+        lens.first = Float(front)
+        lens.second = Float(width)
+        lens.third = Float(look.touchSize * shockwave.strength * (1 - progress))
+        lens.fourth = Float(shockwave.split * 0.5)
+        lenses.append(lens)
+    }
+
+    private func drawGlitch(touch: Touch, age: Double, into lenses: inout [LensDraw]) {
+        guard let start = self.impactStart(of: touch, effect: .glitch) else {
+            return
+        }
+
+        let look = self.style
+        let glitch = look.glitch
+        let progress = (age - start) / max(glitch.length, 0.05)
+
+        if progress <= 0 || progress >= 1 {
+            return
+        }
+
+        // It flickers 20 times a second: each step picks new slices, and some steps go quiet.
+        let step = Int((age - start) * 20)
+        let quiet = Self.random(seed: touch.start, index: step, salt: 30) < 0.25
+        let strength = (1 - progress) * (quiet ? 0.15 : 1)
+        let width = look.touchSize * glitch.size
+        let origin = self.position(of: touch, at: touch.start + start)
+        var lens = LensDraw(center: Self.simdPoint(from: origin), radius: Float(width / 2), kind: .glitch, opacity: 1)
+        lens.first = Float(strength)
+        lens.second = Float(step)
+        lens.third = Float(width * glitch.shift)
+        lens.fourth = Float(look.touchSize * glitch.split)
+        lens.sixth = Float(look.touchSize * 0.08)
+        lenses.append(lens)
+    }
+
+    // Presses in as the finger lands, holds while it's down, and springs back with a wobble as it
+    // lifts (overshooting into a bulge). It follows the finger.
+    private func drawDent(touch: Touch, now: Double, age: Double, into lenses: inout [LensDraw]) {
+        let look = self.style
+
+        if !look.isOn(effect: .dent) {
+            return
+        }
+
+        let dent = look.dent
+        let lift = self.liftTime(of: touch, look: look)
+        var depth: Double
+
+        if age < lift {
+            depth = dent.depth * Self.easeOut(value: age / Self.dentPress)
+        } else {
+            let since = age - lift
+
+            if since >= Self.dentSettle {
+                return
+            }
+
+            // A damped spring: each quarter-second swing is `wobble` times the last.
+            let period = 0.25
+            let damping = -log(max(dent.wobble, 0.01)) / period
+            let pressed = dent.depth * Self.easeOut(value: lift / Self.dentPress)
+            depth = pressed * exp(-damping * since) * cos(2 * Double.pi * since / period)
+        }
+
+        let center = Self.simdPoint(from: self.position(of: touch, at: now))
+        var lens = LensDraw(center: center, radius: Float(look.touchSize * dent.size / 2), kind: .dent, opacity: 1)
+        lens.first = Float(depth)
+        lens.second = Float(dent.shade)
+        lenses.append(lens)
+    }
+
+    // Along the last stretch of a swipe's path, dragging the app toward the finger. After the
+    // finger lifts, the drag eases off.
+    private func drawSmear(touch: Touch, age: Double, into lenses: inout [LensDraw]) {
+        let look = self.style
+
+        if !look.isOn(effect: .smear) || touch.kind != .swipe {
+            return
+        }
+
+        let smear = look.smear
+        let travel = self.travelTime(of: touch)
+        let settling = Self.clamp(value: (age - travel) / max(smear.settle, 0.05))
+
+        if settling >= 1 {
+            return
+        }
+
+        let headTime = min(age, travel)
+        let head = self.position(of: touch, at: touch.start + headTime)
+        let tail = self.position(of: touch, at: touch.start + max(headTime - smear.length, 0))
+        let width = look.touchSize * smear.width
+        let center = SIMD2<Float>(Float((head.x + tail.x) / 2), Float((head.y + tail.y) / 2))
+        let span = hypot(head.x - tail.x, head.y - tail.y)
+
+        if span < 1 {
+            return
+        }
+
+        var lens = LensDraw(center: center, radius: Float(span / 2 + width * 1.5), kind: .smear, opacity: 1)
+        lens.first = Float(look.touchSize * smear.amount * (1 - Self.easeOut(value: settling)))
+        lens.second = Float(width)
+        lens.third = Float(head.x)
+        lens.fourth = Float(head.y)
+        lens.fifth = Float(tail.x)
+        lens.sixth = Float(tail.y)
+        lenses.append(lens)
     }
 
     // MARK: - Sparks

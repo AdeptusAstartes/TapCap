@@ -5,7 +5,7 @@
 //  Created on 12/16/26.
 //
 
-/// Everything to draw for one moment of the video: lenses (effects that bend the app's pixels),
+/// Everything to draw for one moment of the video: lenses (distortion effects),
 /// shapes (discs, rings, lines), rings of fire, and the fire trails swipes leave.
 public struct TouchFrame: Equatable, Sendable {
     public var lenses: [LensDraw] = []
@@ -149,9 +149,14 @@ public struct FireDraw: Equatable, Sendable {
 public enum LensKind: Float, Sendable {
     case ripple = 0
     case glass = 1
+    case dent = 2
+    case shockwave = 3
+    case smear = 4
+    case glitch = 5
 }
 
-/// An effect that bends the app: a disc where the footage is redrawn rippled or magnified. Drawn under every shape, and only where the footage is at hand (the overlay
+/// A distortion effect: an area (a disc, or for Smear and Glitch a band) where the
+/// footage is redrawn rippled, magnified, dented, squeezed, smeared or glitched. Drawn under every shape, and only where the footage is at hand (the overlay
 /// export, the combined video and the Live Simulator).
 ///
 /// The layout matches `LensDraw` in `ShaderLayouts.swift` (48 bytes).
@@ -169,13 +174,20 @@ public struct LensDraw: Equatable, Sendable {
     /// Ripple: the wave front's distance from the center, the distance between crests, how far
     /// the water rises and falls (pixels), and the crests' light.
     /// Glass: magnification, how far the rim bends (pixels), color fringes, and the rim's light.
+    /// Dent: how deep (negative bulges, as it springs back), and the shade.
+    /// Shockwave: the ring's distance from the center, its thickness and squeeze (pixels), and
+    /// the color split.
+    /// Smear: how far it drags (pixels), the band's width (pixels), and the finger's position
+    /// (third, fourth) and where the smeared path starts (fifth, sixth); `center` is between them.
+    /// Glitch: how strong (0 to 1), which flicker step it's on, how far slices jump and colors
+    /// split (pixels), and the slices' height (pixels).
     public var first: Float = 0
     public var second: Float = 0
     public var third: Float = 0
     public var fourth: Float = 0
-    public var padding1: Float = 0
-    public var padding2: Float = 0
-    public var padding3: Float = 0
+    public var fifth: Float = 0
+    public var sixth: Float = 0
+    public var padding: Float = 0
 
     public init(center: SIMD2<Float>, radius: Float, kind: LensKind, opacity: Float) {
         self.center = center

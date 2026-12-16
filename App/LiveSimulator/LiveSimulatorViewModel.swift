@@ -295,7 +295,9 @@ final class LiveSimulatorViewModel: FrameSource {
             return
         }
 
-        var finished = self.liveTouch(pressing: touch, now: self.previewTime())
+        // Lifted now, for real: no moment-from-now lead like a held press gets.
+        var finished = touch
+        finished.move = max(self.previewTime() - touch.start, 0)
 
         if finished.kind == .longPress && finished.move < self.longPressThreshold {
             finished.kind = .tap

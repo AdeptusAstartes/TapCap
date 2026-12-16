@@ -200,7 +200,7 @@ public struct AdeptFile: Equatable, Sendable {
         }
 
         if RGBColor(hex: self.settings.style.color) == nil {
-            throw AdeptFileError.badSetting(self.url, "style.color", "should be a color like \"#FF8800\", not \"\(self.settings.style.color)\".")
+            throw AdeptFileError.badSetting(self.url, "style.color", "should be a color like \"#FF8800\" (or \"#FF880080\", half opaque), not \"\(self.settings.style.color)\".")
         }
 
         if self.settings.scale < 0 {

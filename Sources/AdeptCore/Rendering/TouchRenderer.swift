@@ -93,7 +93,7 @@ public final class TouchRenderer: @unchecked Sendable {
     ///
     /// - Parameters:
     ///   - clear: true starts from transparent (an overlay frame); false draws over what's in the buffer (footage).
-    ///   - footage: the recording at this moment, for effects that bend the app; without it they're left out.
+    ///   - footage: the recording at this moment, for distortion effects; without it they're left out.
     public func render(frame: TouchFrame, into pixelBuffer: CVPixelBuffer, clear: Bool, footage: CVPixelBuffer? = nil) throws {
         let texture = try wrap(pixelBuffer: pixelBuffer)
         let source = try footage.map { footage in

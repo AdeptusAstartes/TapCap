@@ -78,22 +78,22 @@ final class StyleEditorViewModel {
         return self.kind.effects
     }
 
-    /// The style's effects that only add light, and the ones that bend the app.
-    var lightEffects: [Effect] {
+    /// The style's lighting effects (any number can be on) and distortion effects (one at a time).
+    var lightingEffects: [Effect] {
         return self.effects.filter { effect in
-            return !effect.bendsTheApp
+            return !effect.isDistortion
         }
     }
 
-    var bendingEffects: [Effect] {
+    var distortionEffects: [Effect] {
         return self.effects.filter { effect in
-            return effect.bendsTheApp
+            return effect.isDistortion
         }
     }
 
-    /// The effects that are on, for the Effects menu's title: "None", "Neon", "Neon, Sparks".
-    var effectsSummary: String {
-        let on = self.effects.filter { effect in
+    /// The lighting effects that are on, for their drop-down's title: "None", "Neon", "Neon, Sparks".
+    var lightingSummary: String {
+        let on = self.lightingEffects.filter { effect in
             return self.isOn(effect: effect)
         }
 
@@ -106,28 +106,50 @@ final class StyleEditorViewModel {
         }.joined(separator: ", ")
     }
 
-    /// The style's color as "#RRGGBB", exactly as stored in the Adept file and drawn.
+    /// The distortion that's on, or nil for none. Picking one turns the others off.
+    var distortion: Effect? {
+        get {
+            return self.style.distortion
+        }
+        set {
+            if let newValue {
+                self.style = self.style.turning(effect: newValue, on: true)
+            } else if let current = self.style.distortion {
+                self.style = self.style.turning(effect: current, on: false)
+            }
+        }
+    }
+
+    /// The style's color as "#RRGGBB" (or "#RRGGBBAA" when it isn't fully opaque), exactly as
+    /// stored in the Adept file and drawn.
     var hexColor: String {
         return self.style.color.uppercased()
     }
 
-    /// The color for the color picker, in sRGB. Setting it stores its exact "#RRGGBB".
+    /// The color for the color picker, in sRGB, with its opacity. Setting it stores its exact
+    /// "#RRGGBB" or "#RRGGBBAA".
     var pickerColor: NSColor? {
         get {
             let rgb = self.style.rgbColor
-            return NSColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+            return NSColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: rgb.alpha)
         }
         set {
             guard let srgb = newValue?.usingColorSpace(.sRGB) else {
                 return
             }
 
-            self.style.color = RGBColor(red: srgb.redComponent, green: srgb.greenComponent, blue: srgb.blueComponent).hex
+            self.style.color = RGBColor(red: srgb.redComponent, green: srgb.greenComponent, blue: srgb.blueComponent,
+                                        alpha: srgb.alphaComponent).hex
         }
     }
 
-    /// Sets the color from a swatch or typed hex ("#FF0000" or "ff0000"). Anything that isn't a
-    /// six-digit hex color is ignored, and false is returned.
+    /// The color's opacity as a percentage, for showing beside its hex.
+    var opacityText: String {
+        return "\(Int((self.style.rgbColor.alpha * 100).rounded()))%"
+    }
+
+    /// Sets the color from a swatch or typed hex ("#FF0000", "ff0000", or with opacity
+    /// "#FF000080"). Anything that isn't a hex color is ignored, and false is returned.
     @discardableResult
     func setColor(hex: String) -> Bool {
         let trimmed = hex.trimmingCharacters(in: .whitespaces)

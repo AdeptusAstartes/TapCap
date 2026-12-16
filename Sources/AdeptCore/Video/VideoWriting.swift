@@ -170,8 +170,8 @@ struct FrameWriter {
     }
 }
 
-/// Reads a recording frame by frame, for drawing over (the combined video) or bending (effects
-/// that bend the app, in the overlay). The simulator records only when the screen changes, so
+/// Reads a recording frame by frame, for drawing over (the combined video) or distorting (distortion
+/// effects, in the overlay). The simulator records only when the screen changes, so
 /// its frames can be seconds apart: `frame(at:)` gives the latest frame at a moment, and the first
 /// frame before that frame's timestamp. Times must only move forward.
 final class FootageReader {

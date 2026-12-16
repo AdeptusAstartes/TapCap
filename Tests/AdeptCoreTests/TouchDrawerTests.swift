@@ -372,6 +372,61 @@ struct StylePresetTests {
         #expect(shapes.count >= 9 + 2)
     }
 
+    @Test func everyDistortionHappensAtTheRightMoments() throws {
+        let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 300, y: 300), to: VideoPoint(x: 300, y: 300), move: 0)
+        let swipe = Touch(kind: .swipe, start: 1, from: VideoPoint(x: 300, y: 600), to: VideoPoint(x: 300, y: 200), move: 0.4)
+        let preset = TouchStyle.presets(kind: .ring)[0]
+
+        func lenses(effect: Effect, touch: Touch, at time: Double) -> [LensDraw] {
+            var frame = TouchFrame()
+            TouchDrawer(style: preset.tuned(effect: effect, on: true)).draw(touch: touch, at: time, into: &frame)
+            return frame.lenses
+        }
+
+        // Taps: each bends just after landing; Smear is for swipes only.
+        for effect in [Effect.ripple, .glass, .dent, .shockwave, .glitch] {
+            #expect(lenses(effect: effect, touch: tap, at: 1.1).count == 1, "\(effect)")
+        }
+
+        #expect(lenses(effect: .smear, touch: tap, at: 1.1).isEmpty)
+        #expect(lenses(effect: .smear, touch: swipe, at: 1.2).count == 1)
+
+        // Distortions are one at a time; lighting effects stack.
+        let rippled = preset.tuned(effect: .ripple, on: true).turning(effect: .neon, on: true)
+        let glassed = rippled.turning(effect: .glass, on: true)
+        #expect(glassed.distortion == .glass)
+        #expect(!glassed.isOn(effect: .ripple))
+        #expect(glassed.isOn(effect: .neon))
+
+        // A dent springs back past flat (a bulge) after the finger lifts.
+        let springing = try #require(lenses(effect: .dent, touch: tap, at: 1 + 0.2 + 0.125).first)
+        #expect(springing.first < 0)
+    }
+
+    @Test func colorOpacityFadesWhatTheTouchDrawsButNotDistortions() throws {
+        #expect(RGBColor(hex: "#FF000080")?.alpha == 128.0 / 255)
+        #expect(RGBColor(hex: "#FF0000")?.hex == "#FF0000")
+        #expect(RGBColor(red: 1, green: 0, blue: 0, alpha: 0.5).hex == "#FF000080")
+
+        let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 300, y: 300), to: VideoPoint(x: 300, y: 300), move: 0)
+        var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .glitch, on: true)
+        let opaque = TouchDrawer(style: style)
+        style.color = "#FFFFFF00"
+        let clear = TouchDrawer(style: style)
+        var opaqueFrame = TouchFrame()
+        var clearFrame = TouchFrame()
+        opaque.draw(touch: tap, at: 1.1, into: &opaqueFrame)
+        clear.draw(touch: tap, at: 1.1, into: &clearFrame)
+
+        #expect(opaqueFrame.shapes.contains { shape in
+            return shape.stroke.w > 0
+        })
+        #expect(clearFrame.shapes.allSatisfy { shape in
+            return shape.stroke.w == 0 && shape.fill.w == 0
+        })
+        #expect(clearFrame.lenses == opaqueFrame.lenses)
+    }
+
     @Test func cometShedsTheSameSparklesEveryTime() {
         let swipe = Touch(kind: .swipe, start: 2, from: VideoPoint(x: 100, y: 400), to: VideoPoint(x: 100, y: 100), move: 0.4)
         var style = TouchStyle()

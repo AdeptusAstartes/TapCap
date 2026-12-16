@@ -47,33 +47,46 @@ struct StyleEditorView: View {
                     }
                 }
 
-                if !self.viewModel.effects.isEmpty {
-                    LabeledContent("Effects") {
-                        Menu(self.viewModel.effectsSummary) {
-                            Section("Light") {
-                                ForEach(self.viewModel.lightEffects, id: \.self) { effect in
-                                    Toggle(effect.title, isOn: self.binding(effect: effect))
-                                }
-                            }
-
-                            if !self.viewModel.bendingEffects.isEmpty {
-                                Section("Bends the App") {
-                                    ForEach(self.viewModel.bendingEffects, id: \.self) { effect in
-                                        Toggle(effect.title, isOn: self.binding(effect: effect))
-                                    }
-                                }
-                            }
-                        }
-                        .fixedSize()
-                    }
-                }
-
                 // Fire burns in fire colors, and Prism in the rainbow's.
                 if self.viewModel.kind != .fire && !self.viewModel.isOn(effect: .prism) {
                     ColorRow(viewModel: self.viewModel)
                 }
 
                 SettingSlider(title: "Touch Size", value: self.$viewModel.style.touchSize, range: 30...200, unit: "px")
+            }
+
+            if !self.viewModel.lightingEffects.isEmpty {
+                Section("Lighting Effects") {
+
+                    // A drop-down of checkmarked items: any number can be on.
+                    LabeledContent("Lighting") {
+                        Menu(self.viewModel.lightingSummary) {
+                            ForEach(self.viewModel.lightingEffects, id: \.self) { effect in
+                                Toggle(effect.title, isOn: self.binding(effect: effect))
+                            }
+                        }
+                        .fixedSize()
+                    }
+                }
+            }
+
+            if !self.viewModel.distortionEffects.isEmpty {
+                Section {
+                    Picker("Distortion", selection: self.$viewModel.distortion) {
+                        Text("None")
+                            .tag(nil as Effect?)
+
+                        ForEach(self.viewModel.distortionEffects, id: \.self) { effect in
+                            Text(effect.title)
+                                .tag(effect as Effect?)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                } header: {
+                    Text("Distortion Effects")
+                } footer: {
+                    DistortionNote()
+                }
             }
 
             Section {
@@ -179,8 +192,6 @@ struct StyleEditorView: View {
                 SettingSlider(title: "Light and shade", value: self.$viewModel.style.ripple.highlight, range: 0...1)
             } header: {
                 Text("Ripple Effect")
-            } footer: {
-                BendingEffectNote()
             }
         }
 
@@ -193,8 +204,51 @@ struct StyleEditorView: View {
                 SettingSlider(title: "Rim light", value: self.$viewModel.style.glass.highlight, range: 0...1)
             } header: {
                 Text("Glass Effect")
-            } footer: {
-                BendingEffectNote()
+            }
+        }
+
+        if self.viewModel.isOn(effect: .dent) {
+            Section {
+                SettingSlider(title: "Size", value: self.$viewModel.style.dent.size, range: 0.5...3, unit: "×")
+                SettingSlider(title: "Depth", value: self.$viewModel.style.dent.depth, range: 0...1)
+                SettingSlider(title: "Wobble", value: self.$viewModel.style.dent.wobble, range: 0...0.9)
+                SettingSlider(title: "Shade", value: self.$viewModel.style.dent.shade, range: 0...1)
+            } header: {
+                Text("Dent Effect")
+            }
+        }
+
+        if self.viewModel.isOn(effect: .shockwave) {
+            Section {
+                SettingSlider(title: "Strength", value: self.$viewModel.style.shockwave.strength, range: 0...0.4)
+                SettingSlider(title: "Width", value: self.$viewModel.style.shockwave.width, range: 0.03...0.5)
+                SettingSlider(title: "Reach", value: self.$viewModel.style.shockwave.reach, range: 0.5...6, unit: "×")
+                SettingSlider(title: "Length", value: self.$viewModel.style.shockwave.length, range: 0.15...1.5, unit: "s")
+                SettingSlider(title: "Color split", value: self.$viewModel.style.shockwave.split, range: 0...1)
+            } header: {
+                Text("Shockwave Effect")
+            }
+        }
+
+        if self.viewModel.isOn(effect: .smear) {
+            Section {
+                SettingSlider(title: "Amount", value: self.$viewModel.style.smear.amount, range: 0...1.5)
+                SettingSlider(title: "Width", value: self.$viewModel.style.smear.width, range: 0.1...1.5)
+                SettingSlider(title: "Length", value: self.$viewModel.style.smear.length, range: 0.05...0.8, unit: "s")
+                SettingSlider(title: "Settle", value: self.$viewModel.style.smear.settle, range: 0.05...1.5, unit: "s")
+            } header: {
+                Text("Smear Effect (swipes)")
+            }
+        }
+
+        if self.viewModel.isOn(effect: .glitch) {
+            Section {
+                SettingSlider(title: "Size", value: self.$viewModel.style.glitch.size, range: 0.5...4, unit: "×")
+                SettingSlider(title: "Length", value: self.$viewModel.style.glitch.length, range: 0.1...1.5, unit: "s")
+                SettingSlider(title: "Slice jump", value: self.$viewModel.style.glitch.shift, range: 0...0.6)
+                SettingSlider(title: "Color split", value: self.$viewModel.style.glitch.split, range: 0...0.2)
+            } header: {
+                Text("Glitch Effect")
             }
         }
 
@@ -334,10 +388,10 @@ struct StyleEditorView: View {
     }
 }
 
-/// Explains what an effect that bends the app means for the overlay video.
-private struct BendingEffectNote: View {
+/// Explains what a distortion effect means for the overlay video.
+private struct DistortionNote: View {
     var body: some View {
-        Text("Bends the app's own pixels, so touch-overlay.mov carries a copy of them under each touch. In your editor, grade or color-correct the recording and the overlay together, or the copy won't match.")
+        Text("One at a time. A distortion redraws the app's own pixels, so touch-overlay.mov carries a copy of them under each touch: in your editor, grade or color-correct the recording and the overlay together, or the copy won't match.")
             .font(.caption)
             .foregroundStyle(.secondary)
     }
@@ -472,8 +526,8 @@ private struct ColorRow: View {
         ColorSelector("Color", nsColor: self.$viewModel.pickerColor, arrowEdge: .bottom, footer: {
             HexField(viewModel: self.viewModel)
         })
-        .showsAlpha(false)
-        .pickerSize(.constant(CGSize(width: 200, height: 330)))
+        .showsAlpha(true)
+        .pickerSize(.constant(CGSize(width: 200, height: 360)))
         .environment(\.swatchColors, Self.swatches)
     }
 
@@ -496,7 +550,7 @@ private struct HexField: View {
             Text("Hex")
                 .foregroundStyle(.secondary)
 
-            TextField("Hex", text: self.$typed, prompt: Text("#RRGGBB"))
+            TextField("Hex", text: self.$typed, prompt: Text("#RRGGBBAA"))
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .font(.body.monospaced())
@@ -504,6 +558,11 @@ private struct HexField: View {
                 .onSubmit {
                     self.commit()
                 }
+
+            Text(self.viewModel.opacityText)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .help("Opacity: set it with the slider above, or as the last two hex digits.")
         }
         .onAppear {
             self.typed = self.viewModel.hexColor
