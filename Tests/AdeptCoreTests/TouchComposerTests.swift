@@ -1,5 +1,5 @@
 //
-//  TouchDrawerTests.swift
+//  TouchComposerTests.swift
 //  Adept
 //
 //  Created on 12/15/26.
@@ -10,8 +10,8 @@ import Foundation
 import Testing
 @testable import AdeptCore
 
-struct TouchDrawerTests {
-    let filled = TouchDrawer()
+struct TouchComposerTests {
+    let filled = TouchComposer()
     let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 200), to: VideoPoint(x: 100, y: 200), move: 0)
 
     // A Maestro fling: shorter than a frame.
@@ -20,18 +20,18 @@ struct TouchDrawerTests {
     // Filled's full-size circle: the prototype's 120 px sprite with a 6 px inset on 480.
     let filledRadius: Float = 58.5
 
-    func shapes(touch: Touch, at time: Double, drawer: TouchDrawer? = nil) -> [ShapeDraw] {
-        return self.frame(touch: touch, at: time, drawer: drawer).shapes
+    func shapes(touch: Touch, at time: Double, composer: TouchComposer? = nil) -> [ShapeDraw] {
+        return self.frame(touch: touch, at: time, composer: composer).shapes
     }
 
-    func frame(touch: Touch, at time: Double, drawer: TouchDrawer? = nil) -> TouchFrame {
+    func frame(touch: Touch, at time: Double, composer: TouchComposer? = nil) -> TouchFrame {
         var frame = TouchFrame()
-        (drawer ?? filled).draw(touch: touch, at: time, into: &frame)
+        (composer ?? filled).draw(touch: touch, at: time, into: &frame)
         return frame
     }
 
-    func drawer(kind: IndicatorKind) -> TouchDrawer {
-        return TouchDrawer(style: TouchStyle.tuned(kind: kind))
+    func composer(kind: IndicatorKind) -> TouchComposer {
+        return TouchComposer(style: TouchStyle.tuned(kind: kind))
     }
 
     // MARK: - Filled matches the Python prototype
@@ -41,20 +41,26 @@ struct TouchDrawerTests {
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.tailOpacity) == 64)
         #expect(MemoryLayout<FireDraw>.stride == 48)
         #expect(MemoryLayout<FireTrailDraw>.stride == 40)
-        #expect(MemoryLayout<LensDraw>.stride == 48)
+        #expect(MemoryLayout<RippleDraw>.stride == 32)
+        #expect(MemoryLayout<GlassDraw>.stride == 32)
+        #expect(MemoryLayout<DentDraw>.stride == 24)
+        #expect(MemoryLayout<ShockwaveDraw>.stride == 32)
+        #expect(MemoryLayout<SmearDraw>.stride == 40)
+        #expect(MemoryLayout<SmearDraw>.offset(of: \.head) == 16)
+        #expect(MemoryLayout<GlitchDraw>.stride == 40)
     }
 
     // MARK: - Fire
     @Test func fireIsOneRingThatFollowsTheFinger() throws {
-        let fire = drawer(kind: .fire)
-        let settings = fire.style.settings
+        let fire = composer(kind: .fire)
+        let settings = fire.style.fire
 
         // A tap lifts after the hold, the fronts take the travel time; the ring burns out after
         // the later of the two, plus the dwell.
-        let burnStart = max(0.2, settings.fireTravel) + settings.fireDwell
-        #expect(abs(fire.endTime(of: tap) - (1 + burnStart + settings.fireBurnout)) < 1e-9)
+        let burnStart = max(0.2, settings.travel) + settings.dwell
+        #expect(abs(fire.endTime(of: tap) - (1 + burnStart + settings.burnout)) < 1e-9)
 
-        let burning = frame(touch: tap, at: 1.3, drawer: fire)
+        let burning = frame(touch: tap, at: 1.3, composer: fire)
         #expect(burning.shapes.isEmpty)
         let ring = try #require(burning.fires.first)
         #expect(burning.fires.count == 1)
@@ -62,7 +68,7 @@ struct TouchDrawerTests {
         #expect(ring.radius == Float(fire.style.touchSize / 2))
         #expect(abs(ring.age - 0.3) < 1e-6)
 
-        let swiping = frame(touch: fling, at: 2.06, drawer: fire)
+        let swiping = frame(touch: fling, at: 2.06, composer: fire)
         let moving = try #require(swiping.fires.first)
         #expect(moving.center == SIMD2<Float>(0, 150))
 
@@ -73,7 +79,7 @@ struct TouchDrawerTests {
         let oldest = try #require(swiping.trailPoints.first)
         #expect(newest.y == 150)
         #expect(oldest.z < newest.z)
-        #expect(frame(touch: tap, at: 1.3, drawer: fire).fireTrails.isEmpty)
+        #expect(frame(touch: tap, at: 1.3, composer: fire).fireTrails.isEmpty)
     }
 
     @Test func tapEndsWhenThePulseDoes() {
@@ -133,15 +139,15 @@ struct TouchDrawerTests {
 
     // MARK: - Other indicators
     @Test func ringBurstThinsAsItGrows() throws {
-        let burst = drawer(kind: .ringBurst)
-        let early = try #require(shapes(touch: tap, at: 1.06, drawer: burst).last)
-        let late = try #require(shapes(touch: tap, at: 1.3, drawer: burst).last)
+        let burst = composer(kind: .ringBurst)
+        let early = try #require(shapes(touch: tap, at: 1.06, composer: burst).last)
+        let late = try #require(shapes(touch: tap, at: 1.3, composer: burst).last)
 
         #expect(late.outerRadius > early.outerRadius)
         #expect(late.strokeWidth < early.strokeWidth)
 
         // A dot at first: the stroke is most of the radius.
-        let first = try #require(shapes(touch: tap, at: 1.005, drawer: burst).last)
+        let first = try #require(shapes(touch: tap, at: 1.005, composer: burst).last)
         #expect(first.strokeWidth > first.outerRadius * 0.9)
 
         // About 0.45 s in total, with no hold.
@@ -149,25 +155,25 @@ struct TouchDrawerTests {
     }
 
     @Test func ringBurstFollowsASwipeThenBurstsWhereItLifts() throws {
-        let burst = drawer(kind: .ringBurst)
-        let moving = try #require(shapes(touch: fling, at: 2.06, drawer: burst).last)
+        let burst = composer(kind: .ringBurst)
+        let moving = try #require(shapes(touch: fling, at: 2.06, composer: burst).last)
 
         // Still a dot: a ring whose outline fills it.
         #expect(moving.strokeWidth >= moving.outerRadius)
 
-        let bursting = try #require(shapes(touch: fling, at: 2.2, drawer: burst).last)
+        let bursting = try #require(shapes(touch: fling, at: 2.2, composer: burst).last)
         #expect(bursting.center == SIMD2<Float>(0, 300))
         #expect(bursting.strokeWidth > 0)
     }
 
     @Test func sonarSendsRingsOneAfterAnother() {
-        let sonar = drawer(kind: .sonar)
-        #expect(shapes(touch: tap, at: 1.05, drawer: sonar).count == 1)
-        #expect(shapes(touch: tap, at: 1.3, drawer: sonar).count == 4)
+        let sonar = composer(kind: .sonar)
+        #expect(shapes(touch: tap, at: 1.05, composer: sonar).count == 1)
+        #expect(shapes(touch: tap, at: 1.3, composer: sonar).count == 4)
     }
 
     @Test func haloHasNoHardEdge() throws {
-        let halo = try #require(shapes(touch: tap, at: 1.1, drawer: drawer(kind: .halo)).last)
+        let halo = try #require(shapes(touch: tap, at: 1.1, composer: composer(kind: .halo)).last)
         #expect(halo.softness > 10)
         #expect(halo.innerSoftness > 10)
         #expect(halo.stroke.w < 0.5)
@@ -185,7 +191,7 @@ struct TouchDrawerTests {
     @Test func lineTrailTapersBackToTheTail() throws {
         var style = TouchStyle()
         style.trail.kind = .line
-        let drawn = shapes(touch: fling, at: 2.1, drawer: TouchDrawer(style: style))
+        let drawn = shapes(touch: fling, at: 2.1, composer: TouchComposer(style: style))
         let line = try #require(drawn.first)
 
         #expect(line.tail.y < line.center.y)
@@ -209,7 +215,7 @@ struct TouchDrawerTests {
         var style = TouchStyle()
         style.trail.kind = .line
         style.trail.length = 0.3
-        let pieces = self.shapes(touch: drag, at: 0.35, drawer: TouchDrawer(style: style)).dropLast()
+        let pieces = self.shapes(touch: drag, at: 0.35, composer: TouchComposer(style: style)).dropLast()
 
         // Some trail pieces run down the first leg (x stays 0), some along the second (y stays 200).
         var onFirstLeg = false
@@ -230,9 +236,9 @@ struct TouchDrawerTests {
 
     @Test func everyStyleDrawsEveryKindOfTouch() {
         for kind in IndicatorKind.allCases {
-            let styleDrawer = drawer(kind: kind)
-            #expect(!frame(touch: tap, at: 1.1, drawer: styleDrawer).isEmpty, "\(kind.title) tap")
-            #expect(!frame(touch: fling, at: 2.06, drawer: styleDrawer).isEmpty, "\(kind.title) swipe")
+            let styleComposer = composer(kind: kind)
+            #expect(!frame(touch: tap, at: 1.1, composer: styleComposer).isEmpty, "\(kind.title) tap")
+            #expect(!frame(touch: fling, at: 2.06, composer: styleComposer).isEmpty, "\(kind.title) swipe")
         }
     }
 
@@ -296,22 +302,22 @@ struct StylePresetTests {
         let outline = presets[3]
         let neonBold = bold.tuned(effect: .neon, on: true)
 
-        #expect(neonBold.neon.enabled)
+        #expect(neonBold.effects.neon.enabled)
         #expect(neonBold.preset?.name == "Bold")
 
         let neonOutline = outline.applied(keeping: neonBold)
-        #expect(neonOutline.neon.enabled)
-        #expect(neonOutline.neon.bloom == outline.neon.bloom)
-        #expect(neonOutline.neon.core == outline.neon.core)
+        #expect(neonOutline.effects.neon.enabled)
+        #expect(neonOutline.effects.neon.bloom == outline.effects.neon.bloom)
+        #expect(neonOutline.effects.neon.core == outline.effects.neon.core)
         #expect(neonOutline.preset?.name == "Outline")
 
         let flat = outline.applied(keeping: outline.style)
-        #expect(!flat.neon.enabled)
+        #expect(!flat.effects.neon.enabled)
     }
 
-    static func shapes(touch: Touch, at time: Double, drawer: TouchDrawer) -> [ShapeDraw] {
+    static func shapes(touch: Touch, at time: Double, composer: TouchComposer) -> [ShapeDraw] {
         var frame = TouchFrame()
-        drawer.draw(touch: touch, at: time, into: &frame)
+        composer.draw(touch: touch, at: time, into: &frame)
         return frame.shapes
     }
 
@@ -319,15 +325,15 @@ struct StylePresetTests {
         let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 0)
         var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .sparks, on: true)
         let flat = TouchStyle.presets(kind: .ring)[0].style
-        let withSparks = Self.shapes(touch: tap, at: 1.15, drawer: TouchDrawer(style: style))
-        let without = Self.shapes(touch: tap, at: 1.15, drawer: TouchDrawer(style: flat))
+        let withSparks = Self.shapes(touch: tap, at: 1.15, composer: TouchComposer(style: style))
+        let without = Self.shapes(touch: tap, at: 1.15, composer: TouchComposer(style: flat))
 
         #expect(withSparks.count >= without.count + 10)
 
         // A swipe streams them off the finger as it moves.
         let swipe = Touch(kind: .swipe, start: 3, from: VideoPoint(x: 100, y: 400), to: VideoPoint(x: 100, y: 100), move: 0.4)
-        let streaming = Self.shapes(touch: swipe, at: 3.3, drawer: TouchDrawer(style: style))
-        let plain = Self.shapes(touch: swipe, at: 3.3, drawer: TouchDrawer(style: flat))
+        let streaming = Self.shapes(touch: swipe, at: 3.3, composer: TouchComposer(style: style))
+        let plain = Self.shapes(touch: swipe, at: 3.3, composer: TouchComposer(style: flat))
         #expect(streaming.count >= plain.count + 10)
 
         // Halo doesn't offer Sparks, so a stray setting draws nothing.
@@ -338,21 +344,21 @@ struct StylePresetTests {
     @Test func chargeGathersWhileHeldThenFlashes() {
         let press = Touch(kind: .longPress, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 1)
         let preset = TouchStyle.presets(kind: .ring)[0]
-        let charged = TouchDrawer(style: preset.tuned(effect: .charge, on: true))
-        let plain = TouchDrawer(style: preset.style)
+        let charged = TouchComposer(style: preset.tuned(effect: .charge, on: true))
+        let plain = TouchComposer(style: preset.style)
 
         // Held: the light and its motes.
-        #expect(Self.shapes(touch: press, at: 1.8, drawer: charged).count > Self.shapes(touch: press, at: 1.8, drawer: plain).count + 5)
+        #expect(Self.shapes(touch: press, at: 1.8, composer: charged).count > Self.shapes(touch: press, at: 1.8, composer: plain).count + 5)
 
         // Lifted: the flash outlasts the plain ring's fade.
         #expect(charged.endTime(of: press) >= plain.endTime(of: press))
-        #expect(!Self.shapes(touch: press, at: 2.1, drawer: charged).isEmpty)
+        #expect(!Self.shapes(touch: press, at: 2.1, composer: charged).isEmpty)
 
         // Taps charge too, in their brief hold; swipes don't.
         let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 0)
-        #expect(Self.shapes(touch: tap, at: 1.1, drawer: charged).count > Self.shapes(touch: tap, at: 1.1, drawer: plain).count)
+        #expect(Self.shapes(touch: tap, at: 1.1, composer: charged).count > Self.shapes(touch: tap, at: 1.1, composer: plain).count)
         let swipe = Touch(kind: .swipe, start: 1, from: VideoPoint(x: 100, y: 400), to: VideoPoint(x: 100, y: 100), move: 0.4)
-        #expect(Self.shapes(touch: swipe, at: 1.2, drawer: charged).count == Self.shapes(touch: swipe, at: 1.2, drawer: plain).count)
+        #expect(Self.shapes(touch: swipe, at: 1.2, composer: charged).count == Self.shapes(touch: swipe, at: 1.2, composer: plain).count)
     }
 
     @Test func prismPaintsRedForTheShaderAndGlintTwinkles() {
@@ -360,7 +366,7 @@ struct StylePresetTests {
         var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .prism, on: true)
         style = style.turning(effect: .glint, on: true)
         style.color = "#00FF00"
-        let shapes = Self.shapes(touch: tap, at: 1.15, drawer: TouchDrawer(style: style))
+        let shapes = Self.shapes(touch: tap, at: 1.15, composer: TouchComposer(style: style))
         let ring = shapes.first { shape in
             return shape.prism > 0 && shape.stroke.w > 0
         }
@@ -377,10 +383,10 @@ struct StylePresetTests {
         let swipe = Touch(kind: .swipe, start: 1, from: VideoPoint(x: 300, y: 600), to: VideoPoint(x: 300, y: 200), move: 0.4)
         let preset = TouchStyle.presets(kind: .ring)[0]
 
-        func lenses(effect: Effect, touch: Touch, at time: Double) -> [LensDraw] {
+        func lenses(effect: Effect, touch: Touch, at time: Double) -> [DistortionBatch] {
             var frame = TouchFrame()
-            TouchDrawer(style: preset.tuned(effect: effect, on: true)).draw(touch: touch, at: time, into: &frame)
-            return frame.lenses
+            TouchComposer(style: preset.tuned(effect: effect, on: true)).draw(touch: touch, at: time, into: &frame)
+            return frame.distortions
         }
 
         // Taps: each bends just after landing; Smear is for swipes only.
@@ -399,8 +405,10 @@ struct StylePresetTests {
         #expect(glassed.isOn(effect: .neon))
 
         // A dent springs back past flat (a bulge) after the finger lifts.
-        let springing = try #require(lenses(effect: .dent, touch: tap, at: 1 + 0.2 + 0.125).first)
-        #expect(springing.first < 0)
+        var springingFrame = TouchFrame()
+        TouchComposer(style: preset.tuned(effect: .dent, on: true)).draw(touch: tap, at: 1 + 0.2 + 0.125, into: &springingFrame)
+        let springing = try #require(springingFrame.draws(of: .dent, as: DentDraw.self).first)
+        #expect(springing.depth < 0)
     }
 
     @Test func colorOpacityFadesWhatTheTouchDrawsButNotDistortions() throws {
@@ -410,9 +418,9 @@ struct StylePresetTests {
 
         let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 300, y: 300), to: VideoPoint(x: 300, y: 300), move: 0)
         var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .glitch, on: true)
-        let opaque = TouchDrawer(style: style)
+        let opaque = TouchComposer(style: style)
         style.color = "#FFFFFF00"
-        let clear = TouchDrawer(style: style)
+        let clear = TouchComposer(style: style)
         var opaqueFrame = TouchFrame()
         var clearFrame = TouchFrame()
         opaque.draw(touch: tap, at: 1.1, into: &opaqueFrame)
@@ -424,7 +432,7 @@ struct StylePresetTests {
         #expect(clearFrame.shapes.allSatisfy { shape in
             return shape.stroke.w == 0 && shape.fill.w == 0
         })
-        #expect(clearFrame.lenses == opaqueFrame.lenses)
+        #expect(clearFrame.distortions == opaqueFrame.distortions)
     }
 
     @Test func cometShedsTheSameSparklesEveryTime() {
@@ -432,11 +440,11 @@ struct StylePresetTests {
         var style = TouchStyle()
         style.trail.kind = .comet
         style.trail.sparkle = 1
-        let drawer = TouchDrawer(style: style)
-        let first = Self.shapes(touch: swipe, at: 2.3, drawer: drawer)
+        let composer = TouchComposer(style: style)
+        let first = Self.shapes(touch: swipe, at: 2.3, composer: composer)
 
         #expect(first.count > 30)
-        #expect(first == Self.shapes(touch: swipe, at: 2.3, drawer: drawer))
+        #expect(first == Self.shapes(touch: swipe, at: 2.3, composer: composer))
     }
 
     @Test func presetsLookDifferent() {

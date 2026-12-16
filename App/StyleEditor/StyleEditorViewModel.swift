@@ -75,7 +75,50 @@ final class StyleEditorViewModel {
 
     /// The effects the style showing offers.
     var effects: [Effect] {
-        return self.kind.effects
+        return Effect.offered(by: self.kind)
+    }
+
+    /// The effects that are on, whose settings show in Advanced.
+    var effectsOn: [Effect] {
+        return self.effects.filter { effect in
+            return self.isOn(effect: effect)
+        }
+    }
+
+    /// Whether the style has the settings every style shares (Fire draws all of itself).
+    var hasSharedSettings: Bool {
+        return self.kind.indicator.drawsSharedParts
+    }
+
+    /// The style's own settings.
+    var styleControls: [SettingControl] {
+        return self.kind.indicator.controls
+    }
+
+    /// An effect's settings for the style showing.
+    func controls(effect: Effect) -> [SettingControl] {
+        return effect.type.controls.filter { control in
+            return control.applies(to: self.kind)
+        }
+    }
+
+    /// An effect's name in the effect drop-downs, with its note if it has one: "Neon",
+    /// "Smear (swipes and drags only)".
+    func menuTitle(effect: Effect) -> String {
+        guard let note = effect.type.note else {
+            return effect.title
+        }
+
+        return "\(effect.title) (\(note))"
+    }
+
+    /// An effect's section title in Advanced: "Neon Effect", "Smear Effect (swipes and drags only)".
+    func settingsTitle(effect: Effect) -> String {
+        guard let note = effect.type.note else {
+            return "\(effect.title) Effect"
+        }
+
+        return "\(effect.title) Effect (\(note))"
     }
 
     /// The style's lighting effects (any number can be on) and distortion effects (one at a time).

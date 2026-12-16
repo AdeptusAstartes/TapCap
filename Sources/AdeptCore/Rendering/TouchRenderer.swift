@@ -41,7 +41,9 @@ public final class TouchRenderer: @unchecked Sendable {
     private let pipeline: MTLRenderPipelineState
     private let firePipeline: MTLRenderPipelineState
     private let fireTrailPipeline: MTLRenderPipelineState
-    private let lensPipeline: MTLRenderPipelineState
+
+    // Each distortion draws with its own pipeline (see `Distortion`).
+    private let distortionPipelines: [Effect: MTLRenderPipelineState]
     private let textureCache: CVMetalTextureCache
 
     public init() throws {
@@ -83,9 +85,25 @@ public final class TouchRenderer: @unchecked Sendable {
         descriptor.vertexFunction = library.makeFunction(name: "fireTrailVertex")
         descriptor.fragmentFunction = library.makeFunction(name: "fireTrailFragment")
         self.fireTrailPipeline = try device.makeRenderPipelineState(descriptor: descriptor)
-        descriptor.vertexFunction = library.makeFunction(name: "lensVertex")
-        descriptor.fragmentFunction = library.makeFunction(name: "lensFragment")
-        self.lensPipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+
+        var distortionPipelines: [Effect: MTLRenderPipelineState] = [:]
+
+        for effect in Effect.allCases {
+            guard let distortion = effect.type as? any Distortion.Type else {
+                continue
+            }
+
+            guard let vertex = library.makeFunction(name: distortion.vertexFunction),
+                  let fragment = library.makeFunction(name: distortion.fragmentFunction) else {
+                throw TouchRendererError.setupFailed("\(effect.title)'s shader has no \(distortion.vertexFunction) or \(distortion.fragmentFunction)")
+            }
+
+            descriptor.vertexFunction = vertex
+            descriptor.fragmentFunction = fragment
+            distortionPipelines[effect] = try device.makeRenderPipelineState(descriptor: descriptor)
+        }
+
+        self.distortionPipelines = distortionPipelines
         self.textureCache = cache
     }
 
@@ -140,8 +158,9 @@ public final class TouchRenderer: @unchecked Sendable {
     }
 
     /// Encodes a frame's touches into any BGRA texture (the app's preview passes its drawable).
-    /// Lenses are drawn first (under everything), then shapes, then fires. Lenses read `footage`,
-    /// which must be the target's size and a different texture from it; without it they're left out.
+    /// Distortions are drawn first (under everything), then shapes, then fires. Distortions read
+    /// `footage`, which must be the target's size and a different texture from it; without it
+    /// they're left out.
     public func encode(frame: TouchFrame, into texture: MTLTexture, clear: Bool, commandBuffer: MTLCommandBuffer,
                        footage: MTLTexture? = nil) throws {
         let pass = MTLRenderPassDescriptor()
@@ -156,14 +175,20 @@ public final class TouchRenderer: @unchecked Sendable {
 
         var viewport = SIMD2<Float>(Float(texture.width), Float(texture.height))
 
-        if !frame.lenses.isEmpty, let footage {
-            let lenses = try self.makeBuffer(array: frame.lenses)
-            encoder.setRenderPipelineState(self.lensPipeline)
-            encoder.setVertexBuffer(lenses, offset: 0, index: 0)
-            encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.size, index: 1)
-            encoder.setFragmentBuffer(lenses, offset: 0, index: 0)
-            encoder.setFragmentTexture(footage, index: 0)
-            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: frame.lenses.count)
+        if let footage {
+            for batch in frame.distortions {
+                guard let pipeline = self.distortionPipelines[batch.effect] else {
+                    continue
+                }
+
+                let draws = try self.makeBuffer(array: batch.bytes)
+                encoder.setRenderPipelineState(pipeline)
+                encoder.setVertexBuffer(draws, offset: 0, index: 0)
+                encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.size, index: 1)
+                encoder.setFragmentBuffer(draws, offset: 0, index: 0)
+                encoder.setFragmentTexture(footage, index: 0)
+                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: batch.count)
+            }
         }
 
         if !frame.shapes.isEmpty {

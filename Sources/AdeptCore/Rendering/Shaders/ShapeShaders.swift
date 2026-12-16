@@ -5,11 +5,32 @@
 //  Created on 12/15/26.
 //
 
-/// Discs, rings and lines: every style but Fire, flat or with lighting effects. Each shape is
-/// drawn as a rectangle just big enough to hold it, and the fragment works out each pixel from
-/// signed distances.
+/// Discs, rings and lines: every style but Fire, and the shapes effects add, flat or lit. Lit
+/// shapes are tubes of light that bloom into the screen around them. A shape can also be a
+/// radiant light (Radiant's `radiantColor`), and lit rings can flow with plasma (Plasma's
+/// `plasmaFlow`), both defined in those effects' files. Each shape is drawn as a rectangle just
+/// big enough to hold it, and the fragment works out each pixel from signed distances.
 extension Shaders {
     static let shapes = """
+        // Premultiplied `top` over `bottom`.
+        static float4 over(float4 top, float4 bottom) {
+            return top + bottom * (1.0 - top.a);
+        }
+
+        // A line drawn as a tube of light. `across` is how far from its middle a pixel is, as a
+        // share of half its width (0 in the middle, 1 at its edge); the middle runs white-hot.
+        static float4 litLine(float4 color, float across, float core) {
+            float heat = core * pow(saturate(1.0 - across), 2.0);
+            return float4(mix(color.rgb, float3(color.a), heat), color.a);
+        }
+
+        // The light a line sheds into the screen around it, `outside` pixels past its edge: a
+        // tight bright glow plus a wide faint one, reaching zero at `bloom` pixels.
+        static float bloomFalloff(float outside, float bloom) {
+            float x = outside / max(bloom, 1.0);
+            return (0.6 * exp(-6.0 * x) + 0.4 * exp(-2.5 * x)) * (1.0 - smoothstep(0.6, 1.0, x));
+        }
+
         // Each shape is a rectangle just big enough to hold it, drawn as a 4-vertex strip.
         vertex ShapeVertex shapeVertex(uint vertexID [[vertex_id]],
                                        uint instanceID [[instance_id]],

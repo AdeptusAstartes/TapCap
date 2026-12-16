@@ -5,10 +5,10 @@
 //  Created on 12/16/26.
 //
 
-/// Everything to draw for one moment of the video: lenses (distortion effects),
+/// Everything to draw for one moment of the video: distortions (drawn first, under everything),
 /// shapes (discs, rings, lines), rings of fire, and the fire trails swipes leave.
 public struct TouchFrame: Equatable, Sendable {
-    public var lenses: [LensDraw] = []
+    public var distortions: [DistortionBatch] = []
     public var shapes: [ShapeDraw] = []
     public var fires: [FireDraw] = []
     public var fireTrails: [FireTrailDraw] = []
@@ -18,16 +18,60 @@ public struct TouchFrame: Equatable, Sendable {
     public var trailPoints: [SIMD4<Float>] = []
 
     public var isEmpty: Bool {
-        return self.lenses.isEmpty && self.shapes.isEmpty && self.fires.isEmpty && self.fireTrails.isEmpty
+        return self.distortions.isEmpty && self.shapes.isEmpty && self.fires.isEmpty && self.fireTrails.isEmpty
     }
 
     public init() {
     }
 
+    /// Adds one draw of a distortion (its own GPU struct, see `Distortion`).
+    public mutating func add<Draw>(distortion effect: Effect, draw: Draw) {
+        // Padded to the struct's stride, as an array of them is laid out in a Metal buffer.
+        var bytes = withUnsafeBytes(of: draw) { raw in
+            return Array(raw)
+        }
+
+        bytes.append(contentsOf: [UInt8](repeating: 0, count: MemoryLayout<Draw>.stride - bytes.count))
+        self.append(distortion: effect, bytes: ArraySlice(bytes))
+    }
+
+    /// A distortion's draws, as their GPU struct.
+    public func draws<Draw>(of effect: Effect, as type: Draw.Type) -> [Draw] {
+        guard let batch = self.distortions.first(where: { batch in
+            return batch.effect == effect
+        }) else {
+            return []
+        }
+
+        return (0..<batch.count).map { index in
+            return batch.bytes.withUnsafeBytes { bytes in
+                return bytes.loadUnaligned(fromByteOffset: index * batch.stride, as: Draw.self)
+            }
+        }
+    }
+
+    private mutating func append(distortion effect: Effect, bytes: ArraySlice<UInt8>) {
+        if let index = self.distortions.firstIndex(where: { batch in
+            return batch.effect == effect
+        }) {
+            self.distortions[index].bytes.append(contentsOf: bytes)
+            self.distortions[index].count += 1
+            return
+        }
+
+        self.distortions.append(DistortionBatch(effect: effect, bytes: Array(bytes), count: 1, stride: bytes.count))
+    }
+
     /// Adds another frame's drawing on top of this one's.
     public mutating func append(contentsOf other: TouchFrame) {
         let offset = UInt32(self.trailPoints.count)
-        self.lenses.append(contentsOf: other.lenses)
+
+        for batch in other.distortions {
+            for index in 0..<batch.count {
+                self.append(distortion: batch.effect, bytes: batch.bytes[index * batch.stride..<(index + 1) * batch.stride])
+            }
+        }
+
         self.shapes.append(contentsOf: other.shapes)
         self.fires.append(contentsOf: other.fires)
         self.trailPoints.append(contentsOf: other.trailPoints)
@@ -145,54 +189,13 @@ public struct FireDraw: Equatable, Sendable {
     }
 }
 
-/// Which lens a `LensDraw` is.
-public enum LensKind: Float, Sendable {
-    case ripple = 0
-    case glass = 1
-    case dent = 2
-    case shockwave = 3
-    case smear = 4
-    case glitch = 5
-}
+/// One distortion's draws for a frame, as the raw bytes of its GPU struct (each distortion has
+/// its own), so they can be copied straight into a Metal buffer for its pipeline.
+public struct DistortionBatch: Equatable, Sendable {
+    public let effect: Effect
+    public var bytes: [UInt8]
+    public var count: Int
 
-/// A distortion effect: an area (a disc, or for Smear and Glitch a band) where the
-/// footage is redrawn rippled, magnified, dented, squeezed, smeared or glitched. Drawn under every shape, and only where the footage is at hand (the overlay
-/// export, the combined video and the Live Simulator).
-///
-/// The layout matches `LensDraw` in `ShaderLayouts.swift` (48 bytes).
-public struct LensDraw: Equatable, Sendable {
-    public var center: SIMD2<Float>
-
-    /// How far out it reaches, in pixels.
-    public var radius: Float
-
-    public var kind: Float
-
-    /// How strongly it shows, 0 to 1 (it fades with the indicator).
-    public var opacity: Float
-
-    /// Ripple: the wave front's distance from the center, the distance between crests, how far
-    /// the water rises and falls (pixels), and the crests' light.
-    /// Glass: magnification, how far the rim bends (pixels), color fringes, and the rim's light.
-    /// Dent: how deep (negative bulges, as it springs back), and the shade.
-    /// Shockwave: the ring's distance from the center, its thickness and squeeze (pixels), and
-    /// the color split.
-    /// Smear: how far it drags (pixels), the band's width (pixels), and the finger's position
-    /// (third, fourth) and where the smeared path starts (fifth, sixth); `center` is between them.
-    /// Glitch: how strong (0 to 1), which flicker step it's on, how far slices jump and colors
-    /// split (pixels), and the slices' height (pixels).
-    public var first: Float = 0
-    public var second: Float = 0
-    public var third: Float = 0
-    public var fourth: Float = 0
-    public var fifth: Float = 0
-    public var sixth: Float = 0
-    public var padding: Float = 0
-
-    public init(center: SIMD2<Float>, radius: Float, kind: LensKind, opacity: Float) {
-        self.center = center
-        self.radius = radius
-        self.kind = kind.rawValue
-        self.opacity = opacity
-    }
+    /// Bytes per draw.
+    public let stride: Int
 }

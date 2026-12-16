@@ -48,7 +48,7 @@ struct StyleEditorView: View {
                 }
 
                 // Fire burns in fire colors, and Prism in the rainbow's.
-                if self.viewModel.kind != .fire && !self.viewModel.isOn(effect: .prism) {
+                if self.viewModel.style.usesColor {
                     ColorRow(viewModel: self.viewModel)
                 }
 
@@ -62,7 +62,7 @@ struct StyleEditorView: View {
                     LabeledContent("Lighting") {
                         Menu(self.viewModel.lightingSummary) {
                             ForEach(self.viewModel.lightingEffects, id: \.self) { effect in
-                                Toggle(effect.title, isOn: self.binding(effect: effect))
+                                Toggle(self.viewModel.menuTitle(effect: effect), isOn: self.binding(effect: effect))
                             }
                         }
                         .fixedSize()
@@ -77,7 +77,7 @@ struct StyleEditorView: View {
                             .tag(nil as Effect?)
 
                         ForEach(self.viewModel.distortionEffects, id: \.self) { effect in
-                            Text(effect.title)
+                            Text(self.viewModel.menuTitle(effect: effect))
                                 .tag(effect as Effect?)
                         }
                     }
@@ -104,10 +104,10 @@ struct StyleEditorView: View {
 
     /// Every other setting, behind the Advanced button. Changing any of them makes the preset Custom.
     @ViewBuilder private var advancedSettings: some View {
-        if self.viewModel.kind == .fire {
-            self.indicatorSettings
-        } else {
+        if self.viewModel.hasSharedSettings {
             self.shapeSettings
+        } else {
+            self.indicatorSettings
         }
 
         // Effects are add-ons, so their settings come after everything else.
@@ -120,144 +120,11 @@ struct StyleEditorView: View {
         }
     }
 
-    /// The settings of each effect that's on.
+    /// The settings of each effect that's on, as each effect lists them.
     @ViewBuilder private var effectSettings: some View {
-        if self.viewModel.isOn(effect: .neon) {
-            Section("Neon Effect") {
-                SettingSlider(title: "Core heat", value: self.$viewModel.style.neon.core, range: 0...1)
-                SettingSlider(title: "Bloom", value: self.$viewModel.style.neon.bloom, range: 0.05...0.8)
-                SettingSlider(title: "Bloom opacity", value: self.$viewModel.style.neon.bloomOpacity, range: 0...1)
-                SettingSlider(title: "Flicker", value: self.$viewModel.style.neon.flicker, range: 0...1)
-
-                if self.viewModel.kind == .sonar {
-                    SettingSlider(title: "Wake", value: self.$viewModel.style.neon.wake, range: 0...0.8)
-                }
-            }
-        }
-
-        if self.viewModel.isOn(effect: .plasma) {
-            Section("Plasma Effect") {
-                SettingSlider(title: "Turbulence", value: self.$viewModel.style.plasma.turbulence, range: 0...1)
-                SettingSlider(title: "Speed", value: self.$viewModel.style.plasma.speed, range: 0...8)
-
-                // With Neon on, Plasma uses Neon's light.
-                if !self.viewModel.isOn(effect: .neon) {
-                    SettingSlider(title: "Core heat", value: self.$viewModel.style.plasma.core, range: 0...1)
-                    SettingSlider(title: "Bloom", value: self.$viewModel.style.plasma.bloom, range: 0.05...0.8)
-                }
-            }
-        }
-
-        if self.viewModel.isOn(effect: .radiant) {
-            Section("Radiant Effect") {
-                SettingSlider(title: "Core heat", value: self.$viewModel.style.radiant.core, range: 0...1)
-                SettingSlider(title: "Reach", value: self.$viewModel.style.radiant.reach, range: 0.3...2, unit: "×")
-                SettingSlider(title: "Falloff", value: self.$viewModel.style.radiant.falloff, range: 1...10)
-                SettingSlider(title: "Opacity", value: self.$viewModel.style.radiant.opacity, range: 0...1)
-                SettingSlider(title: "Shimmer", value: self.$viewModel.style.radiant.shimmer, range: 0...1)
-            }
-        }
-
-        if self.viewModel.isOn(effect: .prism) {
-            Section("Prism Effect") {
-                SettingSlider(title: "Amount", value: self.$viewModel.style.prism.amount, range: 0...1)
-                SettingSlider(title: "Speed", value: self.$viewModel.style.prism.speed, range: 0...2)
-                SettingSlider(title: "Rainbows", value: self.$viewModel.style.prism.bands, range: 0...4)
-            }
-        }
-
-        if self.viewModel.isOn(effect: .glint) {
-            Section("Glint Effect") {
-                SettingSlider(title: "Size", value: self.$viewModel.style.glint.size, range: 0.2...2, unit: "×")
-                SettingSlider(title: "Life", value: self.$viewModel.style.glint.life, range: 0.1...1, unit: "s")
-                SettingSlider(title: "Spin", value: self.$viewModel.style.glint.spin, range: 0...180, unit: "°")
-            }
-        }
-
-        if self.viewModel.isOn(effect: .charge) {
-            Section("Charge Effect") {
-                SettingSlider(title: "Long press full after", value: self.$viewModel.style.charge.fullAfter, range: 0.2...3, unit: "s")
-                SettingSlider(title: "Flash size", value: self.$viewModel.style.charge.flash, range: 1...3, unit: "×")
-                SettingSlider(title: "Flash length", value: self.$viewModel.style.charge.flashLength, range: 0.1...1, unit: "s")
-                Stepper("Motes: \(self.viewModel.style.charge.motes)", value: self.$viewModel.style.charge.motes, in: 0...24)
-            }
-        }
-
-        if self.viewModel.isOn(effect: .ripple) {
-            Section {
-                SettingSlider(title: "Strength", value: self.$viewModel.style.ripple.strength, range: 0...0.4)
-                SettingSlider(title: "Wavelength", value: self.$viewModel.style.ripple.wavelength, range: 0.05...0.6)
-                SettingSlider(title: "Reach", value: self.$viewModel.style.ripple.reach, range: 0.5...5, unit: "×")
-                SettingSlider(title: "Length", value: self.$viewModel.style.ripple.length, range: 0.2...2, unit: "s")
-                SettingSlider(title: "Light and shade", value: self.$viewModel.style.ripple.highlight, range: 0...1)
-            } header: {
-                Text("Ripple Effect")
-            }
-        }
-
-        if self.viewModel.isOn(effect: .glass) {
-            Section {
-                SettingSlider(title: "Size", value: self.$viewModel.style.glass.size, range: 0.5...2.5, unit: "×")
-                SettingSlider(title: "Magnify", value: self.$viewModel.style.glass.magnify, range: 1...2.5, unit: "×")
-                SettingSlider(title: "Rim bend", value: self.$viewModel.style.glass.refraction, range: 0...0.4)
-                SettingSlider(title: "Color fringe", value: self.$viewModel.style.glass.fringe, range: 0...1)
-                SettingSlider(title: "Rim light", value: self.$viewModel.style.glass.highlight, range: 0...1)
-            } header: {
-                Text("Glass Effect")
-            }
-        }
-
-        if self.viewModel.isOn(effect: .dent) {
-            Section {
-                SettingSlider(title: "Size", value: self.$viewModel.style.dent.size, range: 0.5...3, unit: "×")
-                SettingSlider(title: "Depth", value: self.$viewModel.style.dent.depth, range: 0...1)
-                SettingSlider(title: "Wobble", value: self.$viewModel.style.dent.wobble, range: 0...0.9)
-                SettingSlider(title: "Shade", value: self.$viewModel.style.dent.shade, range: 0...1)
-            } header: {
-                Text("Dent Effect")
-            }
-        }
-
-        if self.viewModel.isOn(effect: .shockwave) {
-            Section {
-                SettingSlider(title: "Strength", value: self.$viewModel.style.shockwave.strength, range: 0...0.4)
-                SettingSlider(title: "Width", value: self.$viewModel.style.shockwave.width, range: 0.03...0.5)
-                SettingSlider(title: "Reach", value: self.$viewModel.style.shockwave.reach, range: 0.5...6, unit: "×")
-                SettingSlider(title: "Length", value: self.$viewModel.style.shockwave.length, range: 0.15...1.5, unit: "s")
-                SettingSlider(title: "Color split", value: self.$viewModel.style.shockwave.split, range: 0...1)
-            } header: {
-                Text("Shockwave Effect")
-            }
-        }
-
-        if self.viewModel.isOn(effect: .smear) {
-            Section {
-                SettingSlider(title: "Amount", value: self.$viewModel.style.smear.amount, range: 0...1.5)
-                SettingSlider(title: "Width", value: self.$viewModel.style.smear.width, range: 0.1...1.5)
-                SettingSlider(title: "Length", value: self.$viewModel.style.smear.length, range: 0.05...0.8, unit: "s")
-                SettingSlider(title: "Settle", value: self.$viewModel.style.smear.settle, range: 0.05...1.5, unit: "s")
-            } header: {
-                Text("Smear Effect (swipes)")
-            }
-        }
-
-        if self.viewModel.isOn(effect: .glitch) {
-            Section {
-                SettingSlider(title: "Size", value: self.$viewModel.style.glitch.size, range: 0.5...4, unit: "×")
-                SettingSlider(title: "Length", value: self.$viewModel.style.glitch.length, range: 0.1...1.5, unit: "s")
-                SettingSlider(title: "Slice jump", value: self.$viewModel.style.glitch.shift, range: 0...0.6)
-                SettingSlider(title: "Color split", value: self.$viewModel.style.glitch.split, range: 0...0.2)
-            } header: {
-                Text("Glitch Effect")
-            }
-        }
-
-        if self.viewModel.isOn(effect: .sparks) {
-            Section("Sparks Effect") {
-                Stepper("Count: \(self.viewModel.style.sparks.count)", value: self.$viewModel.style.sparks.count, in: 1...40)
-                SettingSlider(title: "Reach", value: self.$viewModel.style.sparks.reach, range: 0.2...3, unit: "×")
-                SettingSlider(title: "Life", value: self.$viewModel.style.sparks.life, range: 0.1...1.5, unit: "s")
-                SettingSlider(title: "Size", value: self.$viewModel.style.sparks.size, range: 0.01...0.1)
+        ForEach(self.viewModel.effectsOn, id: \.self) { effect in
+            Section(self.viewModel.settingsTitle(effect: effect)) {
+                self.controls(self.viewModel.controls(effect: effect))
             }
         }
     }
@@ -323,45 +190,25 @@ struct StyleEditorView: View {
         }
     }
 
-    /// Settings that belong to the chosen shape.
+    /// Settings that belong to the chosen style, as the style lists them.
     @ViewBuilder private var indicatorSettings: some View {
-        switch self.viewModel.style.indicator {
-        case .halo:
-            Section("Halo") {
-                SettingSlider(title: "Band width", value: self.$viewModel.style.settings.haloWidth, range: 0...0.6)
-                SettingSlider(title: "Softness", value: self.$viewModel.style.settings.haloSoftness, range: 0...0.8)
+        if !self.viewModel.styleControls.isEmpty {
+            Section(self.viewModel.kind.title) {
+                self.controls(self.viewModel.styleControls)
             }
+        }
+    }
 
-        case .sonar:
-            Section("Sonar") {
-                Stepper("Rings: \(self.viewModel.style.settings.sonarRings)", value: self.$viewModel.style.settings.sonarRings, in: 1...8)
-                SettingSlider(title: "Interval", value: self.$viewModel.style.settings.sonarInterval, range: 0.02...0.5, unit: "s")
-                SettingSlider(title: "Growth", value: self.$viewModel.style.settings.sonarGrowth, range: 1...5, unit: "×")
-                SettingSlider(title: "Length", value: self.$viewModel.style.settings.sonarLength, range: 0.1...1.5, unit: "s")
+    /// A slider or stepper for each control.
+    private func controls(_ controls: [SettingControl]) -> some View {
+        ForEach(Array(controls.enumerated()), id: \.offset) { index, control in
+            switch control.value {
+            case .number(let keyPath, let range, let unit):
+                SettingSlider(title: control.title, value: self.$viewModel.style[dynamicMember: keyPath], range: range, unit: unit ?? "")
+
+            case .count(let keyPath, let range):
+                Stepper("\(control.title): \(self.viewModel.style[keyPath: keyPath])", value: self.$viewModel.style[dynamicMember: keyPath], in: range)
             }
-
-        case .ringBurst:
-            Section("Ring Burst") {
-                SettingSlider(title: "Start size", value: self.$viewModel.style.settings.burstStart, range: 0.1...1.5, unit: "×")
-                SettingSlider(title: "End size", value: self.$viewModel.style.settings.burstEnd, range: 0.5...4, unit: "×")
-                SettingSlider(title: "Hole speed", value: self.$viewModel.style.settings.burstHoleSpeed, range: 1...8)
-                SettingSlider(title: "Length", value: self.$viewModel.style.settings.burstLength, range: 0.1...1.5, unit: "s")
-            }
-
-        case .fire:
-            // How the ring lights is the preset's choice, so it isn't repeated here.
-            Section("Fire") {
-                SettingSlider(title: "Lighting time", value: self.$viewModel.style.settings.fireTravel, range: 0.05...1.5, unit: "s")
-                SettingSlider(title: "Flame reach", value: self.$viewModel.style.settings.fireReach, range: 0.1...1.5, unit: "×")
-                SettingSlider(title: "Swipe trail", value: self.$viewModel.style.settings.fireTrail, range: 0...1, unit: "s")
-                SettingSlider(title: "Burns after lift", value: self.$viewModel.style.settings.fireDwell, range: 0...1.5, unit: "s")
-                SettingSlider(title: "Burnout", value: self.$viewModel.style.settings.fireBurnout, range: 0.1...2, unit: "s")
-                SettingSlider(title: "Tap hold", value: self.$viewModel.style.timing.hold, range: 0...1, unit: "s")
-                SettingSlider(title: "Shortest swipe", value: self.$viewModel.style.minimumSwipe, range: 0...0.5, unit: "s")
-            }
-
-        case .ring:
-            EmptyView()
         }
     }
 

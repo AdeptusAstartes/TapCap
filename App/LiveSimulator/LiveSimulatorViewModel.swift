@@ -323,10 +323,10 @@ final class LiveSimulatorViewModel: FrameSource {
     }
 
     private func forgetFinishedTouches(now: Double) {
-        let drawer = TouchDrawer(style: self.editor.style)
+        let composer = TouchComposer(style: self.editor.style)
 
         let touches = self.madeTouches.filter { touch in
-            return drawer.endTime(of: touch) >= now
+            return composer.endTime(of: touch) >= now
         }
 
         if touches.count != self.madeTouches.count {

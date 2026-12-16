@@ -75,7 +75,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
 
 /// An Adept file on disk: what to run, where takes go, and how touches look.
 public struct AdeptFile: Equatable, Sendable {
-    public static let formatVersion = 3
+    public static let formatVersion = 4
     public static let fileExtension = ".adept.json"
 
     public var url: URL

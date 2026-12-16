@@ -120,7 +120,7 @@ final class StylePreviewViewModel: FrameSource {
         }
 
         let overlay = TouchOverlay(touches: [touch], style: self.editor.style)
-        let period = overlay.drawer.endTime(of: touch) + Self.pause
+        let period = overlay.composer.endTime(of: touch) + Self.pause
         let now = CACurrentMediaTime()
 
         if now - self.cycleStart > period {

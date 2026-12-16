@@ -34,7 +34,8 @@ struct AdeptFileTests {
         #expect(file.settings.takesFolder == "~/Movies/Adept/preview")
 
         let text = String(decoding: try Data(contentsOf: file.url), as: UTF8.self)
-        #expect(text.contains("\"burstHoleSpeed\""))
+        #expect(text.contains("\"holeSpeed\""))
+        #expect(text.contains("\"glitch\""))
         #expect(text.contains("\"springBounce\""))
 
         let loaded = try AdeptFile.load(url: file.url)
@@ -114,6 +115,19 @@ struct AdeptFileTests {
         #expect(file.unknownSettings.isEmpty)
     }
 
+    @Test func formatThreeEffectsAndStyleSettingsMoveToTheirGroups() throws {
+        let folder = try self.makeFolder()
+        let json = #"{"adept": 3, "flow": "a.yaml", "style": {"indicator": "sonar", "neon": {"enabled": true, "wake": 0.3}, "settings": {"sonarRings": 7, "fireTravel": 0.9}}}"#
+        let url = try self.write(json: json, in: folder)
+        let file = try AdeptFile.load(url: url)
+
+        #expect(file.settings.style.effects.neon.enabled)
+        #expect(file.settings.style.effects.neon.wake == 0.3)
+        #expect(file.settings.style.sonar.rings == 7)
+        #expect(file.settings.style.fire.travel == 0.9)
+        #expect(file.unknownSettings.isEmpty)
+    }
+
     @Test func newerFormatIsRefused() throws {
         let folder = try self.makeFolder()
         let url = try self.write(json: #"{"adept": 99, "flow": "a.yaml"}"#, in: folder)
@@ -161,9 +175,9 @@ struct AdeptFileTests {
         for key in ["settings", "exportedSettings"] {
             var settings = try #require(object[key] as? [String: Any])
             var style = try #require(settings["style"] as? [String: Any])
-            var indicatorSettings = try #require(style["settings"] as? [String: Any])
-            indicatorSettings["fireMode"] = nil
-            style["settings"] = indicatorSettings
+            var fire = try #require(style["fire"] as? [String: Any])
+            fire["mode"] = nil
+            style["fire"] = fire
             settings["style"] = style
             object[key] = settings
         }

@@ -9,18 +9,30 @@
 /// resource bundle next to it (SwiftPM puts compiled .metal files in a bundle, which a CLI
 /// can't carry easily).
 ///
-/// Each part lives in its own file, and they're joined in this order, since Metal, like C, needs
-/// things declared before they're used:
-/// - `layouts` (ShaderLayouts.swift): the data each draw sends to the GPU, matching the Swift
-///   structs byte for byte.
-/// - `light` (LightShaders.swift): the lighting effects (Neon's tubes of light and bloom,
-///   Radiant, Plasma, Prism) as functions the shapes call.
-/// - `shapes` (ShapeShaders.swift): discs, rings and lines for every style but Fire.
-/// - `lenses` (LensShaders.swift): the distortion effects (Ripple, Glass, Dent, Shockwave,
-///   Smear, Glitch), which redraw the footage under the touch.
+/// The parts are joined in this order, since Metal, like C, needs things declared before they're
+/// used:
+/// - `layouts` (ShaderLayouts.swift): the data shapes and fire send to the GPU, matching the
+///   Swift structs byte for byte.
+/// - Each lighting effect's own code (`TouchEffect.shaderSource`, in its file), which the shapes
+///   call.
+/// - `shapes` (ShapeShaders.swift): discs, rings and lines, flat or lit.
+/// - `lenses` (LensShaders.swift): what every distortion shares.
+/// - Each distortion's own code: its draw struct and its pipeline's functions.
 /// - `fire` (FireShaders.swift): rings of fire and their swipe trails.
 enum Shaders {
     static var source: String {
-        return [Self.layouts, Self.light, Self.shapes, Self.lenses, Self.fire].joined(separator: "\n")
+        let lighting = Effect.allCases.filter { effect in
+            return !effect.isDistortion
+        }.map { effect in
+            return effect.type.shaderSource
+        }
+
+        let distortions = Effect.allCases.filter { effect in
+            return effect.isDistortion
+        }.map { effect in
+            return effect.type.shaderSource
+        }
+
+        return ([Self.layouts] + lighting + [Self.shapes, Self.lenses] + distortions + [Self.fire]).joined(separator: "\n")
     }
 }

@@ -38,6 +38,15 @@ Or open `Adept.xcodeproj` in Xcode and run the Adept scheme.
 - Prefer calling ViewModel methods over closure callbacks between views.
 - Make a Manager a singleton only when it really represents one shared resource (for example the GPU renderer), never by default.
 
+## Styles and effects
+
+Each style and each effect is one file that holds everything about it: its settings, presets or per-preset tuning, its controls in the editor's Advanced panel, when it happens, how it draws, and (for effects) its Metal code.
+
+- **Styles** (`Sources/AdeptCore/Styles/`) conform to `Indicator`. To add one: write its file, add a case to `IndicatorKind` with its type in `IndicatorKind.indicator`, and, if it has settings of its own, a property for them on `TouchStyle`.
+- **Effects** (`Sources/AdeptCore/Effects/`) conform to `TouchEffect`; every hook has a default, so an effect implements only what it uses. To add one: write its file, add a property for it to `EffectSettings`, and a case to `Effect` with its type in `Effect.type`. Its `styles` say which styles offer it (effects are curated: only where they've been tuned to look good).
+- **Distortions** (effects that redraw the app's pixels) conform to `Distortion`. Each has its own draw struct and GPU pipeline: its `shaderSource` defines the struct and a vertex and fragment function named after it (`rippleVertex`, `rippleFragment`), and it adds draws with `TouchFrame.add(distortion:draw:)`. Only one distortion is on at a time.
+- `TouchComposer` keeps only the timing every touch shares and puts the pieces together; `TouchMoment` is what styles and effects draw from. Renaming or moving a setting needs a step in `Upgrades.swift`, so older Adept files and takes still load.
+
 ## Code style
 
 - Swift 6 with approachable concurrency, and **nonisolated** as the default isolation (not `MainActor`), in the package and the app. Mark ViewModels `@MainActor` explicitly. With approachable concurrency a nonisolated `async` function runs on its caller's actor, so heavy work in `AdeptCore` (rendering, reading video, parsing logs) is marked `@concurrent`.

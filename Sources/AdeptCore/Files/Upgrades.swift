@@ -39,13 +39,57 @@ enum Upgrades {
             upgraded["style"] = style
         }
 
-        // Before format 3 was released, Neon was briefly saved as "style.light".
+        // Before format 3 was released, Neon was briefly saved as "style.light" (format 4 then
+        // moves it under "style.effects").
         if version < 3, var style = upgraded["style"] as? [String: Any], let light = style["light"] {
             if style["neon"] == nil {
                 style["neon"] = light
             }
 
             style["light"] = nil
+            upgraded["style"] = style
+        }
+
+        // Format 4: effects moved under "style.effects", and each style's own settings from
+        // "style.settings" to their own group ("style.halo.width" was "style.settings.haloWidth").
+        if version < 4, var style = upgraded["style"] as? [String: Any] {
+            var effects = style["effects"] as? [String: Any] ?? [:]
+
+            for effect in ["neon", "plasma", "radiant", "prism", "sparks", "charge", "glint", "ripple", "glass", "dent", "shockwave", "smear", "glitch"] {
+                if let settings = style[effect] {
+                    effects[effect] = effects[effect] ?? settings
+                    style[effect] = nil
+                }
+            }
+
+            // Frost was briefly an effect before format 4 was released.
+            style["frost"] = nil
+            style["effects"] = effects
+
+            if let settings = style["settings"] as? [String: Any] {
+                let moves: [(old: String, group: String, key: String)] = [
+                    ("haloWidth", "halo", "width"), ("haloSoftness", "halo", "softness"),
+                    ("sonarRings", "sonar", "rings"), ("sonarInterval", "sonar", "interval"),
+                    ("sonarGrowth", "sonar", "growth"), ("sonarLength", "sonar", "length"),
+                    ("burstStart", "ringBurst", "start"), ("burstEnd", "ringBurst", "end"),
+                    ("burstHoleSpeed", "ringBurst", "holeSpeed"), ("burstLength", "ringBurst", "length"),
+                    ("fireMode", "fire", "mode"), ("fireTravel", "fire", "travel"), ("fireReach", "fire", "reach"),
+                    ("fireTrail", "fire", "trail"), ("fireDwell", "fire", "dwell"), ("fireBurnout", "fire", "burnout")
+                ]
+
+                for move in moves {
+                    guard let value = settings[move.old] else {
+                        continue
+                    }
+
+                    var group = style[move.group] as? [String: Any] ?? [:]
+                    group[move.key] = group[move.key] ?? value
+                    style[move.group] = group
+                }
+
+                style["settings"] = nil
+            }
+
             upgraded["style"] = style
         }
 

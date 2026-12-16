@@ -69,21 +69,6 @@ extension Shaders {
         };
 
 
-        // Must match LensDraw in TouchFrame.swift.
-        struct LensDraw {
-            float2 center;
-            float radius;
-            float kind;
-            float opacity;
-            float first;
-            float second;
-            float third;
-            float fourth;
-            float fifth;
-            float sixth;
-            float padding;
-        };
-
         // What every shape's vertex hands its fragment: the pixel in video coordinates, and
         // which shape (or fire) it belongs to.
         struct ShapeVertex {

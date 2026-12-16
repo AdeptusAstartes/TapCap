@@ -43,7 +43,7 @@ public enum OverlayWriter {
         let total = Int((size.duration * Double(fps)).rounded(.up))
         var footage: FootageReader?
 
-        if let recording, overlay.drawer.style.hasDistortion {
+        if let recording, overlay.composer.style.hasDistortion {
             footage = try await FootageReader(url: recording)
         }
 
