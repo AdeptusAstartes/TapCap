@@ -152,6 +152,18 @@ final class TakesViewModel {
         return self.isOutOfDate(take: take)
     }
 
+    /// Makes the style the selected take's videos were rendered in the current style (saved to the
+    /// Adept file, like any style change), so the editor matches what's playing.
+    func useSelectedTakeStyle() {
+        guard let take = self.takes.first(where: { take in
+            return take.id == self.selectedTakeID
+        }), let exported = take.exportedSettings else {
+            return
+        }
+
+        self.document.use(style: exported.style)
+    }
+
     /// Whether a take's videos were exported in a different style than the Adept file's current one.
     func isOutOfDate(take: CLITake) -> Bool {
         guard take.exported, let exported = take.exportedSettings, let current = self.document.file?.settings else {

@@ -63,6 +63,10 @@ public struct TouchDrawer: Sendable {
             end = max(end, lift + look.charge.flashLength)
         }
 
+        if let rippleStart = self.rippleStart(of: touch) {
+            end = max(end, rippleStart + look.ripple.length)
+        }
+
         return touch.start + end
     }
 
@@ -80,6 +84,73 @@ public struct TouchDrawer: Sendable {
         }
 
         self.drawShapes(touch: touch, now: now, age: age, into: &frame.shapes)
+        self.drawLenses(touch: touch, now: now, age: age, into: &frame.lenses)
+    }
+
+    // MARK: - Effects that bend the app
+
+    /// Seconds into the touch when its water ripple starts, or nil if it has none: as the finger
+    /// lands on a tap or long press, as it lifts from a swipe, and as a Ring Burst bursts.
+    private func rippleStart(of touch: Touch) -> Double? {
+        let look = self.style
+
+        if !look.isOn(effect: .ripple) {
+            return nil
+        }
+
+        if look.indicator == .ringBurst {
+            return self.burstDelay(of: touch)
+        }
+
+        return touch.kind == .swipe ? self.travelTime(of: touch) : 0
+    }
+
+    // The lenses for one touch: a ripple spreading from where it started, and a glass lens under
+    // the finger that appears and fades with the indicator.
+    private func drawLenses(touch: Touch, now: Double, age: Double, into lenses: inout [LensDraw]) {
+        let look = self.style
+
+        if let start = self.rippleStart(of: touch) {
+            let ripple = look.ripple
+            let progress = (age - start) / max(ripple.length, 0.05)
+
+            if progress > 0 && progress < 1 {
+                let origin = self.position(of: touch, at: touch.start + start)
+                let wavelength = look.touchSize * ripple.wavelength
+                let front = look.touchSize * (0.3 + ripple.reach * progress)
+                var lens = LensDraw(center: Self.simdPoint(from: origin), radius: Float(front + wavelength * 5),
+                                    kind: .ripple, opacity: Float(pow(1 - progress, 1.5)))
+                lens.first = Float(front)
+                lens.second = Float(wavelength)
+                lens.third = Float(look.touchSize * ripple.strength)
+                lens.fourth = Float(ripple.highlight)
+                lenses.append(lens)
+            }
+        }
+
+        if !look.isOn(effect: .glass) {
+            return
+        }
+
+        // The indicator's own appearance: grows in, then fades after the finger lifts.
+        let lift = self.liftTime(of: touch, look: look)
+        let fading = Self.clamp(value: (age - lift) / look.timing.fadeOut)
+        let appear = Self.clamp(value: age / max(look.timing.popIn, 0.01))
+        let opacity = Float((1 - fading) * appear)
+        let scale = self.appearScale(age: age, timing: look.timing)
+        let center = Self.simdPoint(from: self.position(of: touch, at: now))
+
+        if opacity <= 0.005 {
+            return
+        }
+
+        let radius = look.touchSize * look.glass.size * scale / 2
+        var lens = LensDraw(center: center, radius: Float(radius), kind: .glass, opacity: opacity)
+        lens.first = Float(1 + (look.glass.magnify - 1) * Double(opacity))
+        lens.second = Float(radius * look.glass.refraction * 2)
+        lens.third = Float(look.glass.fringe)
+        lens.fourth = Float(look.glass.highlight)
+        lenses.append(lens)
     }
 
     private func drawShapes(touch: Touch, now: Double, age: Double, into shapes: inout [ShapeDraw]) {

@@ -48,7 +48,7 @@ public enum TakeExporter {
         let info = try await VideoInfo.load(url: take.recordingURL)
         let overlay = TouchOverlay(touches: touches, style: settings.style)
 
-        try await OverlayWriter.write(overlay: overlay, size: info, to: take.touchOverlayURL, renderer: renderer) { done, total in
+        try await OverlayWriter.write(overlay: overlay, size: info, to: take.touchOverlayURL, recording: take.recordingURL, renderer: renderer) { done, total in
             progress(0.5 * Double(done) / Double(max(total, 1)))
         }
 

@@ -88,6 +88,10 @@ final class StylePreviewViewModel: FrameSource {
     private let editor: StyleEditorViewModel
     @ObservationIgnored private var background: CVPixelBuffer?
 
+    // A stand-in app screen, shown while an effect that bends the app is on (a plain background
+    // has nothing to bend).
+    @ObservationIgnored private var pattern: CVPixelBuffer?
+
     // When the gesture showing now started.
     @ObservationIgnored private var cycleStart = CACurrentMediaTime()
 
@@ -101,6 +105,10 @@ final class StylePreviewViewModel: FrameSource {
     }
 
     func currentFrame() -> CVPixelBuffer? {
+        if self.editor.style.bendsTheApp {
+            return self.pattern
+        }
+
         return self.background
     }
 
@@ -147,5 +155,6 @@ final class StylePreviewViewModel: FrameSource {
 
     private func makeBackground() {
         self.background = try? Frames.makeSolidFrame(width: Self.canvasSize, height: Self.canvasSize, gray: self.backdrop.gray)
+        self.pattern = try? Frames.makePatternFrame(width: Self.canvasSize, height: Self.canvasSize, gray: self.backdrop.gray)
     }
 }

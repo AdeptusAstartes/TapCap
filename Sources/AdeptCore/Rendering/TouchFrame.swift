@@ -5,9 +5,10 @@
 //  Created on 12/16/26.
 //
 
-/// Everything to draw for one moment of the video: shapes (discs, rings, lines), rings of fire,
-/// and the fire trails swipes leave.
+/// Everything to draw for one moment of the video: lenses (effects that bend the app's pixels),
+/// shapes (discs, rings, lines), rings of fire, and the fire trails swipes leave.
 public struct TouchFrame: Equatable, Sendable {
+    public var lenses: [LensDraw] = []
     public var shapes: [ShapeDraw] = []
     public var fires: [FireDraw] = []
     public var fireTrails: [FireTrailDraw] = []
@@ -17,7 +18,7 @@ public struct TouchFrame: Equatable, Sendable {
     public var trailPoints: [SIMD4<Float>] = []
 
     public var isEmpty: Bool {
-        return self.shapes.isEmpty && self.fires.isEmpty && self.fireTrails.isEmpty
+        return self.lenses.isEmpty && self.shapes.isEmpty && self.fires.isEmpty && self.fireTrails.isEmpty
     }
 
     public init() {
@@ -26,6 +27,7 @@ public struct TouchFrame: Equatable, Sendable {
     /// Adds another frame's drawing on top of this one's.
     public mutating func append(contentsOf other: TouchFrame) {
         let offset = UInt32(self.trailPoints.count)
+        self.lenses.append(contentsOf: other.lenses)
         self.shapes.append(contentsOf: other.shapes)
         self.fires.append(contentsOf: other.fires)
         self.trailPoints.append(contentsOf: other.trailPoints)
@@ -140,5 +142,45 @@ public struct FireDraw: Equatable, Sendable {
         case .blaze:
             self.mode = 2
         }
+    }
+}
+
+/// Which lens a `LensDraw` is.
+public enum LensKind: Float, Sendable {
+    case ripple = 0
+    case glass = 1
+}
+
+/// An effect that bends the app: a disc where the footage is redrawn rippled or magnified. Drawn under every shape, and only where the footage is at hand (the overlay
+/// export, the combined video and the Live Simulator).
+///
+/// The layout matches `LensDraw` in `ShaderLayouts.swift` (48 bytes).
+public struct LensDraw: Equatable, Sendable {
+    public var center: SIMD2<Float>
+
+    /// How far out it reaches, in pixels.
+    public var radius: Float
+
+    public var kind: Float
+
+    /// How strongly it shows, 0 to 1 (it fades with the indicator).
+    public var opacity: Float
+
+    /// Ripple: the wave front's distance from the center, the distance between crests, how far
+    /// the water rises and falls (pixels), and the crests' light.
+    /// Glass: magnification, how far the rim bends (pixels), color fringes, and the rim's light.
+    public var first: Float = 0
+    public var second: Float = 0
+    public var third: Float = 0
+    public var fourth: Float = 0
+    public var padding1: Float = 0
+    public var padding2: Float = 0
+    public var padding3: Float = 0
+
+    public init(center: SIMD2<Float>, radius: Float, kind: LensKind, opacity: Float) {
+        self.center = center
+        self.radius = radius
+        self.kind = kind.rawValue
+        self.opacity = opacity
     }
 }

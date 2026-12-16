@@ -185,6 +185,11 @@ final class DocumentViewModel {
         }
     }
 
+    /// Replaces the style with another (a take's, say). It's an edit like any other, so it's saved.
+    func use(style: TouchStyle) {
+        self.editor.style = style
+    }
+
     /// Writes any pending change now (before a take or an export, which read the file).
     func saveNow() {
         guard self.saveTask != nil else {

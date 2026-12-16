@@ -41,6 +41,7 @@ struct TouchDrawerTests {
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.tailOpacity) == 64)
         #expect(MemoryLayout<FireDraw>.stride == 48)
         #expect(MemoryLayout<FireTrailDraw>.stride == 40)
+        #expect(MemoryLayout<LensDraw>.stride == 48)
     }
 
     // MARK: - Fire

@@ -157,6 +157,24 @@ public enum Effect: String, CaseIterable, Codable, Sendable {
     /// Light only, taps and long presses: light gathers while the finger is down, then flashes
     /// out as it lifts.
     case charge
+
+    /// Bends the app: a water ripple spreads out through the app's pixels from the touch.
+    case ripple
+
+    /// Bends the app: a glass lens magnifies what's under the finger and bends it at its rim.
+    case glass
+
+    /// Whether it bends the app's pixels, so the overlay video carries a copy of them under the
+    /// touch (grade the recording and the overlay together, or the copy won't match).
+    public var bendsTheApp: Bool {
+        switch self {
+        case .ripple, .glass:
+            return true
+
+        case .neon, .plasma, .radiant, .prism, .sparks, .glint, .charge:
+            return false
+        }
+    }
 }
 
 /// The Neon effect: outlines, pulses and line trails are drawn as tubes of light, white-hot
@@ -284,6 +302,54 @@ public struct Charge: Equatable, Codable, Sendable {
     }
 }
 
+/// The Ripple effect: a water ripple spreads out through the app's pixels, with light catching
+/// its crests. As the finger lands on a tap or long press, where it lifts from a swipe, and as a
+/// Ring Burst bursts.
+public struct WaterRipple: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// How far the water rises and falls, as a fraction of the touch size.
+    public var strength: Double = 0.14
+
+    /// The distance between crests, as a fraction of the touch size.
+    public var wavelength: Double = 0.3
+
+    /// How far it spreads, as a multiple of the touch size, and in how many seconds.
+    public var reach: Double = 3
+    public var length: Double = 1.1
+
+    /// Light on the crests and shade in the troughs (0 is none).
+    public var highlight: Double = 0.6
+
+    public init() {
+    }
+}
+
+/// The Glass effect: a lens under the finger that magnifies the app and bends it strongly
+/// near its rim, where colors fringe a little, with light along the rim. It follows the finger,
+/// appears and fades with the indicator.
+public struct Glass: Equatable, Codable, Sendable {
+    public var enabled: Bool = false
+
+    /// The lens's size, as a multiple of the touch size.
+    public var size: Double = 1.1
+
+    /// How much it magnifies (1 is not at all).
+    public var magnify: Double = 1.3
+
+    /// How strongly the rim bends what's under it, as a fraction of the lens's size.
+    public var refraction: Double = 0.12
+
+    /// Color fringes at the rim (0 is none).
+    public var fringe: Double = 0.4
+
+    /// Light along the rim (0 is none).
+    public var highlight: Double = 0.6
+
+    public init() {
+    }
+}
+
 /// The Sparks effect: sparks thrown out from the touch that slow down, drop a little and fade.
 /// From a tap or long press as the finger lands; from a Ring Burst as it bursts.
 public struct Sparks: Equatable, Codable, Sendable {
@@ -378,6 +444,8 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var sparks = Sparks()
     public var glint = Glint()
     public var charge = Charge()
+    public var ripple = WaterRipple()
+    public var glass = Glass()
     public var settings = IndicatorSettings()
 
     /// Maestro's flings can be shorter than a frame (0.03 s), so swipes are drawn over at least this long.

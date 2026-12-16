@@ -88,6 +88,8 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
     public var sparks = Sparks()
     public var glint = Glint()
     public var charge = Charge()
+    public var ripple = WaterRipple()
+    public var glass = Glass()
 
     public var id: String {
         return "\(self.style.indicator.rawValue).\(self.name)"
@@ -135,6 +137,8 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
         preset.sparks = style.sparks
         preset.glint = style.glint
         preset.charge = style.charge
+        preset.ripple = style.ripple
+        preset.glass = style.glass
         return preset == style
     }
 }
@@ -376,6 +380,13 @@ extension TouchStyle {
         }
     }
 
+    /// Whether any effect that's on bends the app's pixels.
+    public var bendsTheApp: Bool {
+        return Effect.allCases.contains { effect in
+            return effect.bendsTheApp && self.isOn(effect: effect)
+        }
+    }
+
     /// Whether an effect is on. Effects this style doesn't offer are never on.
     public func isOn(effect: Effect) -> Bool {
         if !self.indicator.effects.contains(effect) {
@@ -403,6 +414,12 @@ extension TouchStyle {
 
         case .charge:
             return self.charge.enabled
+
+        case .ripple:
+            return self.ripple.enabled
+
+        case .glass:
+            return self.glass.enabled
         }
     }
 
@@ -471,6 +488,20 @@ extension TouchStyle {
             }
 
             self.charge.enabled = on
+
+        case .ripple:
+            if on {
+                self.ripple = preset?.ripple ?? WaterRipple()
+            }
+
+            self.ripple.enabled = on
+
+        case .glass:
+            if on {
+                self.glass = preset?.glass ?? Glass()
+            }
+
+            self.glass.enabled = on
         }
     }
 
@@ -488,16 +519,16 @@ extension IndicatorKind {
     public var effects: [Effect] {
         switch self {
         case .ring:
-            return [.neon, .plasma, .prism, .sparks, .glint, .charge]
+            return [.neon, .plasma, .prism, .sparks, .glint, .charge, .ripple, .glass]
 
         case .halo:
-            return [.radiant, .prism, .glint, .charge]
+            return [.radiant, .prism, .glint, .charge, .ripple, .glass]
 
         case .sonar:
-            return [.neon, .plasma, .prism]
+            return [.neon, .plasma, .prism, .ripple]
 
         case .ringBurst:
-            return [.neon, .plasma, .prism, .sparks, .glint, .charge]
+            return [.neon, .plasma, .prism, .sparks, .glint, .charge, .ripple]
 
         case .fire:
             return []
@@ -548,6 +579,12 @@ extension Effect {
 
         case .charge:
             return "Charge"
+
+        case .ripple:
+            return "Ripple"
+
+        case .glass:
+            return "Glass"
         }
     }
 }

@@ -108,6 +108,61 @@ enum Frames {
         return frame
     }
 
+    /// A stand-in app screen on a black or white background, for previewing effects that bend
+    /// the app: a faint grid and rows of colored icons and text bars, so ripples and lenses
+    /// have something to bend.
+    static func makePatternFrame(width: Int, height: Int, gray: CGFloat) throws -> CVPixelBuffer {
+        let frame = try self.makeFrame(width: width, height: height)
+        let ink = gray > 0.5 ? 0.0 : 1.0
+        let colors = [
+            CGColor(red: 0.0, green: 0.48, blue: 1.0, alpha: 1),
+            CGColor(red: 1.0, green: 0.58, blue: 0.0, alpha: 1),
+            CGColor(red: 0.2, green: 0.78, blue: 0.35, alpha: 1),
+            CGColor(red: 1.0, green: 0.23, blue: 0.19, alpha: 1),
+            CGColor(red: 0.69, green: 0.32, blue: 0.87, alpha: 1)
+        ]
+
+        self.draw(into: frame) { context in
+            context.setFillColor(CGColor(gray: gray, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+
+            // A faint grid.
+            context.setStrokeColor(CGColor(gray: ink, alpha: 0.12))
+            context.setLineWidth(1)
+
+            for line in stride(from: 0, through: max(width, height), by: 25) {
+                context.move(to: CGPoint(x: line, y: 0))
+                context.addLine(to: CGPoint(x: line, y: height))
+                context.move(to: CGPoint(x: 0, y: line))
+                context.addLine(to: CGPoint(x: width, y: line))
+            }
+
+            context.strokePath()
+
+            // Rows like a settings list: an icon, a title and a shorter subtitle.
+            let rowHeight = 70.0
+
+            for (index, top) in stride(from: 20.0, to: Double(height) - rowHeight, by: rowHeight + 12).enumerated() {
+                let icon = CGRect(x: 30, y: top + 10, width: 50, height: 50)
+                context.setFillColor(colors[index % colors.count])
+                context.addPath(CGPath(roundedRect: icon, cornerWidth: 12, cornerHeight: 12, transform: nil))
+                context.fillPath()
+
+                context.setFillColor(CGColor(gray: ink, alpha: 0.75))
+                context.addPath(CGPath(roundedRect: CGRect(x: 100, y: top + 16, width: Double(width) - 180 - Double(index % 3) * 40, height: 14),
+                                       cornerWidth: 7, cornerHeight: 7, transform: nil))
+                context.fillPath()
+
+                context.setFillColor(CGColor(gray: ink, alpha: 0.35))
+                context.addPath(CGPath(roundedRect: CGRect(x: 100, y: top + 40, width: Double(width) / 2 - Double(index % 2) * 50, height: 10),
+                                       cornerWidth: 5, cornerHeight: 5, transform: nil))
+                context.fillPath()
+            }
+        }
+
+        return frame
+    }
+
     private static func draw(into frame: CVPixelBuffer, drawing: (CGContext) -> Void) {
         CVPixelBufferLockBaseAddress(frame, [])
 

@@ -50,8 +50,18 @@ struct StyleEditorView: View {
                 if !self.viewModel.effects.isEmpty {
                     LabeledContent("Effects") {
                         Menu(self.viewModel.effectsSummary) {
-                            ForEach(self.viewModel.effects, id: \.self) { effect in
-                                Toggle(effect.title, isOn: self.binding(effect: effect))
+                            Section("Light") {
+                                ForEach(self.viewModel.lightEffects, id: \.self) { effect in
+                                    Toggle(effect.title, isOn: self.binding(effect: effect))
+                                }
+                            }
+
+                            if !self.viewModel.bendingEffects.isEmpty {
+                                Section("Bends the App") {
+                                    ForEach(self.viewModel.bendingEffects, id: \.self) { effect in
+                                        Toggle(effect.title, isOn: self.binding(effect: effect))
+                                    }
+                                }
                             }
                         }
                         .fixedSize()
@@ -157,6 +167,34 @@ struct StyleEditorView: View {
                 SettingSlider(title: "Flash size", value: self.$viewModel.style.charge.flash, range: 1...3, unit: "×")
                 SettingSlider(title: "Flash length", value: self.$viewModel.style.charge.flashLength, range: 0.1...1, unit: "s")
                 Stepper("Motes: \(self.viewModel.style.charge.motes)", value: self.$viewModel.style.charge.motes, in: 0...24)
+            }
+        }
+
+        if self.viewModel.isOn(effect: .ripple) {
+            Section {
+                SettingSlider(title: "Strength", value: self.$viewModel.style.ripple.strength, range: 0...0.4)
+                SettingSlider(title: "Wavelength", value: self.$viewModel.style.ripple.wavelength, range: 0.05...0.6)
+                SettingSlider(title: "Reach", value: self.$viewModel.style.ripple.reach, range: 0.5...5, unit: "×")
+                SettingSlider(title: "Length", value: self.$viewModel.style.ripple.length, range: 0.2...2, unit: "s")
+                SettingSlider(title: "Light and shade", value: self.$viewModel.style.ripple.highlight, range: 0...1)
+            } header: {
+                Text("Ripple Effect")
+            } footer: {
+                BendingEffectNote()
+            }
+        }
+
+        if self.viewModel.isOn(effect: .glass) {
+            Section {
+                SettingSlider(title: "Size", value: self.$viewModel.style.glass.size, range: 0.5...2.5, unit: "×")
+                SettingSlider(title: "Magnify", value: self.$viewModel.style.glass.magnify, range: 1...2.5, unit: "×")
+                SettingSlider(title: "Rim bend", value: self.$viewModel.style.glass.refraction, range: 0...0.4)
+                SettingSlider(title: "Color fringe", value: self.$viewModel.style.glass.fringe, range: 0...1)
+                SettingSlider(title: "Rim light", value: self.$viewModel.style.glass.highlight, range: 0...1)
+            } header: {
+                Text("Glass Effect")
+            } footer: {
+                BendingEffectNote()
             }
         }
 
@@ -293,6 +331,15 @@ struct StyleEditorView: View {
                 self.viewModel.set(effect: effect, on: on)
             }
         )
+    }
+}
+
+/// Explains what an effect that bends the app means for the overlay video.
+private struct BendingEffectNote: View {
+    var body: some View {
+        Text("Bends the app's own pixels, so touch-overlay.mov carries a copy of them under each touch. In your editor, grade or color-correct the recording and the overlay together, or the copy won't match.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 }
 

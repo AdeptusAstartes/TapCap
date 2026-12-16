@@ -42,10 +42,16 @@ public struct VideoInfo: Equatable, Sendable {
     public var height: Int
     public var duration: Double
 
-    public init(width: Int, height: Int, duration: Double) {
+    /// The recording's color tags (primaries, transfer function, matrix), as AVFoundation's color
+    /// properties, or nil if it has none. Adept's videos are tagged the same, so they match it:
+    /// the simulator records in Display P3, and untagged video is read as standard HD color.
+    public var colorProperties: [String: String]?
+
+    public init(width: Int, height: Int, duration: Double, colorProperties: [String: String]? = nil) {
         self.width = width
         self.height = height
         self.duration = duration
+        self.colorProperties = colorProperties
     }
 
     public static func load(url: URL) async throws -> VideoInfo {
@@ -57,7 +63,39 @@ public struct VideoInfo: Equatable, Sendable {
 
         let size = try await track.load(.naturalSize)
         let duration = try await asset.load(.duration)
-        return VideoInfo(width: Int(size.width), height: Int(size.height), duration: duration.seconds)
+        let formats = try await track.load(.formatDescriptions)
+        return VideoInfo(width: Int(size.width), height: Int(size.height), duration: duration.seconds,
+                         colorProperties: formats.first.flatMap { format in
+                             return Self.colorProperties(of: format)
+                         })
+    }
+
+    /// A video track's color tags as AVFoundation color properties, if it has all three.
+    static func colorProperties(of format: CMFormatDescription) -> [String: String]? {
+        let extensions = CMFormatDescriptionGetExtensions(format) as? [String: Any] ?? [:]
+
+        guard let primaries = extensions[kCVImageBufferColorPrimariesKey as String] as? String,
+              let transfer = extensions[kCVImageBufferTransferFunctionKey as String] as? String,
+              let matrix = extensions[kCVImageBufferYCbCrMatrixKey as String] as? String else {
+            return nil
+        }
+
+        return [
+            AVVideoColorPrimariesKey: primaries,
+            AVVideoTransferFunctionKey: transfer,
+            AVVideoYCbCrMatrixKey: matrix
+        ]
+    }
+
+    /// Writer settings with the recording's color tags added, if it has them.
+    func tagged(settings: [String: Any]) -> [String: Any] {
+        var settings = settings
+
+        if let colorProperties = self.colorProperties {
+            settings[AVVideoColorPropertiesKey] = colorProperties
+        }
+
+        return settings
     }
 }
 
@@ -128,6 +166,63 @@ struct FrameWriter {
 
         if writer.status != .completed {
             throw VideoError.writeFailed(url, writer.error)
+        }
+    }
+}
+
+/// Reads a recording frame by frame, for drawing over (the combined video) or bending (effects
+/// that bend the app, in the overlay). The simulator records only when the screen changes, so
+/// its frames can be seconds apart: `frame(at:)` gives the latest frame at a moment, and the first
+/// frame before that frame's timestamp. Times must only move forward.
+final class FootageReader {
+    let url: URL
+    private let reader: AVAssetReader
+    private let output: AVAssetReaderTrackOutput
+    private var upcoming: CMSampleBuffer?
+    private var current: CVPixelBuffer?
+
+    init(url: URL) async throws {
+        let asset = AVURLAsset(url: url)
+
+        guard let track = try await asset.loadTracks(withMediaType: .video).first else {
+            throw VideoError.noVideoTrack(url)
+        }
+
+        self.url = url
+        self.reader = try AVAssetReader(asset: asset)
+        self.output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferMetalCompatibilityKey as String: true
+        ])
+        self.reader.add(self.output)
+
+        guard self.reader.startReading() else {
+            throw VideoError.readFailed(url, self.reader.error)
+        }
+
+        self.upcoming = self.output.copyNextSampleBuffer()
+        self.current = self.upcoming.flatMap { sample in
+            return CMSampleBufferGetImageBuffer(sample)
+        }
+    }
+
+    /// The screen as it was at a moment, in seconds from the start.
+    func frame(at time: Double) -> CVPixelBuffer? {
+        while let sample = self.upcoming, CMSampleBufferGetPresentationTimeStamp(sample).seconds <= time {
+            if let image = CMSampleBufferGetImageBuffer(sample) {
+                self.current = image
+            }
+
+            self.upcoming = self.output.copyNextSampleBuffer()
+        }
+
+        return self.current
+    }
+
+    /// Throws if reading failed along the way.
+    func checkForFailure() throws {
+        if self.reader.status == .failed {
+            throw VideoError.readFailed(self.url, self.reader.error)
         }
     }
 }

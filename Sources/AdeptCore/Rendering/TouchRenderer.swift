@@ -41,6 +41,7 @@ public final class TouchRenderer: @unchecked Sendable {
     private let pipeline: MTLRenderPipelineState
     private let firePipeline: MTLRenderPipelineState
     private let fireTrailPipeline: MTLRenderPipelineState
+    private let lensPipeline: MTLRenderPipelineState
     private let textureCache: CVMetalTextureCache
 
     public init() throws {
@@ -82,6 +83,9 @@ public final class TouchRenderer: @unchecked Sendable {
         descriptor.vertexFunction = library.makeFunction(name: "fireTrailVertex")
         descriptor.fragmentFunction = library.makeFunction(name: "fireTrailFragment")
         self.fireTrailPipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        descriptor.vertexFunction = library.makeFunction(name: "lensVertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "lensFragment")
+        self.lensPipeline = try device.makeRenderPipelineState(descriptor: descriptor)
         self.textureCache = cache
     }
 
@@ -89,19 +93,26 @@ public final class TouchRenderer: @unchecked Sendable {
     ///
     /// - Parameters:
     ///   - clear: true starts from transparent (an overlay frame); false draws over what's in the buffer (footage).
-    public func render(frame: TouchFrame, into pixelBuffer: CVPixelBuffer, clear: Bool) throws {
+    ///   - footage: the recording at this moment, for effects that bend the app; without it they're left out.
+    public func render(frame: TouchFrame, into pixelBuffer: CVPixelBuffer, clear: Bool, footage: CVPixelBuffer? = nil) throws {
         let texture = try wrap(pixelBuffer: pixelBuffer)
+        let source = try footage.map { footage in
+            return try self.wrap(pixelBuffer: footage)
+        }
 
         guard let commandBuffer = queue.makeCommandBuffer() else {
             throw TouchRendererError.setupFailed("no command buffer")
         }
 
-        try encode(frame: frame, into: CVMetalTextureGetTexture(texture)!, clear: clear, commandBuffer: commandBuffer)
+        try encode(frame: frame, into: CVMetalTextureGetTexture(texture)!, clear: clear, commandBuffer: commandBuffer,
+                   footage: source.flatMap { source in
+                       return CVMetalTextureGetTexture(source)
+                   })
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
 
-        // The CVMetalTexture has to outlive the GPU work that uses it.
-        withExtendedLifetime(texture) {
+        // The CVMetalTextures have to outlive the GPU work that uses them.
+        withExtendedLifetime((texture, source)) {
         }
     }
 
@@ -116,10 +127,11 @@ public final class TouchRenderer: @unchecked Sendable {
         }
 
         let destinationTexture = CVMetalTextureGetTexture(destination)!
-        blit.copy(from: CVMetalTextureGetTexture(source)!, to: destinationTexture)
+        let sourceTexture = CVMetalTextureGetTexture(source)!
+        blit.copy(from: sourceTexture, to: destinationTexture)
         blit.endEncoding()
 
-        try encode(frame: frame, into: destinationTexture, clear: false, commandBuffer: commandBuffer)
+        try encode(frame: frame, into: destinationTexture, clear: false, commandBuffer: commandBuffer, footage: sourceTexture)
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
 
@@ -128,8 +140,10 @@ public final class TouchRenderer: @unchecked Sendable {
     }
 
     /// Encodes a frame's touches into any BGRA texture (the app's preview passes its drawable).
-    /// Fires are drawn after the shapes.
-    public func encode(frame: TouchFrame, into texture: MTLTexture, clear: Bool, commandBuffer: MTLCommandBuffer) throws {
+    /// Lenses are drawn first (under everything), then shapes, then fires. Lenses read `footage`,
+    /// which must be the target's size and a different texture from it; without it they're left out.
+    public func encode(frame: TouchFrame, into texture: MTLTexture, clear: Bool, commandBuffer: MTLCommandBuffer,
+                       footage: MTLTexture? = nil) throws {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
         pass.colorAttachments[0].loadAction = clear ? .clear : .load
@@ -141,6 +155,16 @@ public final class TouchRenderer: @unchecked Sendable {
         }
 
         var viewport = SIMD2<Float>(Float(texture.width), Float(texture.height))
+
+        if !frame.lenses.isEmpty, let footage {
+            let lenses = try self.makeBuffer(array: frame.lenses)
+            encoder.setRenderPipelineState(self.lensPipeline)
+            encoder.setVertexBuffer(lenses, offset: 0, index: 0)
+            encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.size, index: 1)
+            encoder.setFragmentBuffer(lenses, offset: 0, index: 0)
+            encoder.setFragmentTexture(footage, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: frame.lenses.count)
+        }
 
         if !frame.shapes.isEmpty {
             let buffer = try self.makeBuffer(array: frame.shapes)

@@ -149,6 +149,26 @@ struct RenderingTests {
         #expect(middle.y <= middle.w)
     }
 
+    @Test func glassRedrawsTheFootageOnlyWhenItHasIt() throws {
+        let outline = try #require(TouchStyle.presets(kind: .ring).first { preset in
+            return preset.name == "Outline"
+        })
+        let glass = TouchOverlay(touches: self.overlay.touches, style: outline.tuned(effect: .glass, on: true))
+        let footage = try Pixels.makeBuffer(width: 256, height: 256, gray: 100)
+
+        // With the footage: an opaque copy of it inside the ring.
+        let withFootage = try Pixels.makeBuffer(width: 256, height: 256)
+        try renderer.render(frame: glass.frame(at: 0.15), into: withFootage, clear: true, footage: footage)
+        let middle = Pixels.read(buffer: withFootage, x: 128, y: 128)
+        #expect(middle.w == 255)
+        #expect(abs(middle.y - 100) <= 2)
+
+        // Without it (nothing to bend), the lens is left out.
+        let without = try Pixels.makeBuffer(width: 256, height: 256)
+        try renderer.render(frame: glass.frame(at: 0.15), into: without, clear: true)
+        #expect(Pixels.read(buffer: without, x: 128, y: 128).w == 0)
+    }
+
     @Test func overlayKeepsItsAlphaThroughProRes() async throws {
         let url = try temporaryFolder.appendingPathComponent("touches.mov")
         try await OverlayWriter.write(overlay: overlay, size: VideoInfo(width: 256, height: 256, duration: 1), to: url, renderer: renderer)

@@ -78,6 +78,19 @@ final class StyleEditorViewModel {
         return self.kind.effects
     }
 
+    /// The style's effects that only add light, and the ones that bend the app.
+    var lightEffects: [Effect] {
+        return self.effects.filter { effect in
+            return !effect.bendsTheApp
+        }
+    }
+
+    var bendingEffects: [Effect] {
+        return self.effects.filter { effect in
+            return effect.bendsTheApp
+        }
+    }
+
     /// The effects that are on, for the Effects menu's title: "None", "Neon", "Neon, Sparks".
     var effectsSummary: String {
         let on = self.effects.filter { effect in

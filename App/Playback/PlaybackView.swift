@@ -30,10 +30,16 @@ struct PlaybackView: View {
 
                     Spacer()
 
+                    Button("Use This Video's Style") {
+                        self.takesViewModel.useSelectedTakeStyle()
+                    }
+                    .help("Make the style this video was rendered in the current style.")
+
                     Button("Re-render") {
                         self.takesViewModel.export()
                     }
                     .disabled(!self.takesViewModel.canExport)
+                    .help("Render this take again in the current style.")
                 }
                 .padding(10)
                 .background(.yellow.opacity(0.18))
