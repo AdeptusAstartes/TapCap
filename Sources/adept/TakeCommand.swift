@@ -14,8 +14,8 @@ struct TakeCommand: AsyncParsableCommand {
         commandName: "take",
         abstract: "Record a flow and draw its touches.",
         discussion: """
-        Records the booted simulator while Maestro runs the flow, then writes touches.mov and \
-        preview.mp4 into a new take folder. Ctrl-C stops the take early and keeps what was recorded.
+        Records the booted simulator while Maestro runs the flow, then writes recording.mov, \
+        touch-overlay.mov and combined.mp4 into a new take folder. Ctrl-C stops the take early and keeps what was recorded.
 
         Give a flow (.yaml) or an Adept file (.adept.json). A flow uses the Adept file beside it \
         (flow.adept.json), which is created with the default settings if it's missing. With \
@@ -67,7 +67,7 @@ struct TakeCommand: AsyncParsableCommand {
             if output.json {
                 output.emit(event: JSONEvent(event: "result", take: take.folder.path, passed: take.record.passed,
                                              touches: take.record.touches.count,
-                                             files: [take.recordingURL.path, take.overlayURL.path, take.previewURL.path]))
+                                             files: [take.recordingURL.path, take.touchOverlayURL.path, take.combinedURL.path]))
             } else {
                 let result = take.record.passed.map { passed in
                     return passed ? "The flow passed" : "The flow failed"

@@ -8,7 +8,7 @@
 import AVFoundation
 import CoreVideo
 
-/// Writes `preview.mp4`: the indicators drawn over the footage, for checking timing.
+/// Writes the combined video (`combined.mp4`): the indicators drawn over the footage.
 public enum PreviewWriter {
 
     /// - Parameter progress: called after each frame with (seconds done, total seconds).
@@ -69,7 +69,7 @@ public enum PreviewWriter {
             }
 
             let frame = try writer.makeBuffer()
-            try renderer.render(shapes: overlay.shapes(at: time), over: footage, into: frame)
+            try renderer.render(frame: overlay.frame(at: time), over: footage, into: frame)
             try await writer.append(buffer: frame, at: CMTime(value: CMTimeValue(index), timescale: CMTimeScale(fps)))
             progress?(time, info.duration)
         }

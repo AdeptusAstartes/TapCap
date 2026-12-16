@@ -11,36 +11,74 @@ import Testing
 @testable import AdeptCore
 
 struct TouchDrawerTests {
-    let classic = TouchDrawer()
+    let filled = TouchDrawer()
     let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 200), to: VideoPoint(x: 100, y: 200), move: 0)
 
     // A Maestro fling: shorter than a frame.
     let fling = Touch(kind: .swipe, start: 2, from: VideoPoint(x: 0, y: 0), to: VideoPoint(x: 0, y: 300), move: 0.03)
 
-    // Classic's full-size circle: the prototype's 120 px sprite with a 6 px inset on 480.
-    let classicRadius: Float = 58.5
+    // Filled's full-size circle: the prototype's 120 px sprite with a 6 px inset on 480.
+    let filledRadius: Float = 58.5
 
     func shapes(touch: Touch, at time: Double, drawer: TouchDrawer? = nil) -> [ShapeDraw] {
-        var shapes: [ShapeDraw] = []
-        (drawer ?? classic).draw(touch: touch, at: time, into: &shapes)
-        return shapes
+        return self.frame(touch: touch, at: time, drawer: drawer).shapes
+    }
+
+    func frame(touch: Touch, at time: Double, drawer: TouchDrawer? = nil) -> TouchFrame {
+        var frame = TouchFrame()
+        (drawer ?? filled).draw(touch: touch, at: time, into: &frame)
+        return frame
     }
 
     func drawer(kind: IndicatorKind) -> TouchDrawer {
         return TouchDrawer(style: TouchStyle.tuned(kind: kind))
     }
 
-    // MARK: - Classic matches the Python prototype
+    // MARK: - Filled matches the Python prototype
     @Test func shapeLayoutMatchesTheShader() {
         #expect(MemoryLayout<ShapeDraw>.stride == 80)
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.fill) == 32)
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.tailOpacity) == 64)
+        #expect(MemoryLayout<FireDraw>.stride == 48)
+        #expect(MemoryLayout<FireTrailDraw>.stride == 40)
+    }
+
+    // MARK: - Fire
+    @Test func fireIsOneRingThatFollowsTheFinger() throws {
+        let fire = drawer(kind: .fire)
+        let settings = fire.style.settings
+
+        // A tap lifts after the hold, the fronts take the travel time; the ring burns out after
+        // the later of the two, plus the dwell.
+        let burnStart = max(0.2, settings.fireTravel) + settings.fireDwell
+        #expect(abs(fire.endTime(of: tap) - (1 + burnStart + settings.fireBurnout)) < 1e-9)
+
+        let burning = frame(touch: tap, at: 1.3, drawer: fire)
+        #expect(burning.shapes.isEmpty)
+        let ring = try #require(burning.fires.first)
+        #expect(burning.fires.count == 1)
+        #expect(ring.center == SIMD2<Float>(100, 200))
+        #expect(ring.radius == Float(fire.style.touchSize / 2))
+        #expect(abs(ring.age - 0.3) < 1e-6)
+
+        let swiping = frame(touch: fling, at: 2.06, drawer: fire)
+        let moving = try #require(swiping.fires.first)
+        #expect(moving.center == SIMD2<Float>(0, 150))
+
+        // A swipe leaves a trail along its path, hottest at the finger.
+        let trail = try #require(swiping.fireTrails.first)
+        #expect(trail.count == UInt32(swiping.trailPoints.count))
+        let newest = try #require(swiping.trailPoints.last)
+        let oldest = try #require(swiping.trailPoints.first)
+        #expect(newest.y == 150)
+        #expect(oldest.z < newest.z)
+        #expect(frame(touch: tap, at: 1.3, drawer: fire).fireTrails.isEmpty)
     }
 
     @Test func tapEndsWhenTheRippleDoes() {
 
         // max(hold 0.2 + fade 0.22, ripple delay 0.05 + length 0.45) = 0.5
-        #expect(abs(classic.endTime(of: tap) - 1.5) < 1e-9)
+        #expect(abs(filled.endTime(of: tap) - 1.5) < 1e-9)
         #expect(shapes(touch: tap, at: 0.999).isEmpty)
         #expect(shapes(touch: tap, at: 1.501).isEmpty)
     }
@@ -48,7 +86,7 @@ struct TouchDrawerTests {
     @Test func tapPopsInFromSixtyPercent() throws {
         let circle = try #require(shapes(touch: tap, at: 1).last)
 
-        #expect(abs(circle.outerRadius - classicRadius * 0.6) < 0.001)
+        #expect(abs(circle.outerRadius - filledRadius * 0.6) < 0.001)
         #expect(abs(circle.fill.w - Float(95.0 / 255.0)) < 0.001)
         #expect(circle.center == SIMD2<Float>(100, 200))
     }
@@ -60,7 +98,7 @@ struct TouchDrawerTests {
         #expect(drawn.count == 2)
 
         let circle = try #require(drawn.last)
-        #expect(abs(circle.outerRadius - classicRadius) < 0.001)
+        #expect(abs(circle.outerRadius - filledRadius) < 0.001)
         #expect(abs(circle.strokeWidth - 5) < 0.001)
         #expect(abs(circle.stroke.w - Float(235.0 / 255.0)) < 0.001)
     }
@@ -70,15 +108,15 @@ struct TouchDrawerTests {
         // Halfway through the fade: half opacity, swollen by half of 15%.
         let circle = try #require(shapes(touch: tap, at: 1 + 0.2 + 0.11).last)
         #expect(abs(circle.stroke.w - Float(235.0 / 255.0 * 0.5)) < 0.001)
-        #expect(abs(circle.outerRadius - classicRadius * 1.075) < 0.001)
+        #expect(abs(circle.outerRadius - filledRadius * 1.075) < 0.001)
     }
 
     @Test func flingIsDrawnOverTheMinimumTime() {
 
         // 0.03 s is stretched to 0.12 s, so halfway is at 0.06 s.
-        let point = classic.position(of: fling, at: 2.06)
+        let point = filled.position(of: fling, at: 2.06)
         #expect(abs(point.y - 150) < 1e-9)
-        #expect(abs(classic.endTime(of: fling) - (2 + 0.12 + 0.22)) < 1e-9)
+        #expect(abs(filled.endTime(of: fling) - (2 + 0.12 + 0.22)) < 1e-9)
     }
 
     @Test func swipeLeavesGhostsBehindTheFinger() throws {
@@ -136,9 +174,9 @@ struct TouchDrawerTests {
         var timing = Timing()
         timing.spring = true
 
-        #expect(abs(classic.appearScale(age: 0, timing: timing) - 0.6) < 1e-9)
-        #expect(classic.appearScale(age: timing.popIn, timing: timing) > 1.1)
-        #expect(abs(classic.appearScale(age: timing.popIn * 6, timing: timing) - 1) < 0.01)
+        #expect(abs(filled.appearScale(age: 0, timing: timing) - 0.6) < 1e-9)
+        #expect(filled.appearScale(age: timing.popIn, timing: timing) > 1.1)
+        #expect(abs(filled.appearScale(age: timing.popIn * 6, timing: timing) - 1) < 0.01)
     }
 
     @Test func lineTrailTapersBackToTheTail() throws {
@@ -161,8 +199,8 @@ struct TouchDrawerTests {
             PathPoint(time: 0.4, point: VideoPoint(x: 200, y: 200))
         ]
 
-        #expect(self.classic.position(of: drag, at: 0.1) == VideoPoint(x: 0, y: 100))
-        let secondLeg = self.classic.position(of: drag, at: 0.3)
+        #expect(self.filled.position(of: drag, at: 0.1) == VideoPoint(x: 0, y: 100))
+        let secondLeg = self.filled.position(of: drag, at: 0.3)
         #expect(abs(secondLeg.x - 100) < 1e-6 && secondLeg.y == 200)
 
         var style = TouchStyle()
@@ -190,19 +228,9 @@ struct TouchDrawerTests {
     @Test func everyStyleDrawsEveryKindOfTouch() {
         for kind in IndicatorKind.allCases {
             let styleDrawer = drawer(kind: kind)
-            #expect(!shapes(touch: tap, at: 1.1, drawer: styleDrawer).isEmpty, "\(kind.title) tap")
-            #expect(!shapes(touch: fling, at: 2.06, drawer: styleDrawer).isEmpty, "\(kind.title) swipe")
+            #expect(!frame(touch: tap, at: 1.1, drawer: styleDrawer).isEmpty, "\(kind.title) tap")
+            #expect(!frame(touch: fling, at: 2.06, drawer: styleDrawer).isEmpty, "\(kind.title) swipe")
         }
-    }
-
-    @Test func sampledColorReplacesTheStyleColor() throws {
-        var shapes: [ShapeDraw] = []
-        classic.draw(touch: tap, color: RGBColor(red: 1, green: 0.8, blue: 0), at: 1.15, into: &shapes)
-        let circle = try #require(shapes.last)
-
-        // Premultiplied yellow: blue stays 0, opacity is still the style's.
-        #expect(circle.stroke.z == 0)
-        #expect(abs(circle.stroke.w - Float(235.0 / 255.0)) < 0.001)
     }
 
     // MARK: - Touches and colors
@@ -223,31 +251,6 @@ struct TouchDrawerTests {
         let color = try #require(RGBColor(hex: "#0A84FF"))
         #expect(color.hex == "#0A84FF")
         #expect(RGBColor(hex: "blue") == nil)
-    }
-
-    @Test func samplerFindsTheVividColorAndSkipsGray() throws {
-
-        // Dark gray, with a few bright blue "text" pixels near the touch.
-        let frame = try Pixels.makeBuffer(width: 64, height: 64, gray: 30)
-        CVPixelBufferLockBaseAddress(frame, [])
-        let rowBytes = CVPixelBufferGetBytesPerRow(frame)
-        let base = CVPixelBufferGetBaseAddress(frame)!.assumingMemoryBound(to: UInt8.self)
-
-        for x in 30..<34 {
-            let pixel = base + 32 * rowBytes + x * 4
-            pixel[0] = 255
-            pixel[1] = 132
-            pixel[2] = 10
-        }
-
-        CVPixelBufferUnlockBaseAddress(frame, [])
-
-        let settings = ColorSampling()
-        let blue = try #require(ColorSampler.color(in: frame, at: VideoPoint(x: 32, y: 32), settings: settings))
-        #expect(blue.hex == "#0A84FF")
-
-        let grayFrame = try Pixels.makeBuffer(width: 64, height: 64, gray: 200)
-        #expect(ColorSampler.color(in: grayFrame, at: VideoPoint(x: 32, y: 32), settings: settings) == nil)
     }
 }
 
@@ -271,10 +274,10 @@ struct StylePresetTests {
 
     @Test func presetsKeepColorAndSizeAndAreRecognized() {
         let bold = TouchStyle.presets(kind: .ring)[2]
-        var style = bold.applied(color: "#FF0000", size: 200)
+        var style = bold.applied(color: "#FF0000", touchSize: 200)
 
         #expect(style.color == "#FF0000")
-        #expect(style.size == 200)
+        #expect(style.touchSize == 200)
         #expect(style.preset?.name == "Bold")
 
         style.timing.hold = 0.9

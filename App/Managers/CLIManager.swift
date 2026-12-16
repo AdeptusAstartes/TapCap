@@ -22,6 +22,7 @@ struct CLIEvent: Decodable, Sendable {
     var files: [String]?
     var devices: [SimulatorDevice]?
     var takes: [CLITake]?
+    var unreadableTakes: [CLIUnreadableTake]?
     var time: Date?
 }
 
@@ -34,6 +35,20 @@ struct CLITake: Decodable, Equatable, Identifiable, Sendable {
     var touches: Int
     var exported: Bool
     var exportedSettings: AdeptSettings?
+
+    var id: String {
+        return self.folder
+    }
+
+    var name: String {
+        return URL(fileURLWithPath: self.folder).lastPathComponent
+    }
+}
+
+/// A folder that looks like a take but can't be read, and why, as `adept list --json` gives it.
+struct CLIUnreadableTake: Decodable, Equatable, Identifiable, Sendable {
+    var folder: String
+    var reason: String
 
     var id: String {
         return self.folder
@@ -90,37 +105,44 @@ final class CLIManager: Sendable {
 
         let (stream, continuation) = AsyncStream<CLIEvent>.makeStream()
         let reader = LineReader()
-
-        output.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-
-            if data.isEmpty {
-                handle.readabilityHandler = nil
-                return
-            }
-
-            for line in reader.lines(adding: data) {
-                if let event = Self.decode(line: line) {
-                    continuation.yield(event)
-                }
-            }
-        }
+        let exited = DispatchSemaphore(value: 0)
 
         process.terminationHandler = { finished in
+            exited.signal()
+        }
 
-            // Whatever's left in the pipe, then the end.
-            output.fileHandleForReading.readabilityHandler = nil
-            let rest = output.fileHandleForReading.readDataToEndOfFile()
+        // One thread reads everything the command prints, in order, until it closes its output;
+        // only then, once it has also exited, does the stream end. (Reading with a readability
+        // handler and ending in the termination handler raced: the stream could end while the
+        // last line, often the result, was still being delivered, and it was lost.)
+        Thread.detachNewThread {
+            let handle = output.fileHandleForReading
 
-            for line in reader.lines(adding: rest + Data([10])) {
+            while true {
+                let data = handle.availableData
+
+                if data.isEmpty {
+                    break
+                }
+
+                for line in reader.lines(adding: data) {
+                    if let event = Self.decode(line: line) {
+                        continuation.yield(event)
+                    }
+                }
+            }
+
+            for line in reader.lines(adding: Data([10])) {
                 if let event = Self.decode(line: line) {
                     continuation.yield(event)
                 }
             }
 
-            if finished.terminationStatus != 0 && !reader.sawError {
+            exited.wait()
+
+            if process.terminationStatus != 0 && !reader.sawError {
                 let message = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-                continuation.yield(CLIEvent(event: "error", message: message.isEmpty ? "adept exited with status \(finished.terminationStatus)." : message))
+                continuation.yield(CLIEvent(event: "error", message: message.isEmpty ? "adept exited with status \(process.terminationStatus)." : message))
             }
 
             continuation.finish()
@@ -152,9 +174,10 @@ final class CLIManager: Sendable {
         return result
     }
 
-    /// The takes of an Adept file, newest first.
-    func takes(file: URL) async throws -> [CLITake] {
-        return try await self.result(arguments: ["list", file.path]).takes ?? []
+    /// The takes of an Adept file, newest first, and the ones that can't be read.
+    func takes(file: URL) async throws -> (takes: [CLITake], unreadable: [CLIUnreadableTake]) {
+        let result = try await self.result(arguments: ["list", file.path])
+        return (result.takes ?? [], result.unreadableTakes ?? [])
     }
 
     private static func decode(line: String) -> CLIEvent? {

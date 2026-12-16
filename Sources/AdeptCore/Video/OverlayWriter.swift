@@ -9,7 +9,7 @@ import AVFoundation
 import CoreVideo
 import VideoToolbox
 
-/// Writes `touches.mov`: only the indicators, as ProRes 4444 with alpha, for a layer above the
+/// Writes the touch overlay (`touch-overlay.mov`): only the indicators, as ProRes 4444 with alpha, for a layer above the
 /// footage in Final Cut.
 public enum OverlayWriter {
 
@@ -34,18 +34,18 @@ public enum OverlayWriter {
 
         // Frames with no touches all reuse one cleared buffer.
         let empty = try writer.makeBuffer()
-        try renderer.render(shapes: [], into: empty, clear: true)
+        try renderer.render(frame: TouchFrame(), into: empty, clear: true)
         markPremultiplied(buffer: empty)
 
         let total = Int((size.duration * Double(fps)).rounded(.up))
 
         for frame in 0..<total {
-            let shapes = overlay.shapes(at: Double(frame) / Double(fps))
+            let touches = overlay.frame(at: Double(frame) / Double(fps))
             var buffer = empty
 
-            if !shapes.isEmpty {
+            if !touches.isEmpty {
                 buffer = try writer.makeBuffer()
-                try renderer.render(shapes: shapes, into: buffer, clear: true)
+                try renderer.render(frame: touches, into: buffer, clear: true)
                 markPremultiplied(buffer: buffer)
             }
 

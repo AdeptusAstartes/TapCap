@@ -53,6 +53,7 @@ public enum IndicatorKind: String, CaseIterable, Codable, Sendable {
     case halo
     case sonar
     case ringBurst
+    case fire
 }
 
 /// How a touch appears, holds and leaves.
@@ -148,6 +149,21 @@ public struct IndicatorSettings: Equatable, Codable, Sendable {
     public var burstHoleSpeed: Double = 3
     public var burstLength: Double = 0.45
 
+    /// Fire: how the ring lights, and how long its fire fronts take to light all of it.
+    public var fireMode: FireMode = .collide
+    public var fireTravel: Double = 0.35
+
+    /// Fire: how far the flames lick out from the ring, as a fraction of its radius.
+    public var fireReach: Double = 0.55
+
+    /// Fire: seconds for a swipe's trail of flames to die down (to about a third); 0 leaves no trail.
+    public var fireTrail: Double = 0.25
+
+    /// Fire: seconds the ring keeps burning after the finger lifts (and the fronts finish),
+    /// then how long it takes to burn out.
+    public var fireDwell: Double = 0.15
+    public var fireBurnout: Double = 0.6
+
     public init() {
     }
 }
@@ -156,8 +172,9 @@ public struct IndicatorSettings: Equatable, Codable, Sendable {
 public struct TouchStyle: Equatable, Codable, Sendable {
     public var indicator: IndicatorKind = .ring
 
-    /// Diameter, in video pixels.
-    public var size: Double = 117
+    /// The touch's own size: the diameter of the area the finger covers, in video pixels.
+    /// Ripples, rings, bursts and flames can reach beyond it.
+    public var touchSize: Double = 117
 
     /// "#RRGGBB". A string, so the Adept file stays readable without a hand-written coder.
     public var color: String = "#FFFFFF"
@@ -186,20 +203,6 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var rgbColor: RGBColor {
         return RGBColor(hex: self.color) ?? .white
     }
-
-    public init() {
-    }
-}
-
-/// Picking the color of each indicator from the footage under the touch.
-public struct ColorSampling: Equatable, Codable, Sendable {
-    public var enabled: Bool = false
-
-    /// Radius around the touch to look at, in video pixels.
-    public var radius: Double = 30
-
-    /// How colorful an area must be (0–1) before its color is used; below this, the look's own color is.
-    public var minimumVividness: Double = 0.25
 
     public init() {
     }

@@ -22,7 +22,7 @@ extension TouchStyle {
         case .halo:
 
             // Diffuse: a faint band of light that blooms out slowly and dims, with no hard edge.
-            style.size = 150
+            style.touchSize = 150
             style.fillOpacity = 0.06
             style.outlineOpacity = 0.4
             style.timing.popIn = 0.2
@@ -38,7 +38,7 @@ extension TouchStyle {
         case .sonar:
 
             // An echo: thin rings traveling out and fading slowly, with nothing at the center.
-            style.size = 110
+            style.touchSize = 110
             style.outlineOpacity = 0.75
             style.outlineWidth = 0.02
             style.ripple.enabled = false
@@ -53,12 +53,20 @@ extension TouchStyle {
         case .ringBurst:
 
             // Like Cardhop's App Store preview: opaque, and the burst is the whole effect.
-            style.size = 120
+            style.touchSize = 120
             style.outlineOpacity = 1
             style.ripple.enabled = false
             style.trail.kind = .line
             style.trail.opacity = 0.6
             style.trail.length = 0.18
+
+        case .fire:
+
+            // A ring of fire, in its own colors; nothing else is drawn.
+            style.touchSize = 120
+            style.glowOpacity = 0
+            style.ripple.enabled = false
+            style.trail.kind = .none
         }
 
         return style
@@ -75,17 +83,17 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
         return "\(self.style.indicator.rawValue).\(self.name)"
     }
 
-    /// The preset's look with this color and size.
-    public func applied(color: String, size: Double) -> TouchStyle {
+    /// The preset's look with this color and touch size.
+    public func applied(color: String, touchSize: Double) -> TouchStyle {
         var style = self.style
         style.color = color
-        style.size = size
+        style.touchSize = touchSize
         return style
     }
 
     /// Whether a style is this preset, whatever its color and size.
     public func matches(style: TouchStyle) -> Bool {
-        return self.applied(color: style.color, size: style.size) == style
+        return self.applied(color: style.color, touchSize: style.touchSize) == style
     }
 }
 
@@ -97,32 +105,42 @@ extension TouchStyle {
 
         switch kind {
         case .ring:
+            // Barely there: a faint fill, a thin outline and a quick, small pop.
             var subtle = base
-            subtle.fillOpacity = 0.25
-            subtle.outlineOpacity = 0.8
+            subtle.fillOpacity = 0.18
+            subtle.outlineOpacity = 0.7
             subtle.outlineWidth = 0.03
+            subtle.timing.popIn = 0.06
+            subtle.timing.startScale = 0.8
+            subtle.timing.swell = 0.05
             subtle.ripple.enabled = false
-            subtle.trail.opacity = 0.2
+            subtle.trail.opacity = 0.15
 
+            // Loud: a heavy fill and outline, a big glow, a bigger ripple, and a springy press.
             var bold = base
-            bold.fillOpacity = 0.45
+            bold.fillOpacity = 0.6
             bold.outlineOpacity = 1
-            bold.outlineWidth = 0.07
-            bold.glowOpacity = 0.35
+            bold.outlineWidth = 0.09
+            bold.glowOpacity = 0.6
+            bold.glowSize = 1.9
+            bold.timing.spring = true
+            bold.timing.springBounce = 0.6
             bold.ripple.opacity = 1
-            bold.ripple.width = 0.05
+            bold.ripple.width = 0.06
+            bold.ripple.growth = 2.8
             bold.trail.opacity = 0.5
 
+            // A crisp outline with nothing inside, and a line trail.
             var outline = base
             outline.fillOpacity = 0
             outline.outlineOpacity = 1
-            outline.outlineWidth = 0.05
+            outline.outlineWidth = 0.06
             outline.trail.kind = .line
             outline.trail.opacity = 0.45
             outline.trail.width = 0.2
 
             return [
-                StylePreset(name: "Classic", style: base),
+                StylePreset(name: "Filled", style: base),
                 StylePreset(name: "Subtle", style: subtle),
                 StylePreset(name: "Bold", style: bold),
                 StylePreset(name: "Outline", style: outline)
@@ -186,6 +204,24 @@ extension TouchStyle {
                 StylePreset(name: "Shockwave", style: shockwave),
                 StylePreset(name: "Snap", style: snap)
             ]
+
+        case .fire:
+
+            // One front runs once around the ring.
+            var trace = base
+            trace.settings.fireMode = .trace
+            trace.settings.fireTravel = 0.5
+
+            // The whole ring catches at once, with taller flames.
+            var blaze = base
+            blaze.settings.fireMode = .blaze
+            blaze.settings.fireReach = 0.75
+
+            return [
+                StylePreset(name: "Collide", style: base),
+                StylePreset(name: "Trace", style: trace),
+                StylePreset(name: "Blaze", style: blaze)
+            ]
         }
     }
 
@@ -213,6 +249,9 @@ extension IndicatorKind {
 
         case .ringBurst:
             return "Ring Burst"
+
+        case .fire:
+            return "Fire"
         }
     }
 }

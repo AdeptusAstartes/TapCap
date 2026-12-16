@@ -57,9 +57,6 @@ struct LiveSimulatorView: View {
 
                 Spacer()
 
-                Toggle("Play sample", isOn: self.$viewModel.isPlayingSample)
-                    .toggleStyle(.checkbox)
-
                 if !self.viewModel.isLive {
                     Button("Refresh from Simulator") {
                         Task {
@@ -89,7 +86,7 @@ struct LiveSimulatorView: View {
 @MainActor
 protocol FrameSource: AnyObject {
     func currentFrame() -> CVPixelBuffer?
-    func currentShapes() -> [ShapeDraw]
+    func currentTouches() -> TouchFrame
 
     /// The size the touches are placed in, when the frame is smaller (a half-size frame from
     /// the screen history). Nil when it's the frame's own size.
@@ -197,7 +194,7 @@ struct MetalView: NSViewRepresentable {
             blit.copy(from: background, to: drawable.texture)
             blit.endEncoding()
 
-            try? renderer.encode(shapes: self.source.currentShapes(), into: drawable.texture, clear: false, commandBuffer: commandBuffer)
+            try? renderer.encode(frame: self.source.currentTouches(), into: drawable.texture, clear: false, commandBuffer: commandBuffer)
             commandBuffer.present(drawable)
             commandBuffer.commit()
         }

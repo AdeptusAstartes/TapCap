@@ -9,9 +9,9 @@ import AdeptCore
 import AVFoundation
 import Foundation
 
-/// Plays a take's exported `preview.mp4`: the recording with the touches baked in, exactly as
-/// exported. Style changes are seen instantly on the Live Simulator; a take shows them once
-/// it's exported again.
+/// Plays one of a take's videos: the recording, the touch overlay, or the combined video (the
+/// recording with the touches drawn in, exactly as rendered). Style changes are seen instantly
+/// on the Live Simulator; a take shows them once it's rendered again.
 @MainActor
 @Observable
 final class PlaybackViewModel {
@@ -19,7 +19,7 @@ final class PlaybackViewModel {
     enum ViewState: Equatable {
         case empty
 
-        // The take has no preview.mp4 yet.
+        // The video showing is rendered, and the take hasn't been yet.
         case notExported
 
         case ready
@@ -29,14 +29,16 @@ final class PlaybackViewModel {
     private(set) var viewState: ViewState = .empty
     private(set) var player: AVPlayer?
 
-    /// The take showing.
+    /// The take showing, and which of its videos.
     private(set) var folder: String?
+    private(set) var video: TakeVideo = .combined
 
-    /// Shows a take, or nothing.
-    func load(folder: String?) {
+    /// Shows one of a take's videos, or nothing.
+    func load(folder: String?, video: TakeVideo) {
         self.player?.pause()
         self.player = nil
         self.folder = folder
+        self.video = video
 
         guard let folder else {
             self.viewState = .empty
@@ -45,21 +47,27 @@ final class PlaybackViewModel {
 
         do {
             let take = try Take.load(folder: URL(fileURLWithPath: folder))
+            let url = take.url(of: video)
 
-            guard take.isExported else {
-                self.viewState = .notExported
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                if video == .recording {
+                    self.viewState = .failed(message: "This take's recording (\(video.fileName)) is missing.")
+                } else {
+                    self.viewState = .notExported
+                }
+
                 return
             }
 
-            self.player = AVPlayer(url: take.previewURL)
+            self.player = AVPlayer(url: url)
             self.viewState = .ready
         } catch {
             self.viewState = .failed(message: String(describing: error))
         }
     }
 
-    /// Loads the take again, after an export has replaced its preview.mp4.
+    /// Loads the video again, after a render has replaced it.
     func reload() {
-        self.load(folder: self.folder)
+        self.load(folder: self.folder, video: self.video)
     }
 }

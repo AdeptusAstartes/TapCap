@@ -35,6 +35,9 @@ final class DocumentViewModel {
     /// The Maestro workspace open, if a folder was opened (nil for a single flow).
     private(set) var workspace: MaestroWorkspace?
 
+    /// Whether the Open panel is showing.
+    var isChoosingFile = false
+
     /// Called after a file is opened or closed (not after saves), so the takes list can follow.
     @ObservationIgnored var fileOpened: (() -> Void)?
 
@@ -102,6 +105,11 @@ final class DocumentViewModel {
     }
 
     /// Opens what the person picked: a Maestro workspace folder, a flow, or an Adept file.
+    /// Shows the Open panel (File ▸ Open…).
+    func chooseFile() {
+        self.isChoosingFile = true
+    }
+
     func open(url: URL) {
         var isFolder: ObjCBool = false
 
@@ -204,7 +212,7 @@ final class DocumentViewModel {
     private func show(file: AdeptFile) {
         self.file = file
         self.knownDate = self.modificationDate(of: file.url)
-        self.editor.load(style: file.settings.style, sampling: file.settings.sampleColor)
+        self.editor.load(style: file.settings.style)
         self.viewState = .open(name: file.name)
     }
 
@@ -234,7 +242,6 @@ final class DocumentViewModel {
         }
 
         file.settings.style = self.editor.style
-        file.settings.sampleColor = self.editor.sampling
 
         do {
             try file.save()

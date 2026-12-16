@@ -6,16 +6,25 @@
 //
 
 import AdeptCore
+import ColorSelector
 import SwiftUI
 
-/// Every style setting.
+/// Every style setting, under a pinned preview that stays in view while the settings scroll.
 struct StyleEditorView: View {
     @Bindable var viewModel: StyleEditorViewModel
-
-    /// Told when color sampling changes, so the Live Simulator resamples.
-    let liveSimulatorViewModel: LiveSimulatorViewModel
+    @Bindable var previewViewModel: StylePreviewViewModel
 
     var body: some View {
+        VStack(spacing: 0) {
+            StylePreviewStrip(viewModel: self.previewViewModel)
+
+            Divider()
+
+            self.settings
+        }
+    }
+
+    private var settings: some View {
         Form {
             Section("Style") {
                 Picker("Style", selection: self.styleSelection) {
@@ -38,10 +47,12 @@ struct StyleEditorView: View {
                     }
                 }
 
-                ColorPicker("Color", selection: self.$viewModel.color, supportsOpacity: false)
-                SettingSlider(title: "Size", value: self.$viewModel.style.size, range: 30...300, unit: "px")
-                Toggle("Color from the screen", isOn: self.$viewModel.sampling.enabled)
-                    .help("Each touch takes the most vivid color under it, so it matches what was tapped.")
+                // Fire burns in fire colors.
+                if self.viewModel.kind != .fire {
+                    ColorRow(viewModel: self.viewModel)
+                }
+
+                SettingSlider(title: "Touch Size", value: self.$viewModel.style.touchSize, range: 30...200, unit: "px")
             }
 
             Section {
@@ -55,13 +66,25 @@ struct StyleEditorView: View {
             }
         }
         .formStyle(.grouped)
-        .onChange(of: self.viewModel.sampling) {
-            self.liveSimulatorViewModel.updateSampledColors()
-        }
     }
 
     /// Every other setting, behind the Advanced button. Changing any of them makes the preset Custom.
     @ViewBuilder private var advancedSettings: some View {
+        if self.viewModel.kind == .fire {
+            self.indicatorSettings
+        } else {
+            self.shapeSettings
+        }
+
+        Section {
+            Button("Reset \(self.viewModel.kind.title)") {
+                self.viewModel.reset()
+            }
+        }
+    }
+
+    /// The settings for every style but Fire, which draws its own way.
+    @ViewBuilder private var shapeSettings: some View {
         Section("Appearance") {
             SettingSlider(title: "Fill opacity", value: self.$viewModel.style.fillOpacity, range: 0...1)
             SettingSlider(title: "Outline opacity", value: self.$viewModel.style.outlineOpacity, range: 0...1)
@@ -115,19 +138,6 @@ struct StyleEditorView: View {
 
             SettingSlider(title: "Shortest swipe", value: self.$viewModel.style.minimumSwipe, range: 0...0.5, unit: "s")
         }
-
-        if self.viewModel.sampling.enabled {
-            Section("Color from the screen") {
-                SettingSlider(title: "Sample radius", value: self.$viewModel.sampling.radius, range: 2...120, unit: "px")
-                SettingSlider(title: "Minimum vividness", value: self.$viewModel.sampling.minimumVividness, range: 0...1)
-            }
-        }
-
-        Section {
-            Button("Reset \(self.viewModel.kind.title)") {
-                self.viewModel.reset()
-            }
-        }
     }
 
     /// Settings that belong to the chosen shape.
@@ -155,6 +165,18 @@ struct StyleEditorView: View {
                 SettingSlider(title: "Length", value: self.$viewModel.style.settings.burstLength, range: 0.1...1.5, unit: "s")
             }
 
+        case .fire:
+            // How the ring lights is the preset's choice, so it isn't repeated here.
+            Section("Fire") {
+                SettingSlider(title: "Lighting time", value: self.$viewModel.style.settings.fireTravel, range: 0.05...1.5, unit: "s")
+                SettingSlider(title: "Flame reach", value: self.$viewModel.style.settings.fireReach, range: 0.1...1.5, unit: "×")
+                SettingSlider(title: "Swipe trail", value: self.$viewModel.style.settings.fireTrail, range: 0...1, unit: "s")
+                SettingSlider(title: "Burns after lift", value: self.$viewModel.style.settings.fireDwell, range: 0...1.5, unit: "s")
+                SettingSlider(title: "Burnout", value: self.$viewModel.style.settings.fireBurnout, range: 0.1...2, unit: "s")
+                SettingSlider(title: "Tap hold", value: self.$viewModel.style.timing.hold, range: 0...1, unit: "s")
+                SettingSlider(title: "Shortest swipe", value: self.$viewModel.style.minimumSwipe, range: 0...0.5, unit: "s")
+            }
+
         case .ring:
             EmptyView()
         }
@@ -169,6 +191,90 @@ struct StyleEditorView: View {
                 self.viewModel.select(kind: kind)
             }
         )
+    }
+}
+
+/// The preview: a stage in the preview's own background color with the gesture repeating in
+/// the middle, and a slim bar to pick the gesture and the background. With the gesture off, only
+/// the bar shows.
+private struct StylePreviewStrip: View {
+    @Bindable var viewModel: StylePreviewViewModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            PaneHeader(title: "Touch Preview", detail: nil)
+
+            if self.viewModel.gesture != .off {
+                MetalView(source: self.viewModel)
+                    .frame(width: 240, height: 240)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(self.backdropColor)
+            }
+
+            HStack {
+                Picker("Gesture", selection: self.$viewModel.gesture) {
+                    ForEach(StylePreviewViewModel.Gesture.allCases, id: \.self) { gesture in
+                        Text(gesture.title)
+                            .tag(gesture)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .controlSize(.small)
+                .labelsHidden()
+                .fixedSize()
+                .help("Repeat a gesture here in the current style, to see your changes as you make them")
+
+                Spacer()
+
+                if self.viewModel.gesture != .off {
+                    ForEach(StylePreviewViewModel.Backdrop.allCases, id: \.self) { backdrop in
+                        BackdropSwatch(backdrop: backdrop, isSelected: backdrop == self.viewModel.backdrop) {
+                            self.viewModel.select(backdrop: backdrop)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(.bar)
+        }
+    }
+
+    private var backdropColor: Color {
+        switch self.viewModel.backdrop {
+        case .black:
+            return .black
+
+        case .white:
+            return .white
+        }
+    }
+}
+
+/// A round swatch that picks the preview's background.
+private struct BackdropSwatch: View {
+    let backdrop: StylePreviewViewModel.Backdrop
+    let isSelected: Bool
+    let select: () -> Void
+
+    var body: some View {
+        Button {
+            self.select()
+        } label: {
+            Circle()
+                .fill(self.backdrop == .black ? Color.black : Color.white)
+                .frame(width: 16, height: 16)
+                .overlay {
+                    Circle()
+                        .strokeBorder(self.isSelected ? Color.accentColor : Color.secondary.opacity(0.6), lineWidth: self.isSelected ? 2 : 1)
+                }
+                .padding(2)
+        }
+        .buttonStyle(.plain)
+        .help("\(self.backdrop.title) background")
+        .accessibilityLabel("\(self.backdrop.title) background")
+        .accessibilityAddTraits(self.isSelected ? .isSelected : [])
     }
 }
 
@@ -202,4 +308,79 @@ struct SettingSlider: View {
         let number = String(format: self.range.upperBound > 2 ? "%.2f" : "%.3f", self.value)
         return self.unit.isEmpty ? number : "\(number) \(self.unit)"
     }
+}
+
+/// The color: a button showing it, which opens a popover (ColorSelector) with a full picker
+/// (saturation and brightness, hue, an eyedropper), our swatches, and the exact hex value at the
+/// bottom, which can be typed. Everything stays in the popover; nothing opens the system color
+/// panel's separate window.
+private struct ColorRow: View {
+    @Bindable var viewModel: StyleEditorViewModel
+
+    var body: some View {
+        // `footer:` named: ColorSelector also has an initializer whose trailing closure is a
+        // label shown in the row, not in the popover.
+        ColorSelector("Color", nsColor: self.$viewModel.pickerColor, arrowEdge: .bottom, footer: {
+            HexField(viewModel: self.viewModel)
+        })
+        .showsAlpha(false)
+        .pickerSize(.constant(CGSize(width: 200, height: 330)))
+        .environment(\.swatchColors, Self.swatches)
+    }
+
+    /// Our swatches, from their exact hex values.
+    private static let swatches: [NSColor] = StyleEditorViewModel.swatches.map { swatch in
+        let rgb = RGBColor(hex: swatch.hex) ?? .white
+        return NSColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+    }
+}
+
+/// The color's exact hex value, which can be typed ("#FF3B30" or "ff3b30").
+private struct HexField: View {
+    let viewModel: StyleEditorViewModel
+
+    @State private var typed = ""
+    @FocusState private var isTyping: Bool
+
+    var body: some View {
+        HStack {
+            Text("Hex")
+                .foregroundStyle(.secondary)
+
+            TextField("Hex", text: self.$typed, prompt: Text("#RRGGBB"))
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .font(.body.monospaced())
+                .focused(self.$isTyping)
+                .onSubmit {
+                    self.commit()
+                }
+        }
+        .onAppear {
+            self.typed = self.viewModel.hexColor
+        }
+        // The picker or a swatch changed the color: show its hex, even if the field has focus
+        // (in a popover it can have focus without anyone typing).
+        .onChange(of: self.viewModel.hexColor) { oldHex, hex in
+            self.typed = hex
+        }
+        .onChange(of: self.isTyping) { wasTyping, typing in
+            if !typing {
+                self.commit()
+            }
+        }
+    }
+
+    /// Applies what was typed, or puts the real value back if it isn't a hex color.
+    private func commit() {
+        self.viewModel.setColor(hex: self.typed)
+        self.typed = self.viewModel.hexColor
+    }
+}
+
+#Preview("Style panel at its fixed width") {
+    let editor = StyleEditorViewModel()
+
+    StyleEditorView(viewModel: editor, previewViewModel: StylePreviewViewModel(editor: editor))
+        .frame(width: 420, height: 640)
 }

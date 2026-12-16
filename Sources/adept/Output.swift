@@ -23,6 +23,9 @@ struct JSONEvent: Encodable {
     var devices: [SimulatorDevice]?
     var takes: [JSONTake]?
 
+    /// For "takes": folders that look like takes but can't be read.
+    var unreadableTakes: [JSONUnreadableTake]?
+
     /// For "recordingStarted": the moment, with milliseconds.
     var time: Date?
 }
@@ -38,6 +41,12 @@ struct JSONTake: Encodable {
 
     /// What the take's videos were last exported with, so the app can tell they're out of date.
     var exportedSettings: AdeptSettings?
+}
+
+/// A take in `list --json` that can't be read, and why.
+struct JSONUnreadableTake: Encodable {
+    var folder: String
+    var reason: String
 }
 
 /// Prints for people, or as one JSON object per line for the app (`--json`).

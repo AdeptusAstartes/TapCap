@@ -96,7 +96,7 @@ struct RenderingTests {
 
     @Test func drawsTheFillAndOutlinePremultiplied() throws {
         let buffer = try Pixels.makeBuffer(width: 256, height: 256)
-        try renderer.render(shapes: overlay.shapes(at: 0.15), into: buffer, clear: true)
+        try renderer.render(frame: overlay.frame(at: 0.15), into: buffer, clear: true)
 
         // Fill: white at 95/255, premultiplied, so every channel is 95.
         #expect(Pixels.read(buffer: buffer, x: 128, y: 128) == SIMD4<Int>(95, 95, 95, 95))

@@ -28,14 +28,37 @@ final class TakesViewModel {
     private(set) var viewState: ViewState = .idle
     private(set) var takes: [CLITake] = []
 
-    /// The take being played. Setting it loads the take into playback.
-    var selectedTakeID: String? {
+    /// Folders that look like takes but can't be read: shown, never hidden.
+    private(set) var unreadableTakes: [CLIUnreadableTake] = []
+
+    /// What the sidebar has selected: a take (by its folder, which plays its combined video) or
+    /// one of its videos (by the video's path). Setting it loads that video into playback.
+    var selection: String? {
         didSet {
-            if self.selectedTakeID != oldValue {
-                self.playback.load(folder: self.selectedTakeID)
+            if self.selection != oldValue {
+                self.selectionChanged()
             }
         }
     }
+
+    /// The take playing, and which of its videos.
+    private(set) var selectedTakeID: String?
+    private(set) var selectedVideo: TakeVideo = .combined
+
+    /// What the player is playing, as "Dec 16, 2026 at 10:35:26 AM · Combined", or nil.
+    var playingDescription: String? {
+        guard let take = self.takes.first(where: { take in
+            return take.id == self.selectedTakeID
+        }) else {
+            return nil
+        }
+
+        let when = take.recordingStart.formatted(date: .abbreviated, time: .standard)
+        return "\(when) · \(self.selectedVideo.title)"
+    }
+
+    /// Takes expanded in the sidebar to show their videos.
+    var expandedTakes: Set<String> = []
 
     private(set) var devices: [SimulatorDevice] = []
 
@@ -60,6 +83,14 @@ final class TakesViewModel {
 
     /// Maestro's output during the current or last take.
     private(set) var maestroOutput: [String] = []
+
+    /// Whether the last take's flow failed (not passed, and not stopped).
+    private(set) var lastTakeFailed = false
+
+    /// Maestro's newest line, for the status line.
+    var latestOutputLine: String? {
+        return self.maestroOutput.last
+    }
 
     /// Touches read from Maestro's log during the current take.
     private(set) var liveTouches = 0
@@ -147,14 +178,14 @@ final class TakesViewModel {
                 return "Stopping the recording…"
 
             case "rendering":
-                return "Rendering touches.mov and preview.mp4…"
+                return "Rendering the touch overlay and combined video…"
 
             default:
                 return "Taking…"
             }
 
         case .exporting:
-            return "Rendering touches.mov and preview.mp4…"
+            return "Rendering the touch overlay and combined video…"
         }
     }
 
@@ -178,14 +209,18 @@ final class TakesViewModel {
     func refreshTakes() async {
         guard let file = self.document.file else {
             self.takes = []
-            self.selectedTakeID = nil
+            self.unreadableTakes = []
+            self.selection = nil
             return
         }
 
         do {
-            self.takes = try await self.cliManager.takes(file: file.url)
+            let (takes, unreadable) = try await self.cliManager.takes(file: file.url)
+            self.takes = takes
+            self.unreadableTakes = unreadable
         } catch {
             self.takes = []
+            self.unreadableTakes = []
             self.errorMessage = String(describing: error)
         }
 
@@ -194,7 +229,7 @@ final class TakesViewModel {
         }
 
         if !stillThere {
-            self.selectedTakeID = nil
+            self.selection = nil
         }
     }
 
@@ -241,7 +276,7 @@ final class TakesViewModel {
         self.progress = 0
         self.warnings = []
 
-        self.perform(arguments: ["overlay", folder]) { [weak self] _ in
+        self.perform(arguments: ["overlay", folder]) { [weak self] result in
             Task {
                 await self?.refreshTakes()
                 self?.playback.reload()
@@ -250,33 +285,119 @@ final class TakesViewModel {
     }
 
     // MARK: - A take's menu
-    /// Plays a take.
+    /// Plays a take's combined video.
     func play(take: CLITake) {
-        self.selectedTakeID = take.id
+        self.selection = take.id
+    }
+
+    /// Plays one of a take's videos.
+    func play(take: CLITake, video: TakeVideo) {
+        self.selection = Self.selectionID(take: take, video: video)
     }
 
     /// Exports a take (selecting it, so it's the one playing).
     func export(take: CLITake) {
-        self.selectedTakeID = take.id
+        if self.selectedTakeID != take.id {
+            self.selection = take.id
+        }
+
         self.export()
     }
 
-    func showInFinder(take: CLITake) {
-        let folder = URL(fileURLWithPath: take.folder)
-        let preview = folder.appendingPathComponent("preview.mp4")
-        let recording = folder.appendingPathComponent("recording.mov")
-        let selected = FileManager.default.fileExists(atPath: preview.path) ? preview : recording
-        NSWorkspace.shared.activateFileViewerSelecting([selected])
+    /// The sidebar's selection for one of a take's videos: the video's path.
+    static func selectionID(take: CLITake, video: TakeVideo) -> String {
+        return self.url(take: take, video: video).path
     }
 
-    /// Opens `preview.mp4` in the default video player.
-    func openPreview(take: CLITake) {
-        NSWorkspace.shared.open(URL(fileURLWithPath: take.folder).appendingPathComponent("preview.mp4"))
+    static func url(take: CLITake, video: TakeVideo) -> URL {
+        return URL(fileURLWithPath: take.folder).appendingPathComponent(video.fileName)
+    }
+
+    /// Whether a take's video has been written (the recording always has; the others once rendered).
+    func exists(take: CLITake, video: TakeVideo) -> Bool {
+        return FileManager.default.fileExists(atPath: Self.url(take: take, video: video).path)
+    }
+
+    func setExpanded(take: CLITake, expanded: Bool) {
+        if expanded {
+            self.expandedTakes.insert(take.id)
+        } else {
+            self.expandedTakes.remove(take.id)
+        }
+    }
+
+    /// Shows the take's folder in the Finder.
+    func showInFinder(take: CLITake) {
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: take.folder)])
+    }
+
+    /// Shows one of a take's videos in the Finder, selected.
+    func showInFinder(take: CLITake, video: TakeVideo) {
+        NSWorkspace.shared.activateFileViewerSelecting([Self.url(take: take, video: video)])
+    }
+
+    /// Opens one of a take's videos in its default app.
+    func open(take: CLITake, video: TakeVideo) {
+        NSWorkspace.shared.open(Self.url(take: take, video: video))
     }
 
     func copyPath(take: CLITake) {
+        self.copy(text: take.folder)
+    }
+
+    func copyPath(take: CLITake, video: TakeVideo) {
+        self.copy(text: Self.url(take: take, video: video).path)
+    }
+
+    private func copy(text: String) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(take.folder, forType: .string)
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    // The sidebar's selection changed: work out the take and video, and play it.
+    private func selectionChanged() {
+        guard let selection = self.selection else {
+            self.selectedTakeID = nil
+            self.selectedVideo = .combined
+            self.playback.load(folder: nil, video: .combined)
+            return
+        }
+
+        let isTake = self.takes.contains { take in
+            return take.id == selection
+        }
+
+        if isTake {
+            self.selectedTakeID = selection
+            self.selectedVideo = .combined
+        } else {
+            let url = URL(fileURLWithPath: selection)
+            self.selectedTakeID = url.deletingLastPathComponent().path
+            self.selectedVideo = TakeVideo.allCases.first { video in
+                return video.fileName == url.lastPathComponent
+            } ?? .combined
+        }
+
+        self.playback.load(folder: self.selectedTakeID, video: self.selectedVideo)
+    }
+
+    func showInFinder(unreadable: CLIUnreadableTake) {
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: unreadable.folder)])
+    }
+
+    /// Moves a take that can't be read to the Trash.
+    func delete(unreadable: CLIUnreadableTake) async {
+        guard !self.isBusy else {
+            return
+        }
+
+        do {
+            _ = try await self.cliManager.result(arguments: ["delete", unreadable.folder])
+        } catch {
+            self.errorMessage = String(describing: error)
+        }
+
+        await self.refreshTakes()
     }
 
     /// Moves a take to the Trash (through the CLI, like every action).
@@ -287,7 +408,7 @@ final class TakesViewModel {
 
         // Playback holds the recording open, so let go of it first.
         if self.selectedTakeID == take.id {
-            self.selectedTakeID = nil
+            self.selection = nil
         }
 
         do {
@@ -305,9 +426,10 @@ final class TakesViewModel {
         }
 
         self.document.saveNow()
-        self.selectedTakeID = nil
+        self.selection = nil
         self.viewState = .taking(phase: "recording")
         self.maestroOutput = []
+        self.lastTakeFailed = false
         self.liveTouches = 0
         self.progress = 0
         self.warnings = []
@@ -322,12 +444,13 @@ final class TakesViewModel {
 
         self.perform(arguments: arguments) { [weak self] result in
             self?.takeEnded?()
+            self?.lastTakeFailed = result?.passed == false
 
             Task {
                 await self?.refreshTakes()
 
                 if let folder = result?.take {
-                    self?.selectedTakeID = folder
+                    self?.selection = folder
                 }
             }
         }

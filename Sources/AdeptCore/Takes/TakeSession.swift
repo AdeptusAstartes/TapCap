@@ -102,7 +102,7 @@ public final class TakeSession: @unchecked Sendable {
     /// Runs the take. Check for (and stop) a leftover Maestro driver first: with one running,
     /// this throws `TakeSessionError.driverRunning`.
     ///
-    /// - Parameter renderer: renders `touches.mov` and `preview.mp4` at the end; nil skips that.
+    /// - Parameter renderer: renders the touch overlay and combined video at the end; nil skips that.
     public func run(renderer: TouchRenderer?, event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Take {
         try self.file.checkFlow()
 

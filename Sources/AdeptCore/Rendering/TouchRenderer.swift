@@ -39,6 +39,8 @@ public final class TouchRenderer: @unchecked Sendable {
     public let device: MTLDevice
     public let queue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
+    private let firePipeline: MTLRenderPipelineState
+    private let fireTrailPipeline: MTLRenderPipelineState
     private let textureCache: CVMetalTextureCache
 
     public init() throws {
@@ -74,21 +76,27 @@ public final class TouchRenderer: @unchecked Sendable {
         self.device = device
         self.queue = queue
         self.pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        descriptor.vertexFunction = library.makeFunction(name: "fireVertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "fireFragment")
+        self.firePipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        descriptor.vertexFunction = library.makeFunction(name: "fireTrailVertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "fireTrailFragment")
+        self.fireTrailPipeline = try device.makeRenderPipelineState(descriptor: descriptor)
         self.textureCache = cache
     }
 
-    /// Draws shapes into a BGRA pixel buffer and waits for the GPU to finish.
+    /// Draws a frame's touches into a BGRA pixel buffer and waits for the GPU to finish.
     ///
     /// - Parameters:
     ///   - clear: true starts from transparent (an overlay frame); false draws over what's in the buffer (footage).
-    public func render(shapes: [ShapeDraw], into pixelBuffer: CVPixelBuffer, clear: Bool) throws {
+    public func render(frame: TouchFrame, into pixelBuffer: CVPixelBuffer, clear: Bool) throws {
         let texture = try wrap(pixelBuffer: pixelBuffer)
 
         guard let commandBuffer = queue.makeCommandBuffer() else {
             throw TouchRendererError.setupFailed("no command buffer")
         }
 
-        try encode(shapes: shapes, into: CVMetalTextureGetTexture(texture)!, clear: clear, commandBuffer: commandBuffer)
+        try encode(frame: frame, into: CVMetalTextureGetTexture(texture)!, clear: clear, commandBuffer: commandBuffer)
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
 
@@ -97,9 +105,9 @@ public final class TouchRenderer: @unchecked Sendable {
         }
     }
 
-    /// Copies one frame into another, then draws shapes on top. Used for the preview, so the
+    /// Copies one frame into another, then draws the touches on top. Used for the preview, so the
     /// footage that was read is never written to.
-    public func render(shapes: [ShapeDraw], over footage: CVPixelBuffer, into pixelBuffer: CVPixelBuffer) throws {
+    public func render(frame: TouchFrame, over footage: CVPixelBuffer, into pixelBuffer: CVPixelBuffer) throws {
         let source = try wrap(pixelBuffer: footage)
         let destination = try wrap(pixelBuffer: pixelBuffer)
 
@@ -111,7 +119,7 @@ public final class TouchRenderer: @unchecked Sendable {
         blit.copy(from: CVMetalTextureGetTexture(source)!, to: destinationTexture)
         blit.endEncoding()
 
-        try encode(shapes: shapes, into: destinationTexture, clear: false, commandBuffer: commandBuffer)
+        try encode(frame: frame, into: destinationTexture, clear: false, commandBuffer: commandBuffer)
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
 
@@ -119,8 +127,9 @@ public final class TouchRenderer: @unchecked Sendable {
         }
     }
 
-    /// Encodes the shapes into any BGRA texture (the app's preview passes its drawable).
-    public func encode(shapes: [ShapeDraw], into texture: MTLTexture, clear: Bool, commandBuffer: MTLCommandBuffer) throws {
+    /// Encodes a frame's touches into any BGRA texture (the app's preview passes its drawable).
+    /// Fires are drawn after the shapes.
+    public func encode(frame: TouchFrame, into texture: MTLTexture, clear: Bool, commandBuffer: MTLCommandBuffer) throws {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
         pass.colorAttachments[0].loadAction = clear ? .clear : .load
@@ -131,24 +140,52 @@ public final class TouchRenderer: @unchecked Sendable {
             throw TouchRendererError.setupFailed("no render encoder")
         }
 
-        if !shapes.isEmpty {
-            let length = MemoryLayout<ShapeDraw>.stride * shapes.count
+        var viewport = SIMD2<Float>(Float(texture.width), Float(texture.height))
 
-            guard let buffer = shapes.withUnsafeBytes({ bytes in
-                device.makeBuffer(bytes: bytes.baseAddress!, length: length)
-            }) else {
-                throw TouchRendererError.setupFailed("no shape buffer")
-            }
-
-            var viewport = SIMD2<Float>(Float(texture.width), Float(texture.height))
-            encoder.setRenderPipelineState(pipeline)
+        if !frame.shapes.isEmpty {
+            let buffer = try self.makeBuffer(array: frame.shapes)
+            encoder.setRenderPipelineState(self.pipeline)
             encoder.setVertexBuffer(buffer, offset: 0, index: 0)
             encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.size, index: 1)
             encoder.setFragmentBuffer(buffer, offset: 0, index: 0)
-            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: shapes.count)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: frame.shapes.count)
+        }
+
+        // Trails go under the rings they lead to.
+        if !frame.fireTrails.isEmpty && !frame.trailPoints.isEmpty {
+            let trails = try self.makeBuffer(array: frame.fireTrails)
+            let points = try self.makeBuffer(array: frame.trailPoints)
+            encoder.setRenderPipelineState(self.fireTrailPipeline)
+            encoder.setVertexBuffer(trails, offset: 0, index: 0)
+            encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.size, index: 1)
+            encoder.setFragmentBuffer(trails, offset: 0, index: 0)
+            encoder.setFragmentBuffer(points, offset: 0, index: 2)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: frame.fireTrails.count)
+        }
+
+        if !frame.fires.isEmpty {
+            let fires = try self.makeBuffer(array: frame.fires)
+            encoder.setRenderPipelineState(self.firePipeline)
+            encoder.setVertexBuffer(fires, offset: 0, index: 0)
+            encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.size, index: 1)
+            encoder.setFragmentBuffer(fires, offset: 0, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: frame.fires.count)
         }
 
         encoder.endEncoding()
+    }
+
+    /// A GPU copy of an array of plain values.
+    private func makeBuffer<Element>(array: [Element]) throws -> MTLBuffer {
+        let length = MemoryLayout<Element>.stride * array.count
+
+        guard let buffer = array.withUnsafeBytes({ bytes in
+            return self.device.makeBuffer(bytes: bytes.baseAddress!, length: length)
+        }) else {
+            throw TouchRendererError.setupFailed("no buffer")
+        }
+
+        return buffer
     }
 
     /// A Metal view of a BGRA pixel buffer. Keep the returned CVMetalTexture alive while the GPU uses it.

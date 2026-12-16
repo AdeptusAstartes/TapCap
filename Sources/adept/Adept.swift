@@ -15,9 +15,9 @@ struct Adept: AsyncParsableCommand {
         commandName: "adept",
         abstract: "Touch indicators for iOS Simulator recordings.",
         discussion: """
-        Adept records a Maestro flow on the iOS Simulator and draws its taps and swipes as a \
-        transparent video (touches.mov) to put above the recording in a video editor, plus a \
-        preview with the touches drawn over the footage (preview.mp4).
+        Adept records a Maestro flow on the iOS Simulator (recording.mov) and draws its taps and \
+        swipes as a transparent touch overlay (touch-overlay.mov) to put above the recording in a \
+        video editor, plus the recording with the touches drawn in (combined.mp4).
 
         Start with: adept take path/to/flow.yaml
         """,

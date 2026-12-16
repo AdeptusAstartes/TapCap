@@ -13,7 +13,7 @@ struct OverlayCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "overlay",
         abstract: "Draw a take's touches again, with the Adept file's current style.",
-        discussion: "Rewrites touches.mov and preview.mp4. With no take, the newest take of the last Adept file used."
+        discussion: "Rewrites touch-overlay.mov and combined.mp4. With no take, the newest take of the last Adept file used."
     )
 
     @Argument(help: "A take folder, or an Adept file or flow (for its newest take).")
@@ -49,9 +49,9 @@ struct OverlayCommand: AsyncParsableCommand {
             output.endProgress()
 
             if output.json {
-                output.emit(event: JSONEvent(event: "result", take: take.folder.path, files: [take.overlayURL.path, take.previewURL.path]))
+                output.emit(event: JSONEvent(event: "result", take: take.folder.path, files: [take.touchOverlayURL.path, take.combinedURL.path]))
             } else {
-                output.say(text: "Wrote \(take.overlayURL.lastPathComponent) and \(take.previewURL.lastPathComponent).")
+                output.say(text: "Wrote \(take.touchOverlayURL.lastPathComponent) and \(take.combinedURL.lastPathComponent).")
             }
         }
     }
@@ -93,7 +93,7 @@ struct ListCommand: AsyncParsableCommand {
 
         try await perform(output: output) {
             let file = try Choosing.adeptFile(argument: self.file, create: false, output: output)
-            let takes = Take.list(in: file.takesFolderURL)
+            let (takes, unreadable) = Take.scan(folder: file.takesFolderURL)
 
             if output.json {
                 let list = takes.map { take in
@@ -101,11 +101,14 @@ struct ListCommand: AsyncParsableCommand {
                                     passed: take.record.passed, touches: take.record.touches.count, exported: take.isExported,
                                     exportedSettings: take.record.exportedSettings)
                 }
-                output.emit(event: JSONEvent(event: "takes", takes: list))
+                let unreadableList = unreadable.map { take in
+                    return JSONUnreadableTake(folder: take.folder.path, reason: take.reason)
+                }
+                output.emit(event: JSONEvent(event: "takes", takes: list, unreadableTakes: unreadableList))
                 return
             }
 
-            if takes.isEmpty {
+            if takes.isEmpty && unreadable.isEmpty {
                 output.say(text: "No takes yet in \(file.takesFolderURL.path).")
                 return
             }
@@ -118,6 +121,10 @@ struct ListCommand: AsyncParsableCommand {
                 } ?? "stopped"
                 let exported = take.isExported ? "" : "  (not exported)"
                 output.say(text: "  \(take.name)  \(take.record.device.name)  \(result)  \(take.record.touches.count) touches\(exported)")
+            }
+
+            for take in unreadable {
+                output.say(text: "  \(take.name)  can't be read: \(take.reason)")
             }
         }
     }
@@ -141,13 +148,13 @@ struct DeleteCommand: AsyncParsableCommand {
 
         try await perform(output: output) {
             let folder = URL(fileURLWithPath: NSString(string: self.take).expandingTildeInPath).standardizedFileURL
-            let take = try Take.load(folder: folder)
-            try take.moveToTrash()
+            // Works on a take that can't be read too, so it can always be cleared away.
+            try Take.moveToTrash(folder: folder)
 
             if output.json {
-                output.emit(event: JSONEvent(event: "result", take: take.folder.path))
+                output.emit(event: JSONEvent(event: "result", take: folder.path))
             } else {
-                output.say(text: "Moved \(take.name) to the Trash.")
+                output.say(text: "Moved \(folder.lastPathComponent) to the Trash.")
             }
         }
     }

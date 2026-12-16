@@ -23,7 +23,6 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     /// Video pixels per screen point. 0 works it out from the simulator.
     public var scale: Double = 0
 
-    public var sampleColor = ColorSampling()
     public var style = TouchStyle()
 
     public init() {
@@ -32,10 +31,10 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
 
 extension AdeptSettings {
 
-    /// Whether two sets of settings draw touches the same way (the style and color sampling;
-    /// the flow, folder and scale don't change how a take renders).
+    /// Whether two sets of settings draw touches the same way (only the style does; the flow,
+    /// folder and scale don't change how a take renders).
     public func rendersSameAs(other: AdeptSettings) -> Bool {
-        return self.style == other.style && self.sampleColor == other.sampleColor
+        return self.style == other.style
     }
 }
 
@@ -76,7 +75,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
 
 /// An Adept file on disk: what to run, where takes go, and how touches look.
 public struct AdeptFile: Equatable, Sendable {
-    public static let formatVersion = 1
+    public static let formatVersion = 2
     public static let fileExtension = ".adept.json"
 
     public var url: URL
@@ -123,13 +122,16 @@ public struct AdeptFile: Equatable, Sendable {
             throw AdeptFileError.unreadable(url, Self.reason(error: error))
         }
 
-        guard let user = object as? [String: Any] else {
+        guard let written = object as? [String: Any] else {
             throw AdeptFileError.unreadable(url, "it should be a JSON object ({ ... }).")
         }
 
-        if let version = user["adept"] as? Int, version > Self.formatVersion {
+        if let version = written["adept"] as? Int, version > Self.formatVersion {
             throw AdeptFileError.newerFormat(url, version)
         }
+
+        // A file from an older Adept is upgraded here, and saved in the new format next time.
+        let user = Upgrades.upgrade(settings: written)
 
         // Fill in what the file leaves out by laying it over a full file of defaults, so
         // decoding (synthesized Codable) always sees every setting.
@@ -205,8 +207,8 @@ public struct AdeptFile: Equatable, Sendable {
             throw AdeptFileError.badSetting(self.url, "scale", "can't be negative (0 means automatic).")
         }
 
-        if self.settings.style.size <= 0 {
-            throw AdeptFileError.badSetting(self.url, "style.size", "should be more than 0.")
+        if self.settings.style.touchSize <= 0 {
+            throw AdeptFileError.badSetting(self.url, "style.touchSize", "should be more than 0.")
         }
     }
 
@@ -241,6 +243,19 @@ public struct AdeptFile: Equatable, Sendable {
     private static func jsonObject(settings: AdeptSettings) throws -> [String: Any] {
         let data = try JSONEncoder().encode(settings)
         return (try JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+    }
+
+    /// Settings saved by an earlier version (in a take's record), upgraded, with any settings
+    /// added since filled in from the defaults, so they still decode.
+    static func filledIn(settings: [String: Any]) -> [String: Any] {
+        let upgraded = Upgrades.upgrade(settings: settings)
+
+        guard let defaults = try? Self.jsonObject(settings: AdeptSettings()) else {
+            return upgraded
+        }
+
+        var unknown: [String] = []
+        return Self.merge(user: upgraded, over: defaults, path: "", unknown: &unknown)
     }
 
     /// The user's values laid over the defaults, recursively. Keys the defaults don't have are

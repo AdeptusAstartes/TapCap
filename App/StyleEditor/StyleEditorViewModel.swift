@@ -7,7 +7,6 @@
 
 import AdeptCore
 import AppKit
-import SwiftUI
 
 /// Backs the style editor. Picking a style loads its tuned values; each style remembers its
 /// tweaks while the app is open (not saved). The style showing is the open Adept file's.
@@ -15,12 +14,6 @@ import SwiftUI
 @Observable
 final class StyleEditorViewModel {
     var style = TouchStyle.tuned(kind: .ring) {
-        didSet {
-            self.changed()
-        }
-    }
-
-    var sampling = ColorSampling() {
         didSet {
             self.changed()
         }
@@ -34,6 +27,19 @@ final class StyleEditorViewModel {
 
     /// Stands for a style that's been changed from every preset.
     static let customPresetID = "custom"
+
+    /// One-click colors: pure, full-strength colors, plus white and black.
+    static let swatches: [(name: String, hex: String)] = [
+        ("White", "#FFFFFF"),
+        ("Black", "#000000"),
+        ("Red", "#FF0000"),
+        ("Orange", "#FF8000"),
+        ("Yellow", "#FFFF00"),
+        ("Green", "#00FF00"),
+        ("Cyan", "#00FFFF"),
+        ("Blue", "#0000FF"),
+        ("Magenta", "#FF00FF")
+    ]
 
     // Tweaks to the styles not showing right now, kept for this session only.
     private var tweaks: [IndicatorKind: TouchStyle] = [:]
@@ -63,43 +69,65 @@ final class StyleEditorViewModel {
                 return
             }
 
-            self.style = preset.applied(color: self.style.color, size: self.style.size)
+            self.style = preset.applied(color: self.style.color, touchSize: self.style.touchSize)
         }
     }
 
-    /// The style's color, for a color well.
-    var color: Color {
+    /// The style's color as "#RRGGBB", exactly as stored in the Adept file and drawn.
+    var hexColor: String {
+        return self.style.color.uppercased()
+    }
+
+    /// The color for the color picker, in sRGB. Setting it stores its exact "#RRGGBB".
+    var pickerColor: NSColor? {
         get {
-            let color = self.style.rgbColor
-            return Color(red: color.red, green: color.green, blue: color.blue)
+            let rgb = self.style.rgbColor
+            return NSColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
         }
         set {
-            guard let rgb = NSColor(newValue).usingColorSpace(.sRGB) else {
+            guard let srgb = newValue?.usingColorSpace(.sRGB) else {
                 return
             }
 
-            self.style.color = RGBColor(red: rgb.redComponent, green: rgb.greenComponent, blue: rgb.blueComponent).hex
+            self.style.color = RGBColor(red: srgb.redComponent, green: srgb.greenComponent, blue: srgb.blueComponent).hex
         }
+    }
+
+    /// Sets the color from a swatch or typed hex ("#FF0000" or "ff0000"). Anything that isn't a
+    /// six-digit hex color is ignored, and false is returned.
+    @discardableResult
+    func setColor(hex: String) -> Bool {
+        let trimmed = hex.trimmingCharacters(in: .whitespaces)
+
+        guard let color = RGBColor(hex: trimmed) else {
+            return false
+        }
+
+        self.style.color = color.hex
+        return true
     }
 
     /// Shows an Adept file's style. Tweaks to other styles are forgotten, since they belonged to
     /// the file shown before.
-    func load(style: TouchStyle, sampling: ColorSampling) {
+    func load(style: TouchStyle) {
         self.isLoading = true
         self.style = style
-        self.sampling = sampling
         self.tweaks = [:]
         self.isLoading = false
     }
 
-    /// Switches styles, keeping this one's tweaks for when it's picked again.
+    /// Switches styles, keeping this one's tweaks for when it's picked again. Color and size
+    /// carry over to the new style.
     func select(kind: IndicatorKind) {
         if kind == self.kind {
             return
         }
 
         self.tweaks[self.kind] = self.style
-        self.style = self.tweaks[kind] ?? TouchStyle.tuned(kind: kind)
+        var next = self.tweaks[kind] ?? TouchStyle.tuned(kind: kind)
+        next.color = self.style.color
+        next.touchSize = self.style.touchSize
+        self.style = next
     }
 
     /// Puts the current style back to its tuned values.

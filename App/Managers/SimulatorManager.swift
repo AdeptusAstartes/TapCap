@@ -97,6 +97,17 @@ enum Frames {
         return frame
     }
 
+    /// A frame of one shade of gray (0 is black, 1 is white).
+    static func makeSolidFrame(width: Int, height: Int, gray: CGFloat) throws -> CVPixelBuffer {
+        let frame = try self.makeFrame(width: width, height: height)
+        self.draw(into: frame) { context in
+            context.setFillColor(CGColor(gray: gray, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        }
+
+        return frame
+    }
+
     private static func draw(into frame: CVPixelBuffer, drawing: (CGContext) -> Void) {
         CVPixelBufferLockBaseAddress(frame, [])
 

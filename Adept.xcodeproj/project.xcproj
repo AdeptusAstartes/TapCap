@@ -14,6 +14,12 @@
     {
       "kind": "local",
       "path": ".",
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/jaywcjlove/ColorSelector",
+      "version": {
+        "up-to-next-major-version": "2.3.1",
+      },
     },
   ],
   "files": [
@@ -49,6 +55,10 @@
           "package": ".",
           "product-name": "AdeptCore",
           "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ColorSelector",
+          "product-name": "ColorSelector",
+          "build-phase": { "build-phase": "frameworks" },
         },
       ],
       "build-settings": {
@@ -69,7 +79,7 @@
           "$(inherited)",
           "@executable_path/../Frameworks",
         ],
-        "MARKETING_VERSION": "0.1.0",
+        "MARKETING_VERSION": "1.0.0",
         "OTHER_LDFLAGS": [
           "$(inherited)",
           "-framework",

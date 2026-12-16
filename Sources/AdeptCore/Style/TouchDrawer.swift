@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import simd
 
 /// Turns touches into shapes for one moment of the video, using a `TouchStyle`.
 ///
@@ -39,6 +40,9 @@ public struct TouchDrawer: Sendable {
             // The burst happens when the finger lifts (immediately, for a tap).
             end = self.burstDelay(of: touch) + look.settings.burstLength
 
+        case .fire:
+            end = self.fireBurnStart(lift: lift) + look.settings.fireBurnout
+
         default:
             break
         }
@@ -46,18 +50,25 @@ public struct TouchDrawer: Sendable {
         return touch.start + end
     }
 
-    /// Appends the shapes for one touch at a moment in the video, back to front.
-    ///
-    /// - Parameter color: a color sampled from the footage, used in place of the look's own color.
-    public func draw(touch: Touch, color: RGBColor? = nil, at now: Double, into shapes: inout [ShapeDraw]) {
+    /// Appends what to draw for one touch at a moment in the video, back to front.
+    public func draw(touch: Touch, at now: Double, into frame: inout TouchFrame) {
         let age = now - touch.start
 
         if age < 0 || now > endTime(of: touch) {
             return
         }
 
+        if self.style.indicator == .fire {
+            self.drawFire(touch: touch, now: now, age: age, into: &frame)
+            return
+        }
+
+        self.drawShapes(touch: touch, now: now, age: age, into: &frame.shapes)
+    }
+
+    private func drawShapes(touch: Touch, now: Double, age: Double, into shapes: inout [ShapeDraw]) {
         let look = self.style
-        let paint = color ?? look.rgbColor
+        let paint = look.rgbColor
         let lift = liftTime(of: touch, look: look)
 
         // After the finger lifts, the indicator fades and swells a little.
@@ -75,7 +86,7 @@ public struct TouchDrawer: Sendable {
         }
 
         if look.glowOpacity > 0 && look.indicator != .ringBurst {
-            let radius = look.size * look.glowSize * scale / 2
+            let radius = look.touchSize * look.glowSize * scale / 2
             shapes.append(ShapeDraw(center: Self.simdPoint(from: here), outerRadius: Float(radius), strokeWidth: 0,
                                     fill: paint.premultiplied(opacity: look.glowOpacity * opacity), stroke: .zero, softness: Float(radius)))
         }
@@ -92,6 +103,9 @@ public struct TouchDrawer: Sendable {
 
         case .ringBurst:
             drawRingBurst(touch: touch, age: age, look: look, paint: paint, into: &shapes)
+
+        case .fire:
+            break
         }
     }
 
@@ -118,7 +132,7 @@ public struct TouchDrawer: Sendable {
             return
         }
 
-        let size = look.size * scale
+        let size = look.touchSize * scale
         let fill = filled ? paint.premultiplied(opacity: look.fillOpacity * opacity) : SIMD4<Float>.zero
         shapes.append(ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2), strokeWidth: Float(size * look.outlineWidth),
                                 fill: fill, stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity)))
@@ -131,7 +145,7 @@ public struct TouchDrawer: Sendable {
             return
         }
 
-        let size = look.size * scale
+        let size = look.touchSize * scale
         let spread = size * look.settings.haloSoftness
         var band = ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2 + spread), strokeWidth: Float(size * look.settings.haloWidth + spread * 2),
                              fill: paint.premultiplied(opacity: look.fillOpacity * opacity), stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity),
@@ -152,9 +166,9 @@ public struct TouchDrawer: Sendable {
                 continue
             }
 
-            let size = look.size * (0.3 + (settings.sonarGrowth - 0.3) * Self.easeOut(value: progress))
+            let size = look.touchSize * (0.3 + (settings.sonarGrowth - 0.3) * Self.easeOut(value: progress))
             let center = position(of: touch, at: touch.start + sent)
-            shapes.append(ShapeDraw(center: Self.simdPoint(from: center), outerRadius: Float(size / 2), strokeWidth: Float(look.size * look.outlineWidth),
+            shapes.append(ShapeDraw(center: Self.simdPoint(from: center), outerRadius: Float(size / 2), strokeWidth: Float(look.touchSize * look.outlineWidth),
                                     fill: .zero, stroke: paint.premultiplied(opacity: look.outlineOpacity * (1 - progress))))
         }
     }
@@ -166,14 +180,14 @@ public struct TouchDrawer: Sendable {
         let travel = self.burstDelay(of: touch)
 
         if age < travel {
-            let radius = look.size * settings.burstStart / 2
+            let radius = look.touchSize * settings.burstStart / 2
             shapes.append(ShapeDraw(center: Self.simdPoint(from: position(of: touch, at: touch.start + age)), outerRadius: Float(radius), strokeWidth: 0,
                                     fill: paint.premultiplied(opacity: look.outlineOpacity), stroke: .zero))
             return
         }
 
         let progress = Self.clamp(value: (age - travel) / settings.burstLength)
-        let outer = look.size * (settings.burstStart + (settings.burstEnd - settings.burstStart) * Self.easeOut(value: progress)) / 2
+        let outer = look.touchSize * (settings.burstStart + (settings.burstEnd - settings.burstStart) * Self.easeOut(value: progress)) / 2
         let hole = 1 - pow(1 - progress, settings.burstHoleSpeed)
         let stroke = outer * (1 - hole)
         let opacity = progress < 0.5 ? 1 : 1 - (progress - 0.5) / 0.5
@@ -184,6 +198,75 @@ public struct TouchDrawer: Sendable {
 
         shapes.append(ShapeDraw(center: Self.simdPoint(from: touch.to), outerRadius: Float(outer), strokeWidth: Float(stroke),
                                 fill: .zero, stroke: paint.premultiplied(opacity: look.outlineOpacity * opacity)))
+    }
+
+    // A ring of fire around the finger: fire fronts light it (the shader works out where they
+    // are from the touch's age), it smolders while the finger is down, then burns out. On a swipe
+    // it travels with the finger. Fire is fire-colored: the style's color isn't used.
+    private func drawFire(touch: Touch, now: Double, age: Double, into frame: inout TouchFrame) {
+        let look = self.style
+        let settings = look.settings
+        let radius = look.touchSize / 2
+        let lift = liftTime(of: touch, look: look)
+
+        if touch.kind == .swipe && settings.fireTrail > 0 {
+            self.drawFireTrail(touch: touch, now: now, age: age, lift: lift, into: &frame)
+        }
+
+        frame.fires.append(FireDraw(center: Self.simdPoint(from: self.position(of: touch, at: now)), radius: Float(radius),
+                                    reach: Float(radius * settings.fireReach), time: Float(now), age: Float(age),
+                                    travel: Float(settings.fireTravel), burnStart: Float(self.fireBurnStart(lift: lift)),
+                                    burnout: Float(settings.fireBurnout), mode: settings.fireMode, textureSize: Float(radius * 0.5)))
+    }
+
+    // Flames along the path the finger took, hottest where it just was. They die down behind
+    // it, and the whole trail burns out with the ring.
+    private func drawFireTrail(touch: Touch, now: Double, age: Double, lift: Double, into frame: inout TouchFrame) {
+        let look = self.style
+        let settings = look.settings
+        let radius = look.touchSize / 2
+        let head = min(age, self.travelTime(of: touch))
+        let tail = max(0, head - settings.fireTrail * 4)
+        let burnStart = self.fireBurnStart(lift: lift)
+        let allOut = 1 - Self.smoothstep(from: burnStart, to: burnStart + settings.fireBurnout, value: age)
+        let steps = 48
+
+        if head <= tail || allOut <= 0 {
+            return
+        }
+
+        var points: [SIMD4<Float>] = []
+
+        for step in 0...steps {
+            let then = tail + (head - tail) * Double(step) / Double(steps)
+            let heat = exp(-(age - then) / settings.fireTrail) * allOut
+            let point = Self.simdPoint(from: self.position(of: touch, at: touch.start + then))
+            points.append(SIMD4<Float>(point.x, point.y, Float(heat), 0))
+        }
+
+        let reach = Float(radius * settings.fireReach * 1.2)
+        var low = SIMD2<Float>(points[0].x, points[0].y)
+        var high = low
+
+        for point in points {
+            low = simd_min(low, SIMD2<Float>(point.x, point.y))
+            high = simd_max(high, SIMD2<Float>(point.x, point.y))
+        }
+
+        // The flames reach `reach` down and further up (the shader's `upward`).
+        low -= SIMD2<Float>(reach, reach * 1.7)
+        high += SIMD2<Float>(reach, reach)
+
+        frame.fireTrails.append(FireTrailDraw(low: low, high: high, first: UInt32(frame.trailPoints.count), count: UInt32(points.count),
+                                              time: Float(now), reach: reach, textureSize: Float(radius * 0.5)))
+        frame.trailPoints.append(contentsOf: points)
+    }
+
+    /// When a ring of fire starts to burn out: a dwell after the finger lifts and the fronts
+    /// have lit the whole ring, whichever is later.
+    private func fireBurnStart(lift: Double) -> Double {
+        let settings = self.style.settings
+        return max(lift, settings.fireTravel) + settings.fireDwell
     }
 
     private func drawRipple(at point: VideoPoint, age: Double, look: TouchStyle, paint: RGBColor, into shapes: inout [ShapeDraw]) {
@@ -200,7 +283,7 @@ public struct TouchDrawer: Sendable {
             return
         }
 
-        let size = look.size * (1 + (ripple.growth - 1) * Self.easeOut(value: progress))
+        let size = look.touchSize * (1 + (ripple.growth - 1) * Self.easeOut(value: progress))
         shapes.append(ShapeDraw(center: Self.simdPoint(from: point), outerRadius: Float(size / 2), strokeWidth: Float(size * ripple.width),
                                 fill: .zero, stroke: paint.premultiplied(opacity: opacity)))
     }
@@ -237,7 +320,7 @@ public struct TouchDrawer: Sendable {
             }
 
         case .line:
-            let headRadius = look.size * scale * trail.width / 2
+            let headRadius = look.touchSize * scale * trail.width / 2
             let color = paint.premultiplied(opacity: trail.opacity * opacity)
 
             // A straight swipe is one tapered line. A drawn path is many short ones, so the trail
@@ -267,7 +350,7 @@ public struct TouchDrawer: Sendable {
                 }
 
                 let share = 1 - Double(step) / Double(count + 1)
-                let radius = look.size * scale * trail.width / 2 * (1 - trail.taper * (1 - share))
+                let radius = look.touchSize * scale * trail.width / 2 * (1 - trail.taper * (1 - share))
                 shapes.append(ShapeDraw(center: Self.simdPoint(from: position(of: touch, at: then)), outerRadius: Float(radius), strokeWidth: 0,
                                         fill: paint.premultiplied(opacity: trail.opacity * opacity * share), stroke: .zero))
             }
@@ -358,6 +441,11 @@ public struct TouchDrawer: Sendable {
         return 1 - pow(1 - clamped, 3)
     }
 
+    static func smoothstep(from low: Double, to high: Double, value: Double) -> Double {
+        let share = clamp(value: (value - low) / (high - low))
+        return share * share * (3 - 2 * share)
+    }
+
     static func clamp(value: Double) -> Double {
         return min(max(value, 0), 1)
     }
@@ -367,30 +455,24 @@ public struct TouchDrawer: Sendable {
     }
 }
 
-/// Every touch in a recording, with its sampled color if color sampling is on.
+/// Every touch in a recording, drawn in one style.
 public struct TouchOverlay: Sendable {
     public var touches: [Touch]
-
-    /// One entry per touch: a color sampled from the footage, or nil to use the style's color.
-    public var colors: [RGBColor?]
-
     public var drawer: TouchDrawer
 
-    public init(touches: [Touch], style: TouchStyle = TouchStyle(), colors: [RGBColor?] = []) {
+    public init(touches: [Touch], style: TouchStyle = TouchStyle()) {
         self.touches = touches
         self.drawer = TouchDrawer(style: style)
-        self.colors = colors
     }
 
-    /// The shapes for one moment in the video, in drawing order. Empty when nothing is on screen.
-    public func shapes(at now: Double) -> [ShapeDraw] {
-        var shapes: [ShapeDraw] = []
+    /// What to draw at one moment in the video, in drawing order. Empty when nothing is on screen.
+    public func frame(at now: Double) -> TouchFrame {
+        var frame = TouchFrame()
 
-        for (index, touch) in touches.enumerated() {
-            let color = index < colors.count ? colors[index] : nil
-            drawer.draw(touch: touch, color: color, at: now, into: &shapes)
+        for touch in self.touches {
+            self.drawer.draw(touch: touch, at: now, into: &frame)
         }
 
-        return shapes
+        return frame
     }
 }
