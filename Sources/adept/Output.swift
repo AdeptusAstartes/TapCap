@@ -14,6 +14,9 @@ struct JSONEvent: Encodable {
     var phase: String?
     var line: String?
     var touch: Touch?
+
+    /// For "touch": the touch's ID. A touch is sent again with the same ID as more of it is read.
+    var touchID: Int?
     var progress: Double?
     var message: String?
     var take: String?

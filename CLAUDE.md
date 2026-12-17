@@ -47,6 +47,11 @@ Each style and each effect is one file that holds everything about it: its setti
 - **Distortions** (effects that redraw the app's pixels) conform to `Distortion`. Each has its own draw struct and GPU pipeline: its `shaderSource` defines the struct and a vertex and fragment function named after it (`rippleVertex`, `rippleFragment`), and it adds draws with `TouchFrame.add(distortion:draw:)`. Only one distortion is on at a time.
 - `TouchComposer` keeps only the timing every touch shares and puts the pieces together; `TouchMoment` is what styles and effects draw from. Renaming or moving a setting needs a step in `Upgrades.swift`, so older Adept files and takes still load.
 
+## Runners and touch sources
+
+- **Runners** (`Sources/AdeptCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro today). A runner checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), names its touch source, and cleans up after the take. `AdeptFile.runner` picks it.
+- **Touch sources** (`Sources/AdeptCore/Touches/`) conform to `TouchSource`: where a take's touches come from. A source watches while the test runs (touches are shown live) and gives the take's touches once it's over, before the runner cleans up. `TakeSession` puts the runner, the source and the screen recording together.
+
 ## Code style
 
 - Swift 6 with approachable concurrency, and **nonisolated** as the default isolation (not `MainActor`), in the package and the app. Mark ViewModels `@MainActor` explicitly. With approachable concurrency a nonisolated `async` function runs on its caller's actor, so heavy work in `AdeptCore` (rendering, reading video, parsing logs) is marked `@concurrent`.

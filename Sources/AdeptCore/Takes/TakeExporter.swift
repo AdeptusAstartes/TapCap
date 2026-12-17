@@ -19,8 +19,8 @@ public enum TakeExporter {
         }
 
         let info = try await VideoInfo.load(url: take.recordingURL)
-        let events = try DriverLog.events(at: URL(fileURLWithPath: path))
-        return Touch.touches(from: events, recordingStart: take.record.recordingStart, duration: info.duration, scale: take.record.scale)
+        return try MaestroLogSource.touches(log: URL(fileURLWithPath: path), recordingStart: take.record.recordingStart,
+                                            duration: info.duration, scale: take.record.scale)
     }
 
     /// The settings to export with: the take's Adept file as it is now, or the settings saved

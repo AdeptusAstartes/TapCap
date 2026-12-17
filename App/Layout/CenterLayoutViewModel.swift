@@ -30,7 +30,7 @@ final class CenterLayoutViewModel {
         }
     }
 
-    /// Whether the Maestro output drawer is open, under the panes. Closed by default.
+    /// Whether the output drawer is open, under the panes. Closed by default.
     private(set) var isOutputShown: Bool {
         didSet {
             UserDefaults.standard.set(self.isOutputShown, forKey: Self.outputShownKey)

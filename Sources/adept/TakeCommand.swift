@@ -30,7 +30,7 @@ struct TakeCommand: AsyncParsableCommand {
     @Option(help: .hidden)
     var device: String?
 
-    /// Stop a Maestro driver that's already running on the simulator without asking. The app
+    /// Stop what's already running on the simulator (a Maestro driver) without asking. The app
     /// passes this after asking.
     @Flag(help: .hidden)
     var stopRunningDriver = false
@@ -43,11 +43,11 @@ struct TakeCommand: AsyncParsableCommand {
 
         try await perform(output: output) {
             let file = try Choosing.adeptFile(argument: self.file, create: true, output: output)
-            try file.checkFlow()
+            try file.runner.checkTarget()
             Choosing.remember(file: file)
 
             let device = try await Choosing.device(udid: self.device, output: output)
-            try await self.stopLeftoverDriver(device: device, output: output)
+            try await self.stopLeftover(runner: file.runner, device: device, output: output)
 
             let renderer = try makeRenderer()
             let session = TakeSession(file: file, device: device)
@@ -78,26 +78,26 @@ struct TakeCommand: AsyncParsableCommand {
         }
     }
 
-    /// A Maestro driver left running on the simulator makes the take fail, so it's stopped
-    /// first, after asking.
-    private func stopLeftoverDriver(device: SimulatorDevice, output: Output) async throws {
-        guard let driver = try await Maestro.driver(udid: device.udid) else {
+    /// Something left running on the simulator (a Maestro driver) makes the take fail, so it's
+    /// stopped first, after asking.
+    private func stopLeftover(runner: any TestRunner, device: SimulatorDevice, output: Output) async throws {
+        guard let problem = await runner.leftoverProblem(device: device) else {
             return
         }
 
         if !self.stopRunningDriver {
             guard Choosing.canAsk(output: output) else {
-                throw CLIError.driverRunning(device)
+                throw CLIError.leftover(problem)
             }
 
-            output.say(text: TakeSessionError.driverRunning(device).description)
+            output.say(text: problem)
 
             guard Choosing.confirm(question: "Stop it?") else {
                 throw ReportedError()
             }
         }
 
-        await Maestro.stop(driver: driver)
+        await runner.stopLeftover(device: device)
     }
 
     private func report(event: TakeEvent, device: SimulatorDevice, output: Output) {
@@ -130,16 +130,16 @@ struct TakeCommand: AsyncParsableCommand {
                 output.emit(event: JSONEvent(event: "recordingStarted", time: time))
             }
 
-        case .maestro(let line):
+        case .output(let line):
             if output.json {
-                output.emit(event: JSONEvent(event: "maestro", line: line))
+                output.emit(event: JSONEvent(event: "output", line: line))
             } else {
                 output.say(text: line)
             }
 
-        case .touch(let touch):
+        case .touch(let touch, let id):
             if output.json {
-                output.emit(event: JSONEvent(event: "touch", touch: touch))
+                output.emit(event: JSONEvent(event: "touch", touch: touch, touchID: id))
             }
 
         case .warning(let text):

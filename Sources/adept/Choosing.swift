@@ -14,7 +14,7 @@ enum CLIError: Error, CustomStringConvertible {
     case noSimulator
     case manySimulators([SimulatorDevice])
     case unknownDevice(String)
-    case driverRunning(SimulatorDevice)
+    case leftover(String)
 
     var description: String {
         switch self {
@@ -36,8 +36,8 @@ enum CLIError: Error, CustomStringConvertible {
         case .unknownDevice(let udid):
             return "No booted simulator has the UDID \(udid)."
 
-        case .driverRunning(let device):
-            return "\(TakeSessionError.driverRunning(device).description) Stop it and try again."
+        case .leftover(let problem):
+            return "\(problem) Stop it and try again."
         }
     }
 }

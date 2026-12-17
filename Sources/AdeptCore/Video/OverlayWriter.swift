@@ -32,7 +32,7 @@ public enum OverlayWriter {
             ]
         ]
 
-        let writer = try FrameWriter(url: url, fileType: .mov, settings: size.tagged(settings: settings), width: size.width, height: size.height)
+        let writer = try FrameWriter(url: url, fileType: .mov, settings: settings, info: size)
         try writer.start()
 
         // Frames with no touches all reuse one cleared buffer.

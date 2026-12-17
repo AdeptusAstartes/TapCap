@@ -75,25 +75,29 @@ final class TakesViewModel {
     @ObservationIgnored var deviceChanged: ((String?) -> Void)?
 
     /// Called as a take starts, when its recording starts (with the moment), with each touch
-    /// Maestro makes as it's read from the log, and when the take is over.
+    /// the test makes as it's read, and when the take is over.
     @ObservationIgnored var takeBegan: (() -> Void)?
     @ObservationIgnored var recordingStarted: ((Date) -> Void)?
-    @ObservationIgnored var touchArrived: ((Touch) -> Void)?
+    @ObservationIgnored var touchArrived: ((Touch, Int) -> Void)?
     @ObservationIgnored var takeEnded: (() -> Void)?
 
-    /// Maestro's output during the current or last take.
-    private(set) var maestroOutput: [String] = []
+    /// The test's output during the current or last take.
+    private(set) var output: [String] = []
 
     /// Whether the last take's flow failed (not passed, and not stopped).
     private(set) var lastTakeFailed = false
 
-    /// Maestro's newest line, for the status line.
+    /// The output's newest line, for the status line.
     var latestOutputLine: String? {
-        return self.maestroOutput.last
+        return self.output.last
     }
 
-    /// Touches read from Maestro's log during the current take.
-    private(set) var liveTouches = 0
+    /// How many touches have been read during the current take.
+    var liveTouches: Int {
+        return self.liveTouchIDs.count
+    }
+
+    private var liveTouchIDs: Set<Int> = []
 
     /// Rendering progress, 0 to 1.
     private(set) var progress = 0.0
@@ -104,9 +108,12 @@ final class TakesViewModel {
     /// Warnings from the last take or export.
     private(set) var warnings: [String] = []
 
-    /// Set when a Maestro driver is already running on the simulator, so the view can ask
-    /// before stopping it.
-    var isAskingToStopDriver = false
+    /// Set when something already running on the simulator (a Maestro driver) would make the
+    /// take fail, so the view can ask before stopping it.
+    var isAskingToStopLeftover = false
+
+    /// What's already running, for that question.
+    private(set) var leftoverProblem = ""
 
     private let document: DocumentViewModel
     private let playback: PlaybackViewModel
@@ -245,24 +252,32 @@ final class TakesViewModel {
         }
     }
 
+    /// The chosen simulator, if it's still booted.
+    var selectedDevice: SimulatorDevice? {
+        return self.devices.first { device in
+            return device.udid == self.selectedDeviceID
+        }
+    }
+
     // MARK: - Actions
-    /// Starts a take on the chosen simulator. A Maestro driver already running there would make
-    /// it fail, so that's asked about first.
+    /// Starts a take on the chosen simulator. Something already running there (a Maestro driver)
+    /// would make it fail, so that's asked about first.
     func startTake() async {
-        guard let udid = self.selectedDeviceID, !self.isBusy else {
+        guard let file = self.document.file, let device = self.selectedDevice, !self.isBusy else {
             return
         }
 
-        if await self.simulatorManager.hasRunningDriver(udid: udid) {
-            self.isAskingToStopDriver = true
+        if let problem = await self.simulatorManager.leftoverProblem(runner: file.runner, device: device) {
+            self.leftoverProblem = problem
+            self.isAskingToStopLeftover = true
             return
         }
 
         self.beginTake(stopRunningDriver: false)
     }
 
-    /// The person agreed to stop the driver that was already running.
-    func startTakeStoppingDriver() {
+    /// The person agreed to stop what was already running.
+    func startTakeStoppingLeftover() {
         self.beginTake(stopRunningDriver: true)
     }
 
@@ -440,9 +455,9 @@ final class TakesViewModel {
         self.document.saveNow()
         self.selection = nil
         self.viewState = .taking(phase: "recording")
-        self.maestroOutput = []
+        self.output = []
         self.lastTakeFailed = false
-        self.liveTouches = 0
+        self.liveTouchIDs = []
         self.progress = 0
         self.warnings = []
 
@@ -519,16 +534,15 @@ final class TakesViewModel {
                 self.recordingStarted?(time)
             }
 
-        case "maestro":
+        case "output":
             if let line = event.line {
-                self.maestroOutput.append(line)
+                self.output.append(line)
             }
 
         case "touch":
-            self.liveTouches += 1
-
-            if let touch = event.touch {
-                self.touchArrived?(touch)
+            if let touch = event.touch, let id = event.touchID {
+                self.liveTouchIDs.insert(id)
+                self.touchArrived?(touch, id)
             }
 
         case "progress":

@@ -64,6 +64,12 @@ public enum Simulator {
     /// Video pixels per screen point, from the device type's `capabilities.plist`. That file isn't
     /// a documented format, so an Adept file's `scale` can override this.
     public static func scale(of device: SimulatorDevice) async throws -> Double {
+        return try await self.display(of: device).scale
+    }
+
+    /// The device's screen, from its device type's `capabilities.plist`: its size in pixels,
+    /// portrait, and its scale.
+    public static func display(of device: SimulatorDevice) async throws -> SimulatorDisplay {
         let output = try await Shell.run(executable: "/usr/bin/xcrun", arguments: ["simctl", "list", "devicetypes", "-j"])
         let list = try JSONDecoder().decode(DeviceTypeList.self, from: Data(output.utf8))
 
@@ -80,11 +86,13 @@ public enum Simulator {
               let display = capabilities.capabilities.displays?.first(where: { display in
                   return display.screenID == 1
               }),
-              let scale = display.scale else {
+              let scale = display.scale,
+              let width = display.width,
+              let height = display.height else {
             throw SimulatorError.noScale(device)
         }
 
-        return scale
+        return SimulatorDisplay(width: width, height: height, scale: scale)
     }
 
     /// Saves a screenshot of the simulator's screen as a PNG.
@@ -122,6 +130,21 @@ public enum Simulator {
     private struct Display: Decodable {
         let screenID: Int?
         let scale: Double?
+        let width: Double?
+        let height: Double?
+    }
+}
+
+/// A simulator's screen: its size in pixels (portrait) and its pixels per point.
+public struct SimulatorDisplay: Equatable, Sendable {
+    public var width: Double
+    public var height: Double
+    public var scale: Double
+
+    public init(width: Double, height: Double, scale: Double) {
+        self.width = width
+        self.height = height
+        self.scale = scale
     }
 }
 

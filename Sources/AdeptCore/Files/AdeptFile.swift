@@ -93,6 +93,11 @@ public struct AdeptFile: Equatable, Sendable {
         return URL(fileURLWithPath: self.settings.flow, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
     }
 
+    /// What runs this file's test during a take.
+    public var runner: any TestRunner {
+        return MaestroRunner(file: self)
+    }
+
     public var takesFolderURL: URL {
         let expanded = NSString(string: self.settings.takesFolder).expandingTildeInPath
         return URL(fileURLWithPath: expanded, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL

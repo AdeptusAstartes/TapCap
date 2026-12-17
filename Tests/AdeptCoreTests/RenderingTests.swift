@@ -258,7 +258,7 @@ struct RenderingTests {
         let recording = folder.appendingPathComponent("recording.mov")
         let footage = try FrameWriter(url: recording, fileType: .mov, settings: [
             AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 256, AVVideoHeightKey: 256
-        ], width: 256, height: 256)
+        ], info: VideoInfo(width: 256, height: 256, duration: 1))
         try footage.start()
         let gray = try Pixels.makeBuffer(width: 256, height: 256, gray: 128)
 
@@ -276,5 +276,37 @@ struct RenderingTests {
         // The outline over gray is much brighter than the gray; the corner is untouched.
         #expect(Pixels.read(buffer: frames[4].buffer, x: 128 + 56, y: 128).y > 200)
         #expect(abs(Pixels.read(buffer: frames[4].buffer, x: 4, y: 4).y - 128) <= 6)
+    }
+
+    @Test func bothVideosAreTurnedLikeALandscapeRecording() async throws {
+        let folder = try temporaryFolder
+
+        // The simulator stores a landscape take portrait, marked turned a quarter.
+        let turned = CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: 256)
+        let recording = folder.appendingPathComponent("recording.mov")
+        let footage = try FrameWriter(url: recording, fileType: .mov, settings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 256, AVVideoHeightKey: 256
+        ], info: VideoInfo(width: 256, height: 256, duration: 1, transform: turned))
+        try footage.start()
+        let gray = try Pixels.makeBuffer(width: 256, height: 256, gray: 128)
+
+        for frame in 0..<6 {
+            try await footage.append(buffer: gray, at: CMTime(value: CMTimeValue(frame), timescale: 30))
+        }
+
+        try await footage.finish()
+
+        let info = try await VideoInfo.load(url: recording)
+        #expect(info.transform == turned)
+
+        let overlayURL = folder.appendingPathComponent("touches.mov")
+        let previewURL = folder.appendingPathComponent("preview.mp4")
+        try await OverlayWriter.write(overlay: overlay, size: info, to: overlayURL, renderer: renderer)
+        try await PreviewWriter.write(overlay: overlay, over: recording, to: previewURL, renderer: renderer)
+
+        for url in [overlayURL, previewURL] {
+            let track = try #require(try await AVURLAsset(url: url).loadTracks(withMediaType: .video).first)
+            #expect(try await track.load(.preferredTransform) == turned, "\(url.lastPathComponent)")
+        }
     }
 }

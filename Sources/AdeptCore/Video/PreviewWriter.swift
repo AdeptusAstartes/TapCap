@@ -22,7 +22,7 @@ public enum PreviewWriter {
             AVVideoWidthKey: info.width,
             AVVideoHeightKey: info.height
         ]
-        let writer = try FrameWriter(url: url, fileType: .mp4, settings: info.tagged(settings: settings), width: info.width, height: info.height)
+        let writer = try FrameWriter(url: url, fileType: .mp4, settings: settings, info: info)
         try writer.start()
 
         // Written at a steady frame rate: each output frame shows the latest screen frame at that

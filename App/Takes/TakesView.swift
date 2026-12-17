@@ -300,8 +300,8 @@ private struct TakeRow: View {
     }
 }
 
-/// The bar under the panes. Clicking it opens or closes the Maestro output drawer. During a take
-/// or render it shows what's happening, the touch count and Maestro's newest line; after a failed
+/// The bar under the panes. Clicking it opens or closes the output drawer. During a take
+/// or render it shows what's happening, the touch count and the output's newest line; after a failed
 /// flow, that it failed.
 struct TakeStatusLine: View {
     let viewModel: TakesViewModel
@@ -329,10 +329,10 @@ struct TakeStatusLine: View {
                             .frame(width: 120)
                     }
                 } else if self.viewModel.lastTakeFailed {
-                    Label("The flow failed. Show Maestro's output to see why.", systemImage: "xmark.octagon.fill")
+                    Label("The flow failed. Show the output to see why.", systemImage: "xmark.octagon.fill")
                         .foregroundStyle(.red)
                 } else {
-                    Label("Maestro Output", systemImage: "terminal")
+                    Label("Output", systemImage: "terminal")
                         .foregroundStyle(.secondary)
                 }
 
@@ -355,7 +355,7 @@ struct TakeStatusLine: View {
         }
         .buttonStyle(.plain)
         .background(.bar)
-        .help(self.layoutViewModel.isOutputShown ? "Hide Maestro's output" : "Show Maestro's output")
+        .help(self.layoutViewModel.isOutputShown ? "Hide the output" : "Show the output")
     }
 
     private var showsProgress: Bool {
@@ -372,20 +372,20 @@ struct TakeStatusLine: View {
     }
 }
 
-/// The Maestro output drawer: everything Maestro printed during the current or last take.
-struct MaestroOutputView: View {
+/// The output drawer: everything the test printed during the current or last take.
+struct OutputView: View {
     let viewModel: TakesViewModel
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
-                    if self.viewModel.maestroOutput.isEmpty {
-                        Text("Maestro's output shows here during a take.")
+                    if self.viewModel.output.isEmpty {
+                        Text("The test's output shows here during a take.")
                             .foregroundStyle(.secondary)
                     }
 
-                    ForEach(Array(self.viewModel.maestroOutput.enumerated()), id: \.offset) { item in
+                    ForEach(Array(self.viewModel.output.enumerated()), id: \.offset) { item in
                         Text(item.element)
                             .font(.system(.callout, design: .monospaced))
                             .textSelection(.enabled)
@@ -396,7 +396,7 @@ struct MaestroOutputView: View {
                 .padding(10)
             }
             .background(.background.secondary)
-            .onChange(of: self.viewModel.maestroOutput.count) { oldCount, count in
+            .onChange(of: self.viewModel.output.count) { oldCount, count in
                 proxy.scrollTo(count - 1, anchor: .bottom)
             }
         }

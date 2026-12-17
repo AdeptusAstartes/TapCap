@@ -19,7 +19,7 @@ enum ScreenshotError: Error, CustomStringConvertible {
     }
 }
 
-/// Talks to the iOS Simulator (through AdeptCore's `Simulator`) and Maestro's driver. Not a
+/// Talks to the iOS Simulator (through AdeptCore's `Simulator`) and the test runner. Not a
 /// singleton: it keeps no state.
 @MainActor
 final class SimulatorManager {
@@ -29,9 +29,10 @@ final class SimulatorManager {
         return try await Simulator.bootedDevices()
     }
 
-    /// Whether a Maestro driver is already running on a simulator (which would make a take fail).
-    func hasRunningDriver(udid: String) async -> Bool {
-        return (try? await Maestro.driver(udid: udid)) != nil
+    /// Why a take would fail because of something already running on a simulator (a Maestro
+    /// driver), or nil if nothing is.
+    func leftoverProblem(runner: any TestRunner, device: SimulatorDevice) async -> String? {
+        return await runner.leftoverProblem(device: device)
     }
 
     /// A live view of a simulator's screen.

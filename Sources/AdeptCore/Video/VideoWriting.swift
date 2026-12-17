@@ -47,11 +47,18 @@ public struct VideoInfo: Equatable, Sendable {
     /// the simulator records in Display P3, and untagged video is read as standard HD color.
     public var colorProperties: [String: String]?
 
-    public init(width: Int, height: Int, duration: Double, colorProperties: [String: String]? = nil) {
+    /// How players turn the stored frames to show them. The simulator stores a landscape take's frames
+    /// portrait and marks them turned (fixed when recording starts), and touches are in the stored
+    /// frames' pixels, so Adept draws into portrait frames and marks its videos turned the same way.
+    public var transform: CGAffineTransform
+
+    public init(width: Int, height: Int, duration: Double, colorProperties: [String: String]? = nil,
+                transform: CGAffineTransform = .identity) {
         self.width = width
         self.height = height
         self.duration = duration
         self.colorProperties = colorProperties
+        self.transform = transform
     }
 
     public static func load(url: URL) async throws -> VideoInfo {
@@ -64,10 +71,12 @@ public struct VideoInfo: Equatable, Sendable {
         let size = try await track.load(.naturalSize)
         let duration = try await asset.load(.duration)
         let formats = try await track.load(.formatDescriptions)
+        let transform = try await track.load(.preferredTransform)
         return VideoInfo(width: Int(size.width), height: Int(size.height), duration: duration.seconds,
                          colorProperties: formats.first.flatMap { format in
                              return Self.colorProperties(of: format)
-                         })
+                         },
+                         transform: transform)
     }
 
     /// A video track's color tags as AVFoundation color properties, if it has all three.
@@ -99,24 +108,26 @@ public struct VideoInfo: Equatable, Sendable {
     }
 }
 
-/// What both writers share: one video input fed from a pool of Metal-compatible BGRA buffers.
+/// What both writers share: one video input fed from a pool of Metal-compatible BGRA buffers, tagged
+/// with the recording's colors and turned like it.
 struct FrameWriter {
     let url: URL
     let writer: AVAssetWriter
     let input: AVAssetWriterInput
     let adaptor: AVAssetWriterInputPixelBufferAdaptor
 
-    init(url: URL, fileType: AVFileType, settings: [String: Any], width: Int, height: Int) throws {
+    init(url: URL, fileType: AVFileType, settings: [String: Any], info: VideoInfo) throws {
         try? FileManager.default.removeItem(at: url)
 
         self.url = url
         writer = try AVAssetWriter(outputURL: url, fileType: fileType)
-        input = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
+        input = AVAssetWriterInput(mediaType: .video, outputSettings: info.tagged(settings: settings))
         input.expectsMediaDataInRealTime = false
+        input.transform = info.transform
         adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String: width,
-            kCVPixelBufferHeightKey as String: height,
+            kCVPixelBufferWidthKey as String: info.width,
+            kCVPixelBufferHeightKey as String: info.height,
             kCVPixelBufferMetalCompatibilityKey as String: true
         ])
 

@@ -14,6 +14,7 @@ struct CLIEvent: Decodable, Sendable {
     var phase: String?
     var line: String?
     var touch: Touch?
+    var touchID: Int?
     var progress: Double?
     var message: String?
     var take: String?

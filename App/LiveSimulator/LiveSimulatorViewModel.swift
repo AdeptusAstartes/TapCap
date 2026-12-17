@@ -62,6 +62,9 @@ final class LiveSimulatorViewModel: FrameSource {
     @ObservationIgnored private var recordingStart: Date?
     @ObservationIgnored private var takeTouches: [Touch] = []
 
+    // Where each take touch is in `takeTouches`, by its ID.
+    @ObservationIgnored private var takeTouchIndexes: [Int: Int] = [:]
+
     // Touches made with the mouse, in preview time, and the one being made right now.
     private var madeTouches: [Touch] = []
     private var pressing: Touch?
@@ -166,6 +169,7 @@ final class LiveSimulatorViewModel: FrameSource {
         self.isFollowingTake = true
         self.recordingStart = nil
         self.takeTouches = []
+        self.takeTouchIndexes = [:]
 
         if let renderer = RenderManager.shared.renderer {
             self.history = ScreenHistory(renderer: renderer)
@@ -177,9 +181,15 @@ final class LiveSimulatorViewModel: FrameSource {
         self.recordingStart = time
     }
 
-    /// A touch Maestro made, read from its log. It's drawn at the moment it happened.
-    func showTakeTouch(touch: Touch) {
-        self.takeTouches.append(touch)
+    /// A touch the test made, as read so far. It's drawn at the moment it happened; a touch
+    /// that arrives again with the same ID (a swipe as it moves) replaces what was read before.
+    func showTakeTouch(touch: Touch, id: Int) {
+        if let index = self.takeTouchIndexes[id] {
+            self.takeTouches[index] = touch
+        } else {
+            self.takeTouchIndexes[id] = self.takeTouches.count
+            self.takeTouches.append(touch)
+        }
     }
 
     /// The take is over: back to the simulator as it is now.
@@ -188,6 +198,7 @@ final class LiveSimulatorViewModel: FrameSource {
         self.history = nil
         self.recordingStart = nil
         self.takeTouches = []
+        self.takeTouchIndexes = [:]
     }
 
     func canvasSize() -> CGSize? {

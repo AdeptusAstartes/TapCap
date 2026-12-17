@@ -52,8 +52,8 @@ struct AdeptApp: App {
             liveSimulator.recordingStarted(at: time)
         }
 
-        takes.touchArrived = { touch in
-            liveSimulator.showTakeTouch(touch: touch)
+        takes.touchArrived = { touch, id in
+            liveSimulator.showTakeTouch(touch: touch, id: id)
         }
 
         takes.takeEnded = {
@@ -145,15 +145,15 @@ struct ContentView: View {
         } message: {
             Text(self.takesViewModel.errorMessage ?? "")
         }
-        .alert("A Maestro driver is already running", isPresented: self.$takesViewModel.isAskingToStopDriver) {
+        .alert("Something is already running on this simulator", isPresented: self.$takesViewModel.isAskingToStopLeftover) {
             Button("Stop It and Take") {
-                self.takesViewModel.startTakeStoppingDriver()
+                self.takesViewModel.startTakeStoppingLeftover()
             }
 
             Button("Cancel", role: .cancel) {
             }
         } message: {
-            Text("Maestro Studio, the Maestro MCP or an earlier run left a driver running on this simulator. The take would fail (\"iOS driver not ready in time\") unless it's stopped.")
+            Text(self.takesViewModel.leftoverProblem)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { notification in
             self.appBecameActive()
@@ -202,7 +202,7 @@ struct ContentView: View {
                     VStack(spacing: 0) {
                         self.statusLine
 
-                        MaestroOutputView(viewModel: self.takesViewModel)
+                        OutputView(viewModel: self.takesViewModel)
                     }
                     .frame(minHeight: 120, idealHeight: 200)
                 }
@@ -214,7 +214,7 @@ struct ContentView: View {
         }
     }
 
-    /// Always under the panes: it opens the Maestro output drawer, and shows a take's progress.
+    /// Always under the panes: it opens the output drawer, and shows a take's progress.
     @ViewBuilder
     private var statusLine: some View {
         Divider()
@@ -564,7 +564,7 @@ struct AdeptCommands: Commands {
                 self.centerLayoutViewModel.toggleStacked()
             }
 
-            Button(self.centerLayoutViewModel.isOutputShown ? "Hide Maestro Output" : "Show Maestro Output") {
+            Button(self.centerLayoutViewModel.isOutputShown ? "Hide Output" : "Show Output") {
                 self.centerLayoutViewModel.toggleOutput()
             }
             .keyboardShortcut("m", modifiers: [.command, .shift])
