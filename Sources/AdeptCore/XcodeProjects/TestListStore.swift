@@ -9,16 +9,23 @@ import CryptoKit
 import Foundation
 
 /// A scheme's tests as last listed, with the fingerprint of the files that decide them (see
-/// `UITestInputs`), so the list is only built again when one of them changes.
+/// `UITestInputs`), so the list is only built again when one of them changes. Or, when listing them
+/// failed, why, so the same failure isn't built over and over.
 public struct TestListRecord: Codable, Equatable, Sendable {
     public var project: String
     public var scheme: String
     public var tests: [String]
+
+    /// The fingerprint of the files that decide the tests. For a failure, the stamp of the
+    /// project's whole folder: the mistake can be anywhere in what's built, app code included.
     public var fingerprint: String
 
     /// Each input file's size, date and hash, by path, so the next check only reads changed files.
     public var hashes: [String: FileHash]
     public var listed: Date
+
+    /// Why the tests couldn't be listed; nil if they were.
+    public var failure: String?
 }
 
 /// Saved test lists, one file per project and scheme in `~/Library/Caches/Adept/TestLists/`:

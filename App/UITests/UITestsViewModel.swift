@@ -6,13 +6,14 @@
 //
 
 import AdeptCore
+import CoreServices
 import Foundation
 
 /// The UI tests that can be recorded: the Xcode projects in the open folder (or the project
-/// opened), their schemes, and each scheme's tests. Listing needs the tests built for a simulator,
-/// so the CLI saves each list with a fingerprint of the files that decide it and only builds when
-/// one of them has changed. Those files are watched while the project is open, so an edit (or a
-/// git checkout) refreshes the list.
+/// opened), their schemes, and each scheme's tests. The managers do the work: `XcodeProjectManager`
+/// finds projects and decides, through the CLI, whether a list has to be built again, and
+/// `FileWatcher` says when the files that decide a list change. How that stays accurate without
+/// building all the time is in AdeptCore's XcodeProjects/README.md.
 @MainActor
 @Observable
 final class UITestsViewModel {
@@ -57,12 +58,20 @@ final class UITestsViewModel {
     // Each project's watcher on the files that decide its tests.
     @ObservationIgnored private var watchers: [URL: FileWatcher] = [:]
 
+    // Projects whose tests are being checked: usually only a look at the saved list, which the
+    // view doesn't show; its state is `.listing` once there's a build.
+    @ObservationIgnored private var checking: Set<URL> = []
+
+    // For each project, whether changes to its files mean checking again.
+    @ObservationIgnored private var followUps: [URL: TestListFollowUps] = [:]
+
     private let cliManager = CLIManager()
+    private let xcodeProjectManager = XcodeProjectManager()
 
     /// Finds the projects in a folder (nil: none open) and loads their schemes.
     func load(folder: URL?) {
         let urls = folder.map { folder in
-            return XCUITestRunner.projects(in: folder)
+            return self.xcodeProjectManager.projects(in: folder)
         } ?? []
 
         self.load(projects: urls)
@@ -90,53 +99,84 @@ final class UITestsViewModel {
         self.udid = udid
 
         for project in self.projects where project.tests == nil {
-            Task {
-                await self.listTests(project: project.url)
-            }
+            self.mayHaveChanged(project: project.url)
         }
     }
 
     /// Lists a project's tests in its chosen scheme: the saved list if nothing that decides it has
-    /// changed, otherwise built for the simulator.
+    /// changed, otherwise built for the simulator. Files that change meanwhile lead to another
+    /// check afterwards, whether or not the tests could be listed.
     ///
-    /// - Parameter refresh: build and list even if nothing has changed (Refresh Tests).
-    func listTests(project: URL, refresh: Bool = false) async {
-        guard let entry = self.projects.first(where: { entry in
-            return entry.url == project
-        }), let scheme = entry.scheme, entry.viewState != .listing, entry.viewState != .loadingSchemes else {
+    /// - Parameters:
+    ///   - refresh: build and list even if nothing has changed (Refresh Tests).
+    ///   - keepFailure: a check nobody asked for, which doesn't build a broken project again
+    ///     unless something in it has changed.
+    func listTests(project: URL, refresh: Bool = false, keepFailure: Bool = false) async {
+        guard let entry = self.entry(project: project), let scheme = entry.scheme,
+              entry.viewState != .loadingSchemes, !self.checking.contains(project) else {
             return
         }
 
-        let udid = self.udid
-
-        self.update(project: project) { entry in
-            entry.viewState = .listing
-            entry.listingStarted = Date()
-            entry.buildStep = nil
-        }
+        // Taken first, so no change falls between reading the files and watching them.
+        let start = FileWatcher.now
+        self.checking.insert(project)
+        let result: Result<[String], Error>
 
         do {
-            let (tests, watch) = try await self.cliManager.tests(project: project, scheme: scheme, udid: udid, refresh: refresh) { [weak self] step in
-                self?.update(project: project) { entry in
-                    entry.buildStep = step
-                }
-            }
+            result = .success(try await self.cliManager.tests(project: project, scheme: scheme, udid: self.udid,
+                                                        refresh: refresh, keepFailure: keepFailure) { [weak self] progress in
+                self?.show(progress: progress, project: project, since: start)
+            })
+        } catch {
+            result = .failure(error)
+        }
 
-            self.update(project: project) { entry in
+        self.checking.remove(project)
+
+        // Another scheme was chosen meanwhile: these are the wrong tests.
+        guard self.entry(project: project)?.scheme == scheme else {
+            await self.listTests(project: project)
+            return
+        }
+
+        self.update(project: project) { entry in
+            switch result {
+            case .success(let tests):
                 entry.tests = tests
                 entry.viewState = .ready
+
+            case .failure(let error):
+                entry.viewState = .failed(message: String(describing: error))
+            }
+        }
+
+        if self.followUps[project, default: TestListFollowUps()].finished() {
+            await self.listTests(project: project, keepFailure: true)
+        }
+    }
+
+    private func show(progress: TestListProgress, project: URL, since start: FSEventStreamEventId) {
+        switch progress {
+        case .watch(let paths):
+            self.watch(project: project, paths: paths, since: start)
+
+        case .building:
+            self.update(project: project) { entry in
+                entry.viewState = .listing
+                entry.listingStarted = Date()
+                entry.buildStep = nil
             }
 
-            self.watch(project: project, paths: watch)
-        } catch {
+        case .step(let step):
             self.update(project: project) { entry in
-                entry.viewState = .failed(message: String(describing: error))
+                entry.buildStep = step
             }
         }
     }
 
     private func load(projects urls: [URL]) {
         self.watchers = [:]
+        self.followUps = [:]
         self.projects = urls.map { url in
             return Project(url: url)
         }
@@ -166,13 +206,35 @@ final class UITestsViewModel {
         }
     }
 
-    /// Checks the list again whenever one of the files that decide it changes. The CLI compares
+    /// Checks the tests again whenever one of these files or folders changes. The CLI compares
     /// contents, so a change that doesn't touch the tests (a file saved unchanged) builds nothing.
-    private func watch(project: URL, paths: [URL]) {
-        self.watchers[project] = FileWatcher(paths: paths) { [weak self] in
-            Task {
-                await self?.listTests(project: project)
-            }
+    private func watch(project: URL, paths: [URL], since start: FSEventStreamEventId) {
+        guard self.entry(project: project) != nil else {
+            return
+        }
+
+        self.watchers[project] = FileWatcher(paths: paths, since: start) { [weak self] in
+            self?.mayHaveChanged(project: project)
+        }
+    }
+
+    /// Something that may change a project's tests happened: check them now, or once the check
+    /// under way is done.
+    private func mayHaveChanged(project: URL) {
+        let isChecking = self.checking.contains(project)
+
+        guard self.followUps[project, default: TestListFollowUps()].changed(isListing: isChecking) else {
+            return
+        }
+
+        Task {
+            await self.listTests(project: project, keepFailure: true)
+        }
+    }
+
+    private func entry(project: URL) -> Project? {
+        return self.projects.first { entry in
+            return entry.url == project
         }
     }
 

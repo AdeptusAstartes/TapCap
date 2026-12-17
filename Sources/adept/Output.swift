@@ -19,7 +19,7 @@ struct JSONEvent: Encodable {
     var schemes: [String]?
     var tests: [String]?
 
-    /// For "tests": the files that decide the tests, to watch for changes.
+    /// For "watch": the files and folders whose changes may change the tests.
     var watch: [String]?
 
     /// For "touch": the touch's ID. A touch is sent again with the same ID as more of it is read.

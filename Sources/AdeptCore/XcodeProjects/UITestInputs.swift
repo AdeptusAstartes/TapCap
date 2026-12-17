@@ -17,6 +17,8 @@ import XcodeProj
 /// Projects are read with XcodeProj (Tuist's library), which follows Xcode's project formats. When
 /// a project can't be read that way, every file in the project's folder counts: always right, just
 /// sometimes rebuilding for a change that didn't touch the tests.
+///
+/// App code isn't an input, so editing the app never rebuilds the tests. See README.md.
 public struct UITestInputs: Equatable, Sendable {
 
     /// Single files: the scheme, test plans, project files.
@@ -35,18 +37,20 @@ public struct UITestInputs: Equatable, Sendable {
 
     /// Finds the inputs of a scheme in an Xcode project or workspace.
     public static func find(project: URL, scheme: String) -> UITestInputs {
-        let container = project.deletingLastPathComponent()
-
         guard let found = try? Self.findTargets(project: project, scheme: scheme) else {
-            return UITestInputs(files: [], folders: [container], isPrecise: false)
+            return Self.everything(project: project)
         }
 
         return found
     }
 
-    /// A fingerprint of every input's contents, and of the Xcode version: equal fingerprints mean
-    /// the same tests. Files whose size and modification date are unchanged since `known` reuse
-    /// their hash there, so only changed files are read.
+    /// A fingerprint of every input's contents, and of the Xcode version (a new Xcode may list tests
+    /// differently): equal fingerprints mean the same tests.
+    ///
+    /// It hashes contents because dates alone go wrong both ways: a git checkout can touch a file
+    /// without changing it (a build for nothing), and a restored file can keep its old date (a
+    /// change missed). Dates are only a shortcut, as in git: a file whose size and date both match
+    /// `known` reuses its hash from there, so only changed files are read.
     public func fingerprint(xcodeVersion: String, known: [String: FileHash] = [:]) -> (fingerprint: String, hashes: [String: FileHash]) {
         var hashes: [String: FileHash] = [:]
 
@@ -90,7 +94,31 @@ public struct UITestInputs: Equatable, Sendable {
         return (fingerprint, hashes)
     }
 
-    /// The single files and every file in the folders (hidden files and build output left out).
+    /// Every file in a project's folder: what can decide whether its tests build at all.
+    static func everything(project: URL) -> UITestInputs {
+        return UITestInputs(files: [], folders: [project.deletingLastPathComponent()], isPrecise: false)
+    }
+
+    /// A quick stamp of the inputs' paths, sizes and dates, without reading them. It's only for
+    /// noticing that something changed since a failure, where a needless retry does no harm.
+    func stamp(xcodeVersion: String) -> String {
+        var lines: [String] = []
+
+        for file in self.allFiles() {
+            let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
+            let size = attributes?[.size] as? Int ?? 0
+            let modified = (attributes?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+            lines.append("\(file.path)\n\(size)\n\(modified)")
+        }
+
+        let text = xcodeVersion + "\n" + lines.sorted().joined(separator: "\n")
+        return SHA256.hash(data: Data(text.utf8)).map { byte in
+            return String(format: "%02x", byte)
+        }.joined()
+    }
+
+    /// The single files and every file in the folders (hidden files, build output and Xcode's own
+    /// record of what each person has open left out; that last one changes all the time).
     func allFiles() -> [URL] {
         var all = self.files.filter { file in
             return FileManager.default.fileExists(atPath: file.path)
@@ -101,7 +129,7 @@ public struct UITestInputs: Equatable, Sendable {
                                                             options: [.skipsHiddenFiles])
 
             while let url = enumerator?.nextObject() as? URL {
-                if ["build", "DerivedData", "Pods", ".build", "node_modules"].contains(url.lastPathComponent) {
+                if ["build", "DerivedData", "Pods", ".build", "node_modules", "xcuserdata"].contains(url.lastPathComponent) {
                     enumerator?.skipDescendants()
                     continue
                 }
@@ -121,7 +149,7 @@ public struct UITestInputs: Equatable, Sendable {
         let projects = isWorkspace ? try Self.projects(workspace: project) : [project]
 
         guard let schemeFile = Self.schemeFile(named: scheme, in: [project] + projects) else {
-            throw XCUITestError.listFailed("No scheme file for \(scheme).")
+            throw XcodeProjectError.listFailed("No scheme file for \(scheme).")
         }
 
         let parsed = try XCScheme(path: Path(schemeFile.path))

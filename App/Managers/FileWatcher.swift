@@ -14,8 +14,15 @@ final class FileWatcher {
     private var stream: FSEventStreamRef?
     private let changed: @MainActor () -> Void
 
-    /// - Parameter latency: how long changes are gathered before `changed` is called.
-    init(paths: [URL], latency: Double = 1.0, changed: @escaping @MainActor () -> Void) {
+    /// A moment in the file system's history, to watch from.
+    static var now: FSEventStreamEventId {
+        return FSEventsGetCurrentEventId()
+    }
+
+    /// - Parameters:
+    ///   - since: report changes made after this moment, including any made before watching began.
+    ///   - latency: how long changes are gathered before `changed` is called.
+    init(paths: [URL], since: FSEventStreamEventId, latency: Double = 1.0, changed: @escaping @MainActor () -> Void) {
         self.changed = changed
 
         guard !paths.isEmpty else {
@@ -25,7 +32,12 @@ final class FileWatcher {
         var context = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
                                            retain: nil, release: nil, copyDescription: nil)
         let callback: FSEventStreamCallback = { stream, info, count, paths, flags, ids in
-            guard let info else {
+            // Changes since the starting moment end with a marker, which isn't a change itself.
+            let isChange = (0..<count).contains { index in
+                return flags[index] & FSEventStreamEventFlags(kFSEventStreamEventFlagHistoryDone) == 0
+            }
+
+            guard let info, isChange else {
                 return
             }
 
@@ -50,8 +62,7 @@ final class FileWatcher {
         }))
 
         self.stream = FSEventStreamCreate(nil, callback, &context, watched as CFArray,
-                                          FSEventStreamEventId(kFSEventStreamEventIdSinceNow), latency,
-                                          FSEventStreamCreateFlags(kFSEventStreamCreateFlagNoDefer))
+                                          since, latency, FSEventStreamCreateFlags(kFSEventStreamCreateFlagNone))
 
         if let stream = self.stream {
             FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)

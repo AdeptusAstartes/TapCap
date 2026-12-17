@@ -38,6 +38,11 @@ let package = Package(
                 .product(name: "XcodeProj", package: "XcodeProj"),
                 .product(name: "PathKit", package: "PathKit")
             ],
+
+            // Explains the folder to people; not part of the library.
+            exclude: [
+                "XcodeProjects/README.md"
+            ],
             swiftSettings: swiftSettings
         ),
         .executableTarget(

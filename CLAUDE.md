@@ -26,17 +26,39 @@ xcodebuild -project Adept.xcodeproj -scheme Adept build
 
 Or open `Adept.xcodeproj` in Xcode and run the Adept scheme.
 
+## Development philosophy
+
+- **Simplicity:** write simple, straightforward code.
+- **Readability:** make code easy to understand.
+- **Maintainability:** write code that's easy to update.
+- **Performance:** consider it, without sacrificing readability.
+- **Less code is less debt:** keep the footprint small.
+- **Comments are good,** especially where logic is complex or branches. Say why, not just what.
+
 ## Architecture: MVVM
 
 - **View**: renders state and forwards user actions. Never mutates state directly.
-- **ViewModel**: `@MainActor @Observable` classes that own all logic and mutable state for a screen. Views reference them as plain properties; use `@Bindable` only where two-way binding is needed. A screen's state is a nested `enum ViewState: Equatable` held in `private(set) var viewState`, and views `switch` on it.
-- **Manager**: domain work (the simulator, Maestro, rendering, files). ViewModels call Managers; Views never do.
+- **ViewModel**: `@MainActor @Observable` classes that own a screen's state and decide what happens. Simple logic can live here; anything complicated belongs in a Manager, which the ViewModel calls. Views reference them as plain properties (Observation tracks access, so no property wrapper is needed); use `@Bindable` only where two-way binding is needed. A screen's state is a nested `enum ViewState: Equatable` held in `private(set) var viewState`, and views `switch` on it.
+- **Manager**: owns the business logic and does the domain work: files, processes, networking, the simulator, rendering, parsing an Xcode project. ViewModels call Managers; Views never do.
 
 **Flow:** View → ViewModel → Manager
 
 - Views are dumb: they render state and call ViewModel methods.
-- Prefer calling ViewModel methods over closure callbacks between views.
-- Make a Manager a singleton only when it really represents one shared resource (for example the GPU renderer), never by default.
+- Not every view needs a ViewModel. A small view that only shows what it's given doesn't.
+- Prefer calling ViewModel methods over closure callbacks between views. A closure on a child view can be fine, to avoid passing a ViewModel around, but ask the maintainer first.
+- Use an existing Manager rather than creating a new one when the work belongs to its domain.
+- Whether a Manager is a singleton is the maintainer's call: ask, never assume either way.
+
+## Where files go
+
+- `App/<Feature>/`: a feature's views and ViewModels together (`App/Takes/`, `App/StyleEditor/`).
+- `App/Managers/`: the Managers only the app needs.
+- `Sources/AdeptCore/<Domain>/`: domain code the CLI and the app share, one folder per domain.
+- A domain folder can have a `README.md` that explains how it works. Read it before changing that code, and update it when a change makes it wrong.
+- **Always exclude READMEs from the build, in the same change that adds them.** They're for people reading the code, not for the product:
+  - Under `Sources/` or `Tests/`: add the path to that target's `exclude` in `Package.swift`.
+  - Under `App/`: select it in Xcode and turn off its target membership. Otherwise it's copied into the app's resources, and a second README would collide with the first.
+- The app's folder is synchronized with the Xcode project: new files are picked up automatically, so never add them to the project by hand.
 
 ## Styles and effects
 
@@ -52,20 +74,26 @@ Each style and each effect is one file that holds everything about it: its setti
 - **Runners** (`Sources/AdeptCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro, XCUITest, or `ManualRunner` for touches made by hand). A runner that `builds` is built before recording starts. A runner checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), names its touch source, and cleans up after the take. `AdeptFile.runner` picks it.
 - **Touch sources** (`Sources/AdeptCore/Touches/`) conform to `TouchSource`: where a take's touches come from. A source watches while the test runs (touches are shown live) and gives the take's touches once it's over, before the runner cleans up. `TakeSession` puts the runner, the source and the screen recording together.
 
+## Xcode projects
+
+`Sources/AdeptCore/XcodeProjects/` finds projects, schemes and tests, behind `XcodeProjectManager`. Listing tests takes a build, so lists are saved and only rebuilt when the files that decide them change. Read its `README.md` before changing it, and update the README when the behavior changes.
+
 ## Code style
 
 - Swift 6 with approachable concurrency, and **nonisolated** as the default isolation (not `MainActor`), in the package and the app. Mark ViewModels `@MainActor` explicitly. With approachable concurrency a nonisolated `async` function runs on its caller's actor, so heavy work in `AdeptCore` (rendering, reading video, parsing logs) is marked `@concurrent`.
+- Use async/await for asynchronous work, not completion handlers.
+- Follow Swift's naming conventions.
 - Never use shorthand closure parameters (`$0`, `$1`); always name them.
 - Never use unnamed function parameters (`_`); every parameter has an external label.
 - Never collapse a closure onto one line; always expand it.
-- Never write one-line `guard` statements; expand the `else` block, and leave a blank line after the guard's closing brace.
+- Never write one-line `guard` statements (`guard condition else { return }`); expand the `else` block, and leave a blank line after the guard's closing brace.
 - Leave a blank line after control blocks (`if`, `for`, `switch`, `while`) when more code follows, and a blank line before a comment.
 - Use explicit `self.` for members.
 - All properties (including static ones) go at the top of a type; functions come after.
 - No blank line after `// MARK: -` comments.
-- Custom `ViewModifier`s always get a `View` extension, so call sites read like built-in modifiers.
-- No hand-written `Codable` (`init(from:)`, `encode(to:)`, explicit `CodingKeys`) unless there's truly no other way; use synthesized `Codable` with property defaults.
-- File headers:
+- Custom `ViewModifier`s always get a `View` extension, so call sites read like built-in modifiers (`.paneBorder()`, never `.modifier(PaneBorder())`).
+- No hand-written `Codable` (`init(from:)`, `encode(to:)`, explicit `CodingKeys`) unless there's truly no other way. Use synthesized `Codable`, with optionals or property defaults for fields that may be absent. Hand-write a coder only for what can't be avoided, such as polymorphic payloads or a format that can't map to properties. If it would only paper over an inconsistency in a format we own, fix the format.
+- New files, and files fully rewritten, get the standard header, with the current date as M/D/YY and no name:
 
   ```swift
   //

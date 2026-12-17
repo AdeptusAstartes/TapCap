@@ -67,6 +67,19 @@ struct CLIError: Error, CustomStringConvertible {
     var description: String
 }
 
+/// What listing tests reports as it goes.
+enum TestListProgress {
+
+    /// The files and folders whose changes may change the tests. Comes before anything is built.
+    case watch([URL])
+
+    /// The saved list can't be used, so the tests are being built.
+    case building
+
+    /// What the build is doing now.
+    case step(String)
+}
+
 /// A running `adept` command.
 final class CLIRun: @unchecked Sendable {
     let events: AsyncStream<CLIEvent>
@@ -189,11 +202,14 @@ final class CLIManager: Sendable {
         return try await self.result(arguments: ["tests", project.path]).schemes ?? []
     }
 
-    /// A scheme's tests, as -only-testing identifiers, and the files that decide them. The saved
-    /// list is used if none of those files has changed; otherwise the tests are built for the
-    /// simulator and listed, reporting what the build is doing as it goes.
-    func tests(project: URL, scheme: String, udid: String?, refresh: Bool,
-               step: @escaping @MainActor (String) -> Void) async throws -> (tests: [String], watch: [URL]) {
+    /// A scheme's tests, as -only-testing identifiers. The saved list is used if none of the files
+    /// that decide it has changed; otherwise the tests are built for the simulator and listed.
+    ///
+    /// - Parameters:
+    ///   - refresh: build even if nothing has changed.
+    ///   - keepFailure: don't build again what failed last time if nothing has changed since.
+    func tests(project: URL, scheme: String, udid: String?, refresh: Bool, keepFailure: Bool,
+               progress: @escaping @MainActor (TestListProgress) -> Void) async throws -> [String] {
         var arguments = ["tests", project.path, "--scheme", scheme]
 
         if let udid {
@@ -204,25 +220,33 @@ final class CLIManager: Sendable {
             arguments.append("--refresh")
         }
 
+        if keepFailure {
+            arguments.append("--keep-failure")
+        }
+
         let run = try self.run(arguments: arguments)
         var tests: [String]?
-        var watch: [URL] = []
 
         for await event in run.events {
             switch event.event {
             case "error":
                 throw CLIError(description: event.message ?? "Something went wrong.")
 
+            case "watch":
+                await progress(.watch((event.watch ?? []).map { path in
+                    return URL(fileURLWithPath: path)
+                }))
+
+            case "building":
+                await progress(.building)
+
             case "step":
                 if let line = event.line {
-                    await step(line)
+                    await progress(.step(line))
                 }
 
             case "tests":
                 tests = event.tests
-                watch = (event.watch ?? []).map { path in
-                    return URL(fileURLWithPath: path)
-                }
 
             default:
                 break
@@ -233,7 +257,7 @@ final class CLIManager: Sendable {
             throw CLIError(description: "adept finished without listing the tests.")
         }
 
-        return (tests, watch)
+        return tests
     }
 
     private static func decode(line: String) -> CLIEvent? {

@@ -263,6 +263,11 @@ struct TestsCommand: AsyncParsableCommand {
     @Flag(help: "Build and list the tests even if nothing that decides them has changed.")
     var refresh = false
 
+    /// If listing failed last time and nothing has changed, fail the same way without building.
+    /// The app passes this when it checks by itself after files change.
+    @Flag(help: .hidden)
+    var keepFailure = false
+
     /// The simulator to build for, by UDID. The app passes this.
     @Option(help: .hidden)
     var device: String?
@@ -281,7 +286,7 @@ struct TestsCommand: AsyncParsableCommand {
             }
 
             guard let scheme = self.scheme else {
-                let schemes = try await XCUITestRunner.schemes(project: url)
+                let schemes = try await XcodeProjectManager().schemes(project: url)
 
                 if output.json {
                     output.emit(event: JSONEvent(event: "tests", schemes: schemes))
@@ -295,14 +300,22 @@ struct TestsCommand: AsyncParsableCommand {
             }
 
             // The simulator is only needed (and asked for) when the tests have to be built.
-            let result = try await XCUITestRunner.testList(project: url, scheme: scheme, refresh: self.refresh, device: {
+            let result = try await XcodeProjectManager().testList(project: url, scheme: scheme, refresh: self.refresh, keepFailure: self.keepFailure, device: {
                 let device = try await Choosing.device(udid: self.device, output: output)
 
-                if !output.json {
+                if output.json {
+                    output.emit(event: JSONEvent(event: "building"))
+                } else {
                     output.say(text: "Building \(scheme) for \(device.name)…")
                 }
 
                 return device
+            }, watch: { urls in
+                if output.json {
+                    output.emit(event: JSONEvent(event: "watch", watch: urls.map { url in
+                        return url.path
+                    }))
+                }
             }, step: { step in
                 if output.json {
                     output.emit(event: JSONEvent(event: "step", line: step))
@@ -310,9 +323,7 @@ struct TestsCommand: AsyncParsableCommand {
             })
 
             if output.json {
-                output.emit(event: JSONEvent(event: "tests", tests: result.tests, watch: result.inputs.watchedPaths.map { url in
-                    return url.path
-                }))
+                output.emit(event: JSONEvent(event: "tests", tests: result.tests))
             } else {
                 for test in result.tests {
                     output.say(text: test)
