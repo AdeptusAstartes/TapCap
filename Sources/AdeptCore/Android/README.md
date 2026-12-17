@@ -46,9 +46,16 @@ own code does. A Maestro that changes how far it swipes would make those touches
 `InstrumentedTestRunner` does what Android Studio's run button does: the project's own Gradle builds and
 installs the app and its tests, then `am instrument` runs the one that was chosen. Its source code is only read.
 
-- **Finding tests** (`Projects/`) takes no build. Gradle says which modules and variants there are, and the
-  tests come from reading the Kotlin and Java files. Tests a class inherits aren't listed, but choosing the
-  class runs them.
+- **Finding tests** (`Projects/`) only reads the project's files, following the Android standard: JUnit 4
+  functions marked `@Test`, in a module's `src/androidTest` or `src/androidTest<Variant>` folder. Tree-sitter
+  reads the Kotlin and Java, so nothing is built. Inherited tests are found if the parent class is in the
+  module. Suites, and classes whose tests come from a library, are listed as a whole.
+- **Only Gradle knows the variants,** and asking it runs the project's own code. So Adept doesn't until it's
+  needed: opening a folder someone downloaded never runs any of it.
+- **All device tests are listed,** not only UI tests, because Android doesn't tell them apart.
+- **A library has no app to install;** its tests run in an app of their own.
+- **A test that runs with several values is several tests to Android** ("adds[0]", "adds[1]"), so a test is
+  chosen by a pattern, not by its plain name, which would match none of them.
 - **`am instrument` always exits with 0,** even when tests fail or the test doesn't exist. Only "OK (1 test)"
   in what it prints counts as a pass.
 - **Gradle installs on every connected device** unless `ANDROID_SERIAL` names one, so it always does.
@@ -83,11 +90,21 @@ Compared with the touch log of the apps in `TestBed/` (Pixel 10 Pro, Android 17,
 Those are the parsers alone. Matching the clocks adds about 1 ms. In a recording, the app visibly reacts
 20 to 31 ms after each tap.
 
+### How well it finds tests
+
+The same reading of 284 test files, from `TestBed/` and five public projects (DuckDuckGo, Signal, Wikipedia,
+Now in Android and Google's testing samples), found all 1,072 tests marked `@Test`, each in its class
+(December 2026).
+
 ## What hasn't been tried
 
 - **A whole take on a Google Play image.** Its touches would come only from Maestro's log.
-- **A real project with flavors or several modules.** Only tested with made-up Gradle output.
-- **A module whose build folder isn't `build/`.** The test app won't be found, and Adept says so.
+- **Older versions of Gradle and the Android plugin.** Only Gradle 9.6 with version 9.5 of the plugin has
+  been run.
+- **A module that isn't where its name says.** ":feature:login" is expected in `feature/login`, which a
+  project can change. Gradle then says there's no such module.
+- **Modules with nothing but tests** (the `com.android.test` plugin) aren't supported: their tests are in
+  `src/main`. Neither is JUnit 5, which needs an add-on on Android.
 - **Foldables, tablets and emulators with more than one display.** Only the main display is read.
 - **An app that turns the screen itself during a Maestro take.** Maestro logs only the turns it makes, so
   the touches shown live (and kept, on a Google Play image) would be in the wrong place.

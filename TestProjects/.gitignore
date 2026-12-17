@@ -1,0 +1,10 @@
+# Build output and machine-specific files
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+
+# Adept files: each person makes their own
+*.adept.json

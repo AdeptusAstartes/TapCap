@@ -15,8 +15,10 @@ public struct AndroidTestChoice: Equatable, Identifiable, Sendable {
     /// "All of JourneyTest", or "JourneyTest/journey".
     public var title: String
 
-    /// False for tests written with Compose's own test tools (see `AndroidTest.usesComposeTools`).
-    public var isRecordable: Bool
+    /// Always true now, until nothing uses it.
+    public var isRecordable: Bool {
+        return true
+    }
 
     /// Everything that can be chosen from a module's tests, in their order. A class comes before its
     /// tests if it has more than one: otherwise it would be the same choice twice.
@@ -33,15 +35,18 @@ public struct AndroidTestChoice: Equatable, Identifiable, Sendable {
                 }
 
                 if siblings.count > 1 {
-                    let isRecordable = siblings.allSatisfy { sibling in
-                        return !sibling.usesComposeTools
-                    }
-                    choices.append(AndroidTestChoice(id: className, title: "All of \(Self.shortName(className: className))", isRecordable: isRecordable))
+                    choices.append(AndroidTestChoice(id: className, title: "All of \(Self.shortName(className: className))"))
                 }
             }
 
+            // A whole class, like a suite: its tests can't be listed.
+            if test.id == className {
+                choices.append(AndroidTestChoice(id: className, title: "All of \(Self.shortName(className: className))"))
+                continue
+            }
+
             let method = test.id.dropFirst(className.count + 1)
-            choices.append(AndroidTestChoice(id: test.id, title: "\(Self.shortName(className: className))/\(method)", isRecordable: !test.usesComposeTools))
+            choices.append(AndroidTestChoice(id: test.id, title: "\(Self.shortName(className: className))/\(method)"))
         }
 
         return choices

@@ -29,14 +29,23 @@ let package = Package(
         .package(url: "https://github.com/tuist/XcodeProj", from: "9.17.0"),
 
         // XcodeProj's own path type, used to call it.
-        .package(url: "https://github.com/kylef/PathKit", from: "1.0.1")
+        .package(url: "https://github.com/kylef/PathKit", from: "1.0.1"),
+
+        // Reads Kotlin and Java code, to find Android tests. Kotlin is pinned to a commit because its last
+        // release (0.3.8) loses track of some tests' classes; use a release once there's a newer one.
+        .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.10.0"),
+        .package(url: "https://github.com/fwcd/tree-sitter-kotlin", revision: "d6af96d2e23ef0a8ff5ab512864378cf08fba311"),
+        .package(url: "https://github.com/tree-sitter/tree-sitter-java", from: "0.23.5")
     ],
     targets: [
         .target(
             name: "AdeptCore",
             dependencies: [
                 .product(name: "XcodeProj", package: "XcodeProj"),
-                .product(name: "PathKit", package: "PathKit")
+                .product(name: "PathKit", package: "PathKit"),
+                .product(name: "SwiftTreeSitter", package: "swift-tree-sitter"),
+                .product(name: "TreeSitterKotlin", package: "tree-sitter-kotlin"),
+                .product(name: "TreeSitterJava", package: "tree-sitter-java")
             ],
 
             // These explain the folders to people; they aren't part of the library.

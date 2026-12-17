@@ -56,6 +56,8 @@ Two more tests show how the other common libraries behave:
 - **`EspressoTest`:** a tap, a long press and a swipe. Espresso's touches go through the input dispatcher too, so Adept sees them.
 - **`ComposeJourneyTest`:** the portrait half of the journey with Compose's testing APIs. Nothing outside the app sees its touches. It also isn't worth recording: those APIs run the app on a simulated clock, so 5.3 seconds of gestures play in about one, and a 1.5-second drag is over in a frame or two.
 
+Projects that are organized in other ways are in `TestProjects/`.
+
 **Maestro** (either platform, with the app installed):
 
 ```bash

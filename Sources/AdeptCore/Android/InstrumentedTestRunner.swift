@@ -58,7 +58,7 @@ public final class InstrumentedTestRunner: TestRunner, @unchecked Sendable {
     }
 
     public func checkTarget() throws {
-        if !Gradle.isProject(url: self.project) {
+        if !AndroidProjectManager().isProject(url: self.project) {
             throw AndroidProjectError.notAProject(self.project)
         }
     }
@@ -74,10 +74,10 @@ public final class InstrumentedTestRunner: TestRunner, @unchecked Sendable {
         }
 
         let manager = AndroidProjectManager()
-        let module = try await manager.testModule(project: self.project, path: self.module, variant: self.variant)
-        try await Gradle(project: self.project).run(arguments: module.installTasks(variant: self.variant), device: device.id, line: line)
+        let tasks = try await manager.installTasks(project: self.project, module: self.module, variant: self.variant)
+        try await Gradle(project: self.project).run(arguments: tasks, device: device.id, line: line)
 
-        let testApp = try manager.testAppID(module: module, variant: self.variant)
+        let testApp = try await manager.testAppID(project: self.project, module: self.module, variant: self.variant)
         let installed = try await AndroidSDK.shell(serial: device.id, command: "pm list instrumentation")
 
         guard let instrumentation = Instrumentation(testApp: testApp, list: installed) else {
@@ -137,10 +137,26 @@ final class InstrumentedTestRun: TestRun, @unchecked Sendable {
         self.serial = serial
         self.target = instrumentation.target
 
-        // Quoted for the emulator's shell: Kotlin test names can have spaces in them.
         self.process = StreamingProcess(executable: try AndroidSDK.adb(), arguments: [
-            "-s", serial, "shell", "am instrument -w -e class '\(test)' \(instrumentation.component)"
+            "-s", serial, "shell", "am instrument -w \(Self.choice(test: test)) \(instrumentation.component)"
         ])
+    }
+
+    /// The arguments that choose a test, or a class's tests, quoted for the emulator's shell.
+    ///
+    /// A test that runs several times, with different values, is several tests to Android: "adds[1]",
+    /// "adds[2]". Its plain name matches none of them, so a test is chosen by a pattern that allows for that.
+    static func choice(test: String) -> String {
+        func quoted(text: String) -> String {
+            return "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        }
+
+        guard let hash = test.firstIndex(of: "#") else {
+            return "-e class \(quoted(text: test))"
+        }
+
+        let pattern = "^\(NSRegularExpression.escapedPattern(for: test))(\\[.*\\])?$"
+        return "-e class \(quoted(text: String(test[..<hash]))) -e tests_regex \(quoted(text: pattern))"
     }
 
     func start(line: @escaping @Sendable (String) -> Void) throws {
