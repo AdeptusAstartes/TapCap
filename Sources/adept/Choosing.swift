@@ -15,6 +15,7 @@ enum CLIError: Error, CustomStringConvertible {
     case manySimulators([SimulatorDevice])
     case unknownDevice(String)
     case leftover(String)
+    case needsSchemeAndTest(URL)
 
     var description: String {
         switch self {
@@ -36,6 +37,9 @@ enum CLIError: Error, CustomStringConvertible {
         case .unknownDevice(let udid):
             return "No booted simulator has the UDID \(udid)."
 
+        case .needsSchemeAndTest(let url):
+            return "To run a UI test in \(url.lastPathComponent), give --scheme and --test (like AppUITests/PreviewTests/testPreview). `adept tests \(url.lastPathComponent) --scheme <scheme>` lists them."
+
         case .leftover(let problem):
             return "\(problem) Stop it and try again."
         }
@@ -53,7 +57,7 @@ enum Choosing {
     /// file sits beside it), or the last one used.
     ///
     /// - Parameter create: make the flow's Adept file if it doesn't exist (`take` and `edit`).
-    static func adeptFile(argument: String?, create: Bool, output: Output) throws -> AdeptFile {
+    static func adeptFile(argument: String?, scheme: String? = nil, test: String? = nil, create: Bool, output: Output) throws -> AdeptFile {
         let file: AdeptFile
 
         if let argument {
@@ -65,6 +69,12 @@ enum Choosing {
                 throw AdeptFileError.workspaceConfig(url)
             } else if AdeptFile.isFlow(url: url) {
                 file = try self.adeptFile(flow: url, create: create, output: output)
+            } else if AdeptFile.isXcodeProject(url: url) {
+                guard let scheme, let test else {
+                    throw CLIError.needsSchemeAndTest(url)
+                }
+
+                file = try self.adeptFile(new: AdeptFile.makeNew(project: url, scheme: scheme, test: test), create: create, output: output)
             } else {
                 throw AdeptFileError.notAFlow(url)
             }
@@ -164,7 +174,20 @@ enum Choosing {
             throw CLIError.noAdeptFile(flow)
         }
 
-        let file = AdeptFile.makeNew(flow: flow)
+        return try self.adeptFile(new: AdeptFile.makeNew(flow: flow), create: create, output: output)
+    }
+
+    /// The Adept file at a new file's place if there is one; otherwise the new file, saved.
+    private static func adeptFile(new file: AdeptFile, create: Bool, output: Output) throws -> AdeptFile {
+        let url = file.url
+
+        if FileManager.default.fileExists(atPath: url.path) {
+            return try AdeptFile.load(url: url)
+        }
+
+        guard create else {
+            throw CLIError.noAdeptFile(url)
+        }
 
         do {
             try file.save()

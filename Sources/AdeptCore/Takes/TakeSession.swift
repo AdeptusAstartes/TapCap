@@ -25,6 +25,7 @@ public enum AdeptVersion {
 }
 
 public enum TakePhase: String, Codable, Sendable {
+    case building
     case recording
     case running
     case stopping
@@ -57,10 +58,17 @@ public enum TakeSessionError: Error, CustomStringConvertible {
     /// Something already running on the device would make the take fail; says what.
     case leftover(String)
 
+    /// Stopped before recording began, so there's no take.
+    case stoppedWhileBuilding
+
     public var description: String {
         switch self {
         case .leftover(let problem):
             return problem
+
+        case .stoppedWhileBuilding:
+            return "Stopped while building, before recording started, so there's no take."
+
         }
     }
 }
@@ -74,6 +82,7 @@ public final class TakeSession: @unchecked Sendable {
     private let lock = NSLock()
     private var stopRequested = false
     private var testRun: (any TestRun)?
+    private var building: Task<Void, Error>?
     private var recording: ScreenRecording?
     private var report: (@Sendable (TakeEvent) -> Void)?
 
@@ -91,6 +100,7 @@ public final class TakeSession: @unchecked Sendable {
         let first = !self.stopRequested
         self.stopRequested = true
         let run = self.testRun
+        let building = self.building
         let recording = self.recording
         let report = self.report
         self.lock.unlock()
@@ -99,6 +109,7 @@ public final class TakeSession: @unchecked Sendable {
             return
         }
 
+        building?.cancel()
         recording?.interrupt()
         run?.interrupt()
         report?(.phase(.stopping))
@@ -123,14 +134,41 @@ public final class TakeSession: @unchecked Sendable {
             event(.warning("Adept hasn't been tested with \(runner.title) \(runnerVersion) (tested: \(runner.testedVersions.joined(separator: ", ")))."))
         }
 
-        if !AdeptVersion.testedXcodeVersions.contains(xcodeVersion) {
+        // A runner that is Xcode (XCUITest) has just been checked.
+        if runner.title != "Xcode" && !AdeptVersion.testedXcodeVersions.contains(xcodeVersion) {
             event(.warning("Adept hasn't been tested with Xcode \(xcodeVersion) (tested: \(AdeptVersion.testedXcodeVersions.joined(separator: ", ")))."))
         }
 
+        // Built before recording, so the build isn't in the video.
+        if runner.builds {
+            event(.phase(.building))
+            let device = self.device
+
+            let build = Task {
+                try await runner.build(device: device) { line in
+                    event(.output(line))
+                }
+            }
+
+            if self.keep(building: build) {
+                build.cancel()
+            }
+
+            do {
+                try await build.value
+            } catch is CancellationError {
+                throw TakeSessionError.stoppedWhileBuilding
+            }
+
+            if self.wasStopped() {
+                throw TakeSessionError.stoppedWhileBuilding
+            }
+        }
+
         let scale = self.file.settings.scale > 0 ? self.file.settings.scale : try await Simulator.scale(of: self.device)
+        let source = try await runner.makeTouchSource(device: self.device)
         let folder = try Take.makeFolder(in: self.file.takesFolderURL, date: Date())
         let recording = ScreenRecording(udid: self.device.udid, url: folder.appendingPathComponent("recording.mov"))
-        let source = await runner.makeTouchSource(device: self.device)
         self.keep(recording: recording, event: event)
 
         event(.phase(.recording))
@@ -199,7 +237,22 @@ public final class TakeSession: @unchecked Sendable {
             event(.warning("No touches were found. Adept was tested with \(runner.title) \(runner.testedVersions.joined(separator: ", ")); this is \(runnerVersion)."))
         }
 
-        let record = TakeRecord(adeptFile: self.file.url.path, flow: self.file.flowURL.path, device: self.device, scale: scale,
+        let xcuitest = self.file.settings.runner == .xcuitest
+        let flow: String
+
+        switch self.file.settings.runner {
+        case .maestro:
+            flow = self.file.flowURL.path
+
+        case .xcuitest:
+            flow = self.file.projectURL.path
+
+        case .manual:
+            flow = ""
+        }
+
+        let record = TakeRecord(adeptFile: self.file.url.path, runner: self.file.settings.runner, flow: flow,
+                                test: xcuitest ? self.file.settings.test : nil, device: self.device, scale: scale,
                                 recordingStart: recordingStart, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
                                 maestroVersion: runnerVersion, xcodeVersion: xcodeVersion, adeptVersion: AdeptVersion.current,
                                 settings: self.file.settings)
@@ -228,6 +281,18 @@ public final class TakeSession: @unchecked Sendable {
 
         self.recording = recording
         self.report = event
+    }
+
+    /// Keeps the build so `stop()` can cancel it; true if a stop was already asked for.
+    private func keep(building: Task<Void, Error>) -> Bool {
+        self.lock.lock()
+
+        defer {
+            self.lock.unlock()
+        }
+
+        self.building = building
+        return self.stopRequested
     }
 
     /// Keeps the run so `stop()` can interrupt it; true if a stop was already asked for.

@@ -8,10 +8,18 @@
 import Foundation
 
 /// What Adept remembers between runs, shared by the CLI and the app: the last Adept file used,
-/// and the app's last Maestro workspace, in `~/Library/Application Support/Adept/state.json`.
+/// the app's last folder or project, and the app's recent ones, in
+/// `~/Library/Application Support/Adept/state.json`.
 public struct AdeptState: Codable, Sendable {
+
+    /// How many recent places the app keeps.
+    public static let recentLimit = 10
+
     public var lastFile: String?
     public var lastWorkspace: String?
+
+    /// What the app opened recently (folders, projects, flows, Adept files), newest first.
+    public var recentPlaces: [String]?
 
     public static var url: URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -40,6 +48,32 @@ public struct AdeptState: Codable, Sendable {
     public static func remember(workspace: URL?) {
         var state = Self.load()
         state.lastWorkspace = workspace?.path
+        state.save()
+    }
+
+    /// Forgets what the app had open, so it opens to nothing next time (recent places stay).
+    public static func forget() {
+        var state = Self.load()
+        state.lastFile = nil
+        state.lastWorkspace = nil
+        state.save()
+    }
+
+    /// Puts a place at the top of the recent list.
+    public static func remember(recent place: URL) {
+        var state = Self.load()
+        var places = (state.recentPlaces ?? []).filter { path in
+            return path != place.path
+        }
+
+        places.insert(place.path, at: 0)
+        state.recentPlaces = Array(places.prefix(Self.recentLimit))
+        state.save()
+    }
+
+    public static func clearRecentPlaces() {
+        var state = Self.load()
+        state.recentPlaces = []
         state.save()
     }
 

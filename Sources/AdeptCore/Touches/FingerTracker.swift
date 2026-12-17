@@ -97,6 +97,21 @@ public final class FingerTracker {
         }
     }
 
+    /// The touches in a take's samples (in any order): those that begin during the recording.
+    public static func touches(samples: [FingerSample], recordingStart: Date, duration: Double, scale: Double) -> [Touch] {
+        let tracker = FingerTracker(recordingStart: recordingStart, scale: scale)
+
+        for sample in samples.sorted(by: { first, second in
+            return first.time < second.time
+        }) where sample.time >= recordingStart {
+            tracker.add(sample: sample)
+        }
+
+        return tracker.touches().filter { touch in
+            return touch.start <= duration
+        }
+    }
+
     private func touch(samples: [FingerSample]) -> Touch {
         let first = samples[0]
         let last = samples[samples.count - 1]

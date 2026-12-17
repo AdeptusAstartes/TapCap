@@ -12,19 +12,21 @@ import Metal
 import MetalPerformanceShaders
 
 /// The last few seconds of the simulator's screen, so the live view during a take can show the
-/// screen as it was a moment ago. Maestro writes each touch to its log a little after making it;
-/// showing the screen late by a fixed amount lets every touch be drawn at the moment it really
-/// happened.
+/// screen as it was a moment ago. Each touch reaches Adept a little after it happens; showing the
+/// screen late by a fixed amount (the live view delay, in Settings) lets every touch be drawn at
+/// the moment it really happened.
 ///
 /// Frames are kept at half resolution (about 3 MB each), copied on the GPU.
 @MainActor
 final class ScreenHistory {
 
     /// How far behind the simulator the live view runs during a take.
-    static let delay = 2.0
+    let delay: Double
 
     // Frames are kept a little longer than the delay, so there's always one old enough.
-    private static let keep = ScreenHistory.delay + 0.5
+    private var keep: Double {
+        return self.delay + 0.5
+    }
 
     // At most this many copies a second, however fast the simulator draws.
     private static let framesPerSecond = 30.0
@@ -36,8 +38,9 @@ final class ScreenHistory {
     private var frames: [(time: Date, frame: CVPixelBuffer)] = []
     private var lastCopy = Date.distantPast
 
-    init(renderer: TouchRenderer) {
+    init(renderer: TouchRenderer, delay: Double) {
         self.renderer = renderer
+        self.delay = delay
         self.scaler = MPSImageBilinearScale(device: renderer.device)
     }
 
@@ -53,7 +56,7 @@ final class ScreenHistory {
 
         // Drop what's too old, keeping the newest of those (still the screen at the delay, if
         // the simulator hasn't drawn since).
-        let cutoff = time.addingTimeInterval(-Self.keep)
+        let cutoff = time.addingTimeInterval(-self.keep)
 
         while self.frames.count > 1 && self.frames[1].time < cutoff {
             self.frames.removeFirst()

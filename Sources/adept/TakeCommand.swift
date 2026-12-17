@@ -12,19 +12,27 @@ import Foundation
 struct TakeCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "take",
-        abstract: "Record a flow and draw its touches.",
+        abstract: "Record a flow or UI test and draw its touches.",
         discussion: """
-        Records the booted simulator while Maestro runs the flow, then writes recording.mov, \
-        touch-overlay.mov and combined.mp4 into a new take folder. Ctrl-C stops the take early and keeps what was recorded.
+        Records the booted simulator while Maestro runs the flow (or xcodebuild runs the UI test), \
+        then writes recording.mov, touch-overlay.mov and combined.mp4 into a new take folder. UI \
+        tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.
 
-        Give a flow (.yaml) or an Adept file (.adept.json). A flow uses the Adept file beside it \
-        (flow.adept.json), which is created with the default settings if it's missing. With \
-        neither, the last one used runs again.
+        Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, or an Adept \
+        file (.adept.json). A flow uses the Adept file beside it (flow.adept.json), and a UI test \
+        one beside the project, named after the test; either is created with the default settings \
+        if it's missing. With none, the last one used runs again.
         """
     )
 
-    @Argument(help: "A Maestro flow (.yaml) or an Adept file (.adept.json).")
+    @Argument(help: "A Maestro flow (.yaml), an Xcode project or workspace, or an Adept file (.adept.json).")
     var file: String?
+
+    @Option(help: "For an Xcode project: the scheme that builds the UI tests.")
+    var scheme: String?
+
+    @Option(help: "For an Xcode project: the UI test to run, like AppUITests/PreviewTests/testPreview (or a class, or a target).")
+    var test: String?
 
     /// The simulator to record, by UDID. The app passes this after asking.
     @Option(help: .hidden)
@@ -42,7 +50,7 @@ struct TakeCommand: AsyncParsableCommand {
         let output = Output(json: self.options.json)
 
         try await perform(output: output) {
-            let file = try Choosing.adeptFile(argument: self.file, create: true, output: output)
+            let file = try Choosing.adeptFile(argument: self.file, scheme: self.scheme, test: self.test, create: true, output: output)
             try file.runner.checkTarget()
             Choosing.remember(file: file)
 
@@ -58,7 +66,7 @@ struct TakeCommand: AsyncParsableCommand {
             }
 
             let take = try await session.run(renderer: renderer) { event in
-                self.report(event: event, device: device, output: output)
+                self.report(event: event, file: file, device: device, output: output)
             }
 
             interrupts.cancel()
@@ -70,7 +78,7 @@ struct TakeCommand: AsyncParsableCommand {
                                              files: [take.recordingURL.path, take.touchOverlayURL.path, take.combinedURL.path]))
             } else {
                 let result = take.record.passed.map { passed in
-                    return passed ? "The flow passed" : "The flow failed"
+                    return passed ? "It passed" : "It failed"
                 } ?? "Stopped"
                 output.say(text: "\(result). \(take.record.touches.count) touches.")
                 output.say(text: "Take: \(take.folder.path)")
@@ -100,7 +108,7 @@ struct TakeCommand: AsyncParsableCommand {
         await runner.stopLeftover(device: device)
     }
 
-    private func report(event: TakeEvent, device: SimulatorDevice, output: Output) {
+    private func report(event: TakeEvent, file: AdeptFile, device: SimulatorDevice, output: Output) {
         switch event {
         case .phase(let phase):
             if output.json {
@@ -109,11 +117,14 @@ struct TakeCommand: AsyncParsableCommand {
             }
 
             switch phase {
+            case .building:
+                output.say(text: "Building the tests…")
+
             case .recording:
                 output.say(text: "Recording \(device.name)…")
 
             case .running:
-                output.say(text: "Running the flow…")
+                output.say(text: "Running \(file.targetName)…")
 
             case .stopping:
                 output.say(text: "Stopping the recording…")

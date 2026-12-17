@@ -43,6 +43,113 @@ struct AdeptFileTests {
         #expect(loaded.unknownSettings.isEmpty)
     }
 
+    @Test func olderFilesRunMaestro() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"adept": 4, "flow": "a.yaml"}"#, in: folder)
+        let file = try AdeptFile.load(url: url)
+
+        #expect(file.settings.runner == .maestro)
+        #expect(file.runner is MaestroRunner)
+    }
+
+    @Test func uiTestFileNamesItsProjectSchemeAndTest() throws {
+        let folder = try self.makeFolder()
+        let project = folder.appendingPathComponent("ios/App.xcodeproj")
+        let file = AdeptFile.makeNew(project: project, scheme: "App", test: "AppUITests/PreviewTests/testPreview")
+        try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+        try file.save()
+
+        #expect(file.url.lastPathComponent == "testPreview.adept.json")
+        #expect(file.url.deletingLastPathComponent().lastPathComponent == "ios")
+        #expect(file.targetName == "testPreview")
+
+        let loaded = try AdeptFile.load(url: file.url)
+        #expect(loaded.settings.runner == .xcuitest)
+        #expect(loaded.projectURL.path == project.standardizedFileURL.path)
+        #expect(loaded.runner is XCUITestRunner)
+        try loaded.runner.checkTarget()
+
+        // A UI test file must name its scheme.
+        let missing = try self.write(json: #"{"adept": 5, "runner": "xcuitest", "project": "ios/App.xcodeproj", "test": "AppUITests"}"#, in: folder, name: "bad.adept.json")
+
+        #expect(throws: AdeptFileError.self) {
+            try AdeptFile.load(url: missing)
+        }
+    }
+
+    @Test func findsProjectsNearTheTopOfAFolder() throws {
+        let folder = try self.makeFolder()
+
+        for path in ["App.xcodeproj", "App.xcworkspace", "ios/Gestures.xcodeproj", "Pods/Pods.xcodeproj", "a/b/Deep.xcodeproj"] {
+            try FileManager.default.createDirectory(at: folder.appendingPathComponent(path), withIntermediateDirectories: true)
+        }
+
+        let names = XCUITestRunner.projects(in: folder).map { url in
+            return String(url.path.dropFirst(folder.standardizedFileURL.path.count + 1))
+        }
+
+        // The workspace hides its project; Pods and folders two deep are skipped.
+        #expect(names == ["App.xcworkspace", "ios/Gestures.xcodeproj"])
+    }
+
+    @Test func fingerprintChangesOnlyWithContent() throws {
+        let folder = try self.makeFolder()
+        let file = folder.appendingPathComponent("PreviewTests.swift")
+        try Data("func testPreview() {}".utf8).write(to: file)
+
+        // A project Adept can't read: everything in its folder counts.
+        let inputs = UITestInputs.find(project: folder.appendingPathComponent("Missing.xcodeproj"), scheme: "App")
+        #expect(!inputs.isPrecise)
+
+        let first = inputs.fingerprint(xcodeVersion: "27.2")
+
+        // Saved again unchanged: same fingerprint. A new Xcode or new contents: different.
+        try Data("func testPreview() {}".utf8).write(to: file)
+        #expect(inputs.fingerprint(xcodeVersion: "27.2", known: first.hashes).fingerprint == first.fingerprint)
+        #expect(inputs.fingerprint(xcodeVersion: "27.3", known: first.hashes).fingerprint != first.fingerprint)
+
+        try Data("func testPreview() {}\nfunc testMore() {}".utf8).write(to: file)
+        #expect(inputs.fingerprint(xcodeVersion: "27.2", known: first.hashes).fingerprint != first.fingerprint)
+    }
+
+    @Test func listsTestsFromXcodebuildsEnumeration() throws {
+        // Real `-enumerate-tests -test-enumeration-style hierarchical` output (Xcode 27.2), as
+        // written to its output file.
+        let output = """
+        {
+          "errors" : [
+
+          ],
+          "values" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "children" : [
+                        {
+                          "kind" : "test",
+                          "name" : "testJourney()"
+                        }
+                      ],
+                      "kind" : "class",
+                      "name" : "JourneyUITests"
+                    }
+                  ],
+                  "kind" : "target",
+                  "name" : "GesturesUITests"
+                }
+              ],
+              "kind" : "plan",
+              "name" : "Gestures"
+            }
+          ]
+        }
+        """
+
+        #expect(try XCUITestRunner.tests(enumeration: output) == ["GesturesUITests/JourneyUITests/testJourney"])
+    }
+
     @Test func missingSettingsGetDefaults() throws {
         let folder = try self.makeFolder()
         let url = try self.write(json: #"{"adept": 1, "flow": "flows/a.yaml", "style": {"touchSize": 200, "timing": {"hold": 1}}}"#, in: folder)

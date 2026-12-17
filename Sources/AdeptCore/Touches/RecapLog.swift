@@ -32,11 +32,9 @@ public enum RecapLog {
     /// `log stream` predicate for just these events.
     static let predicate = "subsystem == \"com.apple.recap\" AND category == \"Playback\" AND eventMessage BEGINSWITH \"send event\""
 
-    /// The arguments to `xcrun` that stream these events, and XCTest's gesture steps (see
-    /// `XCTestActionLog`), from a simulator, one JSON record a line.
-    static func streamArguments(udid: String) -> [String] {
-        let predicate = "(\(Self.predicate)) OR (\(XCTestActionLog.predicate))"
-        return ["simctl", "spawn", udid, "log", "stream", "--level", "debug", "--style", "ndjson", "--predicate", predicate]
+    /// `log stream` predicate for these events and XCTest's gesture steps (see `XCTestActionLog`).
+    static var streamPredicate: String {
+        return "(\(Self.predicate)) OR (\(XCTestActionLog.predicate))"
     }
 
     /// The touch event in one line of `log stream --style ndjson`, or nil if the line isn't a

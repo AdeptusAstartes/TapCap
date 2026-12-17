@@ -15,7 +15,16 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     public var format: Int = Take.formatVersion
 
     public var adeptFile: String
+
+    /// What ran the take; nil in takes from before XCUITest, which were all Maestro.
+    public var runner: RunnerKind?
+
+    /// The Maestro flow's path, or for a UI test, the project's path.
     public var flow: String
+
+    /// For a UI test: the test, class or target run.
+    public var test: String?
+
     public var device: SimulatorDevice
 
     /// Video pixels per screen point.
@@ -34,6 +43,7 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     /// Nil if the take was stopped before the flow finished.
     public var passed: Bool?
 
+    /// The runner's version: Maestro's, or for a UI test, Xcode's.
     public var maestroVersion: String
     public var xcodeVersion: String
     public var adeptVersion: String

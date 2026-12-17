@@ -15,6 +15,13 @@ struct JSONEvent: Encodable {
     var line: String?
     var touch: Touch?
 
+    /// For "tests": a project's schemes, or a scheme's tests.
+    var schemes: [String]?
+    var tests: [String]?
+
+    /// For "tests": the files that decide the tests, to watch for changes.
+    var watch: [String]?
+
     /// For "touch": the touch's ID. A touch is sent again with the same ID as more of it is read.
     var touchID: Int?
     var progress: Double?

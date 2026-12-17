@@ -14,8 +14,22 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     /// The file format's version.
     public var adept: Int = AdeptFile.formatVersion
 
-    /// The Maestro flow to run, relative to the Adept file.
+    /// What runs the take: "maestro" (a flow), "xcuitest" (a UI test) or "manual" (touches made
+    /// by hand in the Simulator).
+    public var runner: RunnerKind = .maestro
+
+    /// For Maestro: the flow to run, relative to the Adept file.
     public var flow: String = ""
+
+    /// For XCUITest: the Xcode project or workspace, relative to the Adept file.
+    public var project: String = ""
+
+    /// For XCUITest: the scheme that builds the tests.
+    public var scheme: String = ""
+
+    /// For XCUITest: what to run, as xcodebuild's -only-testing takes it: a test
+    /// ("AppUITests/PreviewTests/testPreview"), a class or a whole test target.
+    public var test: String = ""
 
     /// Where takes go. "~" is the home folder; a relative path is relative to the Adept file.
     public var takesFolder: String = ""
@@ -27,6 +41,13 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
 
     public init() {
     }
+}
+
+/// The kinds of runner an Adept file can name.
+public enum RunnerKind: String, Codable, Sendable {
+    case maestro
+    case xcuitest
+    case manual
 }
 
 extension AdeptSettings {
@@ -43,6 +64,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
     case badSetting(URL, String, String)
     case newerFormat(URL, Int)
     case missingFlow(URL, String)
+    case missingProject(URL, String)
     case notAFlow(URL)
     case notFound(URL)
     case workspaceConfig(URL)
@@ -61,8 +83,11 @@ public enum AdeptFileError: Error, CustomStringConvertible {
         case .missingFlow(let url, let flow):
             return "\(url.path): the flow \"\(flow)\" doesn't exist. \"flow\" is relative to the Adept file."
 
+        case .missingProject(let url, let project):
+            return "\(url.path): the project \"\(project)\" doesn't exist. \"project\" is relative to the Adept file."
+
         case .notAFlow(let url):
-            return "\(url.path) isn't a flow (.yaml or .yml) or an Adept file (.adept.json)."
+            return "\(url.path) isn't a flow (.yaml or .yml), an Xcode project or workspace, or an Adept file (.adept.json)."
 
         case .notFound(let url):
             return "\(url.path) doesn't exist."
@@ -75,7 +100,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
 
 /// An Adept file on disk: what to run, where takes go, and how touches look.
 public struct AdeptFile: Equatable, Sendable {
-    public static let formatVersion = 4
+    public static let formatVersion = 5
     public static let fileExtension = ".adept.json"
 
     public var url: URL
@@ -95,7 +120,36 @@ public struct AdeptFile: Equatable, Sendable {
 
     /// What runs this file's test during a take.
     public var runner: any TestRunner {
-        return MaestroRunner(file: self)
+        switch self.settings.runner {
+        case .maestro:
+            return MaestroRunner(file: self)
+
+        case .xcuitest:
+            return XCUITestRunner(file: self)
+
+        case .manual:
+            return ManualRunner(file: self)
+        }
+    }
+
+    public var projectURL: URL {
+        return URL(fileURLWithPath: self.settings.project, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
+    }
+
+    /// What the take runs, for showing: the flow's or the test's name.
+    public var targetName: String {
+        switch self.settings.runner {
+        case .maestro:
+            return self.flowURL.deletingPathExtension().lastPathComponent
+
+        case .xcuitest:
+            return self.settings.test.split(separator: "/").last.map { name in
+                return String(name)
+            } ?? self.settings.test
+
+        case .manual:
+            return self.name
+        }
     }
 
     public var takesFolderURL: URL {
@@ -173,6 +227,40 @@ public struct AdeptFile: Equatable, Sendable {
         return ["yaml", "yml"].contains(url.pathExtension.lowercased())
     }
 
+    public static func isXcodeProject(url: URL) -> Bool {
+        return ["xcodeproj", "xcworkspace"].contains(url.pathExtension.lowercased())
+    }
+
+    /// The Adept file for a UI test: named after the test (or class, or target), beside the
+    /// project.
+    public static func url(forTest test: String, project: URL) -> URL {
+        let name = test.split(separator: "/").last.map { part in
+            return String(part)
+        } ?? "UITests"
+        return project.deletingLastPathComponent().appendingPathComponent(name + Self.fileExtension)
+    }
+
+    /// A new Adept file for recording by hand, named `name`, with every setting at its default:
+    /// `<folder>/<name>.adept.json`, its takes beside it in `<folder>`. Not saved.
+    public static func makeManual(name: String, folder: URL) -> AdeptFile {
+        let url = folder.appendingPathComponent(name + Self.fileExtension)
+        var settings = Self.defaultSettings(url: url)
+        settings.runner = .manual
+        settings.takesFolder = "."
+        return AdeptFile(url: url, settings: settings)
+    }
+
+    /// A new Adept file for a UI test, with every setting at its default. Not saved.
+    public static func makeNew(project: URL, scheme: String, test: String) -> AdeptFile {
+        let url = Self.url(forTest: test, project: project)
+        var settings = Self.defaultSettings(url: url)
+        settings.runner = .xcuitest
+        settings.project = project.lastPathComponent
+        settings.scheme = scheme
+        settings.test = test
+        return AdeptFile(url: url, settings: settings)
+    }
+
     /// A new Adept file for a flow, with every setting at its default. Not saved.
     public static func makeNew(flow: URL) -> AdeptFile {
         let url = Self.url(forFlow: flow)
@@ -200,8 +288,27 @@ public struct AdeptFile: Equatable, Sendable {
             throw AdeptFileError.badSetting(self.url, "adept", "should be \(Self.formatVersion).")
         }
 
-        if self.settings.flow.isEmpty {
-            throw AdeptFileError.badSetting(self.url, "flow", "is missing. It's the path to a Maestro flow, relative to this file.")
+        switch self.settings.runner {
+        case .maestro:
+            if self.settings.flow.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "flow", "is missing. It's the path to a Maestro flow, relative to this file.")
+            }
+
+        case .xcuitest:
+            if self.settings.project.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "project", "is missing. It's the path to the Xcode project or workspace, relative to this file.")
+            }
+
+            if self.settings.scheme.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "scheme", "is missing. It's the scheme that builds the UI tests.")
+            }
+
+            if self.settings.test.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "test", "is missing. It's the UI test to run, like \"AppUITests/PreviewTests/testPreview\".")
+            }
+
+        case .manual:
+            break
         }
 
         if RGBColor(hex: self.settings.style.color) == nil {
@@ -214,6 +321,13 @@ public struct AdeptFile: Equatable, Sendable {
 
         if self.settings.style.touchSize <= 0 {
             throw AdeptFileError.badSetting(self.url, "style.touchSize", "should be more than 0.")
+        }
+    }
+
+    /// Checks that the project exists and is an Xcode project or workspace.
+    public func checkProject() throws {
+        if !Self.isXcodeProject(url: self.projectURL) || !FileManager.default.fileExists(atPath: self.projectURL.path) {
+            throw AdeptFileError.missingProject(self.url, self.settings.project)
         }
     }
 

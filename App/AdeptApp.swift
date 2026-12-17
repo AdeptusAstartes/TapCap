@@ -22,13 +22,15 @@ struct AdeptApp: App {
     @State private var documentViewModel: DocumentViewModel
     @State private var playbackViewModel: PlaybackViewModel
     @State private var takesViewModel: TakesViewModel
+    @State private var settingsViewModel: SettingsViewModel
 
     init() {
         let editor = StyleEditorViewModel()
+        let settings = SettingsViewModel()
         let document = DocumentViewModel(editor: editor)
         let playback = PlaybackViewModel()
-        let takes = TakesViewModel(document: document, playback: playback)
-        let liveSimulator = LiveSimulatorViewModel(editor: editor)
+        let takes = TakesViewModel(document: document, playback: playback, settings: settings)
+        let liveSimulator = LiveSimulatorViewModel(editor: editor, settings: settings)
 
         document.fileOpened = {
             Task {
@@ -39,13 +41,15 @@ struct AdeptApp: App {
         self._styleEditorViewModel = State(initialValue: editor)
         self._stylePreviewViewModel = State(initialValue: StylePreviewViewModel(editor: editor))
         takes.deviceChanged = { udid in
+            document.uiTests.deviceChanged(udid: udid)
+
             Task {
                 await liveSimulator.show(udid: udid)
             }
         }
 
-        takes.takeBegan = {
-            liveSimulator.beginTake()
+        takes.takeBegan = { manual in
+            liveSimulator.beginTake(manual: manual)
         }
 
         takes.recordingStarted = { time in
@@ -64,6 +68,7 @@ struct AdeptApp: App {
         self._documentViewModel = State(initialValue: document)
         self._playbackViewModel = State(initialValue: playback)
         self._takesViewModel = State(initialValue: takes)
+        self._settingsViewModel = State(initialValue: settings)
     }
 
     var body: some Scene {
@@ -91,6 +96,11 @@ struct AdeptApp: App {
         .commands {
             AdeptCommands(documentViewModel: self.documentViewModel, takesViewModel: self.takesViewModel,
                           centerLayoutViewModel: self.centerLayoutViewModel)
+        }
+
+        // Adept ▸ Settings… (⌘,)
+        Settings {
+            SettingsView(viewModel: self.settingsViewModel)
         }
     }
 }
@@ -133,7 +143,41 @@ struct ContentView: View {
             }
         }
         .navigationTitle(self.documentViewModel.title)
-        .fileImporter(isPresented: self.$documentViewModel.isChoosingFile, allowedContentTypes: Self.openableTypes) { result in
+        // Drop a folder, flow, Xcode project or Adept file anywhere on the window to open it.
+        .dropDestination(for: URL.self) { urls, location in
+            guard let url = urls.first else {
+                return false
+            }
+
+            self.documentViewModel.open(url: url)
+            return true
+        }
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    self.documentViewModel.chooseProject()
+                } label: {
+                    Label("Open Project…", systemImage: "folder")
+                        .labelStyle(.titleAndIcon)
+                }
+                .help("Open the folder with your Maestro flows, or your Xcode project")
+            }
+
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    self.documentViewModel.newManualRecording()
+                } label: {
+                    Label("New Manual Recording…", systemImage: "hand.tap")
+                        .labelStyle(.titleAndIcon)
+                }
+                .help("Record touches you make yourself in the Simulator")
+            }
+        }
+        .sheet(isPresented: self.$documentViewModel.isNamingManualRecording) {
+            ManualRecordingSheet(documentViewModel: self.documentViewModel)
+        }
+        .fileImporter(isPresented: self.$documentViewModel.isChoosingFile,
+                      allowedContentTypes: self.documentViewModel.isChoosingProject ? Self.projectTypes : Self.openableTypes) { result in
             if case .success(let url) = result {
                 self.documentViewModel.open(url: url)
             }
@@ -159,7 +203,7 @@ struct ContentView: View {
             self.appBecameActive()
         }
         .onChange(of: self.takesViewModel.selection) { oldSelection, selection in
-            if selection != nil {
+            if selection.count == 1 {
                 self.centerLayoutViewModel.showPlayer()
             }
         }
@@ -171,12 +215,10 @@ struct ContentView: View {
     private var center: some View {
         switch self.documentViewModel.viewState {
         case .none:
-            self.message(title: "Open a Maestro workspace",
-                         text: "Pick the folder with your Maestro flows (the one Maestro Studio opens), or a single flow .yaml file.",
-                         showsOpen: true)
+            StartView(documentViewModel: self.documentViewModel)
 
         case .choosingFlow:
-            self.message(title: "Pick a flow", text: "Choose the flow to record from the list on the left.", showsOpen: false)
+            self.message(title: "Pick a flow or UI test", text: "Choose what to record from the list on the left. UI tests are listed once they're built: click List Tests.", showsOpen: false)
 
         case .failed(let message):
             self.message(title: "Couldn't open that", text: message, showsOpen: true)
@@ -347,8 +389,28 @@ struct ContentView: View {
         }
     }
 
+    /// What a project starts from: a folder of flows, or an Xcode project or workspace.
+    private static var projectTypes: [UTType] {
+        var types: [UTType] = [.folder]
+
+        for fileExtension in ["xcodeproj", "xcworkspace"] {
+            if let type = UTType(filenameExtension: fileExtension) {
+                types.append(type)
+            }
+        }
+
+        return types
+    }
+
     private static var openableTypes: [UTType] {
         var types: [UTType] = [.folder, .json]
+
+        // Xcode projects and workspaces are packages: folders that open as one file.
+        for fileExtension in ["xcodeproj", "xcworkspace"] {
+            if let type = UTType(filenameExtension: fileExtension) {
+                types.append(type)
+            }
+        }
 
         if let yaml = UTType(filenameExtension: "yaml") {
             types.append(yaml)
@@ -428,10 +490,10 @@ struct RecordBar: View {
             Text("Record")
                 .foregroundStyle(.secondary)
 
-            // The flow is picked in the sidebar; this only says which one will run.
-            Text(self.documentViewModel.flowURL.map(Self.name(flow:)) ?? "")
+            // The flow or UI test is picked in the sidebar; this only says which one will run.
+            Text(self.documentViewModel.file?.targetName ?? "")
                 .fontWeight(.semibold)
-                .help(self.documentViewModel.flowURL?.path ?? "")
+                .help(self.documentViewModel.file.map(Self.description(file:)) ?? "")
 
             Text("on")
                 .foregroundStyle(.secondary)
@@ -474,7 +536,7 @@ struct RecordBar: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
                 .disabled(!self.takesViewModel.canTake)
-                .help(self.takesViewModel.selectedDeviceID == nil ? "Boot a simulator to record" : "Record the flow and draw its touches")
+                .help(self.takesViewModel.selectedDeviceID == nil ? "Boot a simulator to record" : "Record it and draw its touches")
             }
         }
         .font(.title3)
@@ -483,9 +545,18 @@ struct RecordBar: View {
         .frame(maxWidth: .infinity)
     }
 
-    // A flow's name without ".yaml".
-    private static func name(flow: URL) -> String {
-        return flow.deletingPathExtension().lastPathComponent
+    // The flow's path, or the UI test and its project.
+    private static func description(file: AdeptFile) -> String {
+        switch file.settings.runner {
+        case .maestro:
+            return file.flowURL.path
+
+        case .xcuitest:
+            return "\(file.settings.test) in \(file.projectURL.lastPathComponent)"
+
+        case .manual:
+            return "Touches made by hand in the Simulator"
+        }
     }
 }
 
@@ -523,10 +594,32 @@ struct AdeptCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Open…") {
-                self.documentViewModel.chooseFile()
+            Button("New Manual Recording…") {
+                self.documentViewModel.newManualRecording()
+            }
+            .keyboardShortcut("n")
+
+            Button("Open Project…") {
+                self.documentViewModel.chooseProject()
             }
             .keyboardShortcut("o")
+
+            Button("Open File…") {
+                self.documentViewModel.chooseFile()
+            }
+            .keyboardShortcut("o", modifiers: [.command, .shift])
+
+            Menu("Open Recent") {
+                RecentPlacesItems(documentViewModel: self.documentViewModel)
+            }
+            .disabled(self.documentViewModel.recentPlaces.isEmpty)
+
+            Divider()
+
+            Button("Close Project") {
+                self.documentViewModel.close()
+            }
+            .disabled(!self.documentViewModel.canClose || self.takesViewModel.isBusy)
         }
 
         CommandMenu("Take") {
@@ -586,6 +679,6 @@ struct AdeptCommands: Commands {
     let editor = StyleEditorViewModel()
     let document = DocumentViewModel(editor: editor)
 
-    RecordBar(documentViewModel: document, takesViewModel: TakesViewModel(document: document, playback: PlaybackViewModel()))
+    RecordBar(documentViewModel: document, takesViewModel: TakesViewModel(document: document, playback: PlaybackViewModel(), settings: SettingsViewModel()))
         .frame(width: 700)
 }

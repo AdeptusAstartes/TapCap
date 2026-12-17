@@ -4,7 +4,7 @@ Guidance for Claude Code (and for human contributors) working in this repository
 
 ## Project
 
-Adept draws touch indicators (taps, swipes, long presses) for iOS Simulator recordings made with Maestro flows. Maestro's touches are injected inside the simulator, so screen recorders can't see them; Adept reads them from Maestro's iOS driver log and draws them as a separate transparent video (ProRes 4444 with alpha) that lines up with the recording, plus a preview with the indicators drawn over the footage.
+Adept draws touch indicators (taps, swipes, long presses, pinches) for iOS Simulator recordings made with Maestro flows or XCUITests. Their touches are injected inside the simulator, so screen recorders can't see them; Adept reads them from the simulator's own log (see `Touches/RecapLog.swift`) and draws them as a separate transparent video (ProRes 4444 with alpha) that lines up with the recording, plus the recording with the touches drawn in.
 
 It's a Swift package plus an Xcode project for the app:
 
@@ -49,7 +49,7 @@ Each style and each effect is one file that holds everything about it: its setti
 
 ## Runners and touch sources
 
-- **Runners** (`Sources/AdeptCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro today). A runner checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), names its touch source, and cleans up after the take. `AdeptFile.runner` picks it.
+- **Runners** (`Sources/AdeptCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro, XCUITest, or `ManualRunner` for touches made by hand). A runner that `builds` is built before recording starts. A runner checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), names its touch source, and cleans up after the take. `AdeptFile.runner` picks it.
 - **Touch sources** (`Sources/AdeptCore/Touches/`) conform to `TouchSource`: where a take's touches come from. A source watches while the test runs (touches are shown live) and gives the take's touches once it's over, before the runner cleans up. `TakeSession` puts the runner, the source and the screen recording together.
 
 ## Code style
@@ -78,7 +78,7 @@ Each style and each effect is one file that holds everything about it: its setti
 
 ## Things to keep in mind
 
-- Maestro's driver log wording isn't a stable API. Everything that depends on it lives in `DriverLog.swift`, with tests built from real log lines.
+- Log wording isn't a stable API: Maestro's driver log (`DriverLog.swift`), the simulator's recap log (`RecapLog.swift`), XCTest's gesture steps (`XCTestActionLog.swift`) and backboardd's touches (`BackBoardLog.swift`). Everything that depends on each lives in its one file, with tests built from real log lines.
 - The live simulator view uses CoreSimulator, a private Apple framework (as Simulator.app and idb do). Everything that touches it lives in `SimulatorScreen.swift`, which fails with an error rather than guessing; the app falls back to a screenshot.
 - Adept never redirects or copies Maestro's output, and never writes into a folder Maestro owns.
 - Test fixtures must not contain real app bundle IDs, names or other personal data; use placeholders such as `com.example.app`.

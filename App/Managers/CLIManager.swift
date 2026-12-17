@@ -25,6 +25,9 @@ struct CLIEvent: Decodable, Sendable {
     var takes: [CLITake]?
     var unreadableTakes: [CLIUnreadableTake]?
     var time: Date?
+    var schemes: [String]?
+    var tests: [String]?
+    var watch: [String]?
 }
 
 /// A take, as `adept list --json` gives it.
@@ -163,7 +166,7 @@ final class CLIManager: Sendable {
                 throw CLIError(description: event.message ?? "Something went wrong.")
             }
 
-            if event.event == "result" || event.event == "takes" {
+            if event.event == "result" || event.event == "takes" || event.event == "tests" {
                 result = event
             }
         }
@@ -179,6 +182,58 @@ final class CLIManager: Sendable {
     func takes(file: URL) async throws -> (takes: [CLITake], unreadable: [CLIUnreadableTake]) {
         let result = try await self.result(arguments: ["list", file.path])
         return (result.takes ?? [], result.unreadableTakes ?? [])
+    }
+
+    /// The schemes of an Xcode project or workspace.
+    func schemes(project: URL) async throws -> [String] {
+        return try await self.result(arguments: ["tests", project.path]).schemes ?? []
+    }
+
+    /// A scheme's tests, as -only-testing identifiers, and the files that decide them. The saved
+    /// list is used if none of those files has changed; otherwise the tests are built for the
+    /// simulator and listed, reporting what the build is doing as it goes.
+    func tests(project: URL, scheme: String, udid: String?, refresh: Bool,
+               step: @escaping @MainActor (String) -> Void) async throws -> (tests: [String], watch: [URL]) {
+        var arguments = ["tests", project.path, "--scheme", scheme]
+
+        if let udid {
+            arguments += ["--device", udid]
+        }
+
+        if refresh {
+            arguments.append("--refresh")
+        }
+
+        let run = try self.run(arguments: arguments)
+        var tests: [String]?
+        var watch: [URL] = []
+
+        for await event in run.events {
+            switch event.event {
+            case "error":
+                throw CLIError(description: event.message ?? "Something went wrong.")
+
+            case "step":
+                if let line = event.line {
+                    await step(line)
+                }
+
+            case "tests":
+                tests = event.tests
+                watch = (event.watch ?? []).map { path in
+                    return URL(fileURLWithPath: path)
+                }
+
+            default:
+                break
+            }
+        }
+
+        guard let tests else {
+            throw CLIError(description: "adept finished without listing the tests.")
+        }
+
+        return (tests, watch)
     }
 
     private static func decode(line: String) -> CLIEvent? {

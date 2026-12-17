@@ -8,7 +8,7 @@
 import Foundation
 
 /// A position in the video, in pixels, with the origin at the top left.
-public struct VideoPoint: Equatable, Codable, Sendable {
+public struct VideoPoint: Hashable, Codable, Sendable {
     public var x: Double
     public var y: Double
 

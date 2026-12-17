@@ -15,15 +15,54 @@ import SwiftUI
 struct LiveSimulatorView: View {
     @Bindable var viewModel: LiveSimulatorViewModel
 
+    private var followingText: String {
+        if self.viewModel.delay == 0 {
+            return "No live view delay: the simulator shows as it is, and each touch is drawn when it reaches Adept, a little after it happened."
+        }
+
+        if self.viewModel.isManualTake {
+            return "Make your touches in the Simulator window. This view shows them \(self.delayText) later, drawn in your style."
+        }
+
+        return "This view runs \(self.delayText) behind the simulator, so every touch shows exactly when it happened."
+    }
+
+    // "0.25 s"
+    private var delayText: String {
+        return "\(self.viewModel.delay.formatted(.number.precision(.fractionLength(0...2)))) s"
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if self.viewModel.isFollowingTake {
-                Label("This view runs \(Int(ScreenHistory.delay)) seconds behind the simulator, so every touch shows exactly when it happened. Watch this, not the Simulator window.",
-                      systemImage: "clock.arrow.circlepath")
+                Label(self.followingText, systemImage: "clock.arrow.circlepath")
                     .font(.callout)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(.yellow.opacity(0.18))
+            }
+
+            if self.viewModel.lateTouches > 0 {
+                HStack(alignment: .top) {
+                    Label("\(self.viewModel.lateTouches) \(self.viewModel.lateTouches == 1 ? "touch" : "touches") reached Adept later than the live view delay (\(self.delayText)), so \(self.viewModel.lateTouches == 1 ? "it was" : "they were") drawn late here. Your videos aren't affected. You can raise the delay in Settings.",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.callout)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    SettingsLink {
+                        Text("Settings…")
+                    }
+
+                    Button {
+                        self.viewModel.dismissLateTouches()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Dismiss")
+                }
+                .padding(10)
+                .background(.orange.opacity(0.18))
             }
 
             ZStack {

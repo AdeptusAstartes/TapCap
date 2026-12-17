@@ -64,7 +64,7 @@ public struct MaestroRunner: TestRunner {
 
     /// The simulator's touch log (every touch with its real path), with Maestro's driver log as
     /// the backup when that can't be read.
-    public func makeTouchSource(device: SimulatorDevice) async -> any TouchSource {
+    public func makeTouchSource(device: SimulatorDevice) async throws -> any TouchSource {
         let driverLog = MaestroLogSource(udid: device.udid)
 
         guard let display = try? await Simulator.display(of: device) else {
@@ -116,9 +116,8 @@ public enum Maestro {
     }
 
     /// `maestro test --udid <udid> <flow>`, with its output streamed line by line.
-    public static func test(flow: URL, udid: String) throws -> MaestroRun {
-        let process = StreamingProcess(executable: try self.executable(), arguments: ["test", "--udid", udid, flow.path])
-        return MaestroRun(process: process)
+    public static func test(flow: URL, udid: String) throws -> ProcessTestRun {
+        return ProcessTestRun(executable: try self.executable(), arguments: ["test", "--udid", udid, flow.path])
     }
 
     /// The Maestro driver running on a simulator, if there is one.
@@ -214,28 +213,5 @@ public enum Maestro {
         }
 
         return newest?.url
-    }
-}
-
-/// One `maestro test` run.
-public final class MaestroRun: TestRun {
-    private let process: StreamingProcess
-
-    init(process: StreamingProcess) {
-        self.process = process
-    }
-
-    public func start(line: @escaping @Sendable (String) -> Void) throws {
-        try self.process.start(line: line)
-    }
-
-    /// Stops the flow, as Ctrl-C would.
-    public func interrupt() {
-        self.process.interrupt()
-    }
-
-    /// Waits for the flow to end; true if it passed.
-    public func wait() async -> Bool {
-        return await self.process.wait() == 0
     }
 }

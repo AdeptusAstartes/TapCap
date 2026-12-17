@@ -47,6 +47,7 @@ final class LiveSimulatorViewModel: FrameSource {
     private let swipeThreshold = 8.0
 
     private let editor: StyleEditorViewModel
+    private let settings: SettingsViewModel
     private let simulatorManager = SimulatorManager()
     private let startTime = CACurrentMediaTime()
 
@@ -54,9 +55,19 @@ final class LiveSimulatorViewModel: FrameSource {
     @ObservationIgnored private var screen: SimulatorScreen?
     private var udid: String?
 
-    /// Following a take: the view runs `ScreenHistory.delay` behind the simulator, and Maestro's
+    /// Following a take: the view runs the live view delay behind the simulator, and the take's
     /// touches are drawn at the moments they happened.
     private(set) var isFollowingTake = false
+
+    /// The live view delay for the take being followed, in seconds.
+    private(set) var delay = SettingsViewModel.defaultLiveViewDelay
+
+    /// Touches in the last take that reached Adept later than the delay, so they were drawn late
+    /// in the live view (never in the videos).
+    private(set) var lateTouches = 0
+
+    /// Whether the take being followed is made by hand in the Simulator.
+    private(set) var isManualTake = false
 
     @ObservationIgnored private var history: ScreenHistory?
     @ObservationIgnored private var recordingStart: Date?
@@ -70,8 +81,9 @@ final class LiveSimulatorViewModel: FrameSource {
     private var pressing: Touch?
     private var pressStartPoint = CGPoint.zero
 
-    init(editor: StyleEditorViewModel) {
+    init(editor: StyleEditorViewModel, settings: SettingsViewModel) {
         self.editor = editor
+        self.settings = settings
 
         if let error = RenderManager.shared.setupError {
             self.viewState = .noGPU(message: error)
@@ -165,14 +177,18 @@ final class LiveSimulatorViewModel: FrameSource {
 
     // MARK: - Following a take
     /// A take is starting: from now on the view runs behind the simulator.
-    func beginTake() {
+    func beginTake(manual: Bool) {
         self.isFollowingTake = true
+        self.isManualTake = manual
+        self.delay = self.settings.liveViewDelay
+        self.lateTouches = 0
         self.recordingStart = nil
         self.takeTouches = []
         self.takeTouchIndexes = [:]
 
-        if let renderer = RenderManager.shared.renderer {
-            self.history = ScreenHistory(renderer: renderer)
+        // With no delay there's nothing to keep: the view shows the simulator as it is.
+        if self.delay > 0, let renderer = RenderManager.shared.renderer {
+            self.history = ScreenHistory(renderer: renderer, delay: self.delay)
         }
     }
 
@@ -189,7 +205,18 @@ final class LiveSimulatorViewModel: FrameSource {
         } else {
             self.takeTouchIndexes[id] = self.takeTouches.count
             self.takeTouches.append(touch)
+
+            // Arriving after its moment was already shown, it's drawn late. (With no delay every
+            // touch is, by choice, so that isn't reported.)
+            if self.delay > 0, let start = self.recordingStart, Date().timeIntervalSince(start.addingTimeInterval(touch.start)) > self.delay {
+                self.lateTouches += 1
+            }
         }
+    }
+
+    /// The note about late touches has been read.
+    func dismissLateTouches() {
+        self.lateTouches = 0
     }
 
     /// The take is over: back to the simulator as it is now.
@@ -213,7 +240,7 @@ final class LiveSimulatorViewModel: FrameSource {
         if self.isFollowingTake, let screen = self.screen, let live = screen.currentFrame(), let history = self.history {
             let now = Date()
             history.record(frame: live, at: now)
-            return history.frame(at: now.addingTimeInterval(-ScreenHistory.delay)) ?? live
+            return history.frame(at: now.addingTimeInterval(-self.delay)) ?? live
         }
 
         if let screen = self.screen, let frame = screen.currentFrame() {
@@ -236,7 +263,7 @@ final class LiveSimulatorViewModel: FrameSource {
                 return TouchFrame()
             }
 
-            let shownTime = Date().addingTimeInterval(-ScreenHistory.delay).timeIntervalSince(start)
+            let shownTime = Date().addingTimeInterval(-self.delay).timeIntervalSince(start)
             return TouchOverlay(touches: self.takeTouches, style: self.editor.style).frame(at: shownTime)
         }
 

@@ -31,9 +31,10 @@ final class TakesViewModel {
     /// Folders that look like takes but can't be read: shown, never hidden.
     private(set) var unreadableTakes: [CLIUnreadableTake] = []
 
-    /// What the sidebar has selected: a take (by its folder, which plays its combined video) or
-    /// one of its videos (by the video's path). Setting it loads that video into playback.
-    var selection: String? {
+    /// What the sidebar has selected: takes (by their folders) and takes' videos (by their paths).
+    /// With one selected, it plays (a take plays its combined video); with several, playback stays
+    /// as it was, and they can be moved to the Trash together.
+    var selection: Set<String> = [] {
         didSet {
             if self.selection != oldValue {
                 self.selectionChanged()
@@ -76,7 +77,7 @@ final class TakesViewModel {
 
     /// Called as a take starts, when its recording starts (with the moment), with each touch
     /// the test makes as it's read, and when the take is over.
-    @ObservationIgnored var takeBegan: (() -> Void)?
+    @ObservationIgnored var takeBegan: ((Bool) -> Void)?
     @ObservationIgnored var recordingStarted: ((Date) -> Void)?
     @ObservationIgnored var touchArrived: ((Touch, Int) -> Void)?
     @ObservationIgnored var takeEnded: (() -> Void)?
@@ -84,7 +85,7 @@ final class TakesViewModel {
     /// The test's output during the current or last take.
     private(set) var output: [String] = []
 
-    /// Whether the last take's flow failed (not passed, and not stopped).
+    /// Whether the last take's flow or test failed (not passed, and not stopped).
     private(set) var lastTakeFailed = false
 
     /// The output's newest line, for the status line.
@@ -119,12 +120,17 @@ final class TakesViewModel {
     private let playback: PlaybackViewModel
     private let cliManager = CLIManager()
     private let simulatorManager = SimulatorManager()
+    private let settings: SettingsViewModel
+
+    // Simulator apps hidden for the take running, shown again when it ends.
+    @ObservationIgnored private var hiddenApps: [NSRunningApplication] = []
 
     @ObservationIgnored private var run: CLIRun?
 
-    init(document: DocumentViewModel, playback: PlaybackViewModel) {
+    init(document: DocumentViewModel, playback: PlaybackViewModel, settings: SettingsViewModel) {
         self.document = document
         self.playback = playback
+        self.settings = settings
     }
 
     var isBusy: Bool {
@@ -187,11 +193,18 @@ final class TakesViewModel {
 
         case .taking(let phase):
             switch phase {
+            case "building":
+                return "Building the tests…"
+
             case "recording":
                 return "Starting the recording…"
 
             case "running":
-                return "Running the flow…"
+                if self.document.file?.settings.runner == .manual {
+                    return "Recording. Use the Simulator, then click Stop."
+                }
+
+                return "Running \(self.document.file?.targetName ?? "the test")…"
 
             case "stopping":
                 return "Stopping the recording…"
@@ -229,7 +242,7 @@ final class TakesViewModel {
         guard let file = self.document.file else {
             self.takes = []
             self.unreadableTakes = []
-            self.selection = nil
+            self.selection = []
             return
         }
 
@@ -248,7 +261,7 @@ final class TakesViewModel {
         }
 
         if !stillThere {
-            self.selection = nil
+            self.selection = []
         }
     }
 
@@ -314,18 +327,18 @@ final class TakesViewModel {
     // MARK: - A take's menu
     /// Plays a take's combined video.
     func play(take: CLITake) {
-        self.selection = take.id
+        self.selection = [take.id]
     }
 
     /// Plays one of a take's videos.
     func play(take: CLITake, video: TakeVideo) {
-        self.selection = Self.selectionID(take: take, video: video)
+        self.selection = [Self.selectionID(take: take, video: video)]
     }
 
     /// Exports a take (selecting it, so it's the one playing).
     func export(take: CLITake) {
         if self.selectedTakeID != take.id {
-            self.selection = take.id
+            self.selection = [take.id]
         }
 
         self.export()
@@ -383,10 +396,15 @@ final class TakesViewModel {
 
     // The sidebar's selection changed: work out the take and video, and play it.
     private func selectionChanged() {
-        guard let selection = self.selection else {
+        if self.selection.isEmpty {
             self.selectedTakeID = nil
             self.selectedVideo = .combined
             self.playback.load(folder: nil, video: .combined)
+            return
+        }
+
+        // Several selected: they're for acting on together; what's playing stays.
+        guard self.selection.count == 1, let selection = self.selection.first else {
             return
         }
 
@@ -427,24 +445,60 @@ final class TakesViewModel {
         await self.refreshTakes()
     }
 
-    /// Moves a take to the Trash (through the CLI, like every action).
-    func delete(take: CLITake) async {
-        guard !self.isBusy else {
+    /// The takes selected in the sidebar (a selected video counts as its take), newest first.
+    var selectedTakes: [CLITake] {
+        let folders = Set(self.selection.map { id in
+            return self.takes.contains { take in
+                return take.id == id
+            } ? id : URL(fileURLWithPath: id).deletingLastPathComponent().path
+        })
+
+        return self.takes.filter { take in
+            return folders.contains(take.id)
+        }
+    }
+
+    /// What a take's Move to Trash acts on: every selected take when it's one of several
+    /// selected, otherwise just it.
+    func takesToDelete(from take: CLITake) -> [CLITake] {
+        let selected = self.selectedTakes
+
+        return selected.count > 1 && selected.contains(take) ? selected : [take]
+    }
+
+    /// Moves takes to the Trash (through the CLI, like every action).
+    func delete(takes: [CLITake]) async {
+        guard !self.isBusy, !takes.isEmpty else {
             return
         }
 
         // Playback holds the recording open, so let go of it first.
-        if self.selectedTakeID == take.id {
-            self.selection = nil
+        if takes.contains(where: { take in
+            return take.id == self.selectedTakeID
+        }) {
+            self.selection = []
         }
 
         do {
-            _ = try await self.cliManager.result(arguments: ["delete", take.folder])
+            _ = try await self.cliManager.result(arguments: ["delete"] + takes.map { take in
+                return take.folder
+            })
         } catch {
             self.errorMessage = String(describing: error)
         }
 
+        self.selection = []
         await self.refreshTakes()
+    }
+
+    /// The Delete key: moves the selected takes to the Trash.
+    func deleteSelectedTakes() async {
+        await self.delete(takes: self.selectedTakes)
+    }
+
+    private func showHiddenApps() {
+        self.simulatorManager.show(apps: self.hiddenApps)
+        self.hiddenApps = []
     }
 
     private func beginTake(stopRunningDriver: Bool) {
@@ -453,7 +507,7 @@ final class TakesViewModel {
         }
 
         self.document.saveNow()
-        self.selection = nil
+        self.selection = []
         self.viewState = .taking(phase: "recording")
         self.output = []
         self.lastTakeFailed = false
@@ -467,17 +521,23 @@ final class TakesViewModel {
             arguments.append("--stop-running-driver")
         }
 
-        self.takeBegan?()
+        self.takeBegan?(file.settings.runner == .manual)
+
+        // Automated takes can hide the Simulator (manual takes need it).
+        if file.settings.runner != .manual && self.settings.hidesSimulatorDuringAutomatedTakes {
+            self.hiddenApps = self.simulatorManager.hideSimulatorApps()
+        }
 
         self.perform(arguments: arguments) { [weak self] result in
             self?.takeEnded?()
+            self?.showHiddenApps()
             self?.lastTakeFailed = result?.passed == false
 
             Task {
                 await self?.refreshTakes()
 
                 if let folder = result?.take {
-                    self?.selection = folder
+                    self?.selection = [folder]
                 }
             }
         }

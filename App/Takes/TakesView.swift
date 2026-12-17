@@ -8,14 +8,14 @@
 import AdeptCore
 import SwiftUI
 
-/// The workspace's flows (when a workspace is open) and the open flow's takes, newest first.
+/// The open folder's flows and UI tests, and the open flow's or test's takes, newest first.
 struct TakesSidebar: View {
     @Bindable var viewModel: TakesViewModel
     let documentViewModel: DocumentViewModel
 
     var body: some View {
         List(selection: self.$viewModel.selection) {
-            if let workspace = self.documentViewModel.workspace {
+            if let workspace = self.documentViewModel.workspace, !workspace.flows.isEmpty {
                 Section("Flows in \(workspace.name)") {
                     ForEach(workspace.flows, id: \.self) { flow in
                         FlowRow(name: self.relativeName(flow: flow, workspace: workspace),
@@ -24,6 +24,11 @@ struct TakesSidebar: View {
                         }
                     }
                 }
+            }
+
+            ForEach(self.documentViewModel.uiTests.projects) { project in
+                UITestsSection(project: project, documentViewModel: self.documentViewModel,
+                               selectedDeviceID: self.viewModel.selectedDeviceID, deviceName: self.viewModel.selectedDevice?.name)
             }
 
             if self.documentViewModel.file != nil {
@@ -77,6 +82,11 @@ struct TakesSidebar: View {
             }
         }
         .listStyle(.sidebar)
+        .onDeleteCommand {
+            Task {
+                await self.viewModel.deleteSelectedTakes()
+            }
+        }
     }
 
     private func expansion(take: CLITake) -> Binding<Bool> {
@@ -95,7 +105,136 @@ struct TakesSidebar: View {
     }
 }
 
-/// A flow in the workspace. Clicking it opens it.
+/// A project's UI tests: its scheme, a button to list the scheme's tests (which builds them for
+/// the chosen simulator), and the tests, each opened like a flow.
+private struct UITestsSection: View {
+    let project: UITestsViewModel.Project
+    let documentViewModel: DocumentViewModel
+    let selectedDeviceID: String?
+
+    /// The simulator the tests are built for, by name.
+    let deviceName: String?
+
+    var body: some View {
+        Section("UI Tests in \(self.project.name)") {
+            switch self.project.viewState {
+            case .loadingSchemes:
+                ProgressView()
+                    .controlSize(.small)
+
+            case .failed(let message):
+                Label(message, systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.secondary)
+                    .lineLimit(4)
+
+                if !self.project.schemes.isEmpty {
+                    self.listButton
+                }
+
+            case .ready, .listing:
+                if self.project.schemes.count > 1 {
+                    Picker("Scheme", selection: self.schemeBinding) {
+                        ForEach(self.project.schemes, id: \.self) { scheme in
+                            Text(scheme)
+                                .tag(Optional(scheme))
+                        }
+                    }
+                    .disabled(self.project.viewState == .listing)
+                }
+
+                if let tests = self.project.tests, let scheme = self.project.scheme {
+                    if tests.isEmpty {
+                        Text("\(scheme) has no tests.")
+                            .foregroundStyle(.secondary)
+                    }
+
+                    ForEach(tests, id: \.self) { test in
+                        FlowRow(name: Self.shortName(test: test),
+                                isOpen: self.documentViewModel.isOpen(test: test, project: self.project.url)) {
+                            self.documentViewModel.open(test: test, project: self.project.url, scheme: scheme)
+                        }
+                        .help(test)
+                    }
+                }
+
+                if self.project.viewState == .listing {
+                    self.building
+                } else {
+                    self.listButton
+                }
+            }
+        }
+    }
+
+    /// While the tests build: for which simulator, how long so far, what it's doing, and (the
+    /// first time) why it takes a while.
+    private var building: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                ProgressView()
+                    .controlSize(.small)
+
+                Text("Building tests for \(self.deviceName ?? "the simulator")…")
+
+                if let started = self.project.listingStarted {
+                    TimelineView(.periodic(from: started, by: 1)) { context in
+                        Text(Duration.seconds(context.date.timeIntervalSince(started)).formatted(.time(pattern: .minuteSecond)))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            if let step = self.project.buildStep {
+                Text(step)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+
+            if self.project.tests == nil {
+                Text("The tests are built so they can be listed. The first time takes as long as a build in Xcode; after that it's quicker.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var listButton: some View {
+        Button {
+            Task {
+                await self.documentViewModel.uiTests.listTests(project: self.project.url, refresh: true)
+            }
+        } label: {
+            Label(self.project.tests == nil ? "List Tests" : "Refresh Tests", systemImage: "arrow.clockwise")
+        }
+        .buttonStyle(.link)
+        .disabled(self.project.viewState == .listing || self.project.scheme == nil)
+        .help(self.selectedDeviceID == nil ? "Boot a simulator: listing tests builds them for it" : "Build the scheme's tests for the simulator and list them")
+    }
+
+    private var schemeBinding: Binding<String?> {
+        return Binding(
+            get: {
+                return self.project.scheme
+            },
+            set: { scheme in
+                if let scheme {
+                    self.documentViewModel.uiTests.choose(scheme: scheme, project: self.project.url)
+                }
+            }
+        )
+    }
+
+    /// "Class/testMethod": the target is the same for most of a project's UI tests.
+    private static func shortName(test: String) -> String {
+        return test.split(separator: "/").dropFirst().joined(separator: "/")
+    }
+}
+
+/// A flow in the workspace, or a UI test. Clicking it opens it.
 private struct FlowRow: View {
     let name: String
     let isOpen: Bool
@@ -149,12 +288,14 @@ private struct TakeMenu: View {
 
         Divider()
 
+        let takes = self.viewModel.takesToDelete(from: self.take)
+
         Button(role: .destructive) {
             Task {
-                await self.viewModel.delete(take: self.take)
+                await self.viewModel.delete(takes: takes)
             }
         } label: {
-            Label("Move to Trash", systemImage: "trash")
+            Label(takes.count > 1 ? "Move \(takes.count) Takes to Trash" : "Move to Trash", systemImage: "trash")
         }
         .disabled(self.viewModel.isBusy)
     }
@@ -329,7 +470,7 @@ struct TakeStatusLine: View {
                             .frame(width: 120)
                     }
                 } else if self.viewModel.lastTakeFailed {
-                    Label("The flow failed. Show the output to see why.", systemImage: "xmark.octagon.fill")
+                    Label("It failed. Show the output to see why.", systemImage: "xmark.octagon.fill")
                         .foregroundStyle(.red)
                 } else {
                     Label("Output", systemImage: "terminal")

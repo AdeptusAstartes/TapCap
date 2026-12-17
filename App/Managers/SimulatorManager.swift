@@ -6,6 +6,7 @@
 //
 
 import AdeptCore
+import AppKit
 import CoreGraphics
 import CoreVideo
 import Foundation
@@ -23,6 +24,31 @@ enum ScreenshotError: Error, CustomStringConvertible {
 /// singleton: it keeps no state.
 @MainActor
 final class SimulatorManager {
+
+    /// The apps that show simulators' windows: Xcode 27's Device Hub, and the Simulator app before it.
+    private static let simulatorAppIDs = ["com.apple.dt.Devices", "com.apple.iphonesimulator"]
+
+    /// Hides the apps showing simulators (as ⌘H would) and returns the ones that were showing, to
+    /// show again with `show(apps:)`.
+    func hideSimulatorApps() -> [NSRunningApplication] {
+        let showing = Self.simulatorAppIDs.flatMap { identifier in
+            return NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
+        }.filter { app in
+            return !app.isHidden
+        }
+
+        for app in showing {
+            app.hide()
+        }
+
+        return showing
+    }
+
+    func show(apps: [NSRunningApplication]) {
+        for app in apps {
+            app.unhide()
+        }
+    }
 
     /// The simulators that are booted right now.
     func bootedDevices() async throws -> [SimulatorDevice] {

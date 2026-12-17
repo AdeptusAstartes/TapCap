@@ -133,12 +133,12 @@ struct ListCommand: AsyncParsableCommand {
 struct DeleteCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "delete",
-        abstract: "Move a take to the Trash.",
-        discussion: "The whole take folder goes to the Trash, so it can be put back from the Finder."
+        abstract: "Move takes to the Trash.",
+        discussion: "Each whole take folder goes to the Trash, so it can be put back from the Finder."
     )
 
-    @Argument(help: "A take folder.")
-    var take: String
+    @Argument(help: "One or more take folders.")
+    var takes: [String]
 
     @OptionGroup
     var options: AppOptions
@@ -147,14 +147,23 @@ struct DeleteCommand: AsyncParsableCommand {
         let output = Output(json: self.options.json)
 
         try await perform(output: output) {
-            let folder = URL(fileURLWithPath: NSString(string: self.take).expandingTildeInPath).standardizedFileURL
+            let folders = self.takes.map { take in
+                return URL(fileURLWithPath: NSString(string: take).expandingTildeInPath).standardizedFileURL
+            }
+
             // Works on a take that can't be read too, so it can always be cleared away.
-            try Take.moveToTrash(folder: folder)
+            for folder in folders {
+                try Take.moveToTrash(folder: folder)
+
+                if !output.json {
+                    output.say(text: "Moved \(folder.lastPathComponent) to the Trash.")
+                }
+            }
 
             if output.json {
-                output.emit(event: JSONEvent(event: "result", take: folder.path))
-            } else {
-                output.say(text: "Moved \(folder.lastPathComponent) to the Trash.")
+                output.emit(event: JSONEvent(event: "result", files: folders.map { folder in
+                    return folder.path
+                }))
             }
         }
     }
@@ -221,9 +230,98 @@ struct ShowCommand: AsyncParsableCommand {
         try await perform(output: output) {
             let file = try Choosing.adeptFile(argument: self.file, create: false, output: output)
             output.say(text: "# \(file.url.path)")
-            output.say(text: "# Flow: \(file.flowURL.path)")
+            switch file.settings.runner {
+            case .maestro:
+                output.say(text: "# Flow: \(file.flowURL.path)")
+
+            case .xcuitest:
+                output.say(text: "# UI test: \(file.settings.test) (scheme \(file.settings.scheme) in \(file.projectURL.path))")
+
+            case .manual:
+                output.say(text: "# Recorded by hand in the Simulator")
+            }
+
             output.say(text: "# Takes: \(file.takesFolderURL.path)")
             output.say(text: String(decoding: try file.encoded(), as: UTF8.self))
+        }
+    }
+}
+
+struct TestsCommand: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "tests",
+        abstract: "List an Xcode project's schemes, or a scheme's tests.",
+        discussion: "Listing a scheme's tests builds them for a booted simulator first, as Xcode does."
+    )
+
+    @Argument(help: "An Xcode project (.xcodeproj) or workspace (.xcworkspace).")
+    var project: String
+
+    @Option(help: "The scheme whose tests to list. Without it, the schemes are listed.")
+    var scheme: String?
+
+    @Flag(help: "Build and list the tests even if nothing that decides them has changed.")
+    var refresh = false
+
+    /// The simulator to build for, by UDID. The app passes this.
+    @Option(help: .hidden)
+    var device: String?
+
+    @OptionGroup
+    var options: AppOptions
+
+    func run() async throws {
+        let output = Output(json: self.options.json)
+
+        try await perform(output: output) {
+            let url = URL(fileURLWithPath: NSString(string: self.project).expandingTildeInPath).standardizedFileURL
+
+            guard AdeptFile.isXcodeProject(url: url), FileManager.default.fileExists(atPath: url.path) else {
+                throw AdeptFileError.notAFlow(url)
+            }
+
+            guard let scheme = self.scheme else {
+                let schemes = try await XCUITestRunner.schemes(project: url)
+
+                if output.json {
+                    output.emit(event: JSONEvent(event: "tests", schemes: schemes))
+                } else {
+                    for scheme in schemes {
+                        output.say(text: scheme)
+                    }
+                }
+
+                return
+            }
+
+            // The simulator is only needed (and asked for) when the tests have to be built.
+            let result = try await XCUITestRunner.testList(project: url, scheme: scheme, refresh: self.refresh, device: {
+                let device = try await Choosing.device(udid: self.device, output: output)
+
+                if !output.json {
+                    output.say(text: "Building \(scheme) for \(device.name)…")
+                }
+
+                return device
+            }, step: { step in
+                if output.json {
+                    output.emit(event: JSONEvent(event: "step", line: step))
+                }
+            })
+
+            if output.json {
+                output.emit(event: JSONEvent(event: "tests", tests: result.tests, watch: result.inputs.watchedPaths.map { url in
+                    return url.path
+                }))
+            } else {
+                for test in result.tests {
+                    output.say(text: test)
+                }
+
+                if result.wasSaved {
+                    output.say(text: "(Nothing that decides \(scheme)'s tests has changed since they were last listed, so nothing was built. --refresh builds anyway.)")
+                }
+            }
         }
     }
 }
