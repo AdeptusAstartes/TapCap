@@ -15,11 +15,6 @@ public struct AndroidTestChoice: Equatable, Identifiable, Sendable {
     /// "All of JourneyTest", or "JourneyTest/journey".
     public var title: String
 
-    /// Always true now, until nothing uses it.
-    public var isRecordable: Bool {
-        return true
-    }
-
     /// Everything that can be chosen from a module's tests, in their order. A class comes before its
     /// tests if it has more than one: otherwise it would be the same choice twice.
     public static func choices(tests: [AndroidTest]) -> [AndroidTestChoice] {

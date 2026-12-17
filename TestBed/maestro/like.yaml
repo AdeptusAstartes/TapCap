@@ -1,0 +1,10 @@
+# A short flow: like twice.
+appId: com.example.gestures
+name: Like twice
+---
+- runFlow: subflows/start.yaml
+- tapOn:
+    id: likeButton
+- tapOn:
+    id: likeButton
+- assertVisible: "2 likes"

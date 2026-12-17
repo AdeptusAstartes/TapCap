@@ -64,6 +64,45 @@ Projects that are organized in other ways are in `TestProjects/`.
 maestro test maestro/journey.yaml
 ```
 
+The folder is laid out like a real project's, to check how Adept lists flows:
+
+| File | In Adept's list |
+|---|---|
+| `journey.yaml`, `like.yaml`, `scroll.yaml` | At the top: Maestro runs these itself when it's given the folder |
+| `subflows/start.yaml`, a helper the two short flows use | Underneath, in its folder |
+| `config.yaml` | Not listed: it's Maestro's settings, not a flow |
+
+## Checking Adept against the apps
+
+`Scripts/test-takes.sh`, at the top of the repository, records real takes of these apps with Adept, and checks
+each one against what the app says it was touched with (below):
+
+- **Every touch is there,** with none extra, of the right kind, within 5 pixels and 60 ms of where and when the
+  app got it.
+- **Something is drawn** where each touch is, in the take's overlay.
+- **The recording is the device's full size.**
+
+| Platform | Takes |
+|---|---|
+| iOS | Maestro, XCUITest, and by hand |
+| Android | Maestro, UI Automator, Espresso, and by hand |
+
+Nobody has to touch anything. On Android, clicks are sent through the emulator's console, which arrive the way a
+person's do. On iOS, a take by hand reads every touch iOS handles, so a Maestro flow makes them.
+
+It needs a booted simulator and a running emulator (with a Google APIs image), and takes about three minutes,
+because iOS and Android run at the same time. It builds and installs the apps first. A plain `swift test`
+skips all of this.
+
+```bash
+Scripts/test-takes.sh                          # everything
+Scripts/test-takes.sh AndroidTakeTests         # only Android, or IOSTakeTests
+Scripts/test-takes.sh IOSTakeTests/xcuitest    # one take
+Scripts/test-takes.sh --simulator <UDID> --emulator <serial>   # with more than one running
+```
+
+The takes are kept in `.build/TakeTests` until the next run, and a failure says which take and touch to look at.
+
 ## Ground truth
 
 Debug builds log every touch the app itself receives, so a touch source's positions and times can be checked against what really happened. Both apps use the same `key=value` line, one per finger per change:

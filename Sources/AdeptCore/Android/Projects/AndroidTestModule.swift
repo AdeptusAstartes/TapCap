@@ -18,9 +18,6 @@ public struct AndroidTestModule: Equatable, Sendable {
     /// The tests of every variant. `tests(variant:)` has the ones that can be run together.
     public var tests: [AndroidTest] = []
 
-    /// The builds its tests can run against. Only `testModules(project:)` fills this in.
-    public var variants: [String] = []
-
     /// Where its tests are: `src/androidTest`, and folders for single variants (`src/androidTestFree`).
     public var testFolders: [URL] {
         return Self.testFolders(module: self.folder)
@@ -67,9 +64,4 @@ public struct AndroidTest: Equatable, Identifiable, Sendable {
 
     /// The part of variants' names this test is only for, like "Free". Empty for every variant.
     var onlyIn = ""
-
-    /// Always false now, until nothing uses it.
-    public var usesComposeTools: Bool {
-        return false
-    }
 }

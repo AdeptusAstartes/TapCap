@@ -1,0 +1,16 @@
+# The app ID doesn't have to come first in a flow's settings, so here it's last.
+name: Scroll the list
+tags:
+  - short
+appId: com.example.gestures
+---
+- runFlow: subflows/start.yaml
+- tapOn: "Swipe"
+- swipe:
+    from:
+      id: swatchList
+    direction: UP
+- swipe:
+    from:
+      id: swatchList
+    direction: DOWN

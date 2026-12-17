@@ -193,17 +193,6 @@ public struct AndroidProjectManager: Sendable {
         throw AndroidProjectError.noTestApp(buildFolder)
     }
 
-    /// The modules with their tests and variants together, for what still needs both at once.
-    public func testModules(project: URL) async throws -> [AndroidTestModule] {
-        var modules = self.modules(project: project)
-
-        for index in modules.indices {
-            modules[index].variants = try await self.variants(project: project, module: modules[index].path)
-        }
-
-        return modules
-    }
-
     /// A module's task as Gradle takes it: ":app:properties". A project can be its own only module, ":".
     private static func task(module: String, name: String) -> String {
         return module.hasSuffix(":") ? module + name : "\(module):\(name)"

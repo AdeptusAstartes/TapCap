@@ -19,7 +19,12 @@ public enum AndroidSDKError: Error, CustomStringConvertible {
 }
 
 /// The Android SDK's command-line tools.
-enum AndroidSDK {
+public enum AndroidSDK {
+
+    /// Whether this Mac has the Android SDK: where the environment or Android Studio puts it, or `adb` on the PATH.
+    public static var isInstalled: Bool {
+        return (try? Self.adb()) != nil
+    }
 
     /// `adb`, which talks to emulators.
     static func adb() throws -> String {

@@ -1,0 +1,3 @@
+# What Maestro runs when it's given this folder: the flows in it, but not the helpers in subflows.
+flows:
+  - "*"

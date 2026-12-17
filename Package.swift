@@ -75,6 +75,13 @@ let package = Package(
                 .copy("Fixtures")
             ],
             swiftSettings: swiftSettings
+        ),
+
+        // Real takes on a simulator and an emulator. Skipped unless Scripts/test-takes.sh runs them.
+        .testTarget(
+            name: "DeviceTests",
+            dependencies: ["AdeptCore"],
+            swiftSettings: swiftSettings
         )
     ]
 )

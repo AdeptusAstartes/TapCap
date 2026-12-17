@@ -1,0 +1,5 @@
+# A helper for the other flows: opens the app fresh. It isn't meant to be run by itself.
+appId: com.example.gestures
+---
+- launchApp:
+    clearState: true
