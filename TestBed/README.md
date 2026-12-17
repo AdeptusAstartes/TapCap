@@ -51,6 +51,11 @@ cd android
 
 The test uses UiAutomator rather than Compose's own testing APIs. UiAutomator's touches go through the system's input dispatcher, like a real finger's and like Maestro's, so touch sources outside the app can see them. Compose's testing APIs deliver touches straight to the app's views, where nothing else can see them.
 
+Two more tests show how the other common libraries behave:
+
+- **`EspressoTest`:** a tap, a long press and a swipe. Espresso's touches go through the input dispatcher too, so Adept sees them.
+- **`ComposeJourneyTest`:** the portrait half of the journey with Compose's testing APIs. Nothing outside the app sees its touches. It also isn't worth recording: those APIs run the app on a simulated clock, so 5.3 seconds of gestures play in about one, and a 1.5-second drag is over in a frame or two.
+
 **Maestro** (either platform, with the app installed):
 
 ```bash
@@ -75,5 +80,5 @@ touch phase=down id=0 x=640.0 y=1476.0 uptime=2654.017000 wall=1797470902.375000
 | `x`, `y` | Window points, which turn with the interface in landscape | Display pixels as the screen is currently turned (`getRawX`/`getRawY`) |
 | Portrait position | `portraitX`, `portraitY`: the screen's fixed portrait points | Not logged; use `rotation` |
 | `uptime` | `UITouch.timestamp`, in seconds since boot | Event time on the `uptimeMillis` clock, in seconds (millisecond precision) |
-| `wall` | The same moment on the device's wall clock. The simulator shares the Mac's clock. | The same moment on the device's wall clock. The emulator's clock drifts from the Mac's, by −120 to −460 ms so far. |
+| `wall` | The same moment on the device's wall clock. The simulator shares the Mac's clock. | The same moment on the device's wall clock. The emulator's clock drifts from the Mac's, by −120 ms to −11 s so far (it stops while the Mac sleeps). |
 | Orientation | `orientation=portrait`, `landscapeLeft`, … (the interface's). `XCUIDevice` `.landscapeLeft` gives `landscapeRight`. | `rotation=0`, `90`, … (the display's, in degrees) |
