@@ -22,6 +22,18 @@ struct AdeptCommands: Commands {
             AboutButton()
         }
 
+        // Also installs it again, pointing it at this copy of the app.
+        CommandGroup(after: .appInfo) {
+            Divider()
+
+            Button("Install Command Line Tool…") {
+                Task {
+                    await self.welcomeViewModel.installCommandLineToolFromMenu()
+                }
+            }
+            .disabled(self.welcomeViewModel.isInstalling)
+        }
+
         CommandGroup(replacing: .newItem) {
             Button("New Manual Recording…") {
                 self.documentViewModel.newManualRecording()

@@ -47,6 +47,13 @@ struct ContentView: View {
             ProjectSettingsSheet(viewModel: projectSettings)
                 .interactiveDismissDisabled()
         }
+        .alert("adept command", isPresented: self.isShowingMenuInstallMessage) {
+            Button("OK") {
+                self.welcome.menuInstallMessage = nil
+            }
+        } message: {
+            Text(self.welcome.menuInstallMessage ?? "")
+        }
         .sheet(isPresented: self.$welcome.isShown) {
             WelcomeView(viewModel: self.welcome)
                 .errorAlert(message: self.$welcome.errorMessage)
@@ -76,6 +83,19 @@ struct ContentView: View {
                 self.viewModel.centerLayout.showPlayer()
             }
         }
+    }
+
+    private var isShowingMenuInstallMessage: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.welcome.menuInstallMessage != nil
+            },
+            set: { showing in
+                if !showing {
+                    self.welcome.menuInstallMessage = nil
+                }
+            }
+        )
     }
 
     @ToolbarContentBuilder

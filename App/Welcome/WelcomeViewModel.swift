@@ -41,6 +41,9 @@ final class WelcomeViewModel {
     private(set) var isInstalling = false
     var errorMessage: String?
 
+    /// How installing from the menu went, for an alert over the window (the sheet shows it in its row).
+    var menuInstallMessage: String?
+
     private let commandLineTools = CommandLineToolManager()
 
     /// Shows the sheet if it has never been shown on this Mac.
@@ -77,18 +80,55 @@ final class WelcomeViewModel {
     }
 
     func installCommandLineTool() async {
+        if let error = await self.install() {
+            self.errorMessage = error
+        }
+
+        await self.check()
+    }
+
+    /// Adept ▸ Install Command Line Tool…: installs it, or says why it can't, then says how it went.
+    func installCommandLineToolFromMenu() async {
+        switch self.commandLineTools.status() {
+        case .notInApplications:
+            self.menuInstallMessage = "To install the adept command, move Adept to your Applications folder first."
+            return
+
+        case .blocked:
+            self.menuInstallMessage = "Something else is already at /usr/local/bin/adept. Remove it, then install again."
+            return
+
+        case .installed, .notInstalled, .elsewhere:
+            break
+        }
+
+        if let error = await self.install() {
+            self.menuInstallMessage = error
+        } else if self.commandLineTools.status() == .installed {
+            self.menuInstallMessage = "The adept command is installed. Type adept --help in Terminal."
+        }
+
+        if self.isShown {
+            await self.check()
+        }
+    }
+
+    /// Makes the link. Returns what went wrong, or nil, also when the person cancels the password prompt.
+    private func install() async -> String? {
         self.isInstalling = true
+
+        defer {
+            self.isInstalling = false
+        }
 
         do {
             try await self.commandLineTools.install()
+            return nil
         } catch is CancellationError {
-            // The person cancelled the password prompt: nothing to say.
+            return nil
         } catch {
-            self.errorMessage = String(describing: error)
+            return String(describing: error)
         }
-
-        self.isInstalling = false
-        await self.check()
     }
 
     private func check() async {
