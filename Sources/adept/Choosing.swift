@@ -182,7 +182,7 @@ enum Choosing {
             }
         }
 
-        let file = try manager.makeFile(project: target, locations: locations)
+        let file = try manager.makeFile(project: target, runner: .maestro, locations: locations)
         output.say(text: "Created \(file.url.path) with the default settings. Takes go in \(file.allTakesFolderURL.path).")
         return file
     }

@@ -8,7 +8,7 @@
 import AdeptCore
 import SwiftUI
 
-/// The open folder's flows, UI tests and Android tests, and the takes of the one picked.
+/// The open project's flows, UI tests or Android tests, and the takes of the one picked.
 struct SidebarView: View {
     let documentViewModel: DocumentViewModel
     let devicesViewModel: DevicesViewModel
@@ -16,14 +16,8 @@ struct SidebarView: View {
 
     var body: some View {
         List(selection: self.$takesViewModel.selection) {
-            if let workspace = self.documentViewModel.workspace, !workspace.flows.isEmpty {
-                Section("Flows in \(workspace.name)") {
-                    ForEach(workspace.flows, id: \.self) { flow in
-                        TestRow(name: workspace.relativePath(of: flow), isOpen: flow == self.documentViewModel.flowURL) {
-                            self.documentViewModel.open(flow: flow)
-                        }
-                    }
-                }
+            ForEach(self.documentViewModel.workspaces, id: \.folder) { workspace in
+                FlowsSection(workspace: workspace, documentViewModel: self.documentViewModel)
             }
 
             ForEach(self.documentViewModel.uiTests.projects) { project in

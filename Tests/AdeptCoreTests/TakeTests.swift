@@ -60,7 +60,7 @@ struct TakeTests {
         let folder = try self.makeFolder()
         let project = folder.appendingPathComponent("App.xcodeproj")
         try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
-        let file = AdeptFile.makeProject(workspace: project, url: folder.appendingPathComponent("App.adept.json"), takesFolder: folder)
+        let file = AdeptFile.makeProject(workspace: project, runner: .maestro, url: folder.appendingPathComponent("App.adept.json"), takesFolder: folder)
             .picking(test: "UITests/LoginTests/testLogin", scheme: "App", project: project)
         let session = TakeSession(file: file, device: EmulatorDevice(serial: "emulator-5554", name: "Pixel", deviceType: "pixel"))
 

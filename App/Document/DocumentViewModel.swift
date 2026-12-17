@@ -41,13 +41,13 @@ final class DocumentViewModel {
         }
     }
 
-    /// The Maestro workspace open, if a folder was opened (nil for a single flow).
-    private(set) var workspace: MaestroWorkspace?
+    /// The folders of flows in the project, if it's flows that are being recorded.
+    private(set) var workspaces: [MaestroWorkspace] = []
 
-    /// The UI tests in the open folder, or in the Xcode project opened.
+    /// The project's UI tests, if it's those that are being recorded.
     let uiTests = UITestsViewModel()
 
-    /// The Android tests in the open folder.
+    /// The project's Android tests, if it's those that are being recorded.
     let androidTests = AndroidTestsViewModel()
 
     /// Whether the Open panel is showing.
@@ -91,6 +91,11 @@ final class DocumentViewModel {
         case .failed:
             return "Adept"
         }
+    }
+
+    /// The kind of test being recorded in the open project.
+    var runner: RunnerKind? {
+        return self.openFile?.settings.runner
     }
 
     /// The open flow's file, for showing which flow is selected.
@@ -154,8 +159,8 @@ final class DocumentViewModel {
         let last = self.documentManager.lastSession()
 
         if let place = last.place {
-            if let file = try? self.documentManager.projectFile(for: place) {
-                self.open(project: place, file: file)
+            if let file = try? self.documentManager.projectFile(for: place), let contents = try? self.documentManager.contents(of: place) {
+                self.open(project: place, file: file, contents: contents)
             }
         } else if let file = last.file, let opened = try? self.documentManager.openedFile(at: file), opened.project == nil {
             self.open(single: opened.file)
@@ -186,7 +191,7 @@ final class DocumentViewModel {
                 let (file, project) = try self.documentManager.openedFile(at: url)
 
                 if let project {
-                    self.open(project: project, file: file)
+                    self.open(project: project, file: file, contents: try self.documentManager.contents(of: project))
                 } else {
                     self.open(single: file)
                 }
@@ -194,14 +199,14 @@ final class DocumentViewModel {
                 return
             }
 
-            try self.documentManager.check(project: url)
+            let contents = try self.documentManager.contents(of: url)
 
             if let file = try self.documentManager.projectFile(for: url) {
-                self.open(project: url, file: file)
+                self.open(project: url, file: file, contents: contents)
             } else if AdeptFile.isFlow(url: url), let file = try self.documentManager.ownFile(flow: url) {
                 self.open(single: file)
             } else {
-                self.setUp(project: url)
+                self.setUp(project: url, contents: contents)
             }
         } catch {
             self.fail(error: error)
@@ -229,37 +234,28 @@ final class DocumentViewModel {
         }
     }
 
-    /// Asks where a project's settings and takes go, then opens it.
-    private func setUp(project: URL) {
-        self.projectSettings = ProjectSettingsViewModel(purpose: .newProject(project)) { [weak self] file in
+    /// Asks where a project's settings and takes go, and which kind of test to record if it has more
+    /// than one, then opens it.
+    private func setUp(project: URL, contents: ProjectContents) {
+        self.projectSettings = ProjectSettingsViewModel(purpose: .newProject(project, contents)) { [weak self] file in
             self?.projectSettings = nil
 
             if let file {
-                self?.open(project: project, file: file)
+                self?.open(project: project, file: file, contents: contents)
             }
         }
     }
 
     /// Opens a project, with the test picked last if it's still there.
-    private func open(project: URL, file: AdeptFile) {
-        self.workspace = nil
+    private func open(project: URL, file: AdeptFile, contents: ProjectContents) {
 
-        switch self.documentManager.kind(of: project) {
-        case .project:
-            self.androidTests.load(folder: nil)
-            self.uiTests.load(project: project)
-
-        case .folder:
-            self.workspace = MaestroWorkspace.load(folder: project)
-            self.loadTests(folder: project)
-
-        case .file:
-            self.loadTests(folder: nil)
-        }
-
+        // The kind chosen for it may be gone since.
+        let runner = contents.runners.contains(file.settings.runner) ? file.settings.runner : contents.runners.first ?? .maestro
+        let file = file.choosing(runner: runner)
+        self.list(runner: runner, contents: contents)
         self.rememberOpened(url: project, place: project)
 
-        if let only = self.onlyFlow(project: project) {
+        if let only = self.onlyFlow(project: project, contents: contents) {
             self.show(file: file)
             self.open(flow: only)
             return
@@ -272,24 +268,20 @@ final class DocumentViewModel {
     }
 
     /// The flow to pick when there's nothing to choose: a flow opened by itself, or the only one in a
-    /// folder with no tests.
-    private func onlyFlow(project: URL) -> URL? {
+    /// folder with no other tests.
+    private func onlyFlow(project: URL, contents: ProjectContents) -> URL? {
         if AdeptFile.isFlow(url: project) {
             return project
         }
 
-        guard let flows = self.workspace?.flows, flows.count == 1, self.uiTests.projects.isEmpty, self.androidTests.projects.isEmpty else {
-            return nil
-        }
-
-        return flows[0]
+        let flows = contents.workspaces.flatMap(\.allFlows)
+        return contents.runners == [.maestro] && flows.count == 1 ? flows[0] : nil
     }
 
     /// Opens a file with only one thing to run: a manual recording, or a flow's or test's own file from
     /// before projects had one.
     private func open(single file: AdeptFile) {
-        self.workspace = nil
-        self.loadTests(folder: nil)
+        self.list()
         self.rememberOpened(url: file.url, place: nil)
 
         do {
@@ -324,8 +316,7 @@ final class DocumentViewModel {
     /// Shows why something couldn't be opened, with nothing open.
     private func fail(error: Error) {
         self.openFile = nil
-        self.workspace = nil
-        self.loadTests(folder: nil)
+        self.list()
         self.viewState = .failed(message: String(describing: error))
         self.fileOpened?()
     }
@@ -336,17 +327,21 @@ final class DocumentViewModel {
         self.loadRecentPlaces()
     }
 
-    /// Finds the UI tests and Android tests in a folder (nil: none is open).
-    private func loadTests(folder: URL?) {
-        self.uiTests.load(folder: folder)
-        self.androidTests.load(folder: folder)
+    /// Lists the chosen kind of test in a project, and only that kind: listing UI tests builds them. With
+    /// no contents, nothing is listed.
+    private func list(runner: RunnerKind = .maestro, contents: ProjectContents = ProjectContents()) {
+        self.workspaces = runner == .maestro ? contents.workspaces : []
+        self.uiTests.load(projects: runner == .xcuitest ? contents.xcodeProjects : [])
+        self.androidTests.load(projects: runner == .instrumented ? contents.androidProjects : [])
     }
 
     /// Whether the test a file runs is in the project that's open.
     private func contains(file: AdeptFile) -> Bool {
         switch file.settings.runner {
         case .maestro:
-            return self.workspace?.flows.contains(file.flowURL) == true
+            return self.workspaces.contains { workspace in
+                return workspace.allFlows.contains(file.flowURL)
+            }
 
         case .xcuitest:
             return self.uiTests.projects.contains { project in
@@ -385,13 +380,16 @@ final class DocumentViewModel {
             return
         }
 
-        self.projectSettings = ProjectSettingsViewModel(purpose: .change(openFile)) { [weak self] file in
+        let project = openFile.workspaceURL
+        let contents = project.map(ProjectContents.find(in:)) ?? ProjectContents()
+
+        self.projectSettings = ProjectSettingsViewModel(purpose: .change(openFile, contents)) { [weak self] file in
             self?.projectSettings = nil
 
-            if let file {
-                self?.show(file: file)
-                self?.documentManager.remember(file: file)
-                self?.fileOpened?()
+            if let file, let project {
+                self?.open(project: project, file: file, contents: contents)
+            } else if let file {
+                self?.open(single: file)
             }
         }
     }
@@ -401,8 +399,7 @@ final class DocumentViewModel {
     func close() {
         self.saveNow()
         self.openFile = nil
-        self.workspace = nil
-        self.loadTests(folder: nil)
+        self.list()
         self.documentManager.forgetSession()
         self.viewState = .none
         self.fileOpened?()
@@ -436,9 +433,16 @@ final class DocumentViewModel {
         }
 
         do {
-            self.show(file: try AdeptFile.load(url: file.url))
+            let changed = try AdeptFile.load(url: file.url)
 
-            // `adept take` may have picked another test, which has its own takes.
+            // `adept take` may have picked a test of another kind, which has to be listed first.
+            if let project = changed.workspaceURL, changed.settings.runner != file.settings.runner {
+                self.open(project: project, file: changed, contents: try self.documentManager.contents(of: project))
+                return
+            }
+
+            // Or another test of the same kind, which has its own takes.
+            self.show(file: changed)
             self.fileOpened?()
         } catch {
             self.viewState = .failed(message: String(describing: error))

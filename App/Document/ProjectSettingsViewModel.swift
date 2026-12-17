@@ -15,11 +15,11 @@ import Foundation
 final class ProjectSettingsViewModel: Identifiable {
 
     enum Purpose: Equatable {
-        case newProject(URL)
+        case newProject(URL, ProjectContents)
         case newManualRecording
 
-        // The project that's open, to move its settings or takes.
-        case change(AdeptFile)
+        // The project that's open, to move its settings or takes, or choose another kind of test.
+        case change(AdeptFile, ProjectContents)
     }
 
     let purpose: Purpose
@@ -32,6 +32,9 @@ final class ProjectSettingsViewModel: Identifiable {
     }
 
     private(set) var locations: ProjectLocations
+
+    /// The kind of test to record, when there's more than one to choose from.
+    var runner = RunnerKind.maestro
 
     /// Set when the takes folder changed and there are takes in the old one, to ask about them.
     var isAskingToMoveTakes = false
@@ -51,7 +54,7 @@ final class ProjectSettingsViewModel: Identifiable {
 
     var title: String {
         switch self.purpose {
-        case .newProject(let project):
+        case .newProject(let project, _):
             return "Set Up \(project.lastPathComponent)"
 
         case .newManualRecording:
@@ -74,6 +77,17 @@ final class ProjectSettingsViewModel: Identifiable {
         return self.purpose == .newManualRecording
     }
 
+    /// The kinds of test in the project; with only one there's nothing to choose.
+    var runners: [RunnerKind] {
+        switch self.purpose {
+        case .newProject(_, let contents), .change(_, let contents):
+            return contents.runners
+
+        case .newManualRecording:
+            return []
+        }
+    }
+
     var canSave: Bool {
         return !self.asksForName || !self.trimmedName.isEmpty
     }
@@ -88,14 +102,16 @@ final class ProjectSettingsViewModel: Identifiable {
         self.finished = finished
 
         switch purpose {
-        case .newProject(let project):
+        case .newProject(let project, let contents):
             self.locations = self.projectFileManager.suggestion(for: project)
+            self.runner = contents.runners.first ?? .maestro
 
         case .newManualRecording:
             self.locations = self.projectFileManager.suggestion(name: Self.placeholderName)
 
-        case .change(let file):
+        case .change(let file, _):
             self.locations = ProjectLocations(settingsFile: file.url, takesFolder: file.allTakesFolderURL)
+            self.runner = file.settings.runner
         }
     }
 
@@ -156,9 +172,9 @@ final class ProjectSettingsViewModel: Identifiable {
         }
 
         switch self.purpose {
-        case .newProject(let project):
+        case .newProject(let project, _):
             self.finish {
-                return try self.projectFileManager.makeFile(project: project, locations: self.locations)
+                return try self.projectFileManager.makeFile(project: project, runner: self.runner, locations: self.locations)
             }
 
         case .newManualRecording:
@@ -166,7 +182,7 @@ final class ProjectSettingsViewModel: Identifiable {
                 return try self.projectFileManager.makeManualFile(locations: self.locations)
             }
 
-        case .change(let file):
+        case .change(let file, _):
             let isNewFolder = file.allTakesFolderURL.path != self.locations.takesFolder.standardizedFileURL.path
             self.takeCount = isNewFolder ? self.projectFileManager.takeCount(file: file) : 0
 
@@ -180,12 +196,12 @@ final class ProjectSettingsViewModel: Identifiable {
 
     /// Makes the change, with the answer to whether the takes move too.
     func change(movingTakes: Bool) {
-        guard case .change(let file) = self.purpose else {
+        guard case .change(let file, _) = self.purpose else {
             return
         }
 
         self.finish {
-            return try self.projectFileManager.move(file: file, to: self.locations, movingTakes: movingTakes)
+            return try self.projectFileManager.move(file: file.choosing(runner: self.runner), to: self.locations, movingTakes: movingTakes)
         }
     }
 

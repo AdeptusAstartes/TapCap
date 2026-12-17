@@ -36,7 +36,7 @@ struct ProjectFileTests {
         let folder = try self.makeFolder()
         let project = folder.appendingPathComponent("App.xcodeproj")
         let takes = folder.appendingPathComponent("takes")
-        var file = AdeptFile.makeProject(workspace: folder, url: folder.appendingPathComponent("App.adept.json"), takesFolder: takes)
+        var file = AdeptFile.makeProject(workspace: folder, runner: .maestro, url: folder.appendingPathComponent("App.adept.json"), takesFolder: takes)
         #expect(!file.hasTest)
         #expect(file.takesFolderURL.path == takes.path)
         file.settings.style.touchSize = 77
@@ -61,14 +61,51 @@ struct ProjectFileTests {
             #expect(try AdeptFile.load(url: picked.url).settings == picked.settings)
 
             // Picking something else leaves nothing of this one behind.
-            #expect(picked.pickingNothing().settings == file.settings)
+            #expect(picked.choosing(runner: .manual).choosing(runner: .maestro).settings == file.settings)
         }
+    }
+
+    @Test func theKindOfTestIsRememberedBeforeOneIsPicked() throws {
+        let folder = try self.makeFolder()
+        let file = AdeptFile.makeProject(workspace: folder, runner: .instrumented, url: folder.appendingPathComponent("App.adept.json"), takesFolder: folder)
+        try file.save()
+        let loaded = try AdeptFile.load(url: file.url)
+        #expect(loaded.settings.runner == .instrumented)
+        #expect(!loaded.hasTest)
+
+        // Choosing the same kind again keeps the test that was picked; another kind can't have it.
+        let picked = file.picking(androidTest: "com.example.app.JourneyTest", module: ":app", variant: "debug", project: folder)
+        #expect(picked.choosing(runner: .instrumented) == picked)
+        #expect(!picked.choosing(runner: .maestro).hasTest)
+    }
+
+    // MARK: - What's in a folder
+    @Test func contentsAreFoundWithoutBuildingAnything() throws {
+        let folder = try self.makeFolder(named: ["maestro"])
+        #expect(ProjectContents.find(in: folder).runners.isEmpty)
+        try Data("appId: com.example.app\n---\n- launchApp\n".utf8).write(to: folder.appendingPathComponent("maestro/login.yaml"))
+        #expect(ProjectContents.find(in: folder).runners == [.maestro])
+
+        // This repository's own test app has UI tests.
+        let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let manager = XcodeProjectManager()
+        #expect(manager.hasUITests(project: repository.appendingPathComponent("TestBed/ios/Gestures.xcodeproj")))
+        #expect(ProjectContents.find(in: repository.appendingPathComponent("TestBed/ios")).runners == [.xcuitest])
+
+        // The same project with its UI tests made unit tests isn't offered, and one that can't be read is.
+        let project = folder.appendingPathComponent("App.xcodeproj")
+        try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+        let text = try String(contentsOf: repository.appendingPathComponent("TestBed/ios/Gestures.xcodeproj/project.pbxproj"), encoding: .utf8)
+        try Data(text.replacingOccurrences(of: "bundle.ui-testing", with: "bundle.unit-test").utf8).write(to: project.appendingPathComponent("project.pbxproj"))
+        #expect(ProjectContents.find(in: folder).runners == [.maestro])
+        try Data("damaged".utf8).write(to: project.appendingPathComponent("project.pbxproj"))
+        #expect(ProjectContents.find(in: folder).runners == [.maestro, .xcuitest])
     }
 
     @Test func aSingleFlowOpenedByItselfNeedsNoTakesSubfolder() throws {
         let folder = try self.makeFolder()
         let flow = folder.appendingPathComponent("login.yaml")
-        let file = AdeptFile.makeProject(workspace: flow, url: folder.appendingPathComponent("login.adept.json"), takesFolder: folder.appendingPathComponent("takes"))
+        let file = AdeptFile.makeProject(workspace: flow, runner: .maestro, url: folder.appendingPathComponent("login.adept.json"), takesFolder: folder.appendingPathComponent("takes"))
         #expect(file.picking(flow: flow).takesFolderURL.lastPathComponent == "takes")
     }
 
@@ -76,7 +113,7 @@ struct ProjectFileTests {
     // In a repository the file is shared, so its paths have to work on another Mac.
     @Test func pathsAreRelativeInARepository() throws {
         let folder = try self.makeFolder(named: [".git", "settings", "maestro"])
-        let file = AdeptFile.makeProject(workspace: folder.appendingPathComponent("maestro"), url: folder.appendingPathComponent("settings/App.adept.json"), takesFolder: folder)
+        let file = AdeptFile.makeProject(workspace: folder.appendingPathComponent("maestro"), runner: .maestro, url: folder.appendingPathComponent("settings/App.adept.json"), takesFolder: folder)
             .picking(flow: folder.appendingPathComponent("maestro/login.yaml"))
 
         #expect(file.settings.workspace == "../maestro")
@@ -87,7 +124,7 @@ struct ProjectFileTests {
     // Outside it, they have to survive the file being moved.
     @Test func pathsAreFullOutsideARepository() throws {
         let folder = try self.makeFolder(named: ["repo/.git", "repo/maestro", "documents"])
-        let file = AdeptFile.makeProject(workspace: folder.appendingPathComponent("repo/maestro"), url: folder.appendingPathComponent("documents/App.adept.json"), takesFolder: folder)
+        let file = AdeptFile.makeProject(workspace: folder.appendingPathComponent("repo/maestro"), runner: .maestro, url: folder.appendingPathComponent("documents/App.adept.json"), takesFolder: folder)
         #expect(file.settings.workspace == folder.appendingPathComponent("repo/maestro").path)
 
         // Moved into the repository, they become relative, and still point to the same place.
@@ -105,7 +142,7 @@ struct ProjectFileTests {
         #expect(manager.file(for: project) == nil)
 
         let locations = ProjectLocations(settingsFile: home.appendingPathComponent("chosen/Mine.adept.json"), takesFolder: home.appendingPathComponent("videos/Mine"))
-        let file = try manager.makeFile(project: project, locations: locations)
+        let file = try manager.makeFile(project: project, runner: .maestro, locations: locations)
         #expect(manager.file(for: project)?.path == file.url.path)
         #expect(manager.file(containing: project.appendingPathComponent("sub/login.yaml"))?.path == file.url.path)
         #expect(manager.file(containing: home.appendingPathComponent("code/other.yaml")) == nil)
@@ -138,7 +175,7 @@ struct ProjectFileTests {
         let home = try self.makeFolder(named: ["flows"])
         let manager = self.manager(home: home)
         let project = home.appendingPathComponent("flows")
-        let file = try manager.makeFile(project: project, locations: manager.suggestion(for: project)).picking(flow: project.appendingPathComponent("login.yaml"))
+        let file = try manager.makeFile(project: project, runner: .maestro, locations: manager.suggestion(for: project)).picking(flow: project.appendingPathComponent("login.yaml"))
         try file.save()
         try self.makeTake(in: file.takesFolderURL, name: "one")
         try self.makeTake(in: file.takesFolderURL, name: "two")
@@ -162,7 +199,7 @@ struct ProjectFileTests {
         let home = try self.makeFolder(named: ["flows"])
         let manager = self.manager(home: home)
         let project = home.appendingPathComponent("flows")
-        let file = try manager.makeFile(project: project, locations: manager.suggestion(for: project))
+        let file = try manager.makeFile(project: project, runner: .maestro, locations: manager.suggestion(for: project))
         try self.makeTake(in: file.allTakesFolderURL.appendingPathComponent("login"), name: "one")
 
         let moved = try manager.move(file: file, to: ProjectLocations(settingsFile: file.url, takesFolder: home.appendingPathComponent("elsewhere")), movingTakes: false)

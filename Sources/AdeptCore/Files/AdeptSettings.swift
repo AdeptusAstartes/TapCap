@@ -15,7 +15,8 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     public var adept: Int = AdeptFile.formatVersion
 
     /// The project these settings are for: the folder, Xcode project or flow that was opened. The settings
-    /// from `runner` to `variant` are then the test picked last. Empty in a file for only one test.
+    /// from `runner` to `variant` are then the kind of test chosen for it, and the test picked last. Empty
+    /// in a file for only one test.
     public var workspace: String = ""
 
     /// What runs the take: "maestro" (a flow), "xcuitest" (a UI test), "instrumented" (an

@@ -189,8 +189,9 @@ public struct AdeptFile: Equatable, Sendable {
     }
 
     /// A new file for a project, with every setting at its default and nothing picked. Not saved.
-    public static func makeProject(workspace: URL, url: URL, takesFolder: URL) -> AdeptFile {
+    public static func makeProject(workspace: URL, runner: RunnerKind, url: URL, takesFolder: URL) -> AdeptFile {
         var file = AdeptFile(url: url, settings: AdeptSettings())
+        file.settings.runner = runner
         file.settings.workspace = file.path(to: workspace)
         file.settings.takesFolder = Self.abbreviated(path: takesFolder)
         return file
@@ -208,6 +209,7 @@ public struct AdeptFile: Equatable, Sendable {
     /// The file with a flow picked. Everything but what to run stays as it is.
     public func picking(flow: URL) -> AdeptFile {
         var file = self.pickingNothing()
+        file.settings.runner = .maestro
         file.settings.flow = file.path(to: flow)
         return file
     }
@@ -233,10 +235,20 @@ public struct AdeptFile: Equatable, Sendable {
         return file
     }
 
+    /// The file with another kind of test chosen for the project, and so none picked yet.
+    public func choosing(runner: RunnerKind) -> AdeptFile {
+        if self.settings.runner == runner {
+            return self
+        }
+
+        var file = self.pickingNothing()
+        file.settings.runner = runner
+        return file
+    }
+
     /// The file with no test picked, as a new project's is.
     public func pickingNothing() -> AdeptFile {
         var file = self
-        file.settings.runner = .maestro
         file.settings.flow = ""
         file.settings.project = ""
         file.settings.scheme = ""
@@ -321,9 +333,30 @@ public struct AdeptFile: Equatable, Sendable {
             throw AdeptFileError.badSetting(self.url, "adept", "should be \(Self.formatVersion).")
         }
 
+        try self.validateTest()
+
+        if RGBColor(hex: self.settings.style.color) == nil {
+            throw AdeptFileError.badSetting(self.url, "style.color", "should be a color like \"#FF8800\" (or \"#FF880080\", half opaque), not \"\(self.settings.style.color)\".")
+        }
+
+        if self.settings.scale < 0 {
+            throw AdeptFileError.badSetting(self.url, "scale", "can't be negative (0 means automatic).")
+        }
+
+        if self.settings.style.touchSize <= 0 {
+            throw AdeptFileError.badSetting(self.url, "style.touchSize", "should be more than 0.")
+        }
+    }
+
+    /// Checks that the test is named in full. A project can have none picked yet.
+    private func validateTest() throws {
+        if self.workspaceURL != nil && !self.hasTest {
+            return
+        }
+
         switch self.settings.runner {
         case .maestro:
-            if self.settings.flow.isEmpty && self.settings.workspace.isEmpty {
+            if self.settings.flow.isEmpty {
                 throw AdeptFileError.badSetting(self.url, "flow", "is missing. It's the path to a Maestro flow, relative to this file.")
             }
 
@@ -359,18 +392,6 @@ public struct AdeptFile: Equatable, Sendable {
 
         case .manual:
             break
-        }
-
-        if RGBColor(hex: self.settings.style.color) == nil {
-            throw AdeptFileError.badSetting(self.url, "style.color", "should be a color like \"#FF8800\" (or \"#FF880080\", half opaque), not \"\(self.settings.style.color)\".")
-        }
-
-        if self.settings.scale < 0 {
-            throw AdeptFileError.badSetting(self.url, "scale", "can't be negative (0 means automatic).")
-        }
-
-        if self.settings.style.touchSize <= 0 {
-            throw AdeptFileError.badSetting(self.url, "style.touchSize", "should be more than 0.")
         }
     }
 

@@ -16,7 +16,7 @@ enum DocumentError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .nothingToRecord(let folder):
-            return "\(folder.lastPathComponent) has no Maestro flows (no .yaml files at its top level other than config.yaml, or matching the flows: list in its config.yaml), no Xcode projects and no Android projects."
+            return "There's nothing to record in \(folder.lastPathComponent). Adept looks in it, and in the folders directly inside it, for Maestro flows, Xcode projects with UI tests, and Android projects."
 
         case .missingProject(let file, let project):
             return "\(file.lastPathComponent) is for \(project.path), which doesn't exist. If the project was moved, change \"workspace\" in the file to where it is now."
@@ -67,21 +67,9 @@ struct DocumentManager: Sendable {
         return exists && isFolder.boolValue ? .folder : .file
     }
 
-    /// Checks that something opened has anything to record, throwing an error that says what's wrong.
-    func check(project: URL) throws {
-        switch self.kind(of: project) {
-        case .project:
-            break
-
-        case .folder:
-            let hasFlows = !MaestroWorkspace.load(folder: project).flows.isEmpty
-            let hasTests = !XcodeProjectManager().projects(in: project).isEmpty || !AndroidProjectManager().projects(in: project).isEmpty
-
-            if !hasFlows && !hasTests {
-                throw DocumentError.nothingToRecord(project)
-            }
-
-        case .file:
+    /// What there is to record in something opened. If that's nothing, the error says what's wrong.
+    func contents(of project: URL) throws -> ProjectContents {
+        if self.kind(of: project) == .file {
             if MaestroWorkspace.isConfig(url: project) {
                 throw AdeptFileError.workspaceConfig(project)
             }
@@ -89,7 +77,19 @@ struct DocumentManager: Sendable {
             if !AdeptFile.isFlow(url: project) {
                 throw AdeptFileError.notAFlow(project)
             }
+
+            if !MaestroWorkspace.isFlow(file: project) {
+                throw AdeptFileError.noAppID(project)
+            }
         }
+
+        let contents = ProjectContents.find(in: project)
+
+        if contents.runners.isEmpty {
+            throw DocumentError.nothingToRecord(project)
+        }
+
+        return contents
     }
 
     /// An Adept file someone opened, and its project, if it's a project's file. Where it is now is

@@ -9,61 +9,153 @@ import Foundation
 
 /// A Maestro workspace: a folder of flows, optionally with a `config.yaml`.
 ///
-/// Its flows are the ones Maestro itself would run for the folder (`isFlowFile` and the
-/// `flows:` patterns in Maestro's workspace code): `.yaml` and `.yml` files other than
-/// `config.yaml`; by default only those at the top level, or, when `config.yaml` lists `flows:`
-/// patterns, the files matching them (which can reach into subfolders). Folder names mean
-/// nothing to Maestro, and nothing here.
+/// Its own flows are the ones Maestro itself would run for the folder: by default those at the top
+/// level, or, when `config.yaml` lists `flows:` patterns, the files matching them (which can reach into
+/// subfolders). What's in subfolders otherwise may be helpers for other flows or tests of their own;
+/// nothing in the files says which, so they're all listed, by folder.
 public struct MaestroWorkspace: Equatable, Sendable {
+
+    /// A folder inside the workspace with flows Maestro wouldn't run by itself.
+    public struct Subfolder: Equatable, Sendable {
+
+        /// Its path in the workspace: "subflows".
+        public var name: String
+        public var flows: [URL]
+    }
+
     public static let configFileName = "config.yaml"
 
     public var folder: URL
 
-    /// The workspace's flows, sorted by path.
+    /// The flows Maestro would run, sorted by path.
     public var flows: [URL]
+
+    /// The other flows, by folder.
+    public var subfolders: [Subfolder]
 
     public var name: String {
         return self.folder.lastPathComponent
     }
 
-    public init(folder: URL, flows: [URL]) {
-        self.folder = folder
-        self.flows = flows
+    public var allFlows: [URL] {
+        return self.flows + self.subfolders.flatMap(\.flows)
     }
 
+    /// The workspaces in an opened folder: the folder itself, or if it has no flows of its own, the
+    /// folders directly inside it that do ("maestro", ".maestro"), sorted by name.
+    public static func find(in folder: URL) -> [MaestroWorkspace] {
+        let own = self.load(folder: folder)
+
+        if !own.flows.isEmpty {
+            return [own]
+        }
+
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+
+        return names.sorted { first, second in
+            return first.localizedStandardCompare(second) == .orderedAscending
+        }.filter { name in
+            return !SkippedFolders.names.contains(name)
+        }.map { name in
+            return self.load(folder: folder.appendingPathComponent(name))
+        }.filter { workspace in
+            return !workspace.flows.isEmpty
+        }
+    }
+
+    /// Reads one folder as a workspace. One without any flows of its own is empty, whatever is in its
+    /// subfolders.
     public static func load(folder: URL) -> MaestroWorkspace {
-        let patterns = self.flowPatterns(folder: folder) ?? ["*"]
         let root = folder.standardizedFileURL
-        var flows: [URL] = []
+        let patterns = self.flowPatterns(folder: root)
+        let files = self.flowFiles(in: root, deep: patterns != nil)
 
-        let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey],
-                                                        options: [.skipsHiddenFiles, .skipsPackageDescendants])
+        let flows = files.filter { file in
+            return (patterns ?? ["*"]).contains { pattern in
+                return self.matches(path: self.relativePath(of: file, in: root), pattern: pattern)
+            }
+        }
 
-        while let url = enumerator?.nextObject() as? URL {
-            guard AdeptFile.isFlow(url: url), !self.isConfig(url: url) else {
+        if flows.isEmpty {
+            return MaestroWorkspace(folder: root, flows: [], subfolders: [])
+        }
+
+        let others = self.flowFiles(in: root, deep: true).filter { file in
+            return !flows.contains(file) && file.deletingLastPathComponent().path != root.path
+        }
+        let byFolder = Dictionary(grouping: others) { file in
+            return self.relativePath(of: file.deletingLastPathComponent(), in: root)
+        }
+        let subfolders = byFolder.map { name, flows in
+            return Subfolder(name: name, flows: flows)
+        }.sorted { first, second in
+            return first.name.localizedStandardCompare(second.name) == .orderedAscending
+        }
+
+        return MaestroWorkspace(folder: root, flows: flows, subfolders: subfolders)
+    }
+
+    /// Whether a YAML file is a flow: its configuration, above the first `---`, has an `appId` or a
+    /// `url`. Maestro refuses a flow without one, and other YAML files (docker-compose.yml) don't have
+    /// them there. Nothing else is checked: a flow with a mistake in it is still a flow, and running it
+    /// says what's wrong.
+    public static func isFlow(file: URL) -> Bool {
+        guard AdeptFile.isFlow(url: file), !self.isConfig(url: file), let text = try? String(contentsOf: file, encoding: .utf8) else {
+            return false
+        }
+
+        var hasStarted = false
+
+        for line in text.split(whereSeparator: \.isNewline) {
+            if line.hasPrefix("---") {
+
+                // A file may open with one, before its configuration.
+                if hasStarted {
+                    return false
+                }
+
+                hasStarted = true
                 continue
             }
 
-            let relative = String(url.standardizedFileURL.path.dropFirst(root.path.count + 1))
-            let matches = patterns.contains { pattern in
-                return self.matches(path: relative, pattern: pattern)
+            if line.firstMatch(of: /^["']?(appId|url)["']?\s*:/) != nil {
+                return true
             }
 
-            if matches {
-                flows.append(url.standardizedFileURL)
+            if !line.hasPrefix("#") && !line.allSatisfy(\.isWhitespace) {
+                hasStarted = true
             }
         }
 
-        flows.sort { first, second in
+        return false
+    }
+
+    /// The flows in a folder, sorted by path; with `deep`, in the folders inside it too.
+    private static func flowFiles(in root: URL, deep: Bool) -> [URL] {
+        var files: [URL] = []
+        let options: FileManager.DirectoryEnumerationOptions = deep ? [.skipsHiddenFiles, .skipsPackageDescendants] : [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
+        let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil, options: options)
+
+        while let url = enumerator?.nextObject() as? URL {
+            if SkippedFolders.names.contains(url.lastPathComponent) {
+                enumerator?.skipDescendants()
+            } else if self.isFlow(file: url) {
+                files.append(url.standardizedFileURL)
+            }
+        }
+
+        return files.sorted { first, second in
             return first.path.localizedStandardCompare(second.path) == .orderedAscending
         }
+    }
 
-        return MaestroWorkspace(folder: root, flows: flows)
+    private static func relativePath(of url: URL, in root: URL) -> String {
+        return String(url.path.dropFirst(root.path.count + 1))
     }
 
     /// A flow's path inside the workspace: "onboarding/sign-in.yaml".
     public func relativePath(of flow: URL) -> String {
-        return String(flow.path.dropFirst(self.folder.path.count + 1))
+        return Self.relativePath(of: flow, in: self.folder)
     }
 
     /// Whether a file is a workspace's `config.yaml` (which Maestro never runs as a flow).

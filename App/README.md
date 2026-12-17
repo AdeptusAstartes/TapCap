@@ -25,6 +25,7 @@ than in either of them.
 | `Recording/` | Choosing a simulator or emulator, recording a take, and following it. |
 | `Takes/` | The list of takes and what can be done with them. |
 | `Playback/` | Playing a take's videos. |
+| `Flows/` | The Maestro flows in the open project. |
 | `UITests/` | The UI tests in the open project (see AdeptCore's `XcodeProjects/README.md`). |
 | `AndroidTests/` | The Android tests in the open project. |
 | `LiveSimulator/` | The device's screen, live, with touches drawn over it. |
@@ -37,8 +38,9 @@ than in either of them.
 
 A project is whatever was opened: a folder of flows and tests, an Xcode project, or a single flow. It has
 one Adept file, with the style all its tests share and the test that was picked last. The first time a
-project is opened, a sheet asks where that file and the takes go (`ProjectSettingsSheet`), and File ▸
-Project Settings… changes it. Nothing else ever asks, least of all Record Take.
+project is opened, a sheet asks where that file and the takes go, and if it has more than one kind of
+test, which to record (`ProjectSettingsSheet`). File ▸ Project Settings… changes both. Only the chosen
+kind is loaded, so opening a repository never builds something nobody asked for. Nothing else ever asks, least of all Record Take.
 
 `DocumentViewModel` holds the file. Its `file` is nil until a test is picked, because most of the window
 is about the picked test. Which file belongs to which project is `ProjectFileManager`'s job (AdeptCore),

@@ -5,6 +5,7 @@
 //  Created on 12/17/26.
 //
 
+import AdeptCore
 import SwiftUI
 
 /// The middle of the window: what to open with nothing open, otherwise the record bar, the panes and
@@ -26,7 +27,7 @@ struct CenterView: View {
             StartView(documentViewModel: self.documentViewModel)
 
         case .choosingFlow:
-            self.message(title: "Pick a flow or test", text: "Choose what to record from the list on the left. An Xcode project's UI tests appear there once they're built, which can take a few minutes the first time.", showsOpen: false)
+            self.message(title: self.documentViewModel.runner == .maestro ? "Pick a flow" : "Pick a test", text: self.choosingText, showsOpen: false)
 
         case .failed(let message):
             self.message(title: "Couldn't open that", text: message, showsOpen: true)
@@ -34,6 +35,16 @@ struct CenterView: View {
         case .open:
             self.openFlow
         }
+    }
+
+    private var choosingText: String {
+        let text = "Choose what to record from the list on the left."
+
+        if self.documentViewModel.runner == .xcuitest {
+            return text + " UI tests appear there once they're built, which can take a few minutes the first time."
+        }
+
+        return text
     }
 
     private var openFlow: some View {

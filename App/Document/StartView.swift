@@ -31,6 +31,9 @@ struct StartView: View {
             }
             .frame(maxWidth: 620)
 
+            // As tall as the taller card needs, not as tall as the window.
+            .fixedSize(horizontal: false, vertical: true)
+
             Text("You can also drop a folder, project, flow or Adept file onto this window.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -87,6 +90,7 @@ private struct StartChoice: View {
             Image(systemName: self.systemImage)
                 .font(.system(size: 32))
                 .foregroundStyle(.secondary)
+                .frame(height: 40)
 
             Text(self.title)
                 .font(.headline)

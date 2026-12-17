@@ -15,6 +15,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
     case missingFlow(URL, String)
     case missingProject(URL, String)
     case notAFlow(URL)
+    case noAppID(URL)
     case notFound(URL)
     case workspaceConfig(URL)
 
@@ -40,6 +41,9 @@ public enum AdeptFileError: Error, CustomStringConvertible {
 
         case .notAFlow(let url):
             return "\(url.path) isn't a flow (.yaml or .yml), an Xcode project or workspace, an Android project's folder (with gradlew), or an Adept file (.adept.json)."
+
+        case .noAppID(let url):
+            return "\(url.lastPathComponent) isn't a Maestro flow: it has no appId (or url) line above its steps, which Maestro needs."
 
         case .notFound(let url):
             return "\(url.path) doesn't exist."

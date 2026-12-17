@@ -207,7 +207,7 @@ public struct UITestInputs: Equatable, Sendable {
     }
 
     /// The projects a workspace names.
-    private static func projects(workspace: URL) throws -> [URL] {
+    static func projects(workspace: URL) throws -> [URL] {
         let parsed = try XCWorkspace(path: Path(workspace.path))
         let base = workspace.deletingLastPathComponent()
 

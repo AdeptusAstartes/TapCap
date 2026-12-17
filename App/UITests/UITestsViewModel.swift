@@ -65,21 +65,6 @@ final class UITestsViewModel {
     @ObservationIgnored private var followUps: [URL: TestListFollowUps] = [:]
 
     private let cliManager = CLIManager()
-    private let xcodeProjectManager = XcodeProjectManager()
-
-    /// Finds the projects in a folder (nil: none open) and loads their schemes.
-    func load(folder: URL?) {
-        let urls = folder.map { folder in
-            return self.xcodeProjectManager.projects(in: folder)
-        } ?? []
-
-        self.load(projects: urls)
-    }
-
-    /// Shows one project that was opened by itself.
-    func load(project: URL) {
-        self.load(projects: [project])
-    }
 
     func choose(scheme: String, project: URL) {
         self.update(project: project) { entry in
@@ -180,7 +165,8 @@ final class UITestsViewModel {
         }
     }
 
-    private func load(projects urls: [URL]) {
+    /// Shows these projects (none: no project with UI tests is open) and loads their schemes.
+    func load(projects urls: [URL]) {
         self.watchers = [:]
         self.followUps = [:]
         self.projects = urls.map { url in

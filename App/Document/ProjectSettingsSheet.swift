@@ -8,7 +8,8 @@
 import AdeptCore
 import SwiftUI
 
-/// Asks where a project's settings file and takes go (and for a manual recording's name).
+/// Asks where a project's settings file and takes go, which kind of test to record if it has more than
+/// one, and for a manual recording's name.
 struct ProjectSettingsSheet: View {
     @Bindable var viewModel: ProjectSettingsViewModel
 
@@ -22,6 +23,25 @@ struct ProjectSettingsSheet: View {
                     .onSubmit {
                         self.viewModel.save()
                     }
+            }
+
+            if self.viewModel.runners.count > 1 {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("What to Record")
+                        .font(.headline)
+
+                    Picker("What to Record", selection: self.$viewModel.runner) {
+                        ForEach(self.viewModel.runners, id: \.self) { runner in
+                            Text(Self.title(runner: runner))
+                        }
+                    }
+                    .pickerStyle(.radioGroup)
+                    .labelsHidden()
+
+                    Text("This project has more than one kind of test. Only the kind you choose is listed.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             LocationRow(title: "Settings File", url: self.viewModel.locations.settingsFile,
@@ -68,6 +88,22 @@ struct ProjectSettingsSheet: View {
         }
         .errorAlert(message: self.$viewModel.errorMessage)
     }
+
+    private static func title(runner: RunnerKind) -> String {
+        switch runner {
+        case .maestro:
+            return "Maestro flows"
+
+        case .xcuitest:
+            return "iOS UI tests"
+
+        case .instrumented:
+            return "Android UI tests"
+
+        case .manual:
+            return "By hand"
+        }
+    }
 }
 
 /// Where something goes, with a button to change it.
@@ -109,6 +145,6 @@ private struct LocationRow: View {
 }
 
 #Preview("New project") {
-    ProjectSettingsSheet(viewModel: ProjectSettingsViewModel(purpose: .newProject(URL(fileURLWithPath: "/tmp/HikingApp"))) { file in
+    ProjectSettingsSheet(viewModel: ProjectSettingsViewModel(purpose: .newProject(URL(fileURLWithPath: "/tmp/HikingApp"), ProjectContents())) { file in
     })
 }

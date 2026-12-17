@@ -25,7 +25,7 @@ struct AdeptFileTests {
 
     @Test func newFileIsExhaustiveAndRoundTrips() throws {
         let folder = try self.makeFolder()
-        let file = AdeptFile.makeProject(workspace: folder, url: folder.appendingPathComponent("App.adept.json"), takesFolder: folder.appendingPathComponent("takes"))
+        let file = AdeptFile.makeProject(workspace: folder, runner: .maestro, url: folder.appendingPathComponent("App.adept.json"), takesFolder: folder.appendingPathComponent("takes"))
         try file.save()
 
         let text = String(decoding: try Data(contentsOf: file.url), as: UTF8.self)

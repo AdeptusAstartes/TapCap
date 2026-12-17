@@ -104,8 +104,10 @@ public struct ProjectFileManager: Sendable {
     }
 
     /// Makes a project's Adept file, with the default settings, and remembers it.
-    public func makeFile(project: URL, locations: ProjectLocations) throws -> AdeptFile {
-        let file = AdeptFile.makeProject(workspace: project, url: locations.settingsFile, takesFolder: locations.takesFolder)
+    ///
+    /// - Parameter runner: the kind of test chosen for it.
+    public func makeFile(project: URL, runner: RunnerKind, locations: ProjectLocations) throws -> AdeptFile {
+        let file = AdeptFile.makeProject(workspace: project, runner: runner, url: locations.settingsFile, takesFolder: locations.takesFolder)
         try self.saveNew(file: file, locations: locations)
         self.remember(file: file)
         return file

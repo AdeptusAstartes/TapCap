@@ -55,12 +55,10 @@ final class AndroidTestsViewModel {
 
     private let androidProjectManager = AndroidProjectManager()
 
-    /// Finds the projects in a folder (nil: none open) and lists their tests.
-    func load(folder: URL?) {
+    /// Shows these projects (none: no Android project is open) and lists their tests.
+    func load(projects urls: [URL]) {
         self.watchers = [:]
-        self.projects = (folder.map { folder in
-            return self.androidProjectManager.projects(in: folder)
-        } ?? []).map { url in
+        self.projects = urls.map { url in
             return Project(url: url)
         }
 

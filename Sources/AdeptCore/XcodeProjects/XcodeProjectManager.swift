@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import PathKit
+import XcodeProj
 
 public enum XcodeProjectError: Error, CustomStringConvertible {
     case buildFailed(String)
@@ -53,14 +55,13 @@ public struct XcodeProjectManager: Sendable {
     /// pairs), since the workspace is what builds.
     public func projects(in folder: URL) -> [URL] {
         let root = folder.standardizedFileURL
-        let skipped: Set<String> = ["Pods", "DerivedData", "build", "node_modules", "Carthage"]
         var found: [URL] = []
 
         let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey],
                                                         options: [.skipsHiddenFiles, .skipsPackageDescendants])
 
         while let url = enumerator?.nextObject() as? URL {
-            if skipped.contains(url.lastPathComponent) {
+            if SkippedFolders.names.contains(url.lastPathComponent) {
                 enumerator?.skipDescendants()
                 continue
             }
@@ -86,6 +87,22 @@ public struct XcodeProjectManager: Sendable {
             return url.pathExtension == "xcworkspace" || !workspaces.contains(url.deletingPathExtension().path)
         }.sorted { first, second in
             return first.path.localizedStandardCompare(second.path) == .orderedAscending
+        }
+    }
+
+    /// Whether a project or workspace has a UI test target. Only its project files are read, so it's quick.
+    /// One that can't be read counts as having one: better to offer it than to hide it.
+    public func hasUITests(project: URL) -> Bool {
+        do {
+            let projects = project.pathExtension.lowercased() == "xcworkspace" ? try UITestInputs.projects(workspace: project) : [project]
+
+            return try projects.contains { project in
+                return try XcodeProj(path: Path(project.path)).pbxproj.nativeTargets.contains { target in
+                    return target.productType == .uiTestBundle
+                }
+            }
+        } catch {
+            return true
         }
     }
 
