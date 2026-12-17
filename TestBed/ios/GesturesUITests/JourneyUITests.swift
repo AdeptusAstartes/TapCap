@@ -59,6 +59,9 @@ final class JourneyUITests: XCTestCase {
 
         // Landscape: pinch back in, like twice more, swipe the list once.
         XCUIDevice.shared.orientation = .landscapeLeft
+
+        // iOS ignores touches while the screen turns, and XCUITest doesn't always wait for it to finish.
+        Thread.sleep(forTimeInterval: 1)
         picture.pinch(withScale: 0.5, velocity: -2)
         XCTAssertNotEqual(zoomScale.label, zoomedIn)
         app.tabBars.buttons["Tap"].tap()

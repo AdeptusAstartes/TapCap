@@ -12,9 +12,10 @@ import com.example.gestures.Palette
 /** The board's dot pattern. */
 @Composable
 fun DotGrid() {
+    val color = Palette.dots
+
     Canvas(modifier = Modifier.fillMaxSize()) {
         val spacing = 22.dp.toPx()
-        val color = Palette.drag.copy(alpha = 0.18f)
         var y = spacing / 2
         while (y < this.size.height) {
             var x = spacing / 2

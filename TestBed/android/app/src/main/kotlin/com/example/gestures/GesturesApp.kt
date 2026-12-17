@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import com.example.gestures.appearance.LocalAppearance
 import com.example.gestures.drag.DragScreen
 import com.example.gestures.drag.DragViewModel
 import com.example.gestures.hold.HoldScreen
@@ -59,7 +61,13 @@ fun GesturesApp() {
     val zoomViewModel = remember { ZoomViewModel() }
     var selected by rememberSaveable { mutableIntStateOf(0) }
 
-    MaterialTheme(colorScheme = lightColorScheme(primary = Palette.ink, background = Palette.background)) {
+    val colors = if (LocalAppearance.current.isDark) {
+        darkColorScheme(primary = Palette.ink, background = Palette.background)
+    } else {
+        lightColorScheme(primary = Palette.ink, background = Palette.background)
+    }
+
+    MaterialTheme(colorScheme = colors) {
         Scaffold(
             modifier = Modifier.semantics { testTagsAsResourceId = true },
             containerColor = Palette.background,

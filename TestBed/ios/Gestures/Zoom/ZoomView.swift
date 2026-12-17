@@ -28,7 +28,7 @@ struct ZoomView: View {
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(Capsule().fill(.white.opacity(0.85)))
+                    .background(Capsule().fill(Theme.surface.opacity(0.85)))
                     .padding(14)
                     .accessibilityIdentifier("zoomScale")
             }

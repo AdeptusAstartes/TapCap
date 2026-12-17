@@ -57,7 +57,7 @@ fun ZoomScreen(viewModel: ZoomViewModel) {
                     .align(alignment = Alignment.TopEnd)
                     .padding(all = 14.dp)
                     .clip(shape = RoundedCornerShape(percent = 50))
-                    .background(color = Color.White.copy(alpha = 0.85f))
+                    .background(color = Palette.surface.copy(alpha = 0.85f))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
                     .testTag(tag = "zoomScale"),
             )

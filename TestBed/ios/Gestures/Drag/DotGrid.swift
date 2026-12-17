@@ -16,7 +16,7 @@ struct DotGrid: View {
             while y < size.height {
                 var x = spacing / 2
                 while x < size.width {
-                    context.fill(Path(ellipseIn: CGRect(x: x - 1.5, y: y - 1.5, width: 3, height: 3)), with: .color(Theme.drag.opacity(0.18)))
+                    context.fill(Path(ellipseIn: CGRect(x: x - 1.5, y: y - 1.5, width: 3, height: 3)), with: .color(Theme.dots))
                     x += spacing
                 }
 

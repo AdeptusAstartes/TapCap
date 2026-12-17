@@ -5,7 +5,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Gestures"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@android:style/Theme.Material.NoActionBar">
 
         <!-- configChanges: rotating keeps the activity, so the app's state survives the journey's landscape step. -->
         <activity

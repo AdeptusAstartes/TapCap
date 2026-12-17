@@ -14,6 +14,8 @@ Both apps are called Gestures and have the same five tabs, one per gesture Adept
 
 Every screen also works in landscape.
 
+The apps always start dark, whatever the simulator or emulator is set to, because Adept starts them and can't choose its appearance. The sun button at the top right switches to light until the app restarts.
+
 In debug builds, both apps also log every touch they receive (see [Ground truth](#ground-truth)).
 
 Both apps use the app ID `com.example.gestures` and the same element IDs (`likeButton`, `swatchList`, `dragCard`, `holdButton`, `zoomPicture`, …), so one Maestro flow drives both.
