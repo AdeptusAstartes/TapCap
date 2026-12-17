@@ -1,0 +1,15 @@
+# Android build output and machine-specific files
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+
+# Xcode
+xcuserdata/
+DerivedData/
+
+# Adept files: they turn a folder into an Adept project, and each person makes their own
+*.adept.json

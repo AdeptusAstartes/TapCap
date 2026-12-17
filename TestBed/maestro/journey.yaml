@@ -1,0 +1,65 @@
+# The test bed's journey, for both apps (they share the app ID and element IDs).
+# Same steps, in the same order, as the iOS JourneyUITests and the Android JourneyTest,
+# except the two pinches on the Zoom screen: Maestro has no pinch or multi-touch command.
+appId: com.example.gestures
+name: Test bed journey
+---
+- launchApp:
+    clearState: true
+
+# Tap: like three times.
+- tapOn:
+    id: likeButton
+- tapOn:
+    id: likeButton
+- tapOn:
+    id: likeButton
+- assertVisible: "3 likes"
+
+# Swipe: up twice, down once.
+- tapOn: "Swipe"
+- swipe:
+    from:
+      id: swatchList
+    direction: UP
+- swipe:
+    from:
+      id: swatchList
+    direction: UP
+- swipe:
+    from:
+      id: swatchList
+    direction: DOWN
+
+# Drag: the card straight up.
+- tapOn: "Drag"
+- swipe:
+    from:
+      id: dragCard
+    direction: UP
+    duration: 1500
+
+# Hold: long enough to pin.
+- tapOn: "Hold"
+- longPressOn:
+    id: holdButton
+- assertVisible: "Pinned"
+
+# Zoom: (the native tests pinch out here)
+- tapOn: "Zoom"
+
+# Landscape: (the native tests pinch back in here) like twice more, swipe the list once.
+- setOrientation: LANDSCAPE_LEFT
+- tapOn: "Tap"
+- tapOn:
+    id: likeButton
+- tapOn:
+    id: likeButton
+- assertVisible: "5 likes"
+- tapOn: "Swipe"
+- swipe:
+    from:
+      id: swatchList
+    direction: UP
+
+- setOrientation: PORTRAIT

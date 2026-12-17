@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same violet-to-coral gradient as the iOS app's icon. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="300"
+        android:centerColor="#FFA855F7"
+        android:endColor="#FFFF5A5F"
+        android:startColor="#FF6B45F2" />
+</shape>
