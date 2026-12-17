@@ -39,6 +39,21 @@ No single log is enough, so each **touch source** picks its own:
 - `FallbackTouchSource`: one source with another behind it. Maestro takes use the recap log, backed by
   the driver log, so an Xcode that rewords its log makes a take less exact instead of empty.
 
+There's nowhere better to look. The Mac's side of the simulator (Device Hub and CoreSimulator) logs no
+positions at all, for tests or for mouse clicks.
+
+## Position
+
+**The logs describe the phone held upright, however it's turned.** So does the video: `simctl` records
+the screen's upright pixels and, at most, marks the file as rotated. The two already agree, so landscape
+needs no conversion, and adding one would put every touch in the wrong place.
+
+The exception is Maestro's driver log. It logs taps upright like the rest, but swipes in the turned
+screen's coordinates, so those do have to be turned back.
+
+The logs also disagree on units (fractions of the screen, points or pixels). Each parser's comments say
+which it reads. By the time a position is in a `FingerSample`, it's in video pixels.
+
 ## Time
 
 Touches have to line up with a video, so every parser reports wall-clock times, and time 0 is the
@@ -46,6 +61,27 @@ moment `simctl` said recording began. The recap log's and backboardd's lines are
 the simulator never stores. They have to be streamed while the take runs (`LogStream`), starting half
 a second early because a new stream misses its first moments. That's also why a take saves its touches:
 they can't be read again.
+
+## How exact it is
+
+The apps in `TestBed/` log every touch they receive, so what a parser reports can be compared with what
+really happened. The same journey, run by XCUITest and by Maestro in both portrait and landscape
+(iOS 27.2, December 2026):
+
+| Log | Touches found | Position | Start time |
+|---|---|---|---|
+| Recap (first fingers) | 36 of 36 | within 0.2 points | within 0.1 ms |
+| XCTest's steps (a pinch's second finger) | 2 of 2 | within 0.2 points where it lands and lifts | up to 6 ms early |
+| backboardd | 38 of 38 | exact | 0.4 ms late |
+| Maestro's driver log (Maestro only) | 20 of 20 | exact | 5 to 18 ms early |
+
+The second finger is the least exact because its path is worked out from the gesture's plan, not read.
+In a fast pinch it was up to 12 points off along the way.
+
+The driver log's swipes also finish early: Maestro logs 0.4 s for a swipe that really lasts 0.5 s.
+
+When a parser changes, or a new iOS version comes out, compare again: touches that are a little late or
+a little off are hard to see in a video. `TestBed/README.md` explains the apps' touch log.
 
 ## When the wording changes
 
@@ -56,3 +92,10 @@ they can't be read again.
 
 A take whose test ran but has no touches warns, with the versions involved. Silence would look like
 Adept drew nothing for no reason.
+
+## What hasn't been tried
+
+- **Xcode 26 and earlier on a Mac without Xcode 27.** Installing Xcode 27 replaces the simulator system
+  that every Xcode on the Mac uses, so older simulators were only tested running on the new one. There,
+  iOS 26.5 logged test touches the same way, and backboardd's lines with slightly different wording.
+- **A phone held upside down.**
