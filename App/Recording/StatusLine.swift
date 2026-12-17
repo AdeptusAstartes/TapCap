@@ -9,7 +9,7 @@ import SwiftUI
 
 /// The bar under the panes. Clicking it opens or closes the output drawer. During a take
 /// or a render it shows what's happening, the touch count and the output's newest line; after a failed
-/// take, that it failed.
+/// take, that it failed, and after one with warnings, what they are.
 struct StatusLine: View {
     let viewModel: RecordingViewModel
     let layoutViewModel: CenterLayoutViewModel
@@ -38,6 +38,11 @@ struct StatusLine: View {
                 } else if self.viewModel.lastTakeFailed {
                     Label("It failed. Show the output to see why.", systemImage: "xmark.octagon.fill")
                         .foregroundStyle(.red)
+                } else if let warning = self.viewModel.warningSummary {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                 } else {
                     Label("Output", systemImage: "terminal")
                         .foregroundStyle(.secondary)

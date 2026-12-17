@@ -36,7 +36,7 @@ final class RecordingViewModel {
     /// Rendering progress, 0 to 1.
     private(set) var progress = 0.0
 
-    /// Warnings from the last take or render.
+    /// Warnings from the current or last take or render.
     private(set) var warnings: [String] = []
 
     /// An error to show in an alert.
@@ -123,6 +123,16 @@ final class RecordingViewModel {
         case .taking(.rendering), .taking(.done), .rendering:
             return "Rendering the touch overlay and combined video…"
         }
+    }
+
+    /// The warnings on one line, for the status line, or nil if there are none. The output drawer has
+    /// them in full.
+    var warningSummary: String? {
+        if self.warnings.count > 1 {
+            return "\(self.warnings.count) warnings. Show the output to read them."
+        }
+
+        return self.warnings.first
     }
 
     /// Whether the open file's touches are made by hand.

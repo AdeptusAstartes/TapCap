@@ -33,9 +33,8 @@ struct OverlayCommand: AsyncParsableCommand {
                 output.warn(text: warning)
             }
 
-            if take.record.driverLog.map({ path in
-                return !FileManager.default.fileExists(atPath: path)
-            }) ?? true {
+            // Most takes' touches don't come from the driver log, so most takes don't name one.
+            if let log = take.record.driverLog, !FileManager.default.fileExists(atPath: log) {
                 output.warn(text: "Maestro's driver log for this take is gone (Maestro deletes its output after 14 days), so the touches saved with the take are used.")
             }
 
