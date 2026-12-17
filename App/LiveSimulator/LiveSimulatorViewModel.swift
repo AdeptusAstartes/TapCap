@@ -45,9 +45,9 @@ final class LiveSimulatorViewModel: FrameSource {
     private let simulatorManager = SimulatorManager()
     private let startTime = CACurrentMediaTime()
 
-    // The simulator showing, live.
-    @ObservationIgnored private var screen: SimulatorScreen?
-    private var udid: String?
+    // The device showing, and its screen if that's live.
+    private var device: (any Device)?
+    @ObservationIgnored private var screen: (any LiveScreen)?
 
     /// Following a take: the view runs the live view delay behind the simulator, and the take's
     /// touches are drawn at the moments they happened.
@@ -60,8 +60,8 @@ final class LiveSimulatorViewModel: FrameSource {
     /// in the live view (never in the videos).
     private(set) var lateTouches = 0
 
-    /// Whether the take being followed is made by hand in the Simulator.
-    private(set) var isManualTake = false
+    /// What runs the take being followed.
+    private var takeRunner = RunnerKind.maestro
 
     @ObservationIgnored private var history: ScreenHistory?
     @ObservationIgnored private var recordingStart: Date?
@@ -107,15 +107,19 @@ final class LiveSimulatorViewModel: FrameSource {
 
     /// How the view relates to the simulator during a take.
     var followingText: String {
+        if self.takeRunner == .instrumented {
+            return "Android only says what a test touched once it's over, so no touches are drawn here. They'll be in the videos."
+        }
+
         if self.delay == 0 {
-            return "No live view delay: the simulator shows as it is, and each touch is drawn when it reaches Adept, a little after it happened."
+            return "No live view delay: the screen shows as it is, and each touch is drawn when it reaches Adept, a little after it happened."
         }
 
-        if self.isManualTake {
-            return "Make your touches in the Simulator window. This view shows them \(self.delayText) later, drawn in your style."
+        if self.takeRunner == .manual {
+            return "Make your touches in \(self.device?.name ?? "the device")'s own window. This view shows them \(self.delayText) later, drawn in your style."
         }
 
-        return "This view runs \(self.delayText) behind the simulator, so every touch shows exactly when it happened."
+        return "This view runs \(self.delayText) behind the device, so every touch shows exactly when it happened."
     }
 
     /// What happened to touches that arrived after the delay, or nil if none did.
@@ -132,7 +136,7 @@ final class LiveSimulatorViewModel: FrameSource {
     var statusText: String {
         switch self.viewState {
         case .loading:
-            return "Getting the simulator's screen…"
+            return "Getting the screen…"
 
         case .ready(_, let live):
             let instructions = "Click to tap, drag to swipe, hold for a long press."
@@ -146,37 +150,33 @@ final class LiveSimulatorViewModel: FrameSource {
         }
     }
 
-    /// Shows a simulator: live if possible, otherwise a screenshot. Nil shows a blank screen.
-    func show(udid: String?) async {
+    /// Shows a device: live if possible, otherwise a screenshot. Nil shows a blank screen.
+    func show(device: (any Device)?) async {
         if case .noGPU = self.viewState {
             return
         }
 
         self.screen?.stop()
         self.screen = nil
-        self.udid = udid
+        self.device = device
         self.liveError = nil
         self.viewState = .loading
 
-        guard let udid else {
-            try? self.showBlankBackground(message: "No simulator is booted, so this is a blank screen. Click to tap, drag to swipe, hold for a long press.")
+        guard let device else {
+            try? self.showBlankBackground(message: "No simulator or emulator is running, so this is a blank screen. Click to tap, drag to swipe, hold for a long press.")
             return
         }
 
-        let name = (try? await self.simulatorManager.bootedDevices())?.first { device in
-            return device.udid == udid
-        }?.name ?? "Simulator"
-
         do {
-            let screen = try await self.simulatorManager.liveScreen(udid: udid)
+            let screen = try await device.makeLiveScreen()
 
             guard let frame = screen.currentFrame() else {
-                throw SimulatorScreenError.noScreen(name)
+                throw SimulatorScreenError.noScreen(device.name)
             }
 
             self.screen = screen
             self.setBackground(frame: frame)
-            self.viewState = .ready(deviceName: name, live: true)
+            self.viewState = .ready(deviceName: device.name, live: true)
             return
         } catch {
             self.liveError = String(describing: error)
@@ -184,23 +184,23 @@ final class LiveSimulatorViewModel: FrameSource {
 
         // The fallback: a still screenshot.
         do {
-            self.setBackground(frame: try await self.simulatorManager.screenshot(udid: udid))
-            self.viewState = .ready(deviceName: name, live: false)
+            self.setBackground(frame: try await self.simulatorManager.screenshot(of: device))
+            self.viewState = .ready(deviceName: device.name, live: false)
         } catch {
-            try? self.showBlankBackground(message: "Couldn't get the simulator's screen: \(error)")
+            try? self.showBlankBackground(message: "Couldn't get the screen: \(error)")
         }
     }
 
-    /// Shows the same simulator again (a fresh screenshot, or a new live connection).
+    /// Shows the same device again (a fresh screenshot, or a new live connection).
     func refreshBackground() async {
-        await self.show(udid: self.udid)
+        await self.show(device: self.device)
     }
 
     // MARK: - Following a take
     /// A take is starting: from now on the view runs behind the simulator.
-    func beginTake(manual: Bool) {
+    func beginTake(runner: RunnerKind) {
         self.isFollowingTake = true
-        self.isManualTake = manual
+        self.takeRunner = runner
         self.delay = self.settings.liveViewDelay
         self.lateTouches = 0
         self.recordingStart = nil
@@ -266,8 +266,9 @@ final class LiveSimulatorViewModel: FrameSource {
 
         if let screen = self.screen, let frame = screen.currentFrame() {
 
-            // The simulator can swap to a new surface (a rotation, say).
-            if frame !== self.background {
+            // The view is laid out for the background's shape, which a rotation changes. It isn't replaced
+            // for every frame (an emulator's are all new buffers), or the whole view would update each time.
+            if !self.isBackgroundSize(of: frame) {
                 self.setBackground(frame: frame)
             }
 
@@ -340,6 +341,14 @@ final class LiveSimulatorViewModel: FrameSource {
     private func showBlankBackground(message: String) throws {
         self.setBackground(frame: try FrameMaker.makeBlankFrame())
         self.viewState = .noSimulator(message: message)
+    }
+
+    private func isBackgroundSize(of frame: CVPixelBuffer) -> Bool {
+        guard let background = self.background else {
+            return false
+        }
+
+        return CVPixelBufferGetWidth(frame) == CVPixelBufferGetWidth(background) && CVPixelBufferGetHeight(frame) == CVPixelBufferGetHeight(background)
     }
 
     private func setBackground(frame: CVPixelBuffer) {

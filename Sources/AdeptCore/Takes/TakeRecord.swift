@@ -43,11 +43,11 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     /// Nil if the take was stopped before the flow finished.
     public var passed: Bool?
 
-    /// The runner's version: Maestro's, or for a UI test, Xcode's.
-    public var maestroVersion: String
+    /// The version of what ran the test: Maestro's, or for a UI test, Xcode's.
+    public var runnerVersion: String
 
-    /// The version of the device's tool: Xcode's, for a simulator.
-    public var xcodeVersion: String
+    /// The version of the tool the device comes from: Xcode's, or the Android emulator's.
+    public var deviceToolVersion: String
     public var adeptVersion: String
 
     /// The Adept file's settings when the take was recorded. A record only: exports use the

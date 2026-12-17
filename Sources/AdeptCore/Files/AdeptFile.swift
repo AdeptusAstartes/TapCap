@@ -36,6 +36,9 @@ public struct AdeptFile: Equatable, Sendable {
         case .xcuitest:
             return XCUITestRunner(file: self)
 
+        case .instrumented:
+            return InstrumentedTestRunner(project: self.projectURL, module: self.settings.module, variant: self.settings.variant, test: self.settings.test)
+
         case .manual:
             return ManualRunner(file: self)
         }
@@ -45,13 +48,13 @@ public struct AdeptFile: Equatable, Sendable {
         return URL(fileURLWithPath: self.settings.project, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
     }
 
-    /// The flow, or the project with the UI test; nil for touches made by hand.
+    /// The flow, or the project with the test; nil for touches made by hand.
     public var targetURL: URL? {
         switch self.settings.runner {
         case .maestro:
             return self.flowURL
 
-        case .xcuitest:
+        case .xcuitest, .instrumented:
             return self.projectURL
 
         case .manual:
@@ -69,6 +72,9 @@ public struct AdeptFile: Equatable, Sendable {
             return self.settings.test.split(separator: "/").last.map { name in
                 return String(name)
             } ?? self.settings.test
+
+        case .instrumented:
+            return Self.shortName(androidTest: self.settings.test)
 
         case .manual:
             return self.name
@@ -117,13 +123,58 @@ public struct AdeptFile: Equatable, Sendable {
         return ["xcodeproj", "xcworkspace"].contains(url.pathExtension.lowercased())
     }
 
-    /// The Adept file for a UI test: named after the test (or class, or target), beside the
-    /// project.
+    /// The Adept file for a UI test (or a class, or a whole target), beside the project. It's named
+    /// after the test: `testLaunch.adept.json`. Classes often have tests with the same name, so when
+    /// that file is another test's, the name gets longer until it's free or this test's own:
+    /// `LoginTests-testLaunch`, then with the target, then with the project.
     public static func url(forTest test: String, project: URL) -> URL {
-        let name = test.split(separator: "/").last.map { part in
+        let parts = [project.deletingPathExtension().lastPathComponent] + test.split(separator: "/").map { part in
             return String(part)
-        } ?? "UITests"
-        return project.deletingLastPathComponent().appendingPathComponent(name + Self.fileExtension)
+        }
+        let names = parts.indices.reversed().map { index in
+            return parts[index...].joined(separator: "-")
+        }
+
+        return Self.url(names: names, folder: project.deletingLastPathComponent()) { file in
+            return file.settings.runner == .xcuitest && file.settings.test == test && file.projectURL == project.standardizedFileURL
+        }
+    }
+
+    /// The Adept file for an Android test (or a class), in the Gradle project's folder, named the way a
+    /// UI test's is: `journey.adept.json`, or longer if that's another test's.
+    public static func url(forAndroidTest test: String, module: String, project: URL) -> URL {
+        let shortName = Self.shortName(androidTest: test)
+        let className = String(test.prefix { character in
+            return character != "#"
+        }.split(separator: ".").last ?? "")
+        let fullName = test.replacingOccurrences(of: "#", with: "-")
+        let moduleName = module.split(separator: ":").joined(separator: "-")
+        let names = [shortName, className == shortName ? shortName : "\(className)-\(shortName)", fullName, "\(moduleName)-\(fullName)"]
+
+        return Self.url(names: names, folder: project) { file in
+            return file.settings.runner == .instrumented && file.settings.test == test && file.settings.module == module && file.projectURL.path == project.standardizedFileURL.path
+        }
+    }
+
+    /// An Android test's own name, or its class's: "journey" for "com.example.app.JourneyTest#journey".
+    private static func shortName(androidTest test: String) -> String {
+        let separator: Character = test.contains("#") ? "#" : "."
+        return test.split(separator: separator).last.map { name in
+            return String(name)
+        } ?? test
+    }
+
+    /// The first of these names whose Adept file is free, or is already this test's (or the last, if
+    /// none is). A file that can't be read counts as this test's: it likely is, and opening it says
+    /// what's wrong with it.
+    private static func url(names: [String], folder: URL, isOwn: (AdeptFile) -> Bool) -> URL {
+        let urls = names.map { name in
+            return folder.appendingPathComponent(name + Self.fileExtension)
+        }
+
+        return urls.first { url in
+            return (try? Self.load(url: url)).map(isOwn) ?? true
+        } ?? urls[urls.count - 1]
     }
 
     /// A new Adept file for recording by hand, named `name`, with every setting at its default:
@@ -147,12 +198,42 @@ public struct AdeptFile: Equatable, Sendable {
         return AdeptFile(url: url, settings: settings)
     }
 
+    /// A new Adept file for an Android test, with every setting at its default. Not saved.
+    public static func makeNew(gradleProject project: URL, module: String, variant: String, test: String) -> AdeptFile {
+        let url = Self.url(forAndroidTest: test, module: module, project: project)
+        var settings = Self.defaultSettings(url: url)
+        settings.runner = .instrumented
+        settings.project = "."
+        settings.module = module
+        settings.variant = variant
+        settings.test = test
+        return AdeptFile(url: url, settings: settings)
+    }
+
     /// A new Adept file for a flow, with every setting at its default. Not saved.
     public static func makeNew(flow: URL) -> AdeptFile {
         let url = Self.url(forFlow: flow)
         var settings = Self.defaultSettings(url: url)
         settings.flow = flow.lastPathComponent
         return AdeptFile(url: url, settings: settings)
+    }
+
+    /// The file already saved where this new one would go, or nil if there's none. It keeps its own
+    /// settings, except the scheme or build variant asked for this time, which is saved in it.
+    public func existing() throws -> AdeptFile? {
+        guard FileManager.default.fileExists(atPath: self.url.path) else {
+            return nil
+        }
+
+        var file = try Self.load(url: self.url)
+
+        if file.settings.scheme != self.settings.scheme || file.settings.variant != self.settings.variant {
+            file.settings.scheme = self.settings.scheme
+            file.settings.variant = self.settings.variant
+            try file.save()
+        }
+
+        return file
     }
 
     /// Writes every setting, pretty-printed with keys in a fixed (alphabetical) order.
@@ -191,6 +272,23 @@ public struct AdeptFile: Equatable, Sendable {
 
             if self.settings.test.isEmpty {
                 throw AdeptFileError.badSetting(self.url, "test", "is missing. It's the UI test to run, like \"AppUITests/PreviewTests/testPreview\".")
+            }
+
+        case .instrumented:
+            if self.settings.project.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "project", "is missing. It's the path to the Gradle project's folder (the one with gradlew), relative to this file.")
+            }
+
+            if self.settings.module.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "module", "is missing. It's the Gradle module with the test, like \":app\".")
+            }
+
+            if self.settings.variant.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "variant", "is missing. It's the build variant to test, like \"debug\".")
+            }
+
+            if self.settings.test.isEmpty {
+                throw AdeptFileError.badSetting(self.url, "test", "is missing. It's the Android test to run, like \"com.example.app.JourneyTest#journey\".")
             }
 
         case .manual:

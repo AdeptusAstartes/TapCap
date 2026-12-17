@@ -92,9 +92,13 @@ final class UITestsViewModel {
         }
     }
 
-    /// The chosen simulator changed. The tests are the same on any simulator, so only projects
+    /// The simulator to build for may have changed. The tests are the same on any simulator, so only projects
     /// whose tests couldn't be listed yet (they needed one) try again.
     func deviceChanged(udid: String?) {
+        guard udid != self.udid else {
+            return
+        }
+
         self.udid = udid
 
         for project in self.projects where project.tests == nil {

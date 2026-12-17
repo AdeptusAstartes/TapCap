@@ -15,12 +15,12 @@ enum ScreenshotError: Error, CustomStringConvertible {
     case unreadable
 
     var description: String {
-        return "The simulator's screenshot couldn't be read."
+        return "The screenshot couldn't be read."
     }
 }
 
-/// Talks to the iOS Simulator (through AdeptCore's `Simulator`) and the test runner. Not a
-/// singleton: it keeps no state.
+/// What the app does with a device beyond recording it: checking it before a take, taking a screenshot,
+/// and hiding the apps that show simulators. Not a singleton: it keeps no state.
 @MainActor
 final class SimulatorManager {
 
@@ -49,31 +49,21 @@ final class SimulatorManager {
         }
     }
 
-    /// The simulators that are booted right now.
-    func bootedDevices() async throws -> [SimulatorDevice] {
-        return try await Simulator.bootedDevices()
-    }
-
     /// Why a take would fail because of something already running on a simulator (a Maestro
     /// driver), or nil if nothing is.
     func leftoverProblem(runner: any TestRunner, device: any Device) async -> String? {
         return await runner.leftoverProblem(device: device)
     }
 
-    /// A live view of a simulator's screen.
-    func liveScreen(udid: String) async throws -> SimulatorScreen {
-        return try await SimulatorScreen(udid: udid)
-    }
-
-    /// A screenshot of a simulator's screen, at full resolution, as a BGRA frame.
-    func screenshot(udid: String) async throws -> CVPixelBuffer {
+    /// A screenshot of a device's screen, at full resolution, as a BGRA frame.
+    func screenshot(of device: any Device) async throws -> CVPixelBuffer {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("adept-screenshot-\(UUID().uuidString).png")
 
         defer {
             try? FileManager.default.removeItem(at: file)
         }
 
-        try await Simulator.screenshot(udid: udid, to: file)
+        try await device.saveScreenshot(to: file)
 
         guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {

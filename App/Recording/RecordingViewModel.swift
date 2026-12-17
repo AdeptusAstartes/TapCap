@@ -39,6 +39,9 @@ final class RecordingViewModel {
     /// Warnings from the current or last take or render.
     private(set) var warnings: [String] = []
 
+    /// A tool the open flow needs that isn't installed (Maestro), so it can't be recorded yet.
+    private(set) var missingTool: MissingTool?
+
     /// An error to show in an alert.
     var errorMessage: String?
 
@@ -49,10 +52,10 @@ final class RecordingViewModel {
     /// What's already running, for that question.
     private(set) var leftoverProblem = ""
 
-    /// Called as a take starts (with whether it's made by hand), when its recording starts (with
+    /// Called as a take starts (with what runs it), when its recording starts (with
     /// the moment), with each touch as it's read, and when it's over (with its folder, if there is
     /// a take).
-    @ObservationIgnored var takeBegan: ((Bool) -> Void)?
+    @ObservationIgnored var takeBegan: ((RunnerKind) -> Void)?
     @ObservationIgnored var recordingStarted: ((Date) -> Void)?
     @ObservationIgnored var touchArrived: ((Touch, Int) -> Void)?
     @ObservationIgnored var takeEnded: ((URL?) -> Void)?
@@ -80,7 +83,7 @@ final class RecordingViewModel {
     }
 
     var canTake: Bool {
-        return self.document.file != nil && self.devices.selectedID != nil && !self.isBusy
+        return self.document.file != nil && self.devices.selectedID != nil && self.missingTool == nil && !self.isBusy
     }
 
     /// Whether Stop can still do anything: not once the take is stopping or rendering.
@@ -98,6 +101,11 @@ final class RecordingViewModel {
         return self.liveTouchIDs.count
     }
 
+    /// Whether touches are read while the take runs. An Android test's are only known once it's over.
+    var countsLiveTouches: Bool {
+        return self.document.file?.settings.runner != .instrumented
+    }
+
     /// What's happening, for the status line.
     var statusText: String {
         switch self.viewState {
@@ -112,7 +120,7 @@ final class RecordingViewModel {
 
         case .taking(.running):
             if self.isManual {
-                return "Recording. Use the Simulator, then click Stop."
+                return "Recording. Use \(self.devices.selected?.name ?? "the device"), then click Stop."
             }
 
             return "Running \(self.document.file?.targetName ?? "the test")…"
@@ -144,6 +152,12 @@ final class RecordingViewModel {
         self.document = document
         self.devices = devices
         self.settings = settings
+    }
+
+    /// Looks again for the tool the open file needs: another flow or test may have been opened, or the
+    /// tool installed.
+    func checkTool() {
+        self.missingTool = self.document.file?.runner.missingTool()
     }
 
     // MARK: - Taking
@@ -194,10 +208,10 @@ final class RecordingViewModel {
             return
         }
 
-        self.takeBegan?(self.isManual)
+        self.takeBegan?(file.settings.runner)
 
-        // Automated takes can hide the Simulator (manual takes need it).
-        if !self.isManual && self.settings.hidesSimulatorDuringAutomatedTakes {
+        // Automated takes can hide the Simulator (manual takes need it, and Android ones don't use it).
+        if !self.isManual && self.devices.selected?.platform == .iOS && self.settings.hidesSimulatorDuringAutomatedTakes {
             self.hiddenApps = self.simulatorManager.hideSimulatorApps()
         }
 

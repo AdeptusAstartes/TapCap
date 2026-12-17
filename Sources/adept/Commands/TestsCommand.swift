@@ -12,14 +12,14 @@ import Foundation
 struct TestsCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "tests",
-        abstract: "List an Xcode project's schemes, or a scheme's tests.",
-        discussion: "Listing a scheme's tests builds them for a booted simulator first, as Xcode does."
+        abstract: "List the tests in an Xcode or Android project.",
+        discussion: "For an Xcode project, lists its schemes, or with --scheme that scheme's tests (which builds them for a running simulator first, as Xcode does). For an Android project, lists each module's build variants and tests, which builds nothing."
     )
 
-    @Argument(help: "An Xcode project (.xcodeproj) or workspace (.xcworkspace).")
+    @Argument(help: "An Xcode project (.xcodeproj) or workspace (.xcworkspace), or an Android project's folder.")
     var project: String
 
-    @Option(help: "The scheme whose tests to list. Without it, the schemes are listed.")
+    @Option(help: "For an Xcode project: the scheme whose tests to list. Without it, the schemes are listed.")
     var scheme: String?
 
     @Flag(help: "Build and list the tests even if nothing that decides them has changed.")
@@ -43,6 +43,11 @@ struct TestsCommand: AsyncParsableCommand {
         try await perform(output: output) {
             let url = URL(argument: self.project)
 
+            if AndroidProjectManager().isProject(url: url) {
+                try await self.listAndroidTests(project: url, output: output)
+                return
+            }
+
             guard AdeptFile.isXcodeProject(url: url), FileManager.default.fileExists(atPath: url.path) else {
                 throw AdeptFileError.notAFlow(url)
             }
@@ -51,6 +56,16 @@ struct TestsCommand: AsyncParsableCommand {
                 try await self.listTests(project: url, scheme: scheme, output: output)
             } else {
                 try await self.listSchemes(project: url, output: output)
+            }
+        }
+    }
+
+    private func listAndroidTests(project: URL, output: Output) async throws {
+        for module in try await AndroidProjectManager().testModules(project: project) {
+            output.say(text: "\(module.path) (variants: \(module.variants.joined(separator: ", ")))")
+
+            for test in module.tests {
+                output.say(text: "  \(test.id)\(test.usesComposeTools ? " (can't be recorded: it uses Compose's test tools)" : "")")
             }
         }
     }
@@ -68,7 +83,7 @@ struct TestsCommand: AsyncParsableCommand {
 
         // The simulator is only needed (and asked for) when the tests have to be built.
         let result = try await XcodeProjectManager().testList(project: project, scheme: scheme, refresh: self.refresh, keepFailure: self.keepFailure, device: {
-            let device = try await Choosing.device(udid: self.device, output: output)
+            let device = try await Choosing.device(id: self.device, platforms: [.iOS], output: output)
             output.emit(event: .building)
             output.say(text: "Building \(scheme) for \(device.name)…")
             return device

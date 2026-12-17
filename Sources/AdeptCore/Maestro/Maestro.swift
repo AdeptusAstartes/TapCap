@@ -13,7 +13,7 @@ public enum MaestroError: Error, CustomStringConvertible {
     public var description: String {
         switch self {
         case .notInstalled:
-            return "Maestro isn't installed (looked on the PATH and in ~/.maestro/bin). Adept needs it: https://docs.maestro.dev/getting-started/installing-maestro"
+            return "Maestro isn't installed (looked on the PATH and in ~/.maestro/bin). Adept needs it: \(Maestro.installPage.absoluteString)"
         }
     }
 }
@@ -36,6 +36,12 @@ public enum Maestro {
 
     /// The Maestro versions Adept has been tested with. Others get a warning but still run.
     public static let testedVersions = ["2.14.0"]
+
+    public static let installPage = URL(string: "https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli")!
+
+    public static var isInstalled: Bool {
+        return (try? self.executable()) != nil
+    }
 
     /// The `maestro` executable, on the PATH or in `~/.maestro/bin`.
     public static func executable() throws -> String {

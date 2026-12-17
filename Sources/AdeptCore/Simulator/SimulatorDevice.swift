@@ -41,6 +41,14 @@ public struct SimulatorDevice: Device, Equatable {
         return SimulatorRecording(udid: self.udid, url: url)
     }
 
+    public func makeLiveScreen() async throws -> any LiveScreen {
+        return try await SimulatorScreen(udid: self.udid)
+    }
+
+    public func saveScreenshot(to url: URL) async throws {
+        try await Simulator.screenshot(udid: self.udid, to: url)
+    }
+
     public func makeTouchSource(for runner: RunnerKind) async throws -> any TouchSource {
         switch runner {
         case .maestro:
@@ -48,6 +56,9 @@ public struct SimulatorDevice: Device, Equatable {
 
         case .xcuitest:
             return RecapTouchSource(udid: self.udid, display: try await self.display())
+
+        case .instrumented:
+            throw TakeSessionError.wrongDevice(name: self.name, platform: self.platform, needed: [.android])
 
         case .manual:
             return BackBoardTouchSource(udid: self.udid)

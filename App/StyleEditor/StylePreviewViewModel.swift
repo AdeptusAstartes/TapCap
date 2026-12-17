@@ -82,8 +82,9 @@ final class StylePreviewViewModel: FrameSource {
     /// pulses, rings and flames that reach beyond it. Drawn scaled down to fit the panel.
     static let canvasSize = 500
 
-    /// The pause between one gesture finishing and the next starting, in seconds.
-    static let pause = 0.5
+    /// The pause between one gesture finishing and the next starting, in seconds: long enough for each
+    /// to be seen on its own, rather than as one restless loop.
+    static let pause = 1.5
 
     private let editor: StyleEditorViewModel
     @ObservationIgnored private var background: CVPixelBuffer?

@@ -14,14 +14,15 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     /// The file format's version.
     public var adept: Int = AdeptFile.formatVersion
 
-    /// What runs the take: "maestro" (a flow), "xcuitest" (a UI test) or "manual" (touches made
-    /// by hand in the Simulator).
+    /// What runs the take: "maestro" (a flow), "xcuitest" (a UI test), "instrumented" (an
+    /// Android test) or "manual" (touches made by hand).
     public var runner: RunnerKind = .maestro
 
     /// For Maestro: the flow to run, relative to the Adept file.
     public var flow: String = ""
 
-    /// For XCUITest: the Xcode project or workspace, relative to the Adept file.
+    /// For XCUITest, the Xcode project or workspace; for an Android test, the Gradle project's folder (the
+    /// one with gradlew). Relative to the Adept file.
     public var project: String = ""
 
     /// For XCUITest: the scheme that builds the tests.
@@ -29,7 +30,14 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
 
     /// For XCUITest: what to run, as xcodebuild's -only-testing takes it: a test
     /// ("AppUITests/PreviewTests/testPreview"), a class or a whole test target.
+    /// For an Android test, the test ("com.example.app.JourneyTest#journey") or its class.
     public var test: String = ""
+
+    /// For an Android test: the Gradle module it's in, as Gradle writes it (":app").
+    public var module: String = ""
+
+    /// For an Android test: the build variant to test ("debug").
+    public var variant: String = ""
 
     /// Where takes go. "~" is the home folder; a relative path is relative to the Adept file.
     public var takesFolder: String = ""
@@ -47,6 +55,9 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
 public enum RunnerKind: String, Codable, Sendable {
     case maestro
     case xcuitest
+
+    /// Android's own name for tests that run on a device (UI Automator, Espresso).
+    case instrumented
     case manual
 }
 

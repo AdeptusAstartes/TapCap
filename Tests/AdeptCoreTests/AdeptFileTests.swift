@@ -77,6 +77,89 @@ struct AdeptFileTests {
         }
     }
 
+    // Classes often have tests with the same name, and each needs an Adept file of its own.
+    @Test func uiTestsWithTheSameNameGetFilesOfTheirOwn() throws {
+        let folder = try self.makeFolder()
+        let project = folder.appendingPathComponent("App.xcodeproj")
+        let tests = ["UITests/LoginTests/testLaunch", "UITests/CartTests/testLaunch", "SlowUITests/CartTests/testLaunch"]
+        var names: [String] = []
+
+        for test in tests {
+            let file = AdeptFile.makeNew(project: project, scheme: "App", test: test)
+            try file.save()
+            names.append(file.name)
+        }
+
+        // The same test in another project.
+        let other = AdeptFile.makeNew(project: folder.appendingPathComponent("Other.xcodeproj"), scheme: "Other", test: tests[2])
+        try other.save()
+        names.append(other.name)
+        #expect(names == ["testLaunch", "CartTests-testLaunch", "SlowUITests-CartTests-testLaunch", "Other-SlowUITests-CartTests-testLaunch"])
+
+        // Each is found again, whatever was made since.
+        for (test, name) in zip(tests, names) {
+            #expect(AdeptFile.makeNew(project: project, scheme: "App", test: test).name == name)
+        }
+    }
+
+    @Test func androidTestFileNamesItsProjectModuleVariantAndTest() throws {
+        let project = try self.makeFolder()
+        let file = AdeptFile.makeNew(gradleProject: project, module: ":app", variant: "debug", test: "com.example.app.JourneyTest#journey")
+        try file.save()
+
+        #expect(file.name == "journey")
+        #expect(file.targetName == "journey")
+        #expect(try AdeptFile.load(url: file.url).projectURL.path == project.standardizedFileURL.path)
+
+        // Others with the same name get longer ones; a whole class is named after the class.
+        let tests = [("com.example.app.CartTest#journey", "CartTest-journey"), ("com.example.app.CartTest", "CartTest")]
+
+        for (test, name) in tests {
+            let other = AdeptFile.makeNew(gradleProject: project, module: ":app", variant: "debug", test: test)
+            try other.save()
+            #expect(other.name == name)
+        }
+
+        #expect(AdeptFile.makeNew(gradleProject: project, module: ":app", variant: "debug", test: "com.example.app.JourneyTest#journey").name == "journey")
+
+        // It has to say which module and variant.
+        let missing = try self.write(json: #"{"adept": 5, "runner": "instrumented", "project": ".", "test": "com.example.app.JourneyTest"}"#, in: project, name: "bad.adept.json")
+
+        #expect(throws: AdeptFileError.self) {
+            try AdeptFile.load(url: missing)
+        }
+    }
+
+    // Choosing another scheme or variant for a test that has a file uses it, and keeps the rest.
+    @Test func existingFileGetsTheSchemeAskedFor() throws {
+        let project = try self.makeFolder().appendingPathComponent("App.xcodeproj")
+        let test = "UITests/LoginTests/testLogin"
+        var file = AdeptFile.makeNew(project: project, scheme: "App", test: test)
+        #expect(try file.existing() == nil)
+        file.settings.style.touchSize = 77
+        try file.save()
+
+        #expect(try AdeptFile.makeNew(project: project, scheme: "Staging", test: test).existing()?.settings.scheme == "Staging")
+        let saved = try AdeptFile.load(url: file.url)
+        #expect(saved.settings.scheme == "Staging")
+        #expect(saved.settings.style.touchSize == 77)
+    }
+
+    // A flow's Adept file can have the test's name too.
+    @Test func uiTestDoesNotTakeAFlowsFile() throws {
+        let folder = try self.makeFolder()
+        try AdeptFile.makeNew(flow: folder.appendingPathComponent("testLaunch.yaml")).save()
+        let url = AdeptFile.url(forTest: "UITests/LoginTests/testLaunch", project: folder.appendingPathComponent("App.xcodeproj"))
+        #expect(url.lastPathComponent == "LoginTests-testLaunch.adept.json")
+    }
+
+    // A damaged file is opened, so the person hears what's wrong with it, not passed over.
+    @Test func damagedUITestFileIsNotPassedOver() throws {
+        let folder = try self.makeFolder()
+        let damaged = try self.write(json: "{", in: folder, name: "testLaunch.adept.json")
+        #expect(AdeptFile.url(forTest: "UITests/LoginTests/testLaunch", project: folder.appendingPathComponent("App.xcodeproj")).path == damaged.path)
+    }
+
     @Test func missingSettingsGetDefaults() throws {
         let folder = try self.makeFolder()
         let url = try self.write(json: #"{"adept": 1, "flow": "flows/a.yaml", "style": {"touchSize": 200, "timing": {"hold": 1}}}"#, in: folder)

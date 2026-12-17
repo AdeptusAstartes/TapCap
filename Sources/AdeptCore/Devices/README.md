@@ -6,12 +6,13 @@ The thing to understand first: **`Device` is the only place iOS and Android diff
 starts a recording, runs a test, reads touches and renders, and never asks which platform it's on. If
 shared code ever needs `if platform == …`, something is missing from this protocol.
 
-A device answers five questions:
+A device answers six questions:
 
-| | iOS simulator (`Simulator/`) | Android emulator (`Android/`, being built) |
+| | iOS simulator (`Simulator/`) | Android emulator (`Android/`) |
 |---|---|---|
 | What's the screen's size and scale? | the device type's `capabilities.plist` | `adb shell wm` |
-| How is it recorded? | `simctl io recordVideo` | the emulator's own screen stream |
+| How is it recorded? | `simctl io recordVideo` | the emulator's screen stream (gRPC) |
+| How is it shown live? | CoreSimulator's framebuffer (`SimulatorScreen`) | the emulator's screen stream (gRPC) |
 | Where are the touches? | the simulator's logs | the emulator's input logs and traces |
 | Which tool does it depend on? | Xcode | the Android emulator |
 | Is something running that would break a take? | another XCTest runner | no |
@@ -27,5 +28,6 @@ so `makeTouchSource(for:)` is here and each pairing is decided in one `switch`.
 1. A type conforming to `Device`, in a folder of its own.
 2. A `ScreenRecording`. Its `start()` has to return the moment of the first frame, to a frame or so:
    every touch is placed from it.
-3. A touch source for each runner it supports (see `Touches/README.md`).
-4. Finding the ones that are running, in `DeviceManager`.
+3. A `LiveScreen` for the app's live view, and a screenshot for when that can't connect.
+4. A touch source for each runner it supports (see `Touches/README.md`).
+5. Finding the ones that are running, in `DeviceManager`.

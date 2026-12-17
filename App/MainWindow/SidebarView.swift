@@ -8,7 +8,7 @@
 import AdeptCore
 import SwiftUI
 
-/// The open folder's flows and UI tests, and the takes of the one picked.
+/// The open folder's flows, UI tests and Android tests, and the takes of the one picked.
 struct SidebarView: View {
     let documentViewModel: DocumentViewModel
     let devicesViewModel: DevicesViewModel
@@ -27,7 +27,11 @@ struct SidebarView: View {
             }
 
             ForEach(self.documentViewModel.uiTests.projects) { project in
-                UITestsSection(project: project, documentViewModel: self.documentViewModel, device: self.devicesViewModel.selected)
+                UITestsSection(project: project, documentViewModel: self.documentViewModel, device: self.devicesViewModel.testSimulator)
+            }
+
+            ForEach(self.documentViewModel.androidTests.projects) { project in
+                AndroidTestsSection(project: project, documentViewModel: self.documentViewModel)
             }
 
             if self.documentViewModel.file != nil {

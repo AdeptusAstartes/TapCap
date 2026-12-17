@@ -35,7 +35,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
             return "\(url.path): the project \"\(project)\" doesn't exist. \"project\" is relative to the Adept file."
 
         case .notAFlow(let url):
-            return "\(url.path) isn't a flow (.yaml or .yml), an Xcode project or workspace, or an Adept file (.adept.json)."
+            return "\(url.path) isn't a flow (.yaml or .yml), an Xcode project or workspace, an Android project's folder (with gradlew), or an Adept file (.adept.json)."
 
         case .notFound(let url):
             return "\(url.path) doesn't exist."

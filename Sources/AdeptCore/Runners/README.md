@@ -10,6 +10,7 @@ the touches come from is the device's answer, since it depends on both (see `Dev
 
 | | `MaestroRunner` | `XCUITestRunner` | `ManualRunner` |
 |---|---|---|---|
+| Runs on | iOS, Android | iOS | iOS, Android |
 | Runs | `maestro test` | `xcodebuild test-without-building` | nothing: records until stopped |
 | Builds first | no | yes | no |
 | Touches from (on iOS) | the recap log, backed by Maestro's driver log | the recap log | backboardd |
@@ -28,7 +29,7 @@ Drivers are found by the simulator's UDID, so one on another simulator is left a
 
 ## Adding a runner
 
-1. One file conforming to `TestRunner`. If it's a single command, `ProcessTestRun` runs it.
+1. One file conforming to `TestRunner`, with the `platforms` it runs on if that isn't all of them. If it's a single command, `ProcessTestRun` runs it.
 2. A case in `RunnerKind`, the settings it needs in `AdeptSettings`, and its checks in
    `AdeptFile.validate`.
 3. Its touch source on each kind of device, in that device's `makeTouchSource(for:)`.

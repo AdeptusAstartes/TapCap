@@ -8,38 +8,70 @@
 import AdeptCore
 import Foundation
 
-/// The booted simulators, and the one chosen: takes record it, the Live Simulator shows it, and UI
-/// tests are built for it.
+/// The simulators and emulators running, and the one chosen: takes record it, and the Live Simulator
+/// shows it. Only devices the open flow or test can run on are offered.
 @MainActor
 @Observable
 final class DevicesViewModel {
-    private(set) var devices: [any Device] = []
 
-    /// The chosen simulator, by its UDID.
+    /// What the open file can run on.
+    private(set) var platforms = DevicePlatform.allCases
+
+    /// The chosen device, by its ID.
     var selectedID: String? {
         didSet {
             if self.selectedID != oldValue {
-                self.selectionChanged?(self.selectedID)
+                self.selectionChanged?(self.selected)
             }
         }
     }
 
-    /// Called when another simulator is chosen.
-    @ObservationIgnored var selectionChanged: ((String?) -> Void)?
+    /// Called when another device is chosen.
+    @ObservationIgnored var selectionChanged: (((any Device)?) -> Void)?
 
+    private var running: [any Device] = []
     private let deviceManager = DeviceManager()
 
-    /// The chosen simulator, if it's still booted.
+    /// The devices to choose from.
+    var devices: [any Device] {
+        return self.running.filter { device in
+            return self.platforms.contains(device.platform)
+        }
+    }
+
+    /// The chosen device, if it's still running.
     var selected: (any Device)? {
         return self.devices.first { device in
             return device.id == self.selectedID
         }
     }
 
-    /// Looks for booted simulators again. If the chosen one has shut down, the first is chosen.
-    func refresh() async {
-        self.devices = (try? await self.deviceManager.runningDevices()) ?? []
+    /// The simulator to build UI tests for, to list them: the chosen one, or any while an emulator
+    /// is chosen.
+    var testSimulator: (any Device)? {
+        if let selected = self.selected, selected.platform == .iOS {
+            return selected
+        }
 
+        return self.running.first { device in
+            return device.platform == .iOS
+        }
+    }
+
+    /// Looks for running devices again.
+    func refresh() async {
+        self.running = (try? await self.deviceManager.runningDevices()) ?? []
+        self.chooseIfNeeded()
+    }
+
+    /// Offers only devices of these platforms.
+    func offer(platforms: [DevicePlatform]) {
+        self.platforms = platforms
+        self.chooseIfNeeded()
+    }
+
+    /// If the chosen device has shut down, or can't run what's open, the first that can is chosen.
+    private func chooseIfNeeded() {
         if self.selected == nil {
             self.selectedID = self.devices.first?.id
         }

@@ -29,6 +29,13 @@ public protocol Device: Sendable {
     /// A recording of the screen, ready to start, which will be written to `url`.
     func makeRecording(to url: URL) -> any ScreenRecording
 
+    /// Connects to the screen, to show it live. Throws if that isn't possible; the live view shows a
+    /// screenshot instead.
+    func makeLiveScreen() async throws -> any LiveScreen
+
+    /// Saves a screenshot, at full resolution, as a PNG.
+    func saveScreenshot(to url: URL) async throws
+
     /// Where the touches come from when `runner` makes them. Which log has them, and has them most
     /// exactly, depends on both.
     func makeTouchSource(for runner: RunnerKind) async throws -> any TouchSource
@@ -43,7 +50,25 @@ extension Device {
     }
 }
 
-public enum DevicePlatform: String, Codable, Sendable {
+public enum DevicePlatform: String, CaseIterable, Codable, Sendable {
     case iOS
     case android
+
+    /// What its devices are called: "iOS simulator".
+    public var deviceKind: String {
+        switch self {
+        case .iOS:
+            return "iOS simulator"
+
+        case .android:
+            return "Android emulator"
+        }
+    }
+
+    /// Several platforms' devices: "iOS simulator or Android emulator".
+    public static func deviceKinds(of platforms: [DevicePlatform]) -> String {
+        return platforms.map { platform in
+            return platform.deviceKind
+        }.joined(separator: " or ")
+    }
 }

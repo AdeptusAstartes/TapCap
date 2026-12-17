@@ -54,7 +54,7 @@ struct ContentView: View {
         }
         .errorAlert(message: self.$recording.errorMessage)
         .errorAlert(message: self.$takes.errorMessage)
-        .alert("Something is already running on this simulator", isPresented: self.$recording.isAskingToStopLeftover) {
+        .alert("Something is already running on this device", isPresented: self.$recording.isAskingToStopLeftover) {
             Button("Stop It and Take") {
                 self.recording.startTakeStoppingLeftover()
             }
@@ -83,7 +83,7 @@ struct ContentView: View {
                 Label("Open Project…", systemImage: "folder")
                     .labelStyle(.titleAndIcon)
             }
-            .help("Open the folder with your Maestro flows, or your Xcode project")
+            .help("Open the folder with your Maestro flows, or your Xcode or Android project")
         }
 
         ToolbarItem(placement: .navigation) {
@@ -93,7 +93,7 @@ struct ContentView: View {
                 Label("New Manual Recording…", systemImage: "hand.tap")
                     .labelStyle(.titleAndIcon)
             }
-            .help("Record touches you make yourself in the Simulator")
+            .help("Record touches you make yourself")
         }
     }
 

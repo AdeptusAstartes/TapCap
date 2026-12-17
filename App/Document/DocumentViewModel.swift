@@ -9,8 +9,8 @@ import AdeptCore
 import Foundation
 import UniformTypeIdentifiers
 
-/// What's open: a folder of flows, an Xcode project or a single file, and the Adept file of the flow
-/// or UI test picked in it. The style editor edits its style, and every change is saved to the file
+/// What's open: a folder of flows and projects, an Xcode project or a single file, and the Adept file
+/// of the flow or test picked in it. The style editor edits its style, and every change is saved to the file
 /// (in full, like every Adept file), so the CLI sees the same settings.
 @MainActor
 @Observable
@@ -39,6 +39,9 @@ final class DocumentViewModel {
 
     /// The UI tests in the open folder, or in the Xcode project opened.
     let uiTests = UITestsViewModel()
+
+    /// The Android tests in the open folder.
+    let androidTests = AndroidTestsViewModel()
 
     /// Whether the Open panel is showing.
     var isChoosingFile = false
@@ -121,6 +124,15 @@ final class DocumentViewModel {
         return file.settings.test == test && file.projectURL == project.standardizedFileURL
     }
 
+    /// Whether an Android test is the one open.
+    func isOpen(androidTest test: String, module: String, project: URL) -> Bool {
+        guard let file = self.file, file.settings.runner == .instrumented else {
+            return false
+        }
+
+        return file.settings.test == test && file.settings.module == module && file.projectURL.path == project.standardizedFileURL.path
+    }
+
     /// Reopens what the app had open last: its folder or project and flow or UI test, or the
     /// last one used.
     func openLast() {
@@ -145,7 +157,7 @@ final class DocumentViewModel {
         // fresh rather than greeting the person with an error they didn't just cause.
         if case .failed = self.viewState {
             self.workspace = nil
-            self.uiTests.load(folder: nil)
+            self.loadTests(folder: nil)
             self.viewState = .none
         }
     }
@@ -156,8 +168,8 @@ final class DocumentViewModel {
         self.isChoosingFile = true
     }
 
-    /// Shows the Open panel for a project: the folder with the Maestro flows, or the Xcode project
-    /// with the UI tests (File ▸ Open Project…).
+    /// Shows the Open panel for a project: the folder with the Maestro flows or the Android project, or
+    /// the Xcode project with the UI tests (File ▸ Open Project…).
     func chooseProject() {
         self.isChoosingProject = true
         self.isChoosingFile = true
@@ -177,7 +189,7 @@ final class DocumentViewModel {
 
         case .file:
             self.workspace = nil
-            self.uiTests.load(folder: nil)
+            self.loadTests(folder: nil)
             self.documentManager.remember(place: nil)
             self.openFile(url: url)
         }
@@ -195,11 +207,25 @@ final class DocumentViewModel {
         }
     }
 
+    /// Opens one of a project's Android tests.
+    func open(androidTest test: String, module: String, variant: String, project: URL) {
+        self.openFile {
+            return try self.documentManager.file(androidTest: test, module: module, variant: variant, project: project)
+        }
+    }
+
+    /// Finds the UI tests and Android tests in a folder (nil: none is open).
+    private func loadTests(folder: URL?) {
+        self.uiTests.load(folder: folder)
+        self.androidTests.load(folder: folder)
+    }
+
     /// Opens an Xcode project or workspace by itself, to pick one of its UI tests.
     private func openProject(url: URL) {
         self.saveNow()
         self.workspace = nil
         self.file = nil
+        self.androidTests.load(folder: nil)
         self.uiTests.load(project: url)
         self.documentManager.remember(place: url)
         self.viewState = .choosingFlow(workspace: url.lastPathComponent)
@@ -215,6 +241,11 @@ final class DocumentViewModel {
         case .xcuitest:
             return self.uiTests.projects.contains { project in
                 return project.url == file.projectURL
+            }
+
+        case .instrumented:
+            return self.androidTests.projects.contains { project in
+                return project.url.path == file.projectURL.path
             }
 
         case .manual:
@@ -250,7 +281,7 @@ final class DocumentViewModel {
         self.saveNow()
         self.file = nil
         self.workspace = nil
-        self.uiTests.load(folder: nil)
+        self.loadTests(folder: nil)
         self.documentManager.forgetSession()
         self.viewState = .none
         self.fileOpened?()
@@ -267,19 +298,21 @@ final class DocumentViewModel {
         let workspace = MaestroWorkspace.load(folder: folder)
         self.workspace = workspace
         self.file = nil
-        self.uiTests.load(folder: folder)
+        self.loadTests(folder: folder)
         self.documentManager.remember(place: workspace.folder)
 
-        if workspace.flows.isEmpty && self.uiTests.projects.isEmpty {
-            self.viewState = .failed(message: "\(workspace.name) has no Maestro flows (no .yaml files at its top level other than config.yaml, or matching the flows: list in its config.yaml) and no Xcode projects.")
+        let hasTests = !self.uiTests.projects.isEmpty || !self.androidTests.projects.isEmpty
+
+        if workspace.flows.isEmpty && !hasTests {
+            self.viewState = .failed(message: "\(workspace.name) has no Maestro flows (no .yaml files at its top level other than config.yaml, or matching the flows: list in its config.yaml), no Xcode projects and no Android projects.")
         } else {
             self.viewState = .choosingFlow(workspace: workspace.name)
         }
 
         self.fileOpened?()
 
-        // With only one flow and no UI tests, there's nothing to choose.
-        if workspace.flows.count == 1 && self.uiTests.projects.isEmpty, let only = workspace.flows.first {
+        // With only one flow and no tests, there's nothing to choose.
+        if workspace.flows.count == 1 && !hasTests, let only = workspace.flows.first {
             self.openFile(url: only)
         }
     }

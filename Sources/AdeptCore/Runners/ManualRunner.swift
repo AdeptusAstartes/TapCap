@@ -25,17 +25,22 @@ public struct ManualRunner: TestRunner {
     }
 
     public func makeRun(device: any Device) throws -> any TestRun {
-        return ManualRun()
+        return ManualRun(deviceName: device.name)
     }
 }
 
 /// A take made by hand: it runs until it's stopped.
 final class ManualRun: TestRun, @unchecked Sendable {
+    private let deviceName: String
     private let lock = NSLock()
     private var stopped = false
 
+    init(deviceName: String) {
+        self.deviceName = deviceName
+    }
+
     func start(line: @escaping @Sendable (String) -> Void) throws {
-        line("Recording. Use the Simulator, then stop the take.")
+        line("Recording. Use \(self.deviceName), then stop the take.")
     }
 
     func interrupt() {

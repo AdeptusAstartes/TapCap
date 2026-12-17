@@ -13,10 +13,10 @@ import Foundation
 struct Adept: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "adept",
-        abstract: "Touch indicators for iOS Simulator recordings.",
+        abstract: "Touch indicators for iOS Simulator and Android emulator recordings.",
         discussion: """
-        Adept records a Maestro flow or a UI test on the iOS Simulator (recording.mov) and draws \
-        its touches as a transparent touch overlay (touch-overlay.mov) to put above the recording \
+        Adept records a Maestro flow or a UI test on a simulator or emulator (recording.mov) and \
+        draws its touches as a transparent touch overlay (touch-overlay.mov) to put above the recording \
         in a video editor, plus the recording with the touches drawn in (combined.mp4).
 
         Start with: adept take path/to/flow.yaml

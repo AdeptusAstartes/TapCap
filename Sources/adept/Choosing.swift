@@ -9,7 +9,7 @@ import AdeptCore
 import Foundation
 
 /// Works out what a command acts on, from its arguments or by asking: which Adept file, and which
-/// simulator.
+/// device.
 enum Choosing {
 
     /// Whether Adept can ask the person running it a question.
@@ -17,11 +17,19 @@ enum Choosing {
         return !output.json && isatty(STDIN_FILENO) == 1
     }
 
-    /// The Adept file a command works on: the one named (an Adept file, or a flow whose Adept
-    /// file sits beside it), or the last one used.
+    /// Which test in a project, as given on the command line.
+    struct TestOptions {
+        var scheme: String?
+        var module: String?
+        var variant: String?
+        var test: String?
+    }
+
+    /// The Adept file a command works on: the one named (an Adept file, or a flow or test that has
+    /// one), or the last one used.
     ///
-    /// - Parameter create: make the flow's Adept file if it doesn't exist (`take` and `edit`).
-    static func adeptFile(argument: String?, scheme: String? = nil, test: String? = nil, create: Bool, output: Output) throws -> AdeptFile {
+    /// - Parameter create: make the flow's or test's Adept file if it doesn't exist (`take` and `edit`).
+    static func adeptFile(argument: String?, options: TestOptions = TestOptions(), create: Bool, output: Output) throws -> AdeptFile {
         let file: AdeptFile
 
         if let argument {
@@ -34,11 +42,17 @@ enum Choosing {
             } else if AdeptFile.isFlow(url: url) {
                 file = try self.adeptFile(flow: url, create: create, output: output)
             } else if AdeptFile.isXcodeProject(url: url) {
-                guard let scheme, let test else {
+                guard let scheme = options.scheme, let test = options.test else {
                     throw CLIError.needsSchemeAndTest(url)
                 }
 
                 file = try self.adeptFile(new: AdeptFile.makeNew(project: url, scheme: scheme, test: test), create: create, output: output)
+            } else if AndroidProjectManager().isProject(url: url) {
+                guard let module = options.module, let variant = options.variant, let test = options.test else {
+                    throw CLIError.needsModuleVariantAndTest(url)
+                }
+
+                file = try self.adeptFile(new: AdeptFile.makeNew(gradleProject: url, module: module, variant: variant, test: test), create: create, output: output)
             } else {
                 throw AdeptFileError.notAFlow(url)
             }
@@ -62,23 +76,26 @@ enum Choosing {
         AdeptState.remember(file: file.url)
     }
 
-    /// The simulator to record: the one named with `--device`, the only one booted, or one the
-    /// person picks. With `--json` or no terminal, more than one booted is an error.
-    static func device(udid: String?, output: Output) async throws -> any Device {
-        let devices = try await DeviceManager().runningDevices()
+    /// The device to use: the one named with `--device`, the only one running, or one the person
+    /// picks. Only devices of these platforms count. With `--json` or no terminal, more than one
+    /// running is an error.
+    static func device(id: String?, platforms: [DevicePlatform], output: Output) async throws -> any Device {
+        let devices = try await DeviceManager().runningDevices().filter { device in
+            return platforms.contains(device.platform)
+        }
 
-        if let udid {
+        if let id {
             guard let device = devices.first(where: { device in
-                return device.id == udid
+                return device.id == id
             }) else {
-                throw CLIError.unknownDevice(udid)
+                throw CLIError.unknownDevice(id, platforms)
             }
 
             return device
         }
 
         guard let first = devices.first else {
-            throw CLIError.noSimulator
+            throw CLIError.noDevice(platforms)
         }
 
         if devices.count == 1 {
@@ -86,10 +103,10 @@ enum Choosing {
         }
 
         if !self.canAsk(output: output) {
-            throw CLIError.manySimulators(devices)
+            throw CLIError.manyDevices(devices)
         }
 
-        output.say(text: "More than one simulator is booted:")
+        output.say(text: "More than one device is running:")
 
         for (index, device) in devices.enumerated() {
             output.say(text: "  \(index + 1). \(device.name) (\(device.id))")
@@ -141,8 +158,8 @@ enum Choosing {
     private static func adeptFile(new file: AdeptFile, create: Bool, output: Output) throws -> AdeptFile {
         let url = file.url
 
-        if FileManager.default.fileExists(atPath: url.path) {
-            return try AdeptFile.load(url: url)
+        if let existing = try file.existing() {
+            return existing
         }
 
         guard create else {

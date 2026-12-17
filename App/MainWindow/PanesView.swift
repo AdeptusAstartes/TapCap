@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// The Live Simulator and the player in panes of their own, side by side or stacked, each
-/// scaling its video to fit. While a take is rendered again, the player's pane shows its progress.
+/// scaling its video to fit. Each layout remembers where its divider was. While a take is rendered again, the player's pane shows its progress.
 struct PanesView: View {
     let viewModel: AppViewModel
 
@@ -37,6 +37,7 @@ struct PanesView: View {
                 VSplitView {
                     self.liveSimulatorPane
                         .frame(minHeight: 200)
+                        .rememberedSplitPosition(name: "PanesStacked")
 
                     self.playerPane
                         .frame(minHeight: 200)
@@ -45,6 +46,7 @@ struct PanesView: View {
                 HSplitView {
                     self.liveSimulatorPane
                         .frame(minWidth: 190)
+                        .rememberedSplitPosition(name: "PanesSideBySide")
 
                     self.playerPane
                         .frame(minWidth: 190)

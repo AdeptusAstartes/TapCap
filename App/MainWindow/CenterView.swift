@@ -26,7 +26,7 @@ struct CenterView: View {
             StartView(documentViewModel: self.documentViewModel)
 
         case .choosingFlow:
-            self.message(title: "Pick a flow or UI test", text: "Choose what to record from the list on the left. UI tests are listed once they're built: click List Tests.", showsOpen: false)
+            self.message(title: "Pick a flow or test", text: "Choose what to record from the list on the left. An Xcode project's UI tests appear there once they're built, which can take a few minutes the first time.", showsOpen: false)
 
         case .failed(let message):
             self.message(title: "Couldn't open that", text: message, showsOpen: true)
@@ -39,6 +39,10 @@ struct CenterView: View {
     private var openFlow: some View {
         VStack(spacing: 0) {
             RecordBar(documentViewModel: self.documentViewModel, devicesViewModel: self.viewModel.devices, recordingViewModel: self.viewModel.recording)
+
+            if let tool = self.viewModel.recording.missingTool {
+                MissingToolBanner(tool: tool)
+            }
 
             Divider()
 

@@ -39,7 +39,7 @@ public enum SimulatorScreenError: Error, CustomStringConvertible {
 /// CoreSimulator is a private Apple framework, so this can break with any Xcode release.
 /// Everything that depends on it is in this file, and it fails with an error rather than
 /// guessing. Tested with Xcode 27.2.
-public final class SimulatorScreen: @unchecked Sendable {
+public final class SimulatorScreen: LiveScreen, @unchecked Sendable {
     private static let frameworkPath = "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/CoreSimulator"
 
     /// The screen's size in pixels.

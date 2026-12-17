@@ -19,13 +19,15 @@ than in either of them.
 
 | Folder | What's in it |
 |---|---|
+| `About/` | The About window. `Credits.rtf` is its list of libraries and licenses: add to it with each new library. |
 | `MainWindow/` | The window: sidebar, center and panes. |
 | `Document/` | What's open, and opening it. |
-| `Recording/` | Choosing a simulator, recording a take, and following it. |
+| `Recording/` | Choosing a simulator or emulator, recording a take, and following it. |
 | `Takes/` | The list of takes and what can be done with them. |
 | `Playback/` | Playing a take's videos. |
 | `UITests/` | The UI tests in the open project (see AdeptCore's `XcodeProjects/README.md`). |
-| `LiveSimulator/` | The simulator's screen, live, with touches drawn over it. |
+| `AndroidTests/` | The Android tests in the open project. |
+| `LiveSimulator/` | The device's screen, live, with touches drawn over it. |
 | `StyleEditor/` | The style panel and its preview. |
 | `Settings/` | Settings for this Mac. How touches look is in the Adept file instead. |
 | `Managers/` | The work. |
@@ -39,11 +41,11 @@ compile. Stop sends the command what Ctrl-C would.
 
 ## The live view
 
-`SimulatorScreen` (AdeptCore) gives the simulator's framebuffer, and `MetalView` draws it with the
+The device's `LiveScreen` (AdeptCore) gives its screen as it is now, and `MetalView` draws it with the
 touches on top, 60 times a second. Outside a take, the touches are the mouse's (`MouseTouches`), for
 trying out a style.
 
 During a take they're the test's. Those reach Adept a little after they happen, so the live view can
-run behind the simulator by a set delay (none by default; it's in Settings). `ScreenHistory` keeps the
+run behind the device by a set delay (none by default; it's in Settings). `ScreenHistory` keeps the
 frames in between, and each touch is then drawn on the frame it belongs to. The videos are never
 affected: they're rendered from the finished recording.

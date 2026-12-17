@@ -11,8 +11,14 @@ import Foundation
 /// check, start, stop and clean up after its tool.
 public protocol TestRunner: Sendable {
 
+    /// What the runner's tests can run on.
+    var platforms: [DevicePlatform] { get }
+
     /// Checks that what's to be run exists, throwing an error that says what's wrong.
     func checkTarget() throws
+
+    /// The tool the runner needs, if it isn't installed: without it there can't be a take.
+    func missingTool() -> MissingTool?
 
     /// The tool that runs the test, and its version. For what comes with the device (XCUITest with
     /// Xcode), that's the device's tool.
@@ -39,8 +45,16 @@ public protocol TestRunner: Sendable {
 }
 
 extension TestRunner {
+    public var platforms: [DevicePlatform] {
+        return DevicePlatform.allCases
+    }
+
     public var builds: Bool {
         return false
+    }
+
+    public func missingTool() -> MissingTool? {
+        return nil
     }
 
     public func leftoverProblem(device: any Device) async -> String? {

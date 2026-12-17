@@ -14,6 +14,10 @@ import Foundation
 public struct XCUITestRunner: TestRunner {
     public let file: AdeptFile
 
+    public var platforms: [DevicePlatform] {
+        return [.iOS]
+    }
+
     public var builds: Bool {
         return true
     }

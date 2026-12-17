@@ -56,7 +56,10 @@ public struct Take: Equatable, Sendable {
 
     /// 2: the rendered videos are `touch-overlay.mov` and `combined.mp4` (they were
     /// `touches.mov` and `preview.mp4`).
-    public static let formatVersion = 2
+    ///
+    /// 3: `runnerVersion` and `deviceToolVersion` (they were `maestroVersion` and `xcodeVersion`,
+    /// which is wrong for UI tests and Android).
+    public static let formatVersion = 3
 
     /// ISO 8601 with fractions of a second: the recording's start is the sync point, so it
     /// can't be rounded to the second.
@@ -124,6 +127,14 @@ public struct Take: Equatable, Sendable {
 
         if format < 2 {
             Self.renameFormatOneVideos(folder: folder)
+        }
+
+        if format < 3 {
+            for (old, new) in [("maestroVersion", "runnerVersion"), ("xcodeVersion", "deviceToolVersion")] {
+                if let value = object.removeValue(forKey: old) {
+                    object[new] = value
+                }
+            }
         }
 
         object["format"] = Self.formatVersion
@@ -208,11 +219,15 @@ public struct Take: Equatable, Sendable {
     /// The takes in a folder, newest first, and the folders that look like takes but can't be
     /// read, with the reason.
     public static func scan(folder: URL) -> (takes: [Take], unreadable: [UnreadableTake]) {
-        let folders = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        // Only the names are read, and the paths made from the folder as it was given: listing URLs
+        // resolves symlinks, and a take's path has to match the one it was recorded with.
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
         var takes: [Take] = []
         var unreadable: [UnreadableTake] = []
 
-        for candidate in folders {
+        for name in names {
+            let candidate = folder.appendingPathComponent(name)
+
             if !Self.looksLikeTake(folder: candidate) {
                 continue
             }

@@ -26,7 +26,7 @@ struct StatusLine: View {
                     Text(self.viewModel.statusText)
                         .fontWeight(.medium)
 
-                    if case .taking = self.viewModel.viewState {
+                    if case .taking = self.viewModel.viewState, self.viewModel.countsLiveTouches {
                         Text("\(self.viewModel.liveTouches) touches")
                             .foregroundStyle(.secondary)
                     }

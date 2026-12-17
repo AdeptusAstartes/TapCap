@@ -21,6 +21,10 @@ public struct MaestroRunner: TestRunner {
         try self.file.checkFlow()
     }
 
+    public func missingTool() -> MissingTool? {
+        return Maestro.isInstalled ? nil : MissingTool(name: "Maestro", installPage: Maestro.installPage)
+    }
+
     public func toolVersion(device: any Device) async throws -> ToolVersion {
         return ToolVersion(title: "Maestro", version: try await Maestro.version(), tested: Maestro.testedVersions)
     }

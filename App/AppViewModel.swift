@@ -5,6 +5,7 @@
 //  Created on 12/17/26.
 //
 
+import AdeptCore
 import Foundation
 
 /// Creates the app's ViewModels once and connects them: what one does that another has to follow is
@@ -37,45 +38,54 @@ final class AppViewModel {
         self.connect()
     }
 
-    /// The app's window appeared: reopens what was open last and finds the booted simulators.
+    /// The app's window appeared: reopens what was open last and finds the running devices.
     func start() async {
         self.document.openLast()
-        await self.devices.refresh()
+        await self.refreshDevices()
 
-        // With no simulator booted, the Live Simulator shows a blank screen.
+        // With no device running, the Live Simulator shows a blank screen.
         if self.devices.selectedID == nil {
-            await self.liveSimulator.show(udid: nil)
+            await self.liveSimulator.show(device: nil)
         }
     }
 
-    /// The app came to the front: picks up edits made to the Adept file elsewhere, and simulators
-    /// booted or shut down.
+    /// The app came to the front: picks up edits made to the Adept file elsewhere, a tool installed
+    /// meanwhile, and devices started or shut down.
     func becameActive() {
         self.document.reloadIfChanged()
+        self.recording.checkTool()
 
         Task {
-            await self.devices.refresh()
+            await self.refreshDevices()
         }
+    }
+
+    private func refreshDevices() async {
+        await self.devices.refresh()
+        self.document.uiTests.deviceChanged(udid: self.devices.testSimulator?.id)
     }
 
     private func connect() {
         self.document.fileOpened = { [weak self] in
+            self?.recording.checkTool()
+            self?.devices.offer(platforms: self?.document.file?.runner.platforms ?? DevicePlatform.allCases)
+
             Task {
                 await self?.takes.refresh()
             }
         }
 
-        self.devices.selectionChanged = { [weak self] udid in
-            self?.document.uiTests.deviceChanged(udid: udid)
+        self.devices.selectionChanged = { [weak self] device in
+            self?.document.uiTests.deviceChanged(udid: self?.devices.testSimulator?.id)
 
             Task {
-                await self?.liveSimulator.show(udid: udid)
+                await self?.liveSimulator.show(device: device)
             }
         }
 
-        self.recording.takeBegan = { [weak self] manual in
+        self.recording.takeBegan = { [weak self] runner in
             self?.takes.stopPlaying()
-            self?.liveSimulator.beginTake(manual: manual)
+            self?.liveSimulator.beginTake(runner: runner)
         }
 
         self.recording.recordingStarted = { [weak self] time in

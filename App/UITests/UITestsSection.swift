@@ -9,7 +9,8 @@ import AdeptCore
 import SwiftUI
 
 /// A project's UI tests: its scheme, a button to list the scheme's tests (which builds them for
-/// the chosen simulator), and the tests, each opened like a flow.
+/// the chosen simulator), and the tests, singly or a class or target at a time, each opened like a
+/// flow.
 struct UITestsSection: View {
     let project: UITestsViewModel.Project
     let documentViewModel: DocumentViewModel
@@ -50,12 +51,12 @@ struct UITestsSection: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    ForEach(tests, id: \.self) { test in
-                        TestRow(name: Self.shortName(test: test),
-                                isOpen: self.documentViewModel.isOpen(test: test, project: self.project.url)) {
-                            self.documentViewModel.open(test: test, project: self.project.url, scheme: scheme)
+                    ForEach(UITestChoice.choices(tests: tests)) { choice in
+                        TestRow(name: choice.title,
+                                isOpen: self.documentViewModel.isOpen(test: choice.id, project: self.project.url)) {
+                            self.documentViewModel.open(test: choice.id, project: self.project.url, scheme: scheme)
                         }
-                        .help(test)
+                        .help(choice.id)
                     }
                 }
 
@@ -128,10 +129,5 @@ struct UITestsSection: View {
                 }
             }
         )
-    }
-
-    /// "Class/testMethod": the target is the same for most of a project's UI tests.
-    private static func shortName(test: String) -> String {
-        return test.split(separator: "/").dropFirst().joined(separator: "/")
     }
 }

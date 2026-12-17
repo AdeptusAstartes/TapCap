@@ -32,8 +32,11 @@ struct ShowCommand: AsyncParsableCommand {
             case .xcuitest:
                 output.say(text: "# UI test: \(file.settings.test) (scheme \(file.settings.scheme) in \(file.projectURL.path))")
 
+            case .instrumented:
+                output.say(text: "# Android test: \(file.settings.test) (\(file.settings.variant) of \(file.settings.module) in \(file.projectURL.path))")
+
             case .manual:
-                output.say(text: "# Recorded by hand in the Simulator")
+                output.say(text: "# Recorded by hand")
             }
 
             output.say(text: "# Takes: \(file.takesFolderURL.path)")

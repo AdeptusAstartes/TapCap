@@ -11,11 +11,12 @@ import Foundation
 enum CLIError: Error, CustomStringConvertible {
     case noLastFile
     case noAdeptFile(URL)
-    case noSimulator
-    case manySimulators([any Device])
-    case unknownDevice(String)
+    case noDevice([DevicePlatform])
+    case manyDevices([any Device])
+    case unknownDevice(String, [DevicePlatform])
     case leftover(String)
     case needsSchemeAndTest(URL)
+    case needsModuleVariantAndTest(URL)
 
     var description: String {
         switch self {
@@ -25,20 +26,23 @@ enum CLIError: Error, CustomStringConvertible {
         case .noAdeptFile(let flow):
             return "\(flow.lastPathComponent) has no Adept file yet. \"adept take\" or \"adept edit\" with the flow creates \(AdeptFile.url(forFlow: flow).lastPathComponent)."
 
-        case .noSimulator:
-            return "No iOS Simulator is booted. Boot one in Xcode or Simulator, then try again."
+        case .noDevice(let platforms):
+            return "No \(DevicePlatform.deviceKinds(of: platforms)) is running. Start one, then try again."
 
-        case .manySimulators(let devices):
+        case .manyDevices(let devices):
             let list = devices.map { device in
                 return "  \(device.name) (\(device.id))"
             }.joined(separator: "\n")
-            return "More than one simulator is booted. Pick one with --device:\n\(list)"
+            return "More than one device is running. Pick one with --device:\n\(list)"
 
-        case .unknownDevice(let udid):
-            return "No booted simulator has the UDID \(udid)."
+        case .unknownDevice(let id, let platforms):
+            return "No running \(DevicePlatform.deviceKinds(of: platforms)) has the ID \(id)."
 
         case .needsSchemeAndTest(let url):
             return "To run a UI test in \(url.lastPathComponent), give --scheme and --test (like AppUITests/PreviewTests/testPreview). `adept tests \(url.lastPathComponent) --scheme <scheme>` lists them."
+
+        case .needsModuleVariantAndTest(let url):
+            return "To run an Android test in \(url.lastPathComponent), give --module, --variant and --test (like :app, debug and com.example.app.JourneyTest#journey). `adept tests \(url.lastPathComponent)` lists them."
 
         case .leftover(let problem):
             return "\(problem) Stop it and try again."

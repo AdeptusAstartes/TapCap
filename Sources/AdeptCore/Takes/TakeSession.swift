@@ -12,6 +12,9 @@ public enum TakeSessionError: Error, CustomStringConvertible {
     /// Something already running on the device would make the take fail; says what.
     case leftover(String)
 
+    /// The runner's tests can't run on this device.
+    case wrongDevice(name: String, platform: DevicePlatform, needed: [DevicePlatform])
+
     /// Stopped before recording began, so there's no take.
     case stoppedWhileBuilding
 
@@ -19,6 +22,9 @@ public enum TakeSessionError: Error, CustomStringConvertible {
         switch self {
         case .leftover(let problem):
             return problem
+
+        case .wrongDevice(let name, let platform, let needed):
+            return "\(name) is an \(platform.deviceKind), and this test only runs on an \(DevicePlatform.deviceKinds(of: needed))."
 
         case .stoppedWhileBuilding:
             return "Stopped while building, before recording started, so there's no take."
@@ -82,6 +88,10 @@ public final class TakeSession: @unchecked Sendable {
     public func run(renderer: TouchRenderer?, event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Take {
         try self.runner.checkTarget()
 
+        guard self.runner.platforms.contains(self.device.platform) else {
+            throw TakeSessionError.wrongDevice(name: self.device.name, platform: self.device.platform, needed: self.runner.platforms)
+        }
+
         if let problem = await self.runner.leftoverProblem(device: self.device) {
             throw TakeSessionError.leftover(problem)
         }
@@ -123,9 +133,9 @@ public final class TakeSession: @unchecked Sendable {
         self.warn(about: reading, passed: passed, runner: versions.runner, event: event)
 
         let record = TakeRecord(adeptFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
-                                test: self.file.settings.runner == .xcuitest ? self.file.settings.test : nil, device: TakeDevice(device: self.device), scale: scale,
+                                test: self.file.settings.test.isEmpty ? nil : self.file.settings.test, device: TakeDevice(device: self.device), scale: scale,
                                 recordingStart: recordingStart, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
-                                maestroVersion: versions.runner.version, xcodeVersion: versions.device.version, adeptVersion: AdeptVersion.current,
+                                runnerVersion: versions.runner.version, deviceToolVersion: versions.device.version, adeptVersion: AdeptVersion.current,
                                 settings: self.file.settings)
         let take = Take(folder: folder, record: record)
         try take.save()

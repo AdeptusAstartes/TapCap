@@ -13,18 +13,18 @@ struct StartView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("Record touches in the Simulator")
+            Text("Record touches in a simulator or emulator")
                 .font(.title2.weight(.semibold))
 
             HStack(alignment: .top, spacing: 16) {
-                StartChoice(title: "Record a Flow or UI Test", systemImage: "folder",
-                            text: "Open the folder with your Maestro flows (the one Maestro Studio opens) or your Xcode project.",
+                StartChoice(title: "Record a Flow or Test", systemImage: "folder",
+                            text: "Open the folder with your Maestro flows (the one Maestro Studio opens), or your Xcode or Android project.",
                             button: "Open Project…") {
                     self.documentViewModel.chooseProject()
                 }
 
                 StartChoice(title: "Record by Hand", systemImage: "hand.tap",
-                            text: "Use the Simulator yourself while Adept records your touches.",
+                            text: "Use the simulator or emulator yourself while Adept records your touches.",
                             button: "New Manual Recording…") {
                     self.documentViewModel.newManualRecording()
                 }

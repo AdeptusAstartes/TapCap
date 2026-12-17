@@ -44,6 +44,7 @@ settles it is knowing exactly which files decide the list, and noticing when the
 | `UITestInputs.swift` | Finds the files that decide a scheme's tests, and fingerprints them. |
 | `TestListStore.swift` | Saves and loads test lists. |
 | `TestListFollowUps.swift` | Decides when a change to the files means checking again. |
+| `UITestChoice.swift` | What can be recorded from a list of tests: each test, and whole classes and targets. |
 | `BuildStep.swift` | Turns xcodebuild's output into words ("Compiling PreviewTests.swift") to show while building. |
 
 ## Accuracy

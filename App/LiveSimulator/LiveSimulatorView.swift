@@ -78,7 +78,7 @@ struct LiveSimulatorView: View {
                 Spacer()
 
                 if !self.viewModel.isLive {
-                    Button("Refresh from Simulator") {
+                    Button("Refresh") {
                         Task {
                             await self.viewModel.refreshBackground()
                         }

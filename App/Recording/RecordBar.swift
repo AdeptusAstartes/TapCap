@@ -28,9 +28,9 @@ struct RecordBar: View {
             Text("on")
                 .foregroundStyle(.secondary)
 
-            Picker("Simulator", selection: self.$devicesViewModel.selectedID) {
+            Picker("Device", selection: self.$devicesViewModel.selectedID) {
                 if self.devicesViewModel.devices.isEmpty {
-                    Text("No simulator booted")
+                    Text("No \(DevicePlatform.deviceKinds(of: self.devicesViewModel.platforms)) running")
                         .tag(String?.none)
                 }
 
@@ -42,7 +42,7 @@ struct RecordBar: View {
             .labelsHidden()
             .fixedSize()
             .disabled(self.recordingViewModel.isBusy)
-            .help("The simulator to record")
+            .help("The simulator or emulator to record")
 
             if case .taking = self.recordingViewModel.viewState {
                 Button {
@@ -66,7 +66,7 @@ struct RecordBar: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
                 .disabled(!self.recordingViewModel.canTake)
-                .help(self.devicesViewModel.selectedID == nil ? "Boot a simulator to record" : "Record it and draw its touches")
+                .help(self.devicesViewModel.selectedID == nil ? "Start a simulator or emulator to record" : "Record it and draw its touches")
             }
         }
         .font(.title3)
@@ -84,8 +84,11 @@ struct RecordBar: View {
         case .xcuitest:
             return "\(file.settings.test) in \(file.projectURL.lastPathComponent)"
 
+        case .instrumented:
+            return "\(file.settings.test) in \(file.settings.module), \(file.settings.variant)"
+
         case .manual:
-            return "Touches made by hand in the Simulator"
+            return "Touches made by hand"
         }
     }
 }

@@ -33,7 +33,7 @@ struct DocumentManager: Sendable {
         // An Xcode project or workspace, to pick one of its UI tests.
         case project
 
-        // A folder of flows, Xcode projects or both.
+        // A folder of flows, Xcode projects or Android projects.
         case folder
 
         // A single flow or Adept file.
@@ -84,6 +84,12 @@ struct DocumentManager: Sendable {
         return try self.checked(file: self.existing(or: AdeptFile.makeNew(project: project, scheme: scheme, test: test)))
     }
 
+    /// An Android test's Adept file: the one in the project's folder named after the test, made with the
+    /// default settings if it's missing.
+    func file(androidTest test: String, module: String, variant: String, project: URL) throws -> AdeptFile {
+        return try self.checked(file: self.existing(or: AdeptFile.makeNew(gradleProject: project, module: module, variant: variant, test: test)))
+    }
+
     /// The Adept file of a recording made by hand, `~/Movies/Adept/<name>/<name>.adept.json` with
     /// its takes beside it. One that already exists under that name is used as it is.
     func manualRecording(name: String) throws -> URL {
@@ -105,8 +111,8 @@ struct DocumentManager: Sendable {
 
     /// The Adept file already at a new one's place, or the new one, saved.
     private func existing(or new: AdeptFile) throws -> AdeptFile {
-        if FileManager.default.fileExists(atPath: new.url.path) {
-            return try AdeptFile.load(url: new.url)
+        if let existing = try new.existing() {
+            return existing
         }
 
         try new.save()

@@ -12,29 +12,36 @@ import Foundation
 struct TakeCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "take",
-        abstract: "Record a flow or UI test and draw its touches.",
+        abstract: "Record a flow or test and draw its touches.",
         discussion: """
-        Records the booted simulator while Maestro runs the flow (or xcodebuild runs the UI test), \
-        then writes recording.mov, touch-overlay.mov and combined.mp4 into a new take folder. UI \
-        tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.
+        Records the running simulator or emulator while Maestro runs the flow (or Xcode or Gradle runs the test), \
+        then writes recording.mov, touch-overlay.mov and combined.mp4 into a new take folder. \
+        Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.
 
-        Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, or an Adept \
-        file (.adept.json). A flow uses the Adept file beside it (flow.adept.json), and a UI test \
-        one beside the project, named after the test; either is created with the default settings \
+        Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, an Android \
+        project's folder with --module, --variant and --test, or an Adept file (.adept.json). A flow \
+        uses the Adept file beside it (flow.adept.json). A test uses one named after it, beside the \
+        Xcode project or in the Android project's folder. Either is created with the default settings \
         if it's missing. With none, the last one used runs again.
         """
     )
 
-    @Argument(help: "A Maestro flow (.yaml), an Xcode project or workspace, or an Adept file (.adept.json).")
+    @Argument(help: "A Maestro flow (.yaml), an Xcode project or workspace, an Android project's folder, or an Adept file (.adept.json).")
     var file: String?
 
     @Option(help: "For an Xcode project: the scheme that builds the UI tests.")
     var scheme: String?
 
-    @Option(help: "For an Xcode project: the UI test to run, like AppUITests/PreviewTests/testPreview (or a class, or a target).")
+    @Option(help: "For an Android project: the Gradle module with the test, like :app.")
+    var module: String?
+
+    @Option(help: "For an Android project: the build variant to test, like debug.")
+    var variant: String?
+
+    @Option(help: "For a project: the test to run, like AppUITests/PreviewTests/testPreview (or a class, or a target), or com.example.app.JourneyTest#journey (or a class).")
     var test: String?
 
-    /// The simulator to record, by UDID. The app passes this after asking.
+    /// The device to record, by its ID (a simulator's UDID, an emulator's adb serial number). The app passes this after asking.
     @Option(help: .hidden)
     var device: String?
 
@@ -50,11 +57,12 @@ struct TakeCommand: AsyncParsableCommand {
         let output = Output(json: self.options.json)
 
         try await perform(output: output) {
-            let file = try Choosing.adeptFile(argument: self.file, scheme: self.scheme, test: self.test, create: true, output: output)
+            let options = Choosing.TestOptions(scheme: self.scheme, module: self.module, variant: self.variant, test: self.test)
+            let file = try Choosing.adeptFile(argument: self.file, options: options, create: true, output: output)
             try file.runner.checkTarget()
             Choosing.remember(file: file)
 
-            let device = try await Choosing.device(udid: self.device, output: output)
+            let device = try await Choosing.device(id: self.device, platforms: file.runner.platforms, output: output)
             try await self.stopLeftover(runner: file.runner, device: device, output: output)
 
             let renderer = try TouchRenderer()

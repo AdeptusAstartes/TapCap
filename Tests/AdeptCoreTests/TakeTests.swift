@@ -25,7 +25,7 @@ struct TakeTests {
         let record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000.125), driverLog: nil, touches: [touch], passed: true,
-                                maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
         let take = Take(folder: folder, record: record)
         try take.save()
 
@@ -36,6 +36,38 @@ struct TakeTests {
             return take.record
         }
         #expect(listed == [record])
+    }
+
+    // A take is selected by its path once it's recorded, so the list has to give the path it was
+    // recorded with, not the one a symlink leads to.
+    @Test func takesBehindASymlinkKeepTheirPath() throws {
+        let folder = try self.makeFolder()
+        let real = folder.appendingPathComponent("real")
+        let link = folder.appendingPathComponent("link")
+        try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        let take = try Take.makeFolder(in: link, date: Date())
+        try Data().write(to: take.appendingPathComponent("recording.mov"))
+
+        let listed = Take.scan(folder: link).unreadable.map { take in
+            return take.folder.path
+        }
+        #expect(listed == [take.path])
+    }
+
+    // A UI test can't run on Android, and the take says so before it records anything.
+    @Test func uiTestIsRefusedOnAnEmulator() async throws {
+        let folder = try self.makeFolder()
+        let project = folder.appendingPathComponent("App.xcodeproj")
+        try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+        let file = AdeptFile.makeNew(project: project, scheme: "App", test: "UITests/LoginTests/testLogin")
+        let session = TakeSession(file: file, device: EmulatorDevice(serial: "emulator-5554", name: "Pixel", deviceType: "pixel"))
+
+        let error = await #expect(throws: TakeSessionError.self) {
+            try await session.run(renderer: nil) { event in
+            }
+        }
+        #expect(error?.description == "Pixel is an Android emulator, and this test only runs on an iOS simulator.")
     }
 
     // Takes from before Android don't say which platform they were recorded on.
@@ -50,6 +82,10 @@ struct TakeTests {
         let take = try Take.load(folder: folder)
         #expect(take.record.device.name == "iPhone")
         #expect(take.record.device.platform == nil)
+
+        // Its versions were saved under names that only fit Maestro on a simulator.
+        #expect(take.record.runnerVersion == "2.14.0")
+        #expect(take.record.deviceToolVersion == "27.2")
     }
 
     // A take recorded before a setting existed must still load, with the default filled in.
@@ -58,7 +94,7 @@ struct TakeTests {
         let record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
-                                maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings(),
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings(),
                                 exportedSettings: AdeptSettings())
         try Take(folder: folder, record: record).save()
 
@@ -88,7 +124,7 @@ struct TakeTests {
         let record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
-                                maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
         try Take(folder: folder, record: record).save()
 
         let url = folder.appendingPathComponent(Take.recordFileName)
@@ -129,7 +165,7 @@ struct TakeTests {
         var record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
-                                maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
         record.format = 1
         try Take(folder: folder, record: record).save()
         try Data("overlay".utf8).write(to: folder.appendingPathComponent("touches.mov"))
