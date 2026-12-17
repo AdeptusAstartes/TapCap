@@ -8,10 +8,25 @@
 import Foundation
 
 public enum AdeptVersion {
-    public static let current = "0.1.0"
+
+    /// Adept's version, for the app and the command-line tool alike. It's set in one place, the Xcode
+    /// project (MARKETING_VERSION), and read from the app that's running, or that `adept` is inside.
+    /// An `adept` built by itself, with `swift build`, isn't a release and has no number.
+    public static let current = Self.appVersion(executable: Bundle.main.executableURL) ?? "development build"
 
     /// The Xcode versions Adept has been tested with. Others get a warning but still run.
     public static let testedXcodeVersions = ["27.2"]
+
+    /// The version of the app an executable is in: `Adept.app/Contents/MacOS/Adept` or
+    /// `Adept.app/Contents/Helpers/adept`, which may be run through a symlink such as `/usr/local/bin/adept`.
+    static func appVersion(executable: URL?) -> String? {
+        guard let contents = executable?.resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent(),
+              contents.lastPathComponent == "Contents" else {
+            return nil
+        }
+
+        return Bundle(url: contents.deletingLastPathComponent())?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+    }
 
     /// "27.2" from `xcodebuild -version`.
     public static func xcode() async -> String {

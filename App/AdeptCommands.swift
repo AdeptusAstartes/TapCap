@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The menu bar: opening and closing in File, a Take menu, the center's layout in View, and Help.
+/// The menu bar: About, opening and closing in File, a Take menu, the center's layout in View, and Help.
 struct AdeptCommands: Commands {
     private static let helpURL = URL(string: "https://github.com/AdeptusAstartes/Adept#readme")
 
@@ -17,6 +17,10 @@ struct AdeptCommands: Commands {
     let centerLayoutViewModel: CenterLayoutViewModel
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            AboutButton()
+        }
+
         CommandGroup(replacing: .newItem) {
             Button("New Manual Recording…") {
                 self.documentViewModel.newManualRecording()

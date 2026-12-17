@@ -30,6 +30,15 @@ struct AdeptApp: App {
                           takesViewModel: self.viewModel.takes, centerLayoutViewModel: self.viewModel.centerLayout)
         }
 
+        // Adept ▸ About Adept, which opens it; it isn't listed in the Window menu or reopened at launch.
+        Window("About Adept", id: AboutView.windowID) {
+            AboutView()
+        }
+        .windowResizability(.contentMinSize)
+        .defaultPosition(.center)
+        .restorationBehavior(.disabled)
+        .commandsRemoved()
+
         // Adept ▸ Settings… (⌘,)
         Settings {
             SettingsView(viewModel: self.viewModel.settings)
