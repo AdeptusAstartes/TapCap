@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The menu bar: About, opening and closing in File, a Take menu, the center's layout in View, and Help.
+/// The menu bar: About, opening and closing in File, a Take menu, the window's layout in View, and Help.
 struct AdeptCommands: Commands {
     private static let helpURL = URL(string: "https://github.com/AdeptusAstartes/Adept#readme")
 
@@ -95,6 +95,11 @@ struct AdeptCommands: Commands {
                 self.centerLayoutViewModel.toggleOutput()
             }
             .keyboardShortcut("m", modifiers: [.command, .shift])
+
+            Button(self.centerLayoutViewModel.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel") {
+                self.centerLayoutViewModel.toggleStylePanel()
+            }
+            .keyboardShortcut("0", modifiers: [.command, .option])
 
             Divider()
         }

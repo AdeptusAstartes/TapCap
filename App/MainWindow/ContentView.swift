@@ -15,22 +15,20 @@ struct ContentView: View {
     @Bindable private var recording: RecordingViewModel
     @Bindable private var takes: TakesViewModel
     @Bindable private var welcome: WelcomeViewModel
+    @Bindable private var layout: CenterLayoutViewModel
 
     var body: some View {
         NavigationSplitView {
             SidebarView(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, takesViewModel: self.takes)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
-            // The style panel is a fixed width, wide enough for all of it; the center takes the rest.
-            HStack(spacing: 0) {
-                CenterView(viewModel: self.viewModel)
-                    .frame(minWidth: 380, maxWidth: .infinity)
-
-                Divider()
-
-                StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview)
-                    .frame(width: 420)
-            }
+            CenterView(viewModel: self.viewModel)
+                .frame(minWidth: 380, maxWidth: .infinity)
+                // The style panel is a fixed width, wide enough for all of it; the center takes the rest.
+                .inspector(isPresented: self.$layout.isStylePanelShown) {
+                    StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview)
+                        .inspectorColumnWidth(420)
+                }
         }
         .navigationTitle(self.document.title)
         .toolbar {
@@ -101,6 +99,15 @@ struct ContentView: View {
             }
             .help("Record touches you make yourself")
         }
+
+        ToolbarItem(placement: .primaryAction) {
+            Button {
+                self.layout.toggleStylePanel()
+            } label: {
+                Label(self.layout.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel", systemImage: "sidebar.trailing")
+            }
+            .help(self.layout.isStylePanelShown ? "Hide the style panel" : "Show the style panel")
+        }
     }
 
     init(viewModel: AppViewModel) {
@@ -109,5 +116,6 @@ struct ContentView: View {
         self.recording = viewModel.recording
         self.takes = viewModel.takes
         self.welcome = viewModel.welcome
+        self.layout = viewModel.centerLayout
     }
 }

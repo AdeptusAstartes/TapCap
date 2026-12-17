@@ -7,14 +7,15 @@
 
 import Foundation
 
-/// How the center is laid out: the Live Simulator and the player side by side or stacked, and
-/// whether the player is showing. Remembered between launches.
+/// How the window is laid out: the Live Simulator and the player side by side or stacked, whether the
+/// player and the output are showing, and whether the style panel is. Remembered between launches.
 @MainActor
 @Observable
 final class CenterLayoutViewModel {
     private static let stackedKey = "centerLayoutStacked"
     private static let playerShownKey = "centerLayoutPlayerShown"
     private static let outputShownKey = "centerLayoutMaestroOutputShown"
+    private static let stylePanelShownKey = "stylePanelShown"
 
     /// The player under the Live Simulator instead of beside it (suits landscape videos).
     private(set) var isStacked: Bool {
@@ -37,11 +38,24 @@ final class CenterLayoutViewModel {
         }
     }
 
+    /// Whether the style panel is showing, at the window's right. Settable, because the panel is an
+    /// inspector, which SwiftUI shows and hides through a binding.
+    var isStylePanelShown: Bool {
+        didSet {
+            UserDefaults.standard.set(self.isStylePanelShown, forKey: Self.stylePanelShownKey)
+        }
+    }
+
     init() {
         let defaults = UserDefaults.standard
         self.isStacked = defaults.bool(forKey: Self.stackedKey)
         self.isPlayerShown = defaults.object(forKey: Self.playerShownKey) as? Bool ?? true
         self.isOutputShown = defaults.bool(forKey: Self.outputShownKey)
+        self.isStylePanelShown = defaults.object(forKey: Self.stylePanelShownKey) as? Bool ?? true
+    }
+
+    func toggleStylePanel() {
+        self.isStylePanelShown.toggle()
     }
 
     func toggleOutput() {
