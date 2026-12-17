@@ -25,7 +25,7 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     /// For a UI test: the test, class or target run.
     public var test: String?
 
-    public var device: SimulatorDevice
+    public var device: TakeDevice
 
     /// Video pixels per screen point.
     public var scale: Double
@@ -45,6 +45,8 @@ public struct TakeRecord: Equatable, Codable, Sendable {
 
     /// The runner's version: Maestro's, or for a UI test, Xcode's.
     public var maestroVersion: String
+
+    /// The version of the device's tool: Xcode's, for a simulator.
     public var xcodeVersion: String
     public var adeptVersion: String
 
@@ -55,4 +57,23 @@ public struct TakeRecord: Equatable, Codable, Sendable {
 
     /// The settings the touch overlay and combined video were last rendered with; nil before that.
     public var exportedSettings: AdeptSettings?
+}
+
+/// The device a take was recorded on, as it was then.
+public struct TakeDevice: Equatable, Codable, Sendable {
+
+    /// The device's ID: a simulator's UDID, an emulator's adb serial number.
+    public var udid: String
+    public var name: String
+    public var deviceType: String
+
+    /// Nil in takes from before Android, which were all made on iOS simulators.
+    public var platform: DevicePlatform?
+
+    public init(device: any Device) {
+        self.udid = device.id
+        self.name = device.name
+        self.deviceType = device.deviceType
+        self.platform = device.platform
+    }
 }

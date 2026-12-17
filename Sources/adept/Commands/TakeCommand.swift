@@ -83,7 +83,7 @@ struct TakeCommand: AsyncParsableCommand {
 
     /// Something left running on the simulator (a Maestro driver) makes the take fail, so it's
     /// stopped first, after asking.
-    private func stopLeftover(runner: any TestRunner, device: SimulatorDevice, output: Output) async throws {
+    private func stopLeftover(runner: any TestRunner, device: any Device, output: Output) async throws {
         guard let problem = await runner.leftoverProblem(device: device) else {
             return
         }
@@ -103,7 +103,7 @@ struct TakeCommand: AsyncParsableCommand {
         await runner.stopLeftover(device: device)
     }
 
-    private func report(event: TakeEvent, file: AdeptFile, device: SimulatorDevice, output: Output) {
+    private func report(event: TakeEvent, file: AdeptFile, device: any Device, output: Output) {
         switch event {
         case .phase(let phase):
             output.emit(event: .phase(phase))
@@ -130,7 +130,7 @@ struct TakeCommand: AsyncParsableCommand {
         }
     }
 
-    private func say(phase: TakePhase, file: AdeptFile, device: SimulatorDevice, output: Output) {
+    private func say(phase: TakePhase, file: AdeptFile, device: any Device, output: Output) {
         switch phase {
         case .building:
             output.say(text: "Building the tests…")

@@ -23,7 +23,7 @@ struct TakeTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let touch = Touch(kind: .tap, start: 1.5, from: VideoPoint(x: 10, y: 20), to: VideoPoint(x: 10, y: 20), move: 0)
         let record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
-                                device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type"), scale: 3,
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000.125), driverLog: nil, touches: [touch], passed: true,
                                 maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
         let take = Take(folder: folder, record: record)
@@ -38,11 +38,25 @@ struct TakeTests {
         #expect(listed == [record])
     }
 
+    // Takes from before Android don't say which platform they were recorded on.
+    @Test func takeFromBeforePlatformsStillLoads() throws {
+        let folder = try self.makeFolder()
+        let json = """
+            {"format": 2, "adeptFile": "/a.adept.json", "flow": "/a.yaml", "scale": 3, "touches": [], "recordingStart": "2026-12-16T15:35:26.125Z",
+             "device": {"udid": "UDID", "name": "iPhone", "deviceType": "type"}, "maestroVersion": "2.14.0", "xcodeVersion": "27.2", "adeptVersion": "0.1.0"}
+            """
+        try Data(json.utf8).write(to: folder.appendingPathComponent(Take.recordFileName))
+
+        let take = try Take.load(folder: folder)
+        #expect(take.record.device.name == "iPhone")
+        #expect(take.record.device.platform == nil)
+    }
+
     // A take recorded before a setting existed must still load, with the default filled in.
     @Test func takeFromBeforeANewSettingStillLoads() throws {
         let folder = try self.makeFolder()
         let record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
-                                device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type"), scale: 3,
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
                                 maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings(),
                                 exportedSettings: AdeptSettings())
@@ -72,7 +86,7 @@ struct TakeTests {
     @Test func unreadableSettingsCopyIsDropped() throws {
         let folder = try self.makeFolder()
         let record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
-                                device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type"), scale: 3,
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
                                 maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
         try Take(folder: folder, record: record).save()
@@ -113,7 +127,7 @@ struct TakeTests {
     @Test func formatOneVideosAreRenamed() throws {
         let folder = try self.makeFolder()
         var record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
-                                device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type"), scale: 3,
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
                                 maestroVersion: "2.14.0", xcodeVersion: "27.2", adeptVersion: "0.1.0", settings: AdeptSettings())
         record.format = 1

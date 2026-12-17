@@ -110,7 +110,7 @@ public struct XcodeProjectManager: Sendable {
     ///     change made meanwhile is noticed; given again, wider, if listing fails.
     ///   - step: what the build is doing, as it changes.
     public func testList(project: URL, scheme: String, refresh: Bool, keepFailure: Bool = false,
-                         device: () async throws -> SimulatorDevice, watch: ([URL]) -> Void,
+                         device: () async throws -> any Device, watch: ([URL]) -> Void,
                          step: @escaping @Sendable (String) -> Void) async throws -> TestListResult {
         let inputs = UITestInputs.find(project: project, scheme: scheme)
         watch(inputs.watchedPaths)
@@ -154,9 +154,9 @@ public struct XcodeProjectManager: Sendable {
     /// needs the tests built for a real simulator, so this builds them first.
     ///
     /// - Parameter step: what the build is doing, as it changes ("Compiling JourneyUITests.swift").
-    public func tests(project: URL, scheme: String, device: SimulatorDevice,
+    public func tests(project: URL, scheme: String, device: any Device,
                       step: @escaping @Sendable (String) -> Void) async throws -> [String] {
-        let common = Self.arguments(project: project, scheme: scheme) + ["-destination", "id=\(device.udid)"]
+        let common = Self.arguments(project: project, scheme: scheme) + ["-destination", "id=\(device.id)"]
         let build = StreamingProcess(executable: "/usr/bin/xcrun", arguments: ["xcodebuild", "build-for-testing"] + common)
         let output = OutputTail()
 

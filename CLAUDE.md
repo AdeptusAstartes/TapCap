@@ -58,7 +58,7 @@ Or open `Adept.xcodeproj` in Xcode and run the Adept scheme.
 - `Sources/adept/Commands/`: one file per command.
 - One main type per file, named after it. Small types that only serve it (its error, a row's menu) can stay with it.
 - What passes between the CLI and the app is `CommandEvent` (`Sources/AdeptCore/CommandLine/`), used by both sides.
-- A domain folder can have a `README.md` that explains how it works: `App`, and in AdeptCore `Drawing` (which covers `Styles`, `Effects` and `Rendering` too), `Runners`, `Takes`, `Touches` and `XcodeProjects`. Read it before changing that code, and update it when a change makes it wrong.
+- A domain folder can have a `README.md` that explains how it works: `App`, and in AdeptCore `Devices`, `Drawing` (which covers `Styles`, `Effects` and `Rendering` too), `Runners`, `Takes`, `Touches` and `XcodeProjects`. Read it before changing that code, and update it when a change makes it wrong.
 - **Always exclude READMEs from the build, in the same change that adds them.** They're for people reading the code, not for the product:
   - Under `Sources/` or `Tests/`: add the path to that target's `exclude` in `Package.swift`.
   - Under `App/`: select it in Xcode and turn off its target membership. Otherwise it's copied into the app's resources, and a second README would collide with the first.
@@ -73,10 +73,11 @@ Each style and each effect is one file that holds everything about it: its setti
 - **Distortions** (effects that redraw the app's pixels) conform to `Distortion`. Each has its own draw struct and GPU pipeline: its `shaderSource` defines the struct and a vertex and fragment function named after it (`rippleVertex`, `rippleFragment`), and it adds draws with `TouchFrame.add(distortion:draw:)`. Only one distortion is on at a time.
 - `TouchComposer` keeps only the timing every touch shares and puts the pieces together; `TouchMoment` is what styles and effects draw from. Renaming or moving a setting needs a step in `Upgrades.swift`, so older Adept files and takes still load.
 
-## Runners and touch sources
+## Devices, runners and touch sources
 
-- **Runners** (`Sources/AdeptCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro, XCUITest, or `ManualRunner` for touches made by hand). A runner that `builds` is built before recording starts. A runner checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), names its touch source, and cleans up after the take. `AdeptFile.runner` picks it.
-- **Touch sources** (`Sources/AdeptCore/Touches/`) conform to `TouchSource`: where a take's touches come from. A source watches while the test runs (touches are shown live) and gives the take's touches once it's over, before the runner cleans up. `TakeSession` puts the runner, the source and the screen recording together.
+- **Devices** (`Sources/AdeptCore/Devices/`) conform to `Device`: what a take is recorded on, and the only place platforms differ. A device gives its screen's size, makes its recording, picks the touch source for a runner, and finds anything running on it that would make a take fail. iOS simulators are in `Simulator/`, Android emulators in `Android/`.
+- **Runners** (`Sources/AdeptCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro, XCUITest, or `ManualRunner` for touches made by hand). A runner that `builds` is built before recording starts. A runner checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), and cleans up after the take. `AdeptFile.runner` picks it.
+- **Touch sources** (`Sources/AdeptCore/Touches/`) conform to `TouchSource`: where a take's touches come from. A source watches while the test runs (touches are shown live) and gives the take's touches once it's over, before the runner cleans up. `TakeSession` puts the device, the runner and the source together.
 
 ## Xcode projects
 

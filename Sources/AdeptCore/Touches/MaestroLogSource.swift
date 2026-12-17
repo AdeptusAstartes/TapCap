@@ -18,7 +18,7 @@ public final class MaestroLogSource: TouchSource, @unchecked Sendable {
     private let lock = NSLock()
     private var foundLog: URL?
 
-    public init(udid: String, display: SimulatorDisplay?) {
+    public init(udid: String, display: DeviceDisplay?) {
         self.udid = udid
         self.screen = display.map { display in
             return CGSize(width: display.width, height: display.height)

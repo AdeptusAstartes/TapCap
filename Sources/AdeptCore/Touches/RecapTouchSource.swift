@@ -21,10 +21,10 @@ public final class RecapTouchSource: TouchSource, @unchecked Sendable {
     }
 
     public let udid: String
-    public let display: SimulatorDisplay
+    public let display: DeviceDisplay
     private let stream: LogStream<Item>
 
-    public init(udid: String, display: SimulatorDisplay) {
+    public init(udid: String, display: DeviceDisplay) {
         self.udid = udid
         self.display = display
         self.stream = LogStream(udid: udid, predicate: RecapLog.streamPredicate) { line in

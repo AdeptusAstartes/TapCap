@@ -41,6 +41,7 @@ let package = Package(
 
             // These explain the folders to people; they aren't part of the library.
             exclude: [
+                "Devices/README.md",
                 "Drawing/README.md",
                 "Runners/README.md",
                 "Takes/README.md",

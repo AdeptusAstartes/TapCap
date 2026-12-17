@@ -64,12 +64,12 @@ enum Choosing {
 
     /// The simulator to record: the one named with `--device`, the only one booted, or one the
     /// person picks. With `--json` or no terminal, more than one booted is an error.
-    static func device(udid: String?, output: Output) async throws -> SimulatorDevice {
-        let devices = try await Simulator.bootedDevices()
+    static func device(udid: String?, output: Output) async throws -> any Device {
+        let devices = try await DeviceManager().runningDevices()
 
         if let udid {
             guard let device = devices.first(where: { device in
-                return device.udid == udid
+                return device.id == udid
             }) else {
                 throw CLIError.unknownDevice(udid)
             }
@@ -92,7 +92,7 @@ enum Choosing {
         output.say(text: "More than one simulator is booted:")
 
         for (index, device) in devices.enumerated() {
-            output.say(text: "  \(index + 1). \(device.name) (\(device.udid))")
+            output.say(text: "  \(index + 1). \(device.name) (\(device.id))")
         }
 
         while true {

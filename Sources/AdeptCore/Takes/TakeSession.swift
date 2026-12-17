@@ -30,13 +30,13 @@ public enum TakeSessionError: Error, CustomStringConvertible {
 /// touches, lets the runner clean up, saves the take, and renders it.
 public final class TakeSession: @unchecked Sendable {
     public let file: AdeptFile
-    public let device: SimulatorDevice
+    public let device: any Device
     public let runner: any TestRunner
     private let lock = NSLock()
     private var stopRequested = false
     private var testRun: (any TestRun)?
     private var building: Task<Void, Error>?
-    private var recording: ScreenRecording?
+    private var recording: (any ScreenRecording)?
     private var report: (@Sendable (TakeEvent) -> Void)?
 
     /// Whether `stop()` was called.
@@ -46,7 +46,7 @@ public final class TakeSession: @unchecked Sendable {
         }
     }
 
-    public init(file: AdeptFile, device: SimulatorDevice) {
+    public init(file: AdeptFile, device: any Device) {
         self.file = file
         self.device = device
         self.runner = file.runner
@@ -93,10 +93,10 @@ public final class TakeSession: @unchecked Sendable {
             try await self.build(event: event)
         }
 
-        let scale = self.file.settings.scale > 0 ? self.file.settings.scale : try await Simulator.scale(of: self.device)
-        let source = try await self.runner.makeTouchSource(device: self.device)
+        let scale = self.file.settings.scale > 0 ? self.file.settings.scale : try await self.device.display().scale
+        let source = try await self.device.makeTouchSource(for: self.file.settings.runner)
         let folder = try Take.makeFolder(in: self.file.takesFolderURL, date: Date())
-        let recording = ScreenRecording(udid: self.device.udid, url: folder.appendingPathComponent(TakeVideo.recording.fileName))
+        let recording = self.device.makeRecording(to: folder.appendingPathComponent(TakeVideo.recording.fileName))
         self.keep(recording: recording, event: event)
 
         let recordingStart = try await self.start(recording: recording, source: source, event: event)
@@ -120,12 +120,12 @@ public final class TakeSession: @unchecked Sendable {
         let info = try await VideoInfo.load(url: recording.url)
         let reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
         await self.runner.cleanUp(device: self.device)
-        self.warn(about: reading, passed: passed, runnerVersion: versions.runner, event: event)
+        self.warn(about: reading, passed: passed, runner: versions.runner, event: event)
 
         let record = TakeRecord(adeptFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
-                                test: self.file.settings.runner == .xcuitest ? self.file.settings.test : nil, device: self.device, scale: scale,
+                                test: self.file.settings.runner == .xcuitest ? self.file.settings.test : nil, device: TakeDevice(device: self.device), scale: scale,
                                 recordingStart: recordingStart, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
-                                maestroVersion: versions.runner, xcodeVersion: versions.xcode, adeptVersion: AdeptVersion.current,
+                                maestroVersion: versions.runner.version, xcodeVersion: versions.device.version, adeptVersion: AdeptVersion.current,
                                 settings: self.file.settings)
         let take = Take(folder: folder, record: record)
         try take.save()
@@ -143,21 +143,19 @@ public final class TakeSession: @unchecked Sendable {
     }
 
     // MARK: - Steps
-    /// The runner's and Xcode's versions, with a warning for one Adept hasn't been tested with.
-    private func checkVersions(event: (TakeEvent) -> Void) async throws -> (runner: String, xcode: String) {
-        let runnerVersion = try await self.runner.version()
-        let xcodeVersion = await AdeptVersion.xcode()
+    /// The versions of what runs the test and of the device's tool, with a warning for each that Adept
+    /// hasn't been tested with. They can be one and the same (Xcode, for a UI test).
+    private func checkVersions(event: (TakeEvent) -> Void) async throws -> (runner: ToolVersion, device: ToolVersion) {
+        let runner = try await self.runner.toolVersion(device: self.device)
+        let device = try await self.device.toolVersion()
 
-        if !self.runner.testedVersions.contains(runnerVersion) {
-            event(.warning("Adept hasn't been tested with \(self.runner.title) \(runnerVersion) (tested: \(self.runner.testedVersions.joined(separator: ", ")))."))
+        for tool in runner == device ? [runner] : [runner, device] {
+            if let warning = tool.warning {
+                event(.warning(warning))
+            }
         }
 
-        // A runner that is Xcode (XCUITest) has just been checked.
-        if self.runner.title != "Xcode" && !AdeptVersion.testedXcodeVersions.contains(xcodeVersion) {
-            event(.warning("Adept hasn't been tested with Xcode \(xcodeVersion) (tested: \(AdeptVersion.testedXcodeVersions.joined(separator: ", ")))."))
-        }
-
-        return (runnerVersion, xcodeVersion)
+        return (runner, device)
     }
 
     /// Builds the test, in a task `stop()` can cancel.
@@ -188,7 +186,7 @@ public final class TakeSession: @unchecked Sendable {
     }
 
     /// Starts listening for touches, then recording, and returns the moment recording began.
-    private func start(recording: ScreenRecording, source: any TouchSource, event: (TakeEvent) -> Void) async throws -> Date {
+    private func start(recording: any ScreenRecording, source: any TouchSource, event: (TakeEvent) -> Void) async throws -> Date {
         event(.phase(.recording))
         try await source.prepare()
 
@@ -232,7 +230,7 @@ public final class TakeSession: @unchecked Sendable {
 
     /// Passes on what went wrong reading the touches. A test that ran to its end with no touches at
     /// all is suspicious too: a log Adept reads may have changed its wording.
-    private func warn(about reading: TouchReading, passed: Bool?, runnerVersion: String, event: (TakeEvent) -> Void) {
+    private func warn(about reading: TouchReading, passed: Bool?, runner: ToolVersion, event: (TakeEvent) -> Void) {
         for warning in reading.warnings {
             event(.warning(warning))
         }
@@ -240,13 +238,13 @@ public final class TakeSession: @unchecked Sendable {
         if let problem = reading.problem {
             event(.warning(problem))
         } else if reading.touches.isEmpty && passed != nil {
-            event(.warning("No touches were found. Adept was tested with \(self.runner.title) \(self.runner.testedVersions.joined(separator: ", ")); this is \(runnerVersion)."))
+            event(.warning("No touches were found. Adept was tested with \(runner.title) \(runner.testedList); this is \(runner.version)."))
         }
     }
 
     // MARK: - Stopping
     /// Keeps the recording and the event reporter, so `stop()` can use them.
-    private func keep(recording: ScreenRecording, event: @escaping @Sendable (TakeEvent) -> Void) {
+    private func keep(recording: any ScreenRecording, event: @escaping @Sendable (TakeEvent) -> Void) {
         self.lock.withLock {
             self.recording = recording
             self.report = event

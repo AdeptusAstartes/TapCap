@@ -24,7 +24,7 @@ struct RecapLogTests {
     }
 
     // The iPhone 18 Pro's screen.
-    let display = SimulatorDisplay(width: 1206, height: 2622, scale: 3)
+    let display = DeviceDisplay(width: 1206, height: 2622, scale: 3)
 
     var sampleEvents: [RecapEvent] {
         get throws {

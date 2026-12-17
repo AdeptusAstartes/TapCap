@@ -1,5 +1,5 @@
 //
-//  ScreenRecording.swift
+//  SimulatorRecording.swift
 //  Adept
 //
 //  Created on 12/17/26.
@@ -8,7 +8,7 @@
 import Foundation
 
 /// A screen recording of a simulator, made with `simctl io recordVideo`.
-public final class ScreenRecording: @unchecked Sendable {
+public final class SimulatorRecording: ScreenRecording, @unchecked Sendable {
     public let url: URL
     private let process: StreamingProcess
     private let lock = NSLock()

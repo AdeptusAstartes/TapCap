@@ -23,8 +23,8 @@ drawn at the wrong time. That's why takes save it to the millisecond.
  render       touch-overlay.mov and combined.mp4
 ```
 
-What runs the test (`Runners/`) and where touches come from (`Touches/`) are protocols, so this order
-is the same for Maestro, XCUITest and recording by hand.
+What runs the test (`Runners/`) and what it runs on (`Devices/`) are protocols, so this order is the
+same for Maestro, XCUITest and recording by hand, on any device.
 
 **Stopping early** can happen at any step. The recording stops at once, not after the test has shut
 down, and what was recorded is still saved and rendered. `simctl` must get SIGINT, once: any other

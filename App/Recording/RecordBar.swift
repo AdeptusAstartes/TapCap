@@ -34,9 +34,9 @@ struct RecordBar: View {
                         .tag(String?.none)
                 }
 
-                ForEach(self.devicesViewModel.devices) { device in
+                ForEach(self.devicesViewModel.devices, id: \.id) { device in
                     Text(device.name)
-                        .tag(Optional(device.udid))
+                        .tag(Optional(device.id))
                 }
             }
             .labelsHidden()

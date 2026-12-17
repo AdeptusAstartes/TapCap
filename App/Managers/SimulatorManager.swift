@@ -56,7 +56,7 @@ final class SimulatorManager {
 
     /// Why a take would fail because of something already running on a simulator (a Maestro
     /// driver), or nil if nothing is.
-    func leftoverProblem(runner: any TestRunner, device: SimulatorDevice) async -> String? {
+    func leftoverProblem(runner: any TestRunner, device: any Device) async -> String? {
         return await runner.leftoverProblem(device: device)
     }
 

@@ -8,42 +8,34 @@
 import Foundation
 
 /// What runs the test during a take: Maestro, XCUITest, or nobody (touches made by hand). Each runner is one file that knows how to
-/// check, start, stop and clean up after its tool, and where the take's touches come from.
+/// check, start, stop and clean up after its tool.
 public protocol TestRunner: Sendable {
-
-    /// The tool's name, for messages ("Maestro").
-    var title: String { get }
-
-    /// The tool versions Adept has been tested with. Others get a warning but still run.
-    var testedVersions: [String] { get }
 
     /// Checks that what's to be run exists, throwing an error that says what's wrong.
     func checkTarget() throws
 
-    /// The tool's version, for the take's record and the untested-version warning.
-    func version() async throws -> String
+    /// The tool that runs the test, and its version. For what comes with the device (XCUITest with
+    /// Xcode), that's the device's tool.
+    func toolVersion(device: any Device) async throws -> ToolVersion
 
     /// Why a take on this device would fail because of something already running there, or nil
     /// if nothing is.
-    func leftoverProblem(device: SimulatorDevice) async -> String?
+    func leftoverProblem(device: any Device) async -> String?
 
     /// Stops what `leftoverProblem` found.
-    func stopLeftover(device: SimulatorDevice) async
+    func stopLeftover(device: any Device) async
 
     /// Whether the test is built before recording starts (so the build isn't in the video).
     var builds: Bool { get }
 
     /// Builds the test for the device; each line of output goes to `line`.
-    func build(device: SimulatorDevice, line: @escaping @Sendable (String) -> Void) async throws
+    func build(device: any Device, line: @escaping @Sendable (String) -> Void) async throws
 
     /// The test, ready to start on a device.
-    func makeRun(device: SimulatorDevice) throws -> any TestRun
-
-    /// Where this take's touches come from.
-    func makeTouchSource(device: SimulatorDevice) async throws -> any TouchSource
+    func makeRun(device: any Device) throws -> any TestRun
 
     /// Cleans up what the test left running on the device, after its touches are read.
-    func cleanUp(device: SimulatorDevice) async
+    func cleanUp(device: any Device) async
 }
 
 extension TestRunner {
@@ -51,7 +43,20 @@ extension TestRunner {
         return false
     }
 
-    public func build(device: SimulatorDevice, line: @escaping @Sendable (String) -> Void) async throws {
+    public func leftoverProblem(device: any Device) async -> String? {
+        return nil
+    }
+
+    public func stopLeftover(device: any Device) async {
+        if let driver = await device.runningDriver() {
+            await Maestro.stop(driver: driver)
+        }
+    }
+
+    public func build(device: any Device, line: @escaping @Sendable (String) -> Void) async throws {
+    }
+
+    public func cleanUp(device: any Device) async {
     }
 }
 

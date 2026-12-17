@@ -12,7 +12,7 @@ enum CLIError: Error, CustomStringConvertible {
     case noLastFile
     case noAdeptFile(URL)
     case noSimulator
-    case manySimulators([SimulatorDevice])
+    case manySimulators([any Device])
     case unknownDevice(String)
     case leftover(String)
     case needsSchemeAndTest(URL)
@@ -30,7 +30,7 @@ enum CLIError: Error, CustomStringConvertible {
 
         case .manySimulators(let devices):
             let list = devices.map { device in
-                return "  \(device.name) (\(device.udid))"
+                return "  \(device.name) (\(device.id))"
             }.joined(separator: "\n")
             return "More than one simulator is booted. Pick one with --device:\n\(list)"
 

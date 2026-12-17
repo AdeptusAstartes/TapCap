@@ -13,7 +13,7 @@ import Foundation
 @MainActor
 @Observable
 final class DevicesViewModel {
-    private(set) var devices: [SimulatorDevice] = []
+    private(set) var devices: [any Device] = []
 
     /// The chosen simulator, by its UDID.
     var selectedID: String? {
@@ -27,21 +27,21 @@ final class DevicesViewModel {
     /// Called when another simulator is chosen.
     @ObservationIgnored var selectionChanged: ((String?) -> Void)?
 
-    private let simulatorManager = SimulatorManager()
+    private let deviceManager = DeviceManager()
 
     /// The chosen simulator, if it's still booted.
-    var selected: SimulatorDevice? {
+    var selected: (any Device)? {
         return self.devices.first { device in
-            return device.udid == self.selectedID
+            return device.id == self.selectedID
         }
     }
 
     /// Looks for booted simulators again. If the chosen one has shut down, the first is chosen.
     func refresh() async {
-        self.devices = (try? await self.simulatorManager.bootedDevices()) ?? []
+        self.devices = (try? await self.deviceManager.runningDevices()) ?? []
 
         if self.selected == nil {
-            self.selectedID = self.devices.first?.udid
+            self.selectedID = self.devices.first?.id
         }
     }
 }

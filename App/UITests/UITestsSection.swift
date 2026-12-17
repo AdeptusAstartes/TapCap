@@ -15,7 +15,7 @@ struct UITestsSection: View {
     let documentViewModel: DocumentViewModel
 
     /// The simulator the tests are built for.
-    let device: SimulatorDevice?
+    let device: (any Device)?
 
     var body: some View {
         Section("UI Tests in \(self.project.name)") {

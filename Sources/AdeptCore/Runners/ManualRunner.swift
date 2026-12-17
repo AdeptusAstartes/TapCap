@@ -7,20 +7,10 @@
 
 import Foundation
 
-/// Records touches made by hand in the Simulator: nothing runs; the take records until it's
-/// stopped. Touches come from backboardd, which sees the mouse's touches (tested with Xcode 27's
-/// Simulator only).
+/// Records touches made by hand: nothing runs, and the take records until it's stopped. A test
+/// touching the screen would be recorded too, but nothing left running stops the take from starting.
 public struct ManualRunner: TestRunner {
     public let file: AdeptFile
-
-    /// What's being driven is the Simulator, so the version that matters is Xcode's.
-    public var title: String {
-        return "Xcode"
-    }
-
-    public var testedVersions: [String] {
-        return AdeptVersion.testedXcodeVersions
-    }
 
     public init(file: AdeptFile) {
         self.file = file
@@ -29,27 +19,13 @@ public struct ManualRunner: TestRunner {
     public func checkTarget() throws {
     }
 
-    public func version() async throws -> String {
-        return await AdeptVersion.xcode()
+    /// What's being driven is the device, so its tool's version is the one that matters.
+    public func toolVersion(device: any Device) async throws -> ToolVersion {
+        return try await device.toolVersion()
     }
 
-    /// A test touching the screen would be recorded too, but nothing stops a take from starting.
-    public func leftoverProblem(device: SimulatorDevice) async -> String? {
-        return nil
-    }
-
-    public func stopLeftover(device: SimulatorDevice) async {
-    }
-
-    public func makeRun(device: SimulatorDevice) throws -> any TestRun {
+    public func makeRun(device: any Device) throws -> any TestRun {
         return ManualRun()
-    }
-
-    public func makeTouchSource(device: SimulatorDevice) async throws -> any TouchSource {
-        return BackBoardTouchSource(udid: device.udid)
-    }
-
-    public func cleanUp(device: SimulatorDevice) async {
     }
 }
 
