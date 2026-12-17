@@ -27,7 +27,8 @@ struct AdeptApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             AdeptCommands(documentViewModel: self.viewModel.document, recordingViewModel: self.viewModel.recording,
-                          takesViewModel: self.viewModel.takes, centerLayoutViewModel: self.viewModel.centerLayout)
+                          takesViewModel: self.viewModel.takes, centerLayoutViewModel: self.viewModel.centerLayout,
+                          welcomeViewModel: self.viewModel.welcome)
         }
 
         // Adept ▸ About Adept, which opens it; it isn't listed in the Window menu or reopened at launch.

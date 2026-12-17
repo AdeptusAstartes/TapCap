@@ -15,6 +15,7 @@ struct AdeptCommands: Commands {
     let recordingViewModel: RecordingViewModel
     let takesViewModel: TakesViewModel
     let centerLayoutViewModel: CenterLayoutViewModel
+    let welcomeViewModel: WelcomeViewModel
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
@@ -99,6 +100,13 @@ struct AdeptCommands: Commands {
         }
 
         CommandGroup(replacing: .help) {
+            // Also where the adept command is installed again.
+            Button("Welcome to Adept") {
+                self.welcomeViewModel.show()
+            }
+
+            Divider()
+
             if let url = Self.helpURL {
                 Link("Adept Help", destination: url)
             }

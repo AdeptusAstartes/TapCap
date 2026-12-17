@@ -14,6 +14,7 @@ struct ContentView: View {
     @Bindable private var document: DocumentViewModel
     @Bindable private var recording: RecordingViewModel
     @Bindable private var takes: TakesViewModel
+    @Bindable private var welcome: WelcomeViewModel
 
     var body: some View {
         NavigationSplitView {
@@ -47,6 +48,10 @@ struct ContentView: View {
         .sheet(item: self.$document.projectSettings) { projectSettings in
             ProjectSettingsSheet(viewModel: projectSettings)
                 .interactiveDismissDisabled()
+        }
+        .sheet(isPresented: self.$welcome.isShown) {
+            WelcomeView(viewModel: self.welcome)
+                .errorAlert(message: self.$welcome.errorMessage)
         }
         .fileImporter(isPresented: self.$document.isChoosingFile, allowedContentTypes: self.document.openableTypes) { result in
             if case .success(let url) = result {
@@ -103,5 +108,6 @@ struct ContentView: View {
         self.document = viewModel.document
         self.recording = viewModel.recording
         self.takes = viewModel.takes
+        self.welcome = viewModel.welcome
     }
 }

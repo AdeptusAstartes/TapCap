@@ -19,6 +19,7 @@ than in either of them.
 
 | Folder | What's in it |
 |---|---|
+| `Welcome/` | The welcome sheet: shown at the first launch, and from Help. It checks for Xcode, Maestro and the Android SDK, and installs the `adept` command (`CommandLineToolManager`). |
 | `About/` | The About window. `Credits.rtf` is its list of libraries and licenses: add to it with each new library. |
 | `MainWindow/` | The window: sidebar, center and panes. |
 | `Document/` | What's open, and opening it. |

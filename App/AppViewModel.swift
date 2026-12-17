@@ -23,9 +23,11 @@ final class AppViewModel {
     let stylePreview: StylePreviewViewModel
     let centerLayout: CenterLayoutViewModel
     let settings: SettingsViewModel
+    let welcome: WelcomeViewModel
 
     init() {
         self.settings = SettingsViewModel()
+        self.welcome = WelcomeViewModel()
         self.centerLayout = CenterLayoutViewModel()
         self.playback = PlaybackViewModel()
         self.devices = DevicesViewModel()
@@ -38,8 +40,10 @@ final class AppViewModel {
         self.connect()
     }
 
-    /// The app's window appeared: reopens what was open last and finds the running devices.
+    /// The app's window appeared: welcomes a first launch, reopens what was open last and finds the
+    /// running devices.
     func start() async {
+        self.welcome.showIfFirstLaunch()
         self.document.openLast()
         await self.refreshDevices()
 
@@ -54,6 +58,7 @@ final class AppViewModel {
     func becameActive() {
         self.document.reloadIfChanged()
         self.recording.checkTool()
+        self.welcome.becameActive()
 
         Task {
             await self.refreshDevices()

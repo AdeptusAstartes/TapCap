@@ -30,8 +30,14 @@ public enum AdeptVersion {
 
     /// "27.2" from `xcodebuild -version`.
     public static func xcode() async -> String {
+        return await self.installedXcode() ?? "unknown"
+    }
+
+    /// The version of the Xcode in use, or nil when there's none: not installed, or only the command
+    /// line tools selected (`xcodebuild` then fails).
+    public static func installedXcode() async -> String? {
         guard let output = try? await Shell.run(executable: "/usr/bin/xcodebuild", arguments: ["-version"]) else {
-            return "unknown"
+            return nil
         }
 
         let first = output.split(whereSeparator: \.isNewline).first ?? ""
