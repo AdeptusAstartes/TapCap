@@ -20,58 +20,75 @@ struct AndroidTestsSection: View {
 
     var body: some View {
         Section("Android Tests in \(self.project.name)") {
-            if case .failed(let message) = self.project.viewState {
-                Label(message, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.secondary)
-                    .lineLimit(4)
-                    .help(message)
-            }
-
-            if self.project.modules.count > 1 {
-                Picker("Module", selection: self.moduleBinding) {
-                    ForEach(self.project.modules, id: \.path) { module in
-                        Text(module.path)
-                            .tag(Optional(module.path))
-                    }
-                }
-            }
-
-            if let module = self.project.module {
-                if module.variants.count > 1 {
-                    Picker("Variant", selection: self.variantBinding) {
-                        ForEach(module.variants, id: \.self) { variant in
-                            Text(variant)
-                                .tag(Optional(variant))
+            if let modules = self.project.modules {
+                if modules.count > 1 {
+                    Picker("Module", selection: self.moduleBinding) {
+                        ForEach(modules, id: \.path) { module in
+                            Text(module.path)
+                                .tag(Optional(module.path))
                         }
                     }
                 }
 
-                ForEach(AndroidTestChoice.choices(tests: module.tests)) { choice in
-                    self.row(choice: choice, module: module)
-                }
-            } else if self.project.viewState == .ready {
-                Text("It has no instrumented tests.")
-                    .foregroundStyle(.secondary)
-            }
+                self.variants
 
-            if self.project.viewState == .loading {
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .controlSize(.small)
-
-                    Text("Asking Gradle for the tests…")
+                if let module = self.project.module {
+                    ForEach(AndroidTestChoice.choices(tests: self.project.tests)) { choice in
+                        self.row(choice: choice, module: module)
+                    }
+                } else {
+                    Text("It has no UI tests.")
+                        .foregroundStyle(.secondary)
                 }
-            } else {
+
                 Button {
                     Task {
-                        await self.viewModel.listTests(project: self.project.url)
+                        await self.viewModel.listTests(project: self.project.url, refresh: true)
                     }
                 } label: {
                     Label("Refresh Tests", systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(.link)
+                .disabled(self.project.moduleVariants == .loading)
                 .help("Read the project's modules, variants and tests again")
+            } else {
+                ProgressView()
+                    .controlSize(.small)
             }
+        }
+    }
+
+    /// The module's build variants, if there's more than one to choose from, or how finding them is going. A
+    /// test can't be picked before they're known.
+    @ViewBuilder
+    private var variants: some View {
+        switch self.project.moduleVariants {
+        case .loading:
+            HStack(spacing: 6) {
+                ProgressView()
+                    .controlSize(.small)
+
+                Text("Asking Gradle for the build variants…")
+            }
+
+        case .ready(let variants):
+            if variants.count > 1 {
+                Picker("Variant", selection: self.variantBinding) {
+                    ForEach(variants, id: \.self) { variant in
+                        Text(variant)
+                            .tag(Optional(variant))
+                    }
+                }
+            }
+
+        case .failed(let message):
+            Label(message, systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.secondary)
+                .lineLimit(4)
+                .help(message)
+
+        case nil:
+            EmptyView()
         }
     }
 
@@ -108,7 +125,7 @@ struct AndroidTestsSection: View {
                 self.documentViewModel.open(androidTest: choice.id, module: module.path, variant: variant, project: self.project.url)
             }
         }
-        .disabled(!choice.isRecordable || self.project.variant == nil)
-        .help(choice.isRecordable ? choice.id : "This can't be recorded: it uses Compose's own test tools, which run too fast to watch. Tests that use UI Automator can be.")
+        .disabled(self.project.variant == nil)
+        .help(choice.id)
     }
 }

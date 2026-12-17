@@ -8,30 +8,35 @@
 import AdeptCore
 import Foundation
 
-/// The Android tests that can be recorded: the Android projects in the open folder, and the tests and
-/// build variants of their modules. `AndroidProjectManager` reads them, which builds nothing, so they're
-/// simply read again when a test file changes.
+/// The Android tests that can be recorded: the open Android projects, and their modules, build variants and
+/// tests. Modules and tests are read from the project's files, again whenever a test file changes. Only
+/// Gradle knows the variants, so it's asked once for each module that's shown.
 @MainActor
 @Observable
 final class AndroidTestsViewModel {
 
     struct Project: Equatable, Identifiable {
 
-        enum ViewState: Equatable {
+        /// What's known of a module's build variants.
+        enum Variants: Equatable {
             case loading
-            case ready
+            case ready([String])
             case failed(message: String)
         }
 
         var url: URL
-        var viewState: ViewState = .loading
-        var modules: [AndroidTestModule] = []
+
+        /// The modules with tests; nil until they've been read.
+        var modules: [AndroidTestModule]?
 
         /// The chosen module, by its path.
         var modulePath: String?
 
         /// The build variant to test.
         var variant: String?
+
+        /// The variants of the modules that have been shown, by the module's path.
+        var variants: [String: Variants] = [:]
 
         var id: URL {
             return self.url
@@ -42,9 +47,25 @@ final class AndroidTestsViewModel {
         }
 
         var module: AndroidTestModule? {
-            return self.modules.first { module in
+            return self.modules?.first { module in
                 return module.path == self.modulePath
             }
+        }
+
+        /// The chosen module's variants.
+        var moduleVariants: Variants? {
+            return self.modulePath.flatMap { path in
+                return self.variants[path]
+            }
+        }
+
+        /// The tests in the chosen variant. Until there is one, every variant's.
+        var tests: [AndroidTest] {
+            guard let module = self.module else {
+                return []
+            }
+
+            return self.variant.map(module.tests(variant:)) ?? module.tests
         }
     }
 
@@ -52,8 +73,6 @@ final class AndroidTestsViewModel {
 
     // Each project's watcher on its tests' folders.
     @ObservationIgnored private var watchers: [URL: FileWatcher] = [:]
-
-    private let androidProjectManager = AndroidProjectManager()
 
     /// Shows these projects (none: no Android project is open) and lists their tests.
     func load(projects urls: [URL]) {
@@ -70,35 +89,39 @@ final class AndroidTestsViewModel {
     }
 
     /// Reads a project's modules and tests again. What was chosen stays chosen if it's still there.
-    func listTests(project: URL) async {
-        self.update(project: project) { entry in
-            entry.viewState = .loading
-        }
+    ///
+    /// - Parameter refresh: ask Gradle for the variants again too (Refresh Tests).
+    func listTests(project: URL, refresh: Bool = false) async {
 
         // Taken first, so no change falls between reading the files and watching them.
         let start = FileWatcher.now
+        let modules = await self.readModules(project: project)
 
-        do {
-            let modules = try await self.androidProjectManager.testModules(project: project)
+        self.update(project: project) { entry in
+            entry.modules = modules
 
-            self.update(project: project) { entry in
-                entry.modules = modules
-                entry.viewState = .ready
-                Self.chooseIfNeeded(entry: &entry)
+            if refresh {
+                entry.variants = [:]
             }
 
-            self.watch(project: project, modules: modules, since: start)
-        } catch {
-            self.update(project: project) { entry in
-                entry.viewState = .failed(message: String(describing: error))
+            if entry.module == nil {
+                entry.modulePath = modules.first?.path
+                entry.variant = nil
             }
         }
+
+        self.watch(project: project, modules: modules, since: start)
+        await self.loadVariants(project: project)
     }
 
     func choose(module: String, project: URL) {
         self.update(project: project) { entry in
             entry.modulePath = module
-            Self.chooseIfNeeded(entry: &entry)
+            entry.variant = nil
+        }
+
+        Task {
+            await self.loadVariants(project: project)
         }
     }
 
@@ -108,27 +131,53 @@ final class AndroidTestsViewModel {
         }
     }
 
-    /// With no module or variant chosen, or one that's gone, the first is chosen.
-    private static func chooseIfNeeded(entry: inout Project) {
-        if entry.module == nil {
-            entry.modulePath = entry.modules.first?.path
+    /// Off the main actor: a big project has a lot of files.
+    @concurrent
+    nonisolated private func readModules(project: URL) async -> [AndroidTestModule] {
+        return AndroidProjectManager().modules(project: project)
+    }
+
+    /// Finds the chosen module's variants, unless they're known already or on their way.
+    private func loadVariants(project: URL) async {
+        guard let entry = self.entry(project: project), let module = entry.modulePath else {
+            return
         }
 
-        let variants = entry.module?.variants ?? []
+        if entry.moduleVariants == nil {
+            self.update(project: project) { entry in
+                entry.variants[module] = .loading
+            }
 
-        if !variants.contains(where: { variant in
-            return variant == entry.variant
-        }) {
-            entry.variant = variants.first
+            let variants: Project.Variants
+
+            do {
+                variants = .ready(try await AndroidProjectManager().variants(project: project, module: module))
+            } catch {
+                variants = .failed(message: String(describing: error))
+            }
+
+            self.update(project: project) { entry in
+                entry.variants[module] = variants
+            }
+        }
+
+        self.chooseVariantIfNeeded(project: project)
+    }
+
+    /// With no variant chosen, or one the module doesn't have, its first is chosen.
+    private func chooseVariantIfNeeded(project: URL) {
+        self.update(project: project) { entry in
+            guard case .ready(let variants) = entry.moduleVariants else {
+                return
+            }
+
+            let isKnown = entry.variant.map(variants.contains) ?? false
+            entry.variant = isKnown ? entry.variant : variants.first
         }
     }
 
     private func watch(project: URL, modules: [AndroidTestModule], since start: FileWatcher.Moment) {
-        let isOpen = self.projects.contains { entry in
-            return entry.url == project
-        }
-
-        guard isOpen else {
+        guard self.entry(project: project) != nil else {
             return
         }
 
@@ -136,6 +185,12 @@ final class AndroidTestsViewModel {
             Task {
                 await self?.listTests(project: project)
             }
+        }
+    }
+
+    private func entry(project: URL) -> Project? {
+        return self.projects.first { entry in
+            return entry.url == project
         }
     }
 

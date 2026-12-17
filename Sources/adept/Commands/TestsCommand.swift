@@ -61,11 +61,15 @@ struct TestsCommand: AsyncParsableCommand {
     }
 
     private func listAndroidTests(project: URL, output: Output) async throws {
-        for module in try await AndroidProjectManager().testModules(project: project) {
-            output.say(text: "\(module.path) (variants: \(module.variants.joined(separator: ", ")))")
+        let manager = AndroidProjectManager()
 
-            for test in module.tests {
-                output.say(text: "  \(test.id)\(test.usesComposeTools ? " (can't be recorded: it uses Compose's test tools)" : "")")
+        for module in manager.modules(project: project) {
+            for variant in try await manager.variants(project: project, module: module.path) {
+                output.say(text: "\(module.path) \(variant)")
+
+                for test in module.tests(variant: variant) {
+                    output.say(text: "  \(test.id)")
+                }
             }
         }
     }
