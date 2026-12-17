@@ -1,5 +1,8 @@
 # Adept
 
+> [!NOTE]
+> Vibe-coded with ❤️ by Claude Code. Guided every step of the way by an expert software developer.
+
 Adept records scripted tests on iOS simulators and Android emulators, and draws the touches.
 
 ## Opening your project
