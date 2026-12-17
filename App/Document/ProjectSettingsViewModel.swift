@@ -120,9 +120,20 @@ final class ProjectSettingsViewModel: Identifiable {
 
     // MARK: - Choosing
     func chooseSettingsFile() {
-        guard var url = self.finderManager.chooseFile(startingAt: self.locations.settingsFile, message: "Choose where to save the settings file.") else {
-            return
+        if let url = self.finderManager.chooseFile(startingAt: self.locations.settingsFile, message: "Choose where to save the settings file.") {
+            self.choose(settingsFile: url)
         }
+    }
+
+    func chooseTakesFolder() {
+        if let url = self.finderManager.chooseFolder(startingAt: self.locations.takesFolder, message: "Choose the folder for the takes.") {
+            self.choose(takesFolder: url)
+        }
+    }
+
+    /// What was chosen in the panel; separate from it, so tests can choose without one.
+    func choose(settingsFile: URL) {
+        var url = settingsFile
 
         // The panel lets people type any name, and Adept knows its files by how they end.
         if !AdeptFile.isAdeptFile(url: url) {
@@ -140,11 +151,9 @@ final class ProjectSettingsViewModel: Identifiable {
         self.locations.settingsFile = url
     }
 
-    func chooseTakesFolder() {
-        if let url = self.finderManager.chooseFolder(startingAt: self.locations.takesFolder, message: "Choose the folder for the takes.") {
-            self.hasChosenFolder = true
-            self.locations.takesFolder = url
-        }
+    func choose(takesFolder: URL) {
+        self.hasChosenFolder = true
+        self.locations.takesFolder = takesFolder
     }
 
     private func followName() {
