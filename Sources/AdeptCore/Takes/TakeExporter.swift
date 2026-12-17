@@ -26,8 +26,10 @@ public enum TakeExporter {
 
     /// The settings to export with: the take's Adept file as it is now, or the settings saved
     /// with the take if the file is gone. The second value is a warning, if there is one.
-    public static func settings(of take: Take) -> (AdeptSettings, String?) {
-        let url = URL(fileURLWithPath: take.record.adeptFile)
+    ///
+    /// - Parameter adeptFile: where the Adept file is now, if it may have moved since the take.
+    public static func settings(of take: Take, adeptFile: URL? = nil) -> (AdeptSettings, String?) {
+        let url = adeptFile ?? URL(fileURLWithPath: take.record.adeptFile)
 
         do {
             return (try AdeptFile.load(url: url).settings, nil)

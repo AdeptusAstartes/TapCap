@@ -17,45 +17,26 @@ enum Choosing {
         return !output.json && isatty(STDIN_FILENO) == 1
     }
 
-    /// Which test in a project, as given on the command line.
+    /// Which test in a project, and which Adept file, as given on the command line.
     struct TestOptions {
         var scheme: String?
         var module: String?
         var variant: String?
         var test: String?
+        var settings: String?
     }
 
-    /// The Adept file a command works on: the one named (an Adept file, or a flow or test that has
-    /// one), or the last one used.
+    /// The Adept file a command works on: the one named, the one of the project a named flow or test is
+    /// in, or the last one used.
     ///
-    /// - Parameter create: make the flow's or test's Adept file if it doesn't exist (`take` and `edit`).
+    /// - Parameter create: make the project's Adept file if it doesn't have one, and remember the test in
+    ///   it as the one picked last (`take` and `edit`).
     static func adeptFile(argument: String?, options: TestOptions = TestOptions(), create: Bool, output: Output) throws -> AdeptFile {
         let file: AdeptFile
 
         if let argument {
             let url = URL(argument: argument)
-
-            if AdeptFile.isAdeptFile(url: url) {
-                file = try AdeptFile.load(url: url)
-            } else if MaestroWorkspace.isConfig(url: url) {
-                throw AdeptFileError.workspaceConfig(url)
-            } else if AdeptFile.isFlow(url: url) {
-                file = try self.adeptFile(flow: url, create: create, output: output)
-            } else if AdeptFile.isXcodeProject(url: url) {
-                guard let scheme = options.scheme, let test = options.test else {
-                    throw CLIError.needsSchemeAndTest(url)
-                }
-
-                file = try self.adeptFile(new: AdeptFile.makeNew(project: url, scheme: scheme, test: test), create: create, output: output)
-            } else if AndroidProjectManager().isProject(url: url) {
-                guard let module = options.module, let variant = options.variant, let test = options.test else {
-                    throw CLIError.needsModuleVariantAndTest(url)
-                }
-
-                file = try self.adeptFile(new: AdeptFile.makeNew(gradleProject: url, module: module, variant: variant, test: test), create: create, output: output)
-            } else {
-                throw AdeptFileError.notAFlow(url)
-            }
+            file = AdeptFile.isAdeptFile(url: url) ? try AdeptFile.load(url: url) : try self.projectFile(target: url, options: options, create: create, output: output)
         } else {
             guard let last = AdeptState.load().lastFile else {
                 throw CLIError.noLastFile
@@ -134,45 +115,96 @@ enum Choosing {
         return answer == "y" || answer == "yes"
     }
 
-    /// The flow's Adept file, made (with every setting at its default) if it's missing and
-    /// `create` is set. An unwritable folder gets a warning, and the defaults are used.
-    private static func adeptFile(flow: URL, create: Bool, output: Output) throws -> AdeptFile {
-        let url = AdeptFile.url(forFlow: flow)
-
-        if FileManager.default.fileExists(atPath: url.path) {
-            return try AdeptFile.load(url: url)
+    /// The Adept file for a flow, Xcode project or Android project, with the test asked for picked.
+    private static func projectFile(target: URL, options: TestOptions, create: Bool, output: Output) throws -> AdeptFile {
+        if MaestroWorkspace.isConfig(url: target) {
+            throw AdeptFileError.workspaceConfig(target)
         }
 
-        if !FileManager.default.fileExists(atPath: flow.path) {
-            throw AdeptFileError.notFound(flow)
+        let isProject = AdeptFile.isXcodeProject(url: target) || AndroidProjectManager().isProject(url: target)
+
+        guard isProject || AdeptFile.isFlow(url: target) else {
+            throw AdeptFileError.notAFlow(target)
         }
 
-        guard create else {
-            throw CLIError.noAdeptFile(flow)
+        if !FileManager.default.fileExists(atPath: target.path) {
+            throw AdeptFileError.notFound(target)
         }
 
-        return try self.adeptFile(new: AdeptFile.makeNew(flow: flow), create: create, output: output)
+        let found = try self.existingFile(target: target, options: options)
+
+        // A project named without a test means the one picked last, and a flow's own file runs that flow.
+        if let found, found.hasTest, found.workspaceURL == nil || (isProject && options.test == nil) {
+            return found
+        }
+
+        // Checked before anything is made.
+        _ = try self.picking(target: target, options: options, in: found ?? AdeptFile(url: target, settings: AdeptSettings()))
+
+        guard let file = try found ?? self.newFile(target: target, options: options, create: create, output: output) else {
+            throw CLIError.noAdeptFile(target)
+        }
+
+        let picked = try self.picking(target: target, options: options, in: file)
+
+        if create && picked != file {
+            try picked.save()
+        }
+
+        return picked
     }
 
-    /// The Adept file at a new file's place if there is one; otherwise the new file, saved.
-    private static func adeptFile(new file: AdeptFile, create: Bool, output: Output) throws -> AdeptFile {
-        let url = file.url
+    /// The Adept file there already is: the one given with --settings, the project's, or a flow's own.
+    private static func existingFile(target: URL, options: TestOptions) throws -> AdeptFile? {
+        let own = AdeptFile.url(forFlow: target)
+        let url = options.settings.map(URL.init(argument:)) ?? ProjectFileManager().file(containing: target) ?? (AdeptFile.isFlow(url: target) ? own : nil)
 
-        if let existing = try file.existing() {
-            return existing
+        guard let url, FileManager.default.fileExists(atPath: url.path) else {
+            return nil
         }
 
+        return try AdeptFile.load(url: url)
+    }
+
+    private static func newFile(target: URL, options: TestOptions, create: Bool, output: Output) throws -> AdeptFile? {
         guard create else {
-            throw CLIError.noAdeptFile(url)
+            return nil
         }
 
-        do {
-            try file.save()
-            output.say(text: "Created \(url.path) with the default settings.")
-        } catch {
-            output.warn(text: "Couldn't create \(url.path) (\(error.localizedDescription)), so this take uses the default settings.")
+        let manager = ProjectFileManager()
+        var locations = manager.suggestion(for: target)
+
+        if let settings = options.settings {
+            locations.settingsFile = URL(argument: settings)
+
+            guard AdeptFile.isAdeptFile(url: locations.settingsFile) else {
+                throw CLIError.notAnAdeptFileName(locations.settingsFile)
+            }
         }
 
+        let file = try manager.makeFile(project: target, locations: locations)
+        output.say(text: "Created \(file.url.path) with the default settings. Takes go in \(file.allTakesFolderURL.path).")
         return file
+    }
+
+    /// The file with the flow, or the test named in the options, picked.
+    private static func picking(target: URL, options: TestOptions, in file: AdeptFile) throws -> AdeptFile {
+        if AdeptFile.isFlow(url: target) {
+            return file.picking(flow: target)
+        }
+
+        if AdeptFile.isXcodeProject(url: target) {
+            guard let scheme = options.scheme, let test = options.test else {
+                throw CLIError.needsSchemeAndTest(target)
+            }
+
+            return file.picking(test: test, scheme: scheme, project: target)
+        }
+
+        guard let module = options.module, let variant = options.variant, let test = options.test else {
+            throw CLIError.needsModuleVariantAndTest(target)
+        }
+
+        return file.picking(androidTest: test, module: module, variant: variant, project: target)
     }
 }

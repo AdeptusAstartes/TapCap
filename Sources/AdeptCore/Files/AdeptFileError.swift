@@ -11,6 +11,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
     case unreadable(URL, String)
     case badSetting(URL, String, String)
     case newerFormat(URL, Int)
+    case nothingPicked(URL)
     case missingFlow(URL, String)
     case missingProject(URL, String)
     case notAFlow(URL)
@@ -28,11 +29,14 @@ public enum AdeptFileError: Error, CustomStringConvertible {
         case .newerFormat(let url, let version):
             return "\(url.path) is format \(version), from a newer Adept. Update Adept to use it."
 
+        case .nothingPicked(let url):
+            return "\(url.path) doesn't say what to run yet. Pick one of the project's flows or tests."
+
         case .missingFlow(let url, let flow):
-            return "\(url.path): the flow \"\(flow)\" doesn't exist. \"flow\" is relative to the Adept file."
+            return "\(url.path): the flow \"\(flow)\" doesn't exist. A path in \"flow\" that doesn't start with / is relative to the Adept file."
 
         case .missingProject(let url, let project):
-            return "\(url.path): the project \"\(project)\" doesn't exist. \"project\" is relative to the Adept file."
+            return "\(url.path): the project \"\(project)\" doesn't exist. A path in \"project\" that doesn't start with / is relative to the Adept file."
 
         case .notAFlow(let url):
             return "\(url.path) isn't a flow (.yaml or .yml), an Xcode project or workspace, an Android project's folder (with gradlew), or an Adept file (.adept.json)."

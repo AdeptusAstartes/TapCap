@@ -1,0 +1,214 @@
+//
+//  ProjectFileManager.swift
+//  Adept
+//
+//  Created on 12/17/26.
+//
+
+import Foundation
+
+/// Where a project's settings and takes are kept.
+public struct ProjectLocations: Equatable, Sendable {
+
+    /// The Adept file.
+    public var settingsFile: URL
+    public var takesFolder: URL
+
+    public init(settingsFile: URL, takesFolder: URL) {
+        self.settingsFile = settingsFile
+        self.takesFolder = takesFolder
+    }
+}
+
+/// Knows which Adept file belongs to which project, and makes and moves them. People choose where the
+/// file goes, so it can't be found by looking beside the project: `AdeptState` remembers it. It keeps
+/// no state of its own, so it isn't a singleton.
+public struct ProjectFileManager: Sendable {
+    private let stateURL: URL
+    private let home: URL
+
+    public init(stateURL: URL = AdeptState.url, home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+        self.stateURL = stateURL
+        self.home = home
+    }
+
+    // MARK: - Finding
+    /// The Adept file of a project (the folder, Xcode project or flow opened), if it has one and it's
+    /// still where it was.
+    public func file(for project: URL) -> URL? {
+        return AdeptState.load(from: self.stateURL).adeptFiles?[Self.key(project: project)].map { path in
+            return URL(fileURLWithPath: path)
+        }.flatMap { url in
+            return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        }
+    }
+
+    /// The Adept file of the project something is in: a flow in an opened folder, say. If projects are
+    /// inside each other, the innermost.
+    public func file(containing target: URL) -> URL? {
+        var place = target.standardizedFileURL
+
+        while place.path != "/" {
+            if let file = self.file(for: place) {
+                return file
+            }
+
+            place = place.deletingLastPathComponent().standardizedFileURL
+        }
+
+        return nil
+    }
+
+    /// Remembers where a project's file is.
+    public func remember(file: AdeptFile) {
+        guard let project = file.workspaceURL else {
+            return
+        }
+
+        var state = AdeptState.load(from: self.stateURL)
+        var files = state.adeptFiles ?? [:]
+        files[Self.key(project: project)] = file.url.path
+        state.adeptFiles = files
+        state.save(to: self.stateURL)
+    }
+
+    // MARK: - Making
+    /// Where to put a new project's settings and takes, unless the person says otherwise: in the folders
+    /// used last, under the project's name.
+    public func suggestion(for project: URL) -> ProjectLocations {
+        return self.suggestion(name: Self.name(project: project))
+    }
+
+    /// The same for a name. One that's already used gets a number.
+    public func suggestion(name: String) -> ProjectLocations {
+        let state = AdeptState.load(from: self.stateURL)
+        let files = state.adeptFilesFolder.map(URL.init(fileURLWithPath:)) ?? self.home.appendingPathComponent("Documents/Adept")
+        let takes = state.takesFolder.map(URL.init(fileURLWithPath:)) ?? self.home.appendingPathComponent("Movies/Adept")
+        let safeName = name.replacingOccurrences(of: "/", with: "-")
+        var number = 1
+
+        while true {
+            let numbered = number == 1 ? safeName : "\(safeName) \(number)"
+            let locations = ProjectLocations(settingsFile: files.appendingPathComponent(numbered + AdeptFile.fileExtension),
+                                             takesFolder: takes.appendingPathComponent(numbered))
+            let isTaken = [locations.settingsFile, locations.takesFolder].contains { url in
+                return FileManager.default.fileExists(atPath: url.path)
+            }
+
+            if !isTaken {
+                return locations
+            }
+
+            number += 1
+        }
+    }
+
+    /// Makes a project's Adept file, with the default settings, and remembers it.
+    public func makeFile(project: URL, locations: ProjectLocations) throws -> AdeptFile {
+        let file = AdeptFile.makeProject(workspace: project, url: locations.settingsFile, takesFolder: locations.takesFolder)
+        try self.saveNew(file: file, locations: locations)
+        self.remember(file: file)
+        return file
+    }
+
+    /// Makes an Adept file for touches made by hand.
+    public func makeManualFile(locations: ProjectLocations) throws -> AdeptFile {
+        let file = AdeptFile.makeManual(url: locations.settingsFile, takesFolder: locations.takesFolder)
+        try self.saveNew(file: file, locations: locations)
+        return file
+    }
+
+    private func saveNew(file: AdeptFile, locations: ProjectLocations) throws {
+        try FileManager.default.createDirectory(at: file.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try file.save()
+        var state = AdeptState.load(from: self.stateURL)
+        state.adeptFilesFolder = locations.settingsFile.deletingLastPathComponent().path
+        state.takesFolder = locations.takesFolder.deletingLastPathComponent().path
+        state.save(to: self.stateURL)
+    }
+
+    // MARK: - Moving
+    /// How many takes a file has, in all of its tests' folders.
+    public func takeCount(file: AdeptFile) -> Int {
+        return Self.folders(in: file.allTakesFolderURL).reduce(0) { count, folder in
+            if Take.looksLikeTake(folder: folder) {
+                return count + 1
+            }
+
+            return count + Self.folders(in: folder).count { inner in
+                return Take.looksLikeTake(folder: inner)
+            }
+        }
+    }
+
+    /// Moves a project's settings and takes. The takes go first: if that fails, the file still says
+    /// where they were, so trying again moves the rest.
+    ///
+    /// - Parameter movingTakes: false leaves the existing takes where they are.
+    public func move(file: AdeptFile, to locations: ProjectLocations, movingTakes: Bool) throws -> AdeptFile {
+        if movingTakes {
+            try self.moveTakes(from: file.allTakesFolderURL, to: locations.takesFolder)
+        }
+
+        let moved = file.moved(to: locations.settingsFile, takesFolder: locations.takesFolder)
+        try FileManager.default.createDirectory(at: moved.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try moved.save()
+
+        if moved.url.standardizedFileURL != file.url.standardizedFileURL {
+            try FileManager.default.removeItem(at: file.url)
+        }
+
+        self.remember(file: moved)
+        return moved
+    }
+
+    /// Moves the takes, and the tests' folders of takes. Anything else in the folder stays.
+    private func moveTakes(from old: URL, to new: URL) throws {
+        let new = new.standardizedFileURL
+
+        guard old.path != new.path else {
+            return
+        }
+
+        try FileManager.default.createDirectory(at: new, withIntermediateDirectories: true)
+
+        for folder in Self.folders(in: old) {
+            let holdsTakes = Take.looksLikeTake(folder: folder) || Self.folders(in: folder).contains { inner in
+                return Take.looksLikeTake(folder: inner)
+            }
+
+            if holdsTakes && folder.path != new.path {
+                try FileManager.default.moveItem(at: folder, to: new.appendingPathComponent(folder.lastPathComponent))
+            }
+        }
+    }
+
+    // MARK: - Helpers
+    private static func folders(in folder: URL) -> [URL] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+
+        return names.sorted().map { name in
+            return folder.appendingPathComponent(name)
+        }.filter { url in
+            var isFolder: ObjCBool = false
+            return FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder) && isFolder.boolValue
+        }
+    }
+
+    private static func key(project: URL) -> String {
+        return project.standardizedFileURL.path
+    }
+
+    /// What to call a project. Folders of flows and tests tend to be named "maestro" or "android", so
+    /// one inside a repository gets the repository's name too: "HikingApp-maestro".
+    static func name(project: URL) -> String {
+        let name = project.deletingPathExtension().lastPathComponent
+
+        guard !AdeptFile.isXcodeProject(url: project), let repository = GitRepository.root(containing: project),
+              repository != project.standardizedFileURL else {
+            return name
+        }
+
+        return "\(repository.lastPathComponent)-\(name)"
+    }
+}

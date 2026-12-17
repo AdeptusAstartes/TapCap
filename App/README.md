@@ -33,6 +33,17 @@ than in either of them.
 | `Managers/` | The work. |
 | `Views/` | Views more than one feature uses. |
 
+## What's open
+
+A project is whatever was opened: a folder of flows and tests, an Xcode project, or a single flow. It has
+one Adept file, with the style all its tests share and the test that was picked last. The first time a
+project is opened, a sheet asks where that file and the takes go (`ProjectSettingsSheet`), and File ▸
+Project Settings… changes it. Nothing else ever asks, least of all Record Take.
+
+`DocumentViewModel` holds the file. Its `file` is nil until a test is picked, because most of the window
+is about the picked test. Which file belongs to which project is `ProjectFileManager`'s job (AdeptCore),
+so the CLI finds the same one.
+
 ## Talking to the CLI
 
 `CLIManager` has a method for each command. It runs `adept … --json`, which prints one `CommandEvent`

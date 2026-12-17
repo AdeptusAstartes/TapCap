@@ -11,6 +11,7 @@ import Foundation
 enum CLIError: Error, CustomStringConvertible {
     case noLastFile
     case noAdeptFile(URL)
+    case notAnAdeptFileName(URL)
     case noDevice([DevicePlatform])
     case manyDevices([any Device])
     case unknownDevice(String, [DevicePlatform])
@@ -23,8 +24,11 @@ enum CLIError: Error, CustomStringConvertible {
         case .noLastFile:
             return "No Adept file has been used yet. Run a flow with: adept take path/to/flow.yaml"
 
-        case .noAdeptFile(let flow):
-            return "\(flow.lastPathComponent) has no Adept file yet. \"adept take\" or \"adept edit\" with the flow creates \(AdeptFile.url(forFlow: flow).lastPathComponent)."
+        case .noAdeptFile(let project):
+            return "\(project.lastPathComponent) has no Adept file yet. \"adept take\" creates one."
+
+        case .notAnAdeptFileName(let url):
+            return "\(url.lastPathComponent) can't be an Adept file: its name has to end in \(AdeptFile.fileExtension)."
 
         case .noDevice(let platforms):
             return "No \(DevicePlatform.deviceKinds(of: platforms)) is running. Start one, then try again."

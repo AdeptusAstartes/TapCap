@@ -7,7 +7,9 @@
 
 import Foundation
 
-/// An Adept file on disk: what to run, where takes go, and how touches look.
+/// An Adept file on disk: a project's settings. It says where the project is and where its takes go, how
+/// touches look, and which of the project's tests was picked last. A file can also be for one flow or
+/// test only, or for touches made by hand; then it names no `workspace`.
 public struct AdeptFile: Equatable, Sendable {
     public static let formatVersion = 5
     public static let fileExtension = ".adept.json"
@@ -81,9 +83,71 @@ public struct AdeptFile: Equatable, Sendable {
         }
     }
 
+    /// The project: the folder, Xcode project or flow that was opened. Nil for a file that only has one
+    /// thing to run.
+    public var workspaceURL: URL? {
+        if self.settings.workspace.isEmpty {
+            return nil
+        }
+
+        return URL(fileURLWithPath: self.settings.workspace, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
+    }
+
+    /// Whether there's something to run. A project's file has nothing until one of its tests is picked.
+    public var hasTest: Bool {
+        switch self.settings.runner {
+        case .maestro:
+            return !self.settings.flow.isEmpty
+
+        case .xcuitest, .instrumented:
+            return !self.settings.test.isEmpty
+
+        case .manual:
+            return true
+        }
+    }
+
+    /// Where the takes of the test go. In a project each test has a folder of its own.
     public var takesFolderURL: URL {
+        guard let name = self.takesName else {
+            return self.allTakesFolderURL
+        }
+
+        return self.allTakesFolderURL.appendingPathComponent(name)
+    }
+
+    /// The folder all of the file's takes are in.
+    public var allTakesFolderURL: URL {
         let expanded = NSString(string: self.settings.takesFolder).expandingTildeInPath
         return URL(fileURLWithPath: expanded, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
+    }
+
+    /// The name of the picked test's folder of takes, or nil for a file that has only one thing to run:
+    /// a flow's path in the project, or a test's class and name.
+    private var takesName: String? {
+        guard let workspace = self.workspaceURL, self.hasTest else {
+            return nil
+        }
+
+        switch self.settings.runner {
+        case .maestro:
+            if self.flowURL == workspace {
+                return nil
+            }
+
+            let path = self.flowURL.deletingPathExtension().path
+            let isInside = path.hasPrefix(workspace.path + "/")
+            return isInside ? path.dropFirst(workspace.path.count + 1).replacingOccurrences(of: "/", with: "-") : self.targetName
+
+        case .xcuitest:
+            return self.settings.test.split(separator: "/").suffix(2).joined(separator: "-")
+
+        case .instrumented:
+            return (self.settings.test.split(separator: ".").last ?? "").replacingOccurrences(of: "#", with: "-")
+
+        case .manual:
+            return nil
+        }
     }
 
     public init(url: URL, settings: AdeptSettings) {
@@ -105,7 +169,8 @@ public struct AdeptFile: Equatable, Sendable {
         return file
     }
 
-    /// The Adept file for a flow: `<flow name>.adept.json` beside it.
+    /// Where a flow's own Adept file would be: `<flow name>.adept.json` beside it. Adept made these before
+    /// projects had a file, and still uses the ones that are there.
     public static func url(forFlow flow: URL) -> URL {
         let name = flow.deletingPathExtension().lastPathComponent
         return flow.deletingLastPathComponent().appendingPathComponent(name + Self.fileExtension)
@@ -123,117 +188,118 @@ public struct AdeptFile: Equatable, Sendable {
         return ["xcodeproj", "xcworkspace"].contains(url.pathExtension.lowercased())
     }
 
-    /// The Adept file for a UI test (or a class, or a whole target), beside the project. It's named
-    /// after the test: `testLaunch.adept.json`. Classes often have tests with the same name, so when
-    /// that file is another test's, the name gets longer until it's free or this test's own:
-    /// `LoginTests-testLaunch`, then with the target, then with the project.
-    public static func url(forTest test: String, project: URL) -> URL {
-        let parts = [project.deletingPathExtension().lastPathComponent] + test.split(separator: "/").map { part in
-            return String(part)
-        }
-        let names = parts.indices.reversed().map { index in
-            return parts[index...].joined(separator: "-")
-        }
-
-        return Self.url(names: names, folder: project.deletingLastPathComponent()) { file in
-            return file.settings.runner == .xcuitest && file.settings.test == test && file.projectURL == project.standardizedFileURL
-        }
+    /// A new file for a project, with every setting at its default and nothing picked. Not saved.
+    public static func makeProject(workspace: URL, url: URL, takesFolder: URL) -> AdeptFile {
+        var file = AdeptFile(url: url, settings: AdeptSettings())
+        file.settings.workspace = file.path(to: workspace)
+        file.settings.takesFolder = Self.abbreviated(path: takesFolder)
+        return file
     }
 
-    /// The Adept file for an Android test (or a class), in the Gradle project's folder, named the way a
-    /// UI test's is: `journey.adept.json`, or longer if that's another test's.
-    public static func url(forAndroidTest test: String, module: String, project: URL) -> URL {
-        let shortName = Self.shortName(androidTest: test)
-        let className = String(test.prefix { character in
-            return character != "#"
-        }.split(separator: ".").last ?? "")
-        let fullName = test.replacingOccurrences(of: "#", with: "-")
-        let moduleName = module.split(separator: ":").joined(separator: "-")
-        let names = [shortName, className == shortName ? shortName : "\(className)-\(shortName)", fullName, "\(moduleName)-\(fullName)"]
-
-        return Self.url(names: names, folder: project) { file in
-            return file.settings.runner == .instrumented && file.settings.test == test && file.settings.module == module && file.projectURL.path == project.standardizedFileURL.path
-        }
+    /// A new file for recording touches made by hand, with every setting at its default. Not saved.
+    public static func makeManual(url: URL, takesFolder: URL) -> AdeptFile {
+        var file = AdeptFile(url: url, settings: AdeptSettings())
+        file.settings.runner = .manual
+        file.settings.takesFolder = Self.abbreviated(path: takesFolder)
+        return file
     }
 
+    // MARK: - Picking a test
+    /// The file with a flow picked. Everything but what to run stays as it is.
+    public func picking(flow: URL) -> AdeptFile {
+        var file = self.pickingNothing()
+        file.settings.flow = file.path(to: flow)
+        return file
+    }
+
+    /// The file with a UI test (or a class, or a whole target) picked.
+    public func picking(test: String, scheme: String, project: URL) -> AdeptFile {
+        var file = self.pickingNothing()
+        file.settings.runner = .xcuitest
+        file.settings.project = file.path(to: project)
+        file.settings.scheme = scheme
+        file.settings.test = test
+        return file
+    }
+
+    /// The file with an Android test (or a class) picked.
+    public func picking(androidTest test: String, module: String, variant: String, project: URL) -> AdeptFile {
+        var file = self.pickingNothing()
+        file.settings.runner = .instrumented
+        file.settings.project = file.path(to: project)
+        file.settings.module = module
+        file.settings.variant = variant
+        file.settings.test = test
+        return file
+    }
+
+    /// The file with no test picked, as a new project's is.
+    public func pickingNothing() -> AdeptFile {
+        var file = self
+        file.settings.runner = .maestro
+        file.settings.flow = ""
+        file.settings.project = ""
+        file.settings.scheme = ""
+        file.settings.module = ""
+        file.settings.variant = ""
+        file.settings.test = ""
+        return file
+    }
+
+    // MARK: - Moving
+    /// The file as it would be somewhere else: what it points to stays the same. Not saved.
+    public func moved(to url: URL, takesFolder: URL) -> AdeptFile {
+        var file = self
+        file.url = url
+        file.settings.takesFolder = Self.abbreviated(path: takesFolder)
+
+        if let workspace = self.workspaceURL {
+            file.settings.workspace = file.path(to: workspace)
+        }
+
+        if !self.settings.flow.isEmpty {
+            file.settings.flow = file.path(to: self.flowURL)
+        }
+
+        if !self.settings.project.isEmpty {
+            file.settings.project = file.path(to: self.projectURL)
+        }
+
+        return file
+    }
+
+    // MARK: - Paths
+    /// How the file refers to something else. In the same Git repository that's a relative path, so it
+    /// works on a teammate's Mac. Anywhere else it's the full path, so the file can be moved.
+    private func path(to target: URL) -> String {
+        let folder = self.url.deletingLastPathComponent().standardizedFileURL
+        let target = target.standardizedFileURL
+
+        guard let repository = GitRepository.root(containing: folder), repository == GitRepository.root(containing: target) else {
+            return target.path
+        }
+
+        let from = folder.pathComponents
+        let to = target.pathComponents
+        let shared = zip(from, to).prefix { first, second in
+            return first == second
+        }.count
+        let path = Array(repeating: "..", count: from.count - shared) + to.dropFirst(shared)
+        return path.isEmpty ? "." : path.joined(separator: "/")
+    }
+
+    /// "~/Movies/Adept/App" rather than the home folder's full path.
+    private static func abbreviated(path url: URL) -> String {
+        return NSString(string: url.path).abbreviatingWithTildeInPath
+    }
+
+    // MARK: - Names
     /// An Android test's own name, or its class's: "journey" for "com.example.app.JourneyTest#journey".
     private static func shortName(androidTest test: String) -> String {
         let separator: Character = test.contains("#") ? "#" : "."
         return test.split(separator: separator).last.map { name in
             return String(name)
         } ?? test
-    }
-
-    /// The first of these names whose Adept file is free, or is already this test's (or the last, if
-    /// none is). A file that can't be read counts as this test's: it likely is, and opening it says
-    /// what's wrong with it.
-    private static func url(names: [String], folder: URL, isOwn: (AdeptFile) -> Bool) -> URL {
-        let urls = names.map { name in
-            return folder.appendingPathComponent(name + Self.fileExtension)
-        }
-
-        return urls.first { url in
-            return (try? Self.load(url: url)).map(isOwn) ?? true
-        } ?? urls[urls.count - 1]
-    }
-
-    /// A new Adept file for recording by hand, named `name`, with every setting at its default:
-    /// `<folder>/<name>.adept.json`, its takes beside it in `<folder>`. Not saved.
-    public static func makeManual(name: String, folder: URL) -> AdeptFile {
-        let url = folder.appendingPathComponent(name + Self.fileExtension)
-        var settings = Self.defaultSettings(url: url)
-        settings.runner = .manual
-        settings.takesFolder = "."
-        return AdeptFile(url: url, settings: settings)
-    }
-
-    /// A new Adept file for a UI test, with every setting at its default. Not saved.
-    public static func makeNew(project: URL, scheme: String, test: String) -> AdeptFile {
-        let url = Self.url(forTest: test, project: project)
-        var settings = Self.defaultSettings(url: url)
-        settings.runner = .xcuitest
-        settings.project = project.lastPathComponent
-        settings.scheme = scheme
-        settings.test = test
-        return AdeptFile(url: url, settings: settings)
-    }
-
-    /// A new Adept file for an Android test, with every setting at its default. Not saved.
-    public static func makeNew(gradleProject project: URL, module: String, variant: String, test: String) -> AdeptFile {
-        let url = Self.url(forAndroidTest: test, module: module, project: project)
-        var settings = Self.defaultSettings(url: url)
-        settings.runner = .instrumented
-        settings.project = "."
-        settings.module = module
-        settings.variant = variant
-        settings.test = test
-        return AdeptFile(url: url, settings: settings)
-    }
-
-    /// A new Adept file for a flow, with every setting at its default. Not saved.
-    public static func makeNew(flow: URL) -> AdeptFile {
-        let url = Self.url(forFlow: flow)
-        var settings = Self.defaultSettings(url: url)
-        settings.flow = flow.lastPathComponent
-        return AdeptFile(url: url, settings: settings)
-    }
-
-    /// The file already saved where this new one would go, or nil if there's none. It keeps its own
-    /// settings, except the scheme or build variant asked for this time, which is saved in it.
-    public func existing() throws -> AdeptFile? {
-        guard FileManager.default.fileExists(atPath: self.url.path) else {
-            return nil
-        }
-
-        var file = try Self.load(url: self.url)
-
-        if file.settings.scheme != self.settings.scheme || file.settings.variant != self.settings.variant {
-            file.settings.scheme = self.settings.scheme
-            file.settings.variant = self.settings.variant
-            try file.save()
-        }
-
-        return file
     }
 
     /// Writes every setting, pretty-printed with keys in a fixed (alphabetical) order.
@@ -257,7 +323,7 @@ public struct AdeptFile: Equatable, Sendable {
 
         switch self.settings.runner {
         case .maestro:
-            if self.settings.flow.isEmpty {
+            if self.settings.flow.isEmpty && self.settings.workspace.isEmpty {
                 throw AdeptFileError.badSetting(self.url, "flow", "is missing. It's the path to a Maestro flow, relative to this file.")
             }
 
@@ -317,6 +383,10 @@ public struct AdeptFile: Equatable, Sendable {
 
     /// Checks that the flow exists and is a flow.
     public func checkFlow() throws {
+        if self.settings.flow.isEmpty {
+            throw AdeptFileError.nothingPicked(self.url)
+        }
+
         if MaestroWorkspace.isConfig(url: self.flowURL) {
             throw AdeptFileError.workspaceConfig(self.flowURL)
         }

@@ -41,6 +41,12 @@ signal, or a second one, leaves a video that won't play.
 | `TakeVideo.swift` | A take's three videos and their file names. |
 | `TakeExporter.swift` | Renders the overlay and the combined video, at the end of a take or again later. |
 
+## Where takes go
+
+In the folder chosen for the project, each test has a folder of its own, named after its class and name
+(or a flow's path in the project). An Adept file for a single flow or test has its takes directly in its
+folder. `AdeptFile.takesFolderURL` is the one place that decides this.
+
 ## Takes outlive the version that made them
 
 People keep takes, so a newer Adept must never lose one:

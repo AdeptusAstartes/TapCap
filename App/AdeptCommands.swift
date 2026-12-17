@@ -44,6 +44,11 @@ struct AdeptCommands: Commands {
 
             Divider()
 
+            Button("Project Settings…") {
+                self.documentViewModel.changeProjectSettings()
+            }
+            .disabled(!self.documentViewModel.canChangeProjectSettings || self.recordingViewModel.isBusy)
+
             Button("Close Project") {
                 self.documentViewModel.close()
             }

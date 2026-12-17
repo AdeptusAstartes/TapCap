@@ -227,7 +227,7 @@ final class RecordingViewModel {
     /// Renders a take again in the current style.
     func render(take folder: String) {
         guard !self.isBusy, let run = self.start(state: .rendering, command: {
-            return try self.cliManager.render(take: folder)
+            return try self.cliManager.render(take: folder, file: self.document.file?.url)
         }) else {
             return
         }

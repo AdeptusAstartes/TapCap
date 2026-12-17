@@ -19,10 +19,10 @@ struct TakeCommand: AsyncParsableCommand {
         Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.
 
         Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, an Android \
-        project's folder with --module, --variant and --test, or an Adept file (.adept.json). A flow \
-        uses the Adept file beside it (flow.adept.json). A test uses one named after it, beside the \
-        Xcode project or in the Android project's folder. Either is created with the default settings \
-        if it's missing. With none, the last one used runs again.
+        project's folder with --module, --variant and --test, or an Adept file (.adept.json), which \
+        runs the test picked last. A project has one Adept file, shared with the app. If it has none \
+        yet, one is made in ~/Documents/Adept (or the folder used last), or where --settings says. With \
+        nothing given, the last one used runs again.
         """
     )
 
@@ -41,6 +41,9 @@ struct TakeCommand: AsyncParsableCommand {
     @Option(help: "For a project: the test to run, like AppUITests/PreviewTests/testPreview (or a class, or a target), or com.example.app.JourneyTest#journey (or a class).")
     var test: String?
 
+    @Option(help: "The Adept file to use, made there if it's missing.")
+    var settings: String?
+
     /// The device to record, by its ID (a simulator's UDID, an emulator's adb serial number). The app passes this after asking.
     @Option(help: .hidden)
     var device: String?
@@ -57,7 +60,7 @@ struct TakeCommand: AsyncParsableCommand {
         let output = Output(json: self.options.json)
 
         try await perform(output: output) {
-            let options = Choosing.TestOptions(scheme: self.scheme, module: self.module, variant: self.variant, test: self.test)
+            let options = Choosing.TestOptions(scheme: self.scheme, module: self.module, variant: self.variant, test: self.test, settings: self.settings)
             let file = try Choosing.adeptFile(argument: self.file, options: options, create: true, output: output)
             try file.runner.checkTarget()
             Choosing.remember(file: file)

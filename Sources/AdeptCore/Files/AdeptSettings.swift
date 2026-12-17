@@ -14,15 +14,19 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     /// The file format's version.
     public var adept: Int = AdeptFile.formatVersion
 
+    /// The project these settings are for: the folder, Xcode project or flow that was opened. The settings
+    /// from `runner` to `variant` are then the test picked last. Empty in a file for only one test.
+    public var workspace: String = ""
+
     /// What runs the take: "maestro" (a flow), "xcuitest" (a UI test), "instrumented" (an
     /// Android test) or "manual" (touches made by hand).
     public var runner: RunnerKind = .maestro
 
-    /// For Maestro: the flow to run, relative to the Adept file.
+    /// For Maestro: the flow to run. Paths in this file are relative to it, or full paths.
     public var flow: String = ""
 
     /// For XCUITest, the Xcode project or workspace; for an Android test, the Gradle project's folder (the
-    /// one with gradlew). Relative to the Adept file.
+    /// one with gradlew).
     public var project: String = ""
 
     /// For XCUITest: the scheme that builds the tests.
@@ -39,7 +43,7 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     /// For an Android test: the build variant to test ("debug").
     public var variant: String = ""
 
-    /// Where takes go. "~" is the home folder; a relative path is relative to the Adept file.
+    /// Where takes go (in a project, in a folder for each test). "~" is the home folder; a relative path is relative to the Adept file.
     public var takesFolder: String = ""
 
     /// Video pixels per screen point. 0 works it out from the simulator.

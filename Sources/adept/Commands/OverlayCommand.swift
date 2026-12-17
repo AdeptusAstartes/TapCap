@@ -19,6 +19,10 @@ struct OverlayCommand: AsyncParsableCommand {
     @Argument(help: "A take folder, or an Adept file or flow (for its newest take).")
     var take: String?
 
+    /// The Adept file to take the style from, which may have moved since the take. The app passes this.
+    @Option(help: .hidden)
+    var adeptFile: String?
+
     @OptionGroup
     var options: AppOptions
 
@@ -27,7 +31,7 @@ struct OverlayCommand: AsyncParsableCommand {
 
         try await perform(output: output) {
             let take = try self.chooseTake(output: output)
-            let (settings, warning) = TakeExporter.settings(of: take)
+            let (settings, warning) = TakeExporter.settings(of: take, adeptFile: self.adeptFile.map(URL.init(argument:)))
 
             if let warning {
                 output.warn(text: warning)

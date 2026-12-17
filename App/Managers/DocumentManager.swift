@@ -9,13 +9,17 @@ import AdeptCore
 import Foundation
 
 enum DocumentError: Error, CustomStringConvertible {
-    case cantCreate(URL, Error)
+    case nothingToRecord(URL)
+    case missingProject(URL, URL)
     case cantSave(URL, Error)
 
     var description: String {
         switch self {
-        case .cantCreate(let url, let error):
-            return "Couldn't create \(url.path): \(error.localizedDescription)"
+        case .nothingToRecord(let folder):
+            return "\(folder.lastPathComponent) has no Maestro flows (no .yaml files at its top level other than config.yaml, or matching the flows: list in its config.yaml), no Xcode projects and no Android projects."
+
+        case .missingProject(let file, let project):
+            return "\(file.lastPathComponent) is for \(project.path), which doesn't exist. If the project was moved, change \"workspace\" in the file to where it is now."
 
         case .cantSave(let url, let error):
             return "Couldn't save \(url.path): \(error.localizedDescription)"
@@ -23,9 +27,11 @@ enum DocumentError: Error, CustomStringConvertible {
     }
 }
 
-/// Finds, makes and saves the Adept files the app opens, and remembers what was open. The format
-/// itself is AdeptCore's `AdeptFile`. Not a singleton: it keeps no state.
+/// Finds and saves the Adept files the app opens, and remembers what was open. The format itself is
+/// AdeptCore's `AdeptFile`, and which file is whose its `ProjectFileManager`. Not a singleton: it
+/// keeps no state.
 struct DocumentManager: Sendable {
+    private let projectFileManager = ProjectFileManager()
 
     /// What something the person opened turns out to be.
     enum Kind: Equatable {
@@ -61,68 +67,57 @@ struct DocumentManager: Sendable {
         return exists && isFolder.boolValue ? .folder : .file
     }
 
-    /// An Adept file, or a flow's Adept file (made with the default settings if it's missing).
-    func file(at url: URL) throws -> AdeptFile {
-        if MaestroWorkspace.isConfig(url: url) {
-            throw AdeptFileError.workspaceConfig(url)
-        }
+    /// Checks that something opened has anything to record, throwing an error that says what's wrong.
+    func check(project: URL) throws {
+        switch self.kind(of: project) {
+        case .project:
+            break
 
-        if AdeptFile.isAdeptFile(url: url) {
-            return try self.checked(file: AdeptFile.load(url: url))
-        }
+        case .folder:
+            let hasFlows = !MaestroWorkspace.load(folder: project).flows.isEmpty
+            let hasTests = !XcodeProjectManager().projects(in: project).isEmpty || !AndroidProjectManager().projects(in: project).isEmpty
 
-        guard AdeptFile.isFlow(url: url) else {
-            throw AdeptFileError.notAFlow(url)
-        }
-
-        return try self.checked(file: self.existing(or: AdeptFile.makeNew(flow: url)))
-    }
-
-    /// A UI test's Adept file: the one beside the project named after the test, made with the
-    /// default settings if it's missing.
-    func file(test: String, project: URL, scheme: String) throws -> AdeptFile {
-        return try self.checked(file: self.existing(or: AdeptFile.makeNew(project: project, scheme: scheme, test: test)))
-    }
-
-    /// An Android test's Adept file: the one in the project's folder named after the test, made with the
-    /// default settings if it's missing.
-    func file(androidTest test: String, module: String, variant: String, project: URL) throws -> AdeptFile {
-        return try self.checked(file: self.existing(or: AdeptFile.makeNew(gradleProject: project, module: module, variant: variant, test: test)))
-    }
-
-    /// The Adept file of a recording made by hand, `~/Movies/Adept/<name>/<name>.adept.json` with
-    /// its takes beside it. One that already exists under that name is used as it is.
-    func manualRecording(name: String) throws -> URL {
-        let safeName = name.replacingOccurrences(of: "/", with: "-")
-        let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies/Adept").appendingPathComponent(safeName)
-        let file = AdeptFile.makeManual(name: safeName, folder: folder)
-
-        do {
-            if !FileManager.default.fileExists(atPath: file.url.path) {
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try file.save()
+            if !hasFlows && !hasTests {
+                throw DocumentError.nothingToRecord(project)
             }
-        } catch {
-            throw DocumentError.cantCreate(file.url, error)
-        }
 
-        return file.url
+        case .file:
+            if MaestroWorkspace.isConfig(url: project) {
+                throw AdeptFileError.workspaceConfig(project)
+            }
+
+            if !AdeptFile.isFlow(url: project) {
+                throw AdeptFileError.notAFlow(project)
+            }
+        }
     }
 
-    /// The Adept file already at a new one's place, or the new one, saved.
-    private func existing(or new: AdeptFile) throws -> AdeptFile {
-        if let existing = try new.existing() {
-            return existing
+    /// An Adept file someone opened, and its project, if it's a project's file. Where it is now is
+    /// remembered, so a file that was moved is found again.
+    func openedFile(at url: URL) throws -> (file: AdeptFile, project: URL?) {
+        let file = try AdeptFile.load(url: url)
+
+        guard let project = file.workspaceURL else {
+            return (file, nil)
         }
 
-        try new.save()
-        return new
+        guard FileManager.default.fileExists(atPath: project.path) else {
+            throw DocumentError.missingProject(file.url, project)
+        }
+
+        self.projectFileManager.remember(file: file)
+        return (file, project)
     }
 
-    /// The file, once what it runs is known to exist.
-    private func checked(file: AdeptFile) throws -> AdeptFile {
-        try file.runner.checkTarget()
-        return file
+    /// A project's Adept file, or nil if it isn't set up yet (or its file is gone).
+    func projectFile(for project: URL) throws -> AdeptFile? {
+        return try self.projectFileManager.file(for: project).map(AdeptFile.load(url:))
+    }
+
+    /// The Adept file beside a flow, from before projects had one, if it's there.
+    func ownFile(flow: URL) throws -> AdeptFile? {
+        let url = AdeptFile.url(forFlow: flow)
+        return FileManager.default.fileExists(atPath: url.path) ? try AdeptFile.load(url: url) : nil
     }
 
     // MARK: - Saving

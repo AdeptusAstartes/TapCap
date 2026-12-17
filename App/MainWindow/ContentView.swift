@@ -44,8 +44,9 @@ struct ContentView: View {
             self.document.open(url: url)
             return true
         }
-        .sheet(isPresented: self.$document.isNamingManualRecording) {
-            ManualRecordingSheet(documentViewModel: self.document)
+        .sheet(item: self.$document.projectSettings) { projectSettings in
+            ProjectSettingsSheet(viewModel: projectSettings)
+                .interactiveDismissDisabled()
         }
         .fileImporter(isPresented: self.$document.isChoosingFile, allowedContentTypes: self.document.openableTypes) { result in
             if case .success(let url) = result {

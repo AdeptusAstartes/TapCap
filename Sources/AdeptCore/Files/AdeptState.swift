@@ -8,7 +8,7 @@
 import Foundation
 
 /// What Adept remembers between runs, shared by the CLI and the app: the last Adept file used,
-/// the app's last folder or project, and the app's recent ones, in
+/// the app's last folder or project, its recent ones, and where each project's Adept file is, in
 /// `~/Library/Application Support/Adept/state.json`.
 public struct AdeptState: Codable, Sendable {
 
@@ -21,6 +21,13 @@ public struct AdeptState: Codable, Sendable {
     /// What the app opened recently (folders, projects, flows, Adept files), newest first.
     public var recentPlaces: [String]?
 
+    /// Each project's Adept file, by the path of what was opened.
+    public var adeptFiles: [String: String]?
+
+    /// The folders the last new project's Adept file and takes were put in, offered for the next one.
+    public var adeptFilesFolder: String?
+    public var takesFolder: String?
+
     public static var url: URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return support.appendingPathComponent("Adept/state.json")
@@ -29,8 +36,8 @@ public struct AdeptState: Codable, Sendable {
     public init() {
     }
 
-    public static func load() -> AdeptState {
-        guard let data = try? Data(contentsOf: Self.url), let state = try? JSONDecoder().decode(AdeptState.self, from: data) else {
+    public static func load(from url: URL = Self.url) -> AdeptState {
+        guard let data = try? Data(contentsOf: url), let state = try? JSONDecoder().decode(AdeptState.self, from: data) else {
             return AdeptState()
         }
 
@@ -77,11 +84,11 @@ public struct AdeptState: Codable, Sendable {
         state.save()
     }
 
-    public func save() {
-        try? FileManager.default.createDirectory(at: Self.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    public func save(to url: URL = Self.url) {
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
 
         if let data = try? JSONEncoder().encode(self) {
-            try? data.write(to: Self.url, options: .atomic)
+            try? data.write(to: url, options: .atomic)
         }
     }
 }

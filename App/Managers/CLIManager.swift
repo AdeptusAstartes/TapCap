@@ -37,9 +37,12 @@ final class CLIManager: Sendable {
         return try self.run(arguments: arguments)
     }
 
-    /// Starts rendering a take's touch overlay and combined video again.
-    func render(take folder: String) throws -> CLIRun {
-        return try self.run(arguments: ["overlay", folder])
+    /// Starts rendering a take's touch overlay and combined video again, in the style of an Adept file
+    /// (nil: the one the take was made with, wherever that was).
+    func render(take folder: String, file: URL?) throws -> CLIRun {
+        return try self.run(arguments: ["overlay", folder] + (file.map { file in
+            return ["--adept-file", file.path]
+        } ?? []))
     }
 
     /// The takes of an Adept file, newest first, and the ones that can't be read.
