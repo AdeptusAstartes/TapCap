@@ -1,0 +1,106 @@
+//
+//  ContentView.swift
+//  Adept
+//
+//  Created on 12/17/26.
+//
+
+import AppKit
+import SwiftUI
+
+/// The app's window: the sidebar, the center and the style panel, with what opens over them.
+struct ContentView: View {
+    let viewModel: AppViewModel
+    @Bindable private var document: DocumentViewModel
+    @Bindable private var recording: RecordingViewModel
+    @Bindable private var takes: TakesViewModel
+
+    var body: some View {
+        NavigationSplitView {
+            SidebarView(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, takesViewModel: self.takes)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 260)
+        } detail: {
+            // The style panel is a fixed width, wide enough for all of it; the center takes the rest.
+            HStack(spacing: 0) {
+                CenterView(viewModel: self.viewModel)
+                    .frame(minWidth: 380, maxWidth: .infinity)
+
+                Divider()
+
+                StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview)
+                    .frame(width: 420)
+            }
+        }
+        .navigationTitle(self.document.title)
+        .toolbar {
+            self.toolbarItems
+        }
+        // Drop a folder, flow, Xcode project or Adept file anywhere on the window to open it.
+        .dropDestination(for: URL.self) { urls, location in
+            guard let url = urls.first else {
+                return false
+            }
+
+            self.document.open(url: url)
+            return true
+        }
+        .sheet(isPresented: self.$document.isNamingManualRecording) {
+            ManualRecordingSheet(documentViewModel: self.document)
+        }
+        .fileImporter(isPresented: self.$document.isChoosingFile, allowedContentTypes: self.document.openableTypes) { result in
+            if case .success(let url) = result {
+                self.document.open(url: url)
+            }
+        }
+        .errorAlert(message: self.$recording.errorMessage)
+        .errorAlert(message: self.$takes.errorMessage)
+        .alert("Something is already running on this simulator", isPresented: self.$recording.isAskingToStopLeftover) {
+            Button("Stop It and Take") {
+                self.recording.startTakeStoppingLeftover()
+            }
+
+            Button("Cancel", role: .cancel) {
+            }
+        } message: {
+            Text(self.recording.leftoverProblem)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { notification in
+            self.viewModel.becameActive()
+        }
+        .onChange(of: self.takes.selection) { oldSelection, selection in
+            if selection.count == 1 {
+                self.viewModel.centerLayout.showPlayer()
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarItems: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            Button {
+                self.document.chooseProject()
+            } label: {
+                Label("Open Project…", systemImage: "folder")
+                    .labelStyle(.titleAndIcon)
+            }
+            .help("Open the folder with your Maestro flows, or your Xcode project")
+        }
+
+        ToolbarItem(placement: .navigation) {
+            Button {
+                self.document.newManualRecording()
+            } label: {
+                Label("New Manual Recording…", systemImage: "hand.tap")
+                    .labelStyle(.titleAndIcon)
+            }
+            .help("Record touches you make yourself in the Simulator")
+        }
+    }
+
+    init(viewModel: AppViewModel) {
+        self.viewModel = viewModel
+        self.document = viewModel.document
+        self.recording = viewModel.recording
+        self.takes = viewModel.takes
+    }
+}

@@ -1,0 +1,98 @@
+//
+//  AdeptCommands.swift
+//  Adept
+//
+//  Created on 12/17/26.
+//
+
+import SwiftUI
+
+/// The menu bar: opening and closing in File, a Take menu, the center's layout in View, and Help.
+struct AdeptCommands: Commands {
+    private static let helpURL = URL(string: "https://github.com/AdeptusAstartes/Adept#readme")
+
+    let documentViewModel: DocumentViewModel
+    let recordingViewModel: RecordingViewModel
+    let takesViewModel: TakesViewModel
+    let centerLayoutViewModel: CenterLayoutViewModel
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New Manual Recording…") {
+                self.documentViewModel.newManualRecording()
+            }
+            .keyboardShortcut("n")
+
+            Button("Open Project…") {
+                self.documentViewModel.chooseProject()
+            }
+            .keyboardShortcut("o")
+
+            Button("Open File…") {
+                self.documentViewModel.chooseFile()
+            }
+            .keyboardShortcut("o", modifiers: [.command, .shift])
+
+            Menu("Open Recent") {
+                RecentPlacesItems(documentViewModel: self.documentViewModel)
+            }
+            .disabled(self.documentViewModel.recentPlaces.isEmpty)
+
+            Divider()
+
+            Button("Close Project") {
+                self.documentViewModel.close()
+            }
+            .disabled(!self.documentViewModel.canClose || self.recordingViewModel.isBusy)
+        }
+
+        CommandMenu("Take") {
+            Button("Record Take") {
+                Task {
+                    await self.recordingViewModel.startTake()
+                }
+            }
+            .keyboardShortcut("r")
+            .disabled(!self.recordingViewModel.canTake)
+
+            Button("Stop") {
+                self.recordingViewModel.stopTake()
+            }
+            .keyboardShortcut(".")
+            .disabled(!self.recordingViewModel.canStop)
+
+            Divider()
+
+            Button("Re-render") {
+                self.takesViewModel.render()
+            }
+            .keyboardShortcut("r", modifiers: [.command, .shift])
+            .disabled(!self.takesViewModel.canRender)
+        }
+
+        // Replaces Show Toolbar and Customize Toolbar…: the toolbar has nothing to customize.
+        CommandGroup(replacing: .toolbar) {
+            Button(self.centerLayoutViewModel.isPlayerShown ? "Hide Player" : "Show Player") {
+                self.centerLayoutViewModel.togglePlayer()
+            }
+            .keyboardShortcut("p", modifiers: [.command, .option])
+
+            Button(self.centerLayoutViewModel.isStacked ? "Player Beside Live Simulator" : "Player Under Live Simulator") {
+                self.centerLayoutViewModel.toggleStacked()
+            }
+
+            Button(self.centerLayoutViewModel.isOutputShown ? "Hide Output" : "Show Output") {
+                self.centerLayoutViewModel.toggleOutput()
+            }
+            .keyboardShortcut("m", modifiers: [.command, .shift])
+
+            Divider()
+        }
+
+        CommandGroup(replacing: .help) {
+            if let url = Self.helpURL {
+                Link("Adept Help", destination: url)
+            }
+        }
+    }
+}

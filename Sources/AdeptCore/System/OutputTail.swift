@@ -15,15 +15,11 @@ final class OutputTail: @unchecked Sendable {
 
     /// Whether a build step differs from the last one, remembering it.
     func isNew(step: String) -> Bool {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            let isNew = step != self.lastStep
+            self.lastStep = step
+            return isNew
         }
-
-        let isNew = step != self.lastStep
-        self.lastStep = step
-        return isNew
     }
 
     func add(line: String) {
@@ -38,12 +34,8 @@ final class OutputTail: @unchecked Sendable {
     }
 
     func text() -> String {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return self.lines.joined(separator: "\n")
         }
-
-        return self.lines.joined(separator: "\n")
     }
 }

@@ -1,0 +1,56 @@
+# Takes
+
+A take is one recording: a folder with the simulator's video, the touches made during it, and the two
+videos rendered from them. Making one and reading it back both live here.
+
+The thing to understand first: **one moment ties everything together.** The recording and the touches
+come from different programs that know nothing of each other. `recordingStart`, the wall-clock moment
+`simctl` reported that recording began, is time 0 for both. Round it, or lose it, and every touch is
+drawn at the wrong time. That's why takes save it to the millisecond.
+
+## What happens during a take
+
+`TakeSession.run` is the whole story, in order:
+
+```
+ check        the test exists; nothing left running would make it fail; versions are known
+ build        UI tests only, before recording, so the build isn't in the video
+ listen       the touch source starts first: a log stream misses its first moments
+ record       simctl starts; this is recordingStart
+ run          the test runs, its touches reported live
+ stop         recording stops, the touches are read in full, the runner cleans up
+ save         .take.json
+ render       touch-overlay.mov and combined.mp4
+```
+
+What runs the test (`Runners/`) and where touches come from (`Touches/`) are protocols, so this order
+is the same for Maestro, XCUITest and recording by hand.
+
+**Stopping early** can happen at any step. The recording stops at once, not after the test has shut
+down, and what was recorded is still saved and rendered. `simctl` must get SIGINT, once: any other
+signal, or a second one, leaves a video that won't play.
+
+## The parts
+
+| File | What it does |
+|---|---|
+| `TakeSession.swift` | Makes a take. |
+| `TakeEvent.swift` | What a take reports while it runs. |
+| `Take.swift` | A take on disk: loading, saving, listing, moving to the Trash. |
+| `TakeRecord.swift` | What's in `.take.json`. |
+| `TakeVideo.swift` | A take's three videos and their file names. |
+| `TakeExporter.swift` | Renders the overlay and the combined video, at the end of a take or again later. |
+
+## Takes outlive the version that made them
+
+People keep takes, so a newer Adept must never lose one:
+
+- `.take.json` has a format number. Older records are upgraded as they're read.
+- The touches are saved in the take. Maestro deletes its logs after 14 days, and the simulator never
+  keeps the ones Adept streams.
+- The settings saved with a take are only a record. If they can't be read any more, they're dropped
+  and the take still loads.
+- A folder that looks like a take but can't be read is listed with the reason, never hidden.
+
+Rendering again uses the Adept file as it is **now**, so changing a style and rendering an old take
+redraws it in the new one.

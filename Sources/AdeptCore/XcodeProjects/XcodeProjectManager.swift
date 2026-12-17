@@ -155,7 +155,7 @@ public struct XcodeProjectManager: Sendable {
     ///
     /// - Parameter step: what the build is doing, as it changes ("Compiling JourneyUITests.swift").
     public func tests(project: URL, scheme: String, device: SimulatorDevice,
-                             step: @escaping @Sendable (String) -> Void = { text in }) async throws -> [String] {
+                      step: @escaping @Sendable (String) -> Void) async throws -> [String] {
         let common = Self.arguments(project: project, scheme: scheme) + ["-destination", "id=\(device.udid)"]
         let build = StreamingProcess(executable: "/usr/bin/xcrun", arguments: ["xcodebuild", "build-for-testing"] + common)
         let output = OutputTail()

@@ -85,18 +85,14 @@ public final class FallbackTouchSource: TouchSource, @unchecked Sendable {
     }
 
     private func keep(failure: String) {
-        self.lock.lock()
-        self.mainFailure = failure
-        self.lock.unlock()
+        self.lock.withLock {
+            self.mainFailure = failure
+        }
     }
 
     private func failure() -> String? {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return self.mainFailure
         }
-
-        return self.mainFailure
     }
 }

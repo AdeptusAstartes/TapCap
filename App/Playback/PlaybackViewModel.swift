@@ -30,11 +30,11 @@ final class PlaybackViewModel {
     private(set) var player: AVPlayer?
 
     /// The take showing, and which of its videos.
-    private(set) var folder: String?
+    private(set) var folder: URL?
     private(set) var video: TakeVideo = .combined
 
     /// Shows one of a take's videos, or nothing.
-    func load(folder: String?, video: TakeVideo) {
+    func load(folder: URL?, video: TakeVideo) {
         self.player?.pause()
         self.player = nil
         self.folder = folder
@@ -46,10 +46,9 @@ final class PlaybackViewModel {
         }
 
         do {
-            let take = try Take.load(folder: URL(fileURLWithPath: folder))
-            let url = take.url(of: video)
+            let take = try Take.load(folder: folder)
 
-            guard FileManager.default.fileExists(atPath: url.path) else {
+            guard take.has(video: video) else {
                 if video == .recording {
                     self.viewState = .failed(message: "This take's recording (\(video.fileName)) is missing.")
                 } else {
@@ -59,7 +58,7 @@ final class PlaybackViewModel {
                 return
             }
 
-            self.player = AVPlayer(url: url)
+            self.player = AVPlayer(url: take.url(of: video))
             self.viewState = .ready
         } catch {
             self.viewState = .failed(message: String(describing: error))

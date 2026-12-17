@@ -6,7 +6,6 @@
 //
 
 import AdeptCore
-import CoreServices
 import Foundation
 
 /// The UI tests that can be recorded: the Xcode projects in the open folder (or the project
@@ -124,8 +123,8 @@ final class UITestsViewModel {
 
         do {
             result = .success(try await self.cliManager.tests(project: project, scheme: scheme, udid: self.udid,
-                                                        refresh: refresh, keepFailure: keepFailure) { [weak self] progress in
-                self?.show(progress: progress, project: project, since: start)
+                                                             refresh: refresh, keepFailure: keepFailure) { [weak self] event in
+                self?.show(progress: event, project: project, since: start)
             })
         } catch {
             result = .failure(error)
@@ -155,8 +154,8 @@ final class UITestsViewModel {
         }
     }
 
-    private func show(progress: TestListProgress, project: URL, since start: FSEventStreamEventId) {
-        switch progress {
+    private func show(progress event: CommandEvent, project: URL, since start: FileWatcher.Moment) {
+        switch event {
         case .watch(let paths):
             self.watch(project: project, paths: paths, since: start)
 
@@ -167,10 +166,13 @@ final class UITestsViewModel {
                 entry.buildStep = nil
             }
 
-        case .step(let step):
+        case .buildStep(let step):
             self.update(project: project) { entry in
                 entry.buildStep = step
             }
+
+        default:
+            break
         }
     }
 
@@ -208,7 +210,7 @@ final class UITestsViewModel {
 
     /// Checks the tests again whenever one of these files or folders changes. The CLI compares
     /// contents, so a change that doesn't touch the tests (a file saved unchanged) builds nothing.
-    private func watch(project: URL, paths: [URL], since start: FSEventStreamEventId) {
+    private func watch(project: URL, paths: [URL], since start: FileWatcher.Moment) {
         guard self.entry(project: project) != nil else {
             return
         }

@@ -1,0 +1,58 @@
+//
+//  TakeRecord.swift
+//  Adept
+//
+//  Created on 12/17/26.
+//
+
+import Foundation
+
+/// Adept's record of a take, saved as the hidden `.take.json` in the take's folder.
+public struct TakeRecord: Equatable, Codable, Sendable {
+
+    /// The record's format version (1 if missing). Raise it, and upgrade older records in
+    /// `Take.load`, whenever the record itself is renamed or restructured.
+    public var format: Int = Take.formatVersion
+
+    public var adeptFile: String
+
+    /// What ran the take; nil in takes from before XCUITest, which were all Maestro.
+    public var runner: RunnerKind?
+
+    /// The Maestro flow's path, or for a UI test, the project's path.
+    public var flow: String
+
+    /// For a UI test: the test, class or target run.
+    public var test: String?
+
+    public var device: SimulatorDevice
+
+    /// Video pixels per screen point.
+    public var scale: Double
+
+    /// The wall-clock moment that is time 0 in `recording.mov`.
+    public var recordingStart: Date
+
+    /// Maestro's driver log, read again on export while it still exists (Maestro deletes its
+    /// output after 14 days).
+    public var driverLog: String?
+
+    /// The touches read from the driver log at the end of the take, used once the log is gone.
+    public var touches: [Touch]
+
+    /// Nil if the take was stopped before the flow finished.
+    public var passed: Bool?
+
+    /// The runner's version: Maestro's, or for a UI test, Xcode's.
+    public var maestroVersion: String
+    public var xcodeVersion: String
+    public var adeptVersion: String
+
+    /// The Adept file's settings when the take was recorded. A record only: exports use the
+    /// Adept file as it is now. Nil if a saved copy couldn't be read, which never stops the
+    /// take from loading.
+    public var settings: AdeptSettings?
+
+    /// The settings the touch overlay and combined video were last rendered with; nil before that.
+    public var exportedSettings: AdeptSettings?
+}

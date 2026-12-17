@@ -7,8 +7,10 @@
 
 import AdeptCore
 import Foundation
+import UniformTypeIdentifiers
 
-/// The open Adept file. The style editor edits its style, and every change is saved to the file
+/// What's open: a folder of flows, an Xcode project or a single file, and the Adept file of the flow
+/// or UI test picked in it. The style editor edits its style, and every change is saved to the file
 /// (in full, like every Adept file), so the CLI sees the same settings.
 @MainActor
 @Observable
@@ -55,19 +57,12 @@ final class DocumentViewModel {
     @ObservationIgnored var fileOpened: (() -> Void)?
 
     private let editor: StyleEditorViewModel
+    private let documentManager = DocumentManager()
 
     @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     // The file's modification date as of the last read or write, to notice edits made elsewhere.
     @ObservationIgnored private var knownDate: Date?
-
-    init(editor: StyleEditorViewModel) {
-        self.editor = editor
-        self.loadRecentPlaces()
-        editor.styleChanged = { [weak self] in
-            self?.scheduleSave()
-        }
-    }
 
     var title: String {
         switch self.viewState {
@@ -94,6 +89,29 @@ final class DocumentViewModel {
         return file.flowURL
     }
 
+    /// What the Open panel offers: for a project, a folder of flows or an Xcode project or workspace
+    /// (packages: folders that open as one file); otherwise also single flows and Adept files.
+    var openableTypes: [UTType] {
+        let extensions = self.isChoosingProject ? ["xcodeproj", "xcworkspace"] : ["xcodeproj", "xcworkspace", "json", "yaml", "yml"]
+
+        return [.folder] + extensions.compactMap { fileExtension in
+            return UTType(filenameExtension: fileExtension)
+        }
+    }
+
+    /// Whether something is open to close.
+    var canClose: Bool {
+        return self.viewState != .none
+    }
+
+    init(editor: StyleEditorViewModel) {
+        self.editor = editor
+        self.loadRecentPlaces()
+        editor.styleChanged = { [weak self] in
+            self?.scheduleSave()
+        }
+    }
+
     /// Whether a UI test is the one open.
     func isOpen(test: String, project: URL) -> Bool {
         guard let file = self.file, file.settings.runner == .xcuitest else {
@@ -106,21 +124,21 @@ final class DocumentViewModel {
     /// Reopens what the app had open last: its folder or project and flow or UI test, or the
     /// last one used.
     func openLast() {
-        let state = AdeptState.load()
+        let last = self.documentManager.lastSession()
 
-        if let workspace = state.lastWorkspace, FileManager.default.fileExists(atPath: workspace) {
-            self.open(url: URL(fileURLWithPath: workspace))
+        if let place = last.place {
+            self.open(url: place)
 
             // The last flow or UI test, if it belongs to what's open.
-            if let last = state.lastFile, let file = try? AdeptFile.load(url: URL(fileURLWithPath: last)), self.contains(file: file) {
-                self.openFile(url: file.url)
+            if let url = last.file, let file = try? AdeptFile.load(url: url), self.contains(file: file) {
+                self.openFile(url: url)
             }
 
             return
         }
 
-        if let last = state.lastFile {
-            self.open(url: URL(fileURLWithPath: last))
+        if let file = last.file {
+            self.open(url: file)
         }
 
         // What was open last time can't be opened now (moved, deleted, or never valid): start
@@ -145,51 +163,35 @@ final class DocumentViewModel {
         self.isChoosingFile = true
     }
 
+    /// Opens anything Adept can: a folder, an Xcode project, a flow or an Adept file.
     func open(url: URL) {
-        var isFolder: ObjCBool = false
-        AdeptState.remember(recent: url)
+        self.documentManager.remember(recent: url)
         self.loadRecentPlaces()
 
-        if AdeptFile.isXcodeProject(url: url) {
+        switch self.documentManager.kind(of: url) {
+        case .project:
             self.openProject(url: url)
-            return
-        }
 
-        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder) && isFolder.boolValue {
+        case .folder:
             self.openWorkspace(folder: url)
-            return
-        }
 
-        self.workspace = nil
-        self.uiTests.load(folder: nil)
-        AdeptState.remember(workspace: nil)
-        self.openFile(url: url)
+        case .file:
+            self.workspace = nil
+            self.uiTests.load(folder: nil)
+            self.documentManager.remember(place: nil)
+            self.openFile(url: url)
+        }
     }
 
-    /// Opens a UI test's Adept file: the one beside the project named after the test, made with
-    /// the default settings if it's missing.
+    /// Opens one of the workspace's flows.
+    func open(flow: URL) {
+        self.openFile(url: flow)
+    }
+
+    /// Opens one of a project's UI tests.
     func open(test: String, project: URL, scheme: String) {
-        self.saveNow()
-
-        do {
-            let url = AdeptFile.url(forTest: test, project: project)
-            var file: AdeptFile
-
-            if FileManager.default.fileExists(atPath: url.path) {
-                file = try AdeptFile.load(url: url)
-            } else {
-                file = AdeptFile.makeNew(project: project, scheme: scheme, test: test)
-                try file.save()
-            }
-
-            try file.runner.checkTarget()
-            self.show(file: file)
-            AdeptState.remember(file: file.url)
-            self.fileOpened?()
-        } catch {
-            self.file = nil
-            self.viewState = .failed(message: String(describing: error))
-            self.fileOpened?()
+        self.openFile {
+            return try self.documentManager.file(test: test, project: project, scheme: scheme)
         }
     }
 
@@ -199,7 +201,7 @@ final class DocumentViewModel {
         self.workspace = nil
         self.file = nil
         self.uiTests.load(project: url)
-        AdeptState.remember(workspace: url)
+        self.documentManager.remember(place: url)
         self.viewState = .choosingFlow(workspace: url.lastPathComponent)
         self.fileOpened?()
     }
@@ -225,34 +227,21 @@ final class DocumentViewModel {
         self.isNamingManualRecording = true
     }
 
-    /// Creates a recording made by hand, `~/Movies/Adept/<name>/<name>.adept.json` with its takes
-    /// beside it, and opens it. One that already exists under that name is opened as it is.
+    /// Creates a recording made by hand and opens it. One that already exists under that name is
+    /// opened as it is.
     func createManualRecording(name: String) {
         self.isNamingManualRecording = false
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "/", with: "-")
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmed.isEmpty else {
             return
         }
 
-        let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies/Adept").appendingPathComponent(trimmed)
-        let file = AdeptFile.makeManual(name: trimmed, folder: folder)
-
         do {
-            if !FileManager.default.fileExists(atPath: file.url.path) {
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try file.save()
-            }
-
-            self.open(url: file.url)
+            self.open(url: try self.documentManager.manualRecording(name: trimmed))
         } catch {
-            self.viewState = .failed(message: "Couldn't create \(file.url.path): \(error.localizedDescription)")
+            self.viewState = .failed(message: String(describing: error))
         }
-    }
-
-    /// Whether something is open to close.
-    var canClose: Bool {
-        return self.viewState != .none
     }
 
     /// Closes what's open (File ▸ Close Project): back to the start screen, its tests no longer
@@ -262,19 +251,14 @@ final class DocumentViewModel {
         self.file = nil
         self.workspace = nil
         self.uiTests.load(folder: nil)
-        AdeptState.forget()
+        self.documentManager.forgetSession()
         self.viewState = .none
         self.fileOpened?()
     }
 
     func clearRecentPlaces() {
-        AdeptState.clearRecentPlaces()
+        self.documentManager.clearRecentPlaces()
         self.loadRecentPlaces()
-    }
-
-    /// Opens one of the workspace's flows.
-    func open(flow: URL) {
-        self.openFile(url: flow)
     }
 
     private func openWorkspace(folder: URL) {
@@ -284,7 +268,7 @@ final class DocumentViewModel {
         self.workspace = workspace
         self.file = nil
         self.uiTests.load(folder: folder)
-        AdeptState.remember(workspace: workspace.folder)
+        self.documentManager.remember(place: workspace.folder)
 
         if workspace.flows.isEmpty && self.uiTests.projects.isEmpty {
             self.viewState = .failed(message: "\(workspace.name) has no Maestro flows (no .yaml files at its top level other than config.yaml, or matching the flows: list in its config.yaml) and no Xcode projects.")
@@ -300,39 +284,27 @@ final class DocumentViewModel {
         }
     }
 
-    /// Opens an Adept file, or a flow's Adept file (made with the default settings if missing).
+    /// Opens an Adept file, or a flow's Adept file.
     private func openFile(url: URL) {
+        self.openFile {
+            return try self.documentManager.file(at: url)
+        }
+    }
+
+    /// Shows the Adept file `find` gives, or why there isn't one.
+    private func openFile(find: () throws -> AdeptFile) {
         self.saveNow()
 
         do {
-            var file: AdeptFile
-
-            if MaestroWorkspace.isConfig(url: url) {
-                throw AdeptFileError.workspaceConfig(url)
-            } else if AdeptFile.isFlow(url: url) {
-                let adeptURL = AdeptFile.url(forFlow: url)
-
-                if FileManager.default.fileExists(atPath: adeptURL.path) {
-                    file = try AdeptFile.load(url: adeptURL)
-                } else {
-                    file = AdeptFile.makeNew(flow: url)
-                    try file.save()
-                }
-            } else if AdeptFile.isAdeptFile(url: url) {
-                file = try AdeptFile.load(url: url)
-            } else {
-                throw AdeptFileError.notAFlow(url)
-            }
-
-            try file.runner.checkTarget()
+            let file = try find()
             self.show(file: file)
-            AdeptState.remember(file: file.url)
-            self.fileOpened?()
+            self.documentManager.remember(file: file)
         } catch {
             self.file = nil
             self.viewState = .failed(message: String(describing: error))
-            self.fileOpened?()
         }
+
+        self.fileOpened?()
     }
 
     /// Replaces the style with another (a take's, say). It's an edit like any other, so it's saved.
@@ -353,7 +325,7 @@ final class DocumentViewModel {
 
     /// Picks up edits made to the file outside the app (in an editor, or by `adept edit`).
     func reloadIfChanged() {
-        guard let file = self.file, self.saveTask == nil, self.modificationDate(of: file.url) != self.knownDate else {
+        guard let file = self.file, self.saveTask == nil, self.documentManager.modificationDate(of: file) != self.knownDate else {
             return
         }
 
@@ -366,7 +338,7 @@ final class DocumentViewModel {
 
     private func show(file: AdeptFile) {
         self.file = file
-        self.knownDate = self.modificationDate(of: file.url)
+        self.knownDate = self.documentManager.modificationDate(of: file)
         self.editor.load(style: file.settings.style)
         self.viewState = .open(name: file.name)
     }
@@ -399,23 +371,15 @@ final class DocumentViewModel {
         file.settings.style = self.editor.style
 
         do {
-            try file.save()
+            try self.documentManager.save(file: file)
             self.file = file
-            self.knownDate = self.modificationDate(of: file.url)
+            self.knownDate = self.documentManager.modificationDate(of: file)
         } catch {
-            self.viewState = .failed(message: "Couldn't save \(file.url.path): \(error.localizedDescription)")
+            self.viewState = .failed(message: String(describing: error))
         }
     }
 
     private func loadRecentPlaces() {
-        self.recentPlaces = (AdeptState.load().recentPlaces ?? []).map { path in
-            return URL(fileURLWithPath: path)
-        }.filter { url in
-            return FileManager.default.fileExists(atPath: url.path)
-        }
-    }
-
-    private func modificationDate(of url: URL) -> Date? {
-        return (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+        self.recentPlaces = self.documentManager.recentPlaces()
     }
 }

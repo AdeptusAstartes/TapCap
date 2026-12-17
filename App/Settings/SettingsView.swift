@@ -10,8 +10,6 @@ import SwiftUI
 /// Adept ▸ Settings…
 struct SettingsView: View {
     @Bindable var viewModel: SettingsViewModel
-    @State private var isShowingDelayHelp = false
-    @State private var isShowingHideHelp = false
 
     var body: some View {
         Form {
@@ -29,14 +27,7 @@ struct SettingsView: View {
                     HStack(spacing: 6) {
                         Text("Live view delay")
 
-                        Button {
-                            self.isShowingDelayHelp = true
-                        } label: {
-                            Image(systemName: "questionmark.circle")
-                        }
-                        .buttonStyle(.borderless)
-                        .help("How the live view delay works")
-                        .popover(isPresented: self.$isShowingDelayHelp, arrowEdge: .trailing) {
+                        HelpButton(help: "How the live view delay works") {
                             LiveViewDelayHelp()
                         }
                     }
@@ -51,14 +42,7 @@ struct SettingsView: View {
                     HStack(spacing: 6) {
                         Text("Hide the Simulator during automated takes")
 
-                        Button {
-                            self.isShowingHideHelp = true
-                        } label: {
-                            Image(systemName: "questionmark.circle")
-                        }
-                        .buttonStyle(.borderless)
-                        .help("Why hide the Simulator")
-                        .popover(isPresented: self.$isShowingHideHelp, arrowEdge: .trailing) {
+                        HelpButton(help: "Why hide the Simulator") {
                             HideSimulatorHelp()
                         }
                     }

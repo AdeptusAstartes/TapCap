@@ -27,14 +27,6 @@ struct Adept: AsyncParsableCommand {
     )
 }
 
-/// Options every command has. Only the app uses them.
-struct AppOptions: ParsableArguments {
-
-    /// One JSON object per line, for the Mac app.
-    @Flag(help: .hidden)
-    var json = false
-}
-
 /// Runs a command's work, printing any error (as JSON with `--json`) before exiting.
 func perform(output: Output, work: () async throws -> Void) async throws {
     do {
@@ -48,9 +40,4 @@ func perform(output: Output, work: () async throws -> Void) async throws {
         output.fail(text: String(describing: error))
         throw ExitCode.failure
     }
-}
-
-/// Makes the GPU renderer.
-func makeRenderer() throws -> TouchRenderer {
-    return try TouchRenderer()
 }

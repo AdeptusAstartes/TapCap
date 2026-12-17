@@ -11,18 +11,22 @@ import Foundation
 /// Watches files and folders for changes (FSEvents), calling `changed` on the main actor once
 /// things settle: a burst of saves (a git checkout, say) is one call.
 final class FileWatcher {
-    private var stream: FSEventStreamRef?
-    private let changed: @MainActor () -> Void
 
-    /// A moment in the file system's history, to watch from.
-    static var now: FSEventStreamEventId {
+    /// A moment in the file system's history.
+    typealias Moment = FSEventStreamEventId
+
+    /// The moment it is now, to watch from.
+    static var now: Moment {
         return FSEventsGetCurrentEventId()
     }
+
+    private var stream: FSEventStreamRef?
+    private let changed: @MainActor () -> Void
 
     /// - Parameters:
     ///   - since: report changes made after this moment, including any made before watching began.
     ///   - latency: how long changes are gathered before `changed` is called.
-    init(paths: [URL], since: FSEventStreamEventId, latency: Double = 1.0, changed: @escaping @MainActor () -> Void) {
+    init(paths: [URL], since: Moment, latency: Double = 1.0, changed: @escaping @MainActor () -> Void) {
         self.changed = changed
 
         guard !paths.isEmpty else {

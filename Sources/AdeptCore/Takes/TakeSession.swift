@@ -7,52 +7,6 @@
 
 import Foundation
 
-public enum AdeptVersion {
-    public static let current = "0.1.0"
-
-    /// The Xcode versions Adept has been tested with. Others get a warning but still run.
-    public static let testedXcodeVersions = ["27.2"]
-
-    /// "27.2" from `xcodebuild -version`.
-    public static func xcode() async -> String {
-        guard let output = try? await Shell.run(executable: "/usr/bin/xcodebuild", arguments: ["-version"]) else {
-            return "unknown"
-        }
-
-        let first = output.split(whereSeparator: \.isNewline).first ?? ""
-        return first.replacingOccurrences(of: "Xcode ", with: "").trimmingCharacters(in: .whitespaces)
-    }
-}
-
-public enum TakePhase: String, Codable, Sendable {
-    case building
-    case recording
-    case running
-    case stopping
-    case rendering
-    case done
-}
-
-/// What a take reports while it runs.
-public enum TakeEvent: Sendable {
-    case phase(TakePhase)
-
-    /// The wall-clock moment recording began: time 0 for the touches' `start`.
-    case recordingStarted(Date)
-
-    /// A line of the test's output.
-    case output(String)
-
-    /// A touch read during the take, in video time. A touch is reported again with the same ID
-    /// as more of it is read (a swipe as it moves).
-    case touch(Touch, id: Int)
-
-    case warning(String)
-
-    /// Rendering progress, 0 to 1.
-    case progress(Double)
-}
-
 public enum TakeSessionError: Error, CustomStringConvertible {
 
     /// Something already running on the device would make the take fail; says what.
@@ -68,7 +22,6 @@ public enum TakeSessionError: Error, CustomStringConvertible {
 
         case .stoppedWhileBuilding:
             return "Stopped while building, before recording started, so there's no take."
-
         }
     }
 }
@@ -85,6 +38,13 @@ public final class TakeSession: @unchecked Sendable {
     private var building: Task<Void, Error>?
     private var recording: ScreenRecording?
     private var report: (@Sendable (TakeEvent) -> Void)?
+
+    /// Whether `stop()` was called.
+    private var wasStopped: Bool {
+        return self.lock.withLock {
+            return self.stopRequested
+        }
+    }
 
     public init(file: AdeptFile, device: SimulatorDevice) {
         self.file = file
@@ -120,141 +80,52 @@ public final class TakeSession: @unchecked Sendable {
     ///
     /// - Parameter renderer: renders the touch overlay and combined video at the end; nil skips that.
     public func run(renderer: TouchRenderer?, event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Take {
-        let runner = self.runner
-        try runner.checkTarget()
+        try self.runner.checkTarget()
 
-        if let problem = await runner.leftoverProblem(device: self.device) {
+        if let problem = await self.runner.leftoverProblem(device: self.device) {
             throw TakeSessionError.leftover(problem)
         }
 
-        let runnerVersion = try await runner.version()
-        let xcodeVersion = await AdeptVersion.xcode()
-
-        if !runner.testedVersions.contains(runnerVersion) {
-            event(.warning("Adept hasn't been tested with \(runner.title) \(runnerVersion) (tested: \(runner.testedVersions.joined(separator: ", ")))."))
-        }
-
-        // A runner that is Xcode (XCUITest) has just been checked.
-        if runner.title != "Xcode" && !AdeptVersion.testedXcodeVersions.contains(xcodeVersion) {
-            event(.warning("Adept hasn't been tested with Xcode \(xcodeVersion) (tested: \(AdeptVersion.testedXcodeVersions.joined(separator: ", ")))."))
-        }
+        let versions = try await self.checkVersions(event: event)
 
         // Built before recording, so the build isn't in the video.
-        if runner.builds {
-            event(.phase(.building))
-            let device = self.device
-
-            let build = Task {
-                try await runner.build(device: device) { line in
-                    event(.output(line))
-                }
-            }
-
-            if self.keep(building: build) {
-                build.cancel()
-            }
-
-            do {
-                try await build.value
-            } catch is CancellationError {
-                throw TakeSessionError.stoppedWhileBuilding
-            }
-
-            if self.wasStopped() {
-                throw TakeSessionError.stoppedWhileBuilding
-            }
+        if self.runner.builds {
+            try await self.build(event: event)
         }
 
         let scale = self.file.settings.scale > 0 ? self.file.settings.scale : try await Simulator.scale(of: self.device)
-        let source = try await runner.makeTouchSource(device: self.device)
+        let source = try await self.runner.makeTouchSource(device: self.device)
         let folder = try Take.makeFolder(in: self.file.takesFolderURL, date: Date())
-        let recording = ScreenRecording(udid: self.device.udid, url: folder.appendingPathComponent("recording.mov"))
+        let recording = ScreenRecording(udid: self.device.udid, url: folder.appendingPathComponent(TakeVideo.recording.fileName))
         self.keep(recording: recording, event: event)
 
-        event(.phase(.recording))
-        try await source.prepare()
-        let recordingStart: Date
+        let recordingStart = try await self.start(recording: recording, source: source, event: event)
+        let passed: Bool?
 
         do {
-            recordingStart = try await recording.start()
-        } catch {
-            source.stop()
-            throw error
-        }
-
-        event(.recordingStarted(recordingStart))
-        var passed: Bool?
-
-        do {
-            let run = try runner.makeRun(device: self.device)
-            let stopped = self.keep(run: run)
-
-            if !stopped {
-                event(.phase(.running))
-
-                try run.start { line in
-                    event(.output(line))
-                }
-
-                let watcher = Task {
-                    await source.watch(recordingStart: recordingStart, scale: scale) { id, touch in
-                        event(.touch(touch, id: id))
-                    }
-                }
-
-                let testPassed = await run.wait()
-                watcher.cancel()
-                await watcher.value
-
-                if !self.wasStopped() {
-                    passed = testPassed
-                }
-            }
+            passed = try await self.runTest(source: source, recordingStart: recordingStart, scale: scale, event: event)
         } catch {
             source.stop()
             await recording.stop()
-            await runner.cleanUp(device: self.device)
+            await self.runner.cleanUp(device: self.device)
             throw error
         }
 
         // A stop asked for has already reported this.
-        if !self.wasStopped() {
+        if !self.wasStopped {
             event(.phase(.stopping))
         }
 
         await recording.stop()
         let info = try await VideoInfo.load(url: recording.url)
         let reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
-        await runner.cleanUp(device: self.device)
+        await self.runner.cleanUp(device: self.device)
+        self.warn(about: reading, passed: passed, runnerVersion: versions.runner, event: event)
 
-        for warning in reading.warnings {
-            event(.warning(warning))
-        }
-
-        if let problem = reading.problem {
-            event(.warning(problem))
-        } else if reading.touches.isEmpty && passed != nil {
-            event(.warning("No touches were found. Adept was tested with \(runner.title) \(runner.testedVersions.joined(separator: ", ")); this is \(runnerVersion)."))
-        }
-
-        let xcuitest = self.file.settings.runner == .xcuitest
-        let flow: String
-
-        switch self.file.settings.runner {
-        case .maestro:
-            flow = self.file.flowURL.path
-
-        case .xcuitest:
-            flow = self.file.projectURL.path
-
-        case .manual:
-            flow = ""
-        }
-
-        let record = TakeRecord(adeptFile: self.file.url.path, runner: self.file.settings.runner, flow: flow,
-                                test: xcuitest ? self.file.settings.test : nil, device: self.device, scale: scale,
+        let record = TakeRecord(adeptFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
+                                test: self.file.settings.runner == .xcuitest ? self.file.settings.test : nil, device: self.device, scale: scale,
                                 recordingStart: recordingStart, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
-                                maestroVersion: runnerVersion, xcodeVersion: xcodeVersion, adeptVersion: AdeptVersion.current,
+                                maestroVersion: versions.runner, xcodeVersion: versions.xcode, adeptVersion: AdeptVersion.current,
                                 settings: self.file.settings)
         let take = Take(folder: folder, record: record)
         try take.save()
@@ -271,49 +142,130 @@ public final class TakeSession: @unchecked Sendable {
         return take
     }
 
-    /// Keeps the recording and the event reporter, so `stop()` can use them.
-    private func keep(recording: ScreenRecording, event: @escaping @Sendable (TakeEvent) -> Void) {
-        self.lock.lock()
+    // MARK: - Steps
+    /// The runner's and Xcode's versions, with a warning for one Adept hasn't been tested with.
+    private func checkVersions(event: (TakeEvent) -> Void) async throws -> (runner: String, xcode: String) {
+        let runnerVersion = try await self.runner.version()
+        let xcodeVersion = await AdeptVersion.xcode()
 
-        defer {
-            self.lock.unlock()
+        if !self.runner.testedVersions.contains(runnerVersion) {
+            event(.warning("Adept hasn't been tested with \(self.runner.title) \(runnerVersion) (tested: \(self.runner.testedVersions.joined(separator: ", ")))."))
         }
 
-        self.recording = recording
-        self.report = event
+        // A runner that is Xcode (XCUITest) has just been checked.
+        if self.runner.title != "Xcode" && !AdeptVersion.testedXcodeVersions.contains(xcodeVersion) {
+            event(.warning("Adept hasn't been tested with Xcode \(xcodeVersion) (tested: \(AdeptVersion.testedXcodeVersions.joined(separator: ", ")))."))
+        }
+
+        return (runnerVersion, xcodeVersion)
+    }
+
+    /// Builds the test, in a task `stop()` can cancel.
+    private func build(event: @escaping @Sendable (TakeEvent) -> Void) async throws {
+        event(.phase(.building))
+        let runner = self.runner
+        let device = self.device
+
+        let build = Task {
+            try await runner.build(device: device) { line in
+                event(.output(line))
+            }
+        }
+
+        if self.keep(building: build) {
+            build.cancel()
+        }
+
+        do {
+            try await build.value
+        } catch is CancellationError {
+            throw TakeSessionError.stoppedWhileBuilding
+        }
+
+        if self.wasStopped {
+            throw TakeSessionError.stoppedWhileBuilding
+        }
+    }
+
+    /// Starts listening for touches, then recording, and returns the moment recording began.
+    private func start(recording: ScreenRecording, source: any TouchSource, event: (TakeEvent) -> Void) async throws -> Date {
+        event(.phase(.recording))
+        try await source.prepare()
+
+        do {
+            let recordingStart = try await recording.start()
+            event(.recordingStarted(recordingStart))
+            return recordingStart
+        } catch {
+            source.stop()
+            throw error
+        }
+    }
+
+    /// Runs the test to its end, reporting its touches as they're read. Returns whether it passed,
+    /// or nil if the take was stopped.
+    private func runTest(source: any TouchSource, recordingStart: Date, scale: Double,
+                         event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Bool? {
+        let run = try self.runner.makeRun(device: self.device)
+
+        if self.keep(run: run) {
+            return nil
+        }
+
+        event(.phase(.running))
+
+        try run.start { line in
+            event(.output(line))
+        }
+
+        let watcher = Task {
+            await source.watch(recordingStart: recordingStart, scale: scale) { id, touch in
+                event(.touch(touch, id: id))
+            }
+        }
+
+        let passed = await run.wait()
+        watcher.cancel()
+        await watcher.value
+        return self.wasStopped ? nil : passed
+    }
+
+    /// Passes on what went wrong reading the touches. A test that ran to its end with no touches at
+    /// all is suspicious too: a log Adept reads may have changed its wording.
+    private func warn(about reading: TouchReading, passed: Bool?, runnerVersion: String, event: (TakeEvent) -> Void) {
+        for warning in reading.warnings {
+            event(.warning(warning))
+        }
+
+        if let problem = reading.problem {
+            event(.warning(problem))
+        } else if reading.touches.isEmpty && passed != nil {
+            event(.warning("No touches were found. Adept was tested with \(self.runner.title) \(self.runner.testedVersions.joined(separator: ", ")); this is \(runnerVersion)."))
+        }
+    }
+
+    // MARK: - Stopping
+    /// Keeps the recording and the event reporter, so `stop()` can use them.
+    private func keep(recording: ScreenRecording, event: @escaping @Sendable (TakeEvent) -> Void) {
+        self.lock.withLock {
+            self.recording = recording
+            self.report = event
+        }
     }
 
     /// Keeps the build so `stop()` can cancel it; true if a stop was already asked for.
     private func keep(building: Task<Void, Error>) -> Bool {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            self.building = building
+            return self.stopRequested
         }
-
-        self.building = building
-        return self.stopRequested
     }
 
     /// Keeps the run so `stop()` can interrupt it; true if a stop was already asked for.
     private func keep(run: any TestRun) -> Bool {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            self.testRun = run
+            return self.stopRequested
         }
-
-        self.testRun = run
-        return self.stopRequested
-    }
-
-    private func wasStopped() -> Bool {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
-        }
-
-        return self.stopRequested
     }
 }

@@ -7,8 +7,8 @@
 
 import Foundation
 
-/// A finger's position at a moment, as a source that reports raw samples sees it (the recap
-/// log's touch events, and later backboardd or Android's getevent).
+/// A finger's position at a moment, as a source that reports raw samples sees it (the recap log's
+/// touch events, or backboardd's).
 public struct FingerSample: Equatable, Sendable {
     public var time: Date
 

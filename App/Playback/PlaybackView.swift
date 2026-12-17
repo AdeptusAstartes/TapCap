@@ -23,7 +23,7 @@ struct PlaybackView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if self.takesViewModel.isSelectedTakeOutOfDate && self.viewModel.video != .recording {
+            if self.takesViewModel.isPlayingOutOfDate && self.viewModel.video != .recording {
                 HStack {
                     Label("This video was rendered in a different style.", systemImage: "exclamationmark.triangle")
                         .font(.callout)
@@ -31,14 +31,14 @@ struct PlaybackView: View {
                     Spacer()
 
                     Button("Use This Video's Style") {
-                        self.takesViewModel.useSelectedTakeStyle()
+                        self.takesViewModel.usePlayingStyle()
                     }
                     .help("Make the style this video was rendered in the current style.")
 
                     Button("Re-render") {
-                        self.takesViewModel.export()
+                        self.takesViewModel.render()
                     }
-                    .disabled(!self.takesViewModel.canExport)
+                    .disabled(!self.takesViewModel.canRender)
                     .help("Render this take again in the current style.")
                 }
                 .padding(10)
@@ -55,9 +55,9 @@ struct PlaybackView: View {
                         .foregroundStyle(.secondary)
 
                     Button("Render") {
-                        self.takesViewModel.export()
+                        self.takesViewModel.render()
                     }
-                    .disabled(!self.takesViewModel.canExport)
+                    .disabled(!self.takesViewModel.canRender)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -76,26 +76,6 @@ struct PlaybackView: View {
                     .foregroundStyle(.secondary)
                     .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
-    }
-}
-
-/// Gray and white squares, the usual sign of transparency.
-private struct Checkerboard: View {
-    let square: CGFloat = 12
-
-    var body: some View {
-        Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(white: 0.85)))
-            let columns = Int(size.width / self.square) + 1
-            let rows = Int(size.height / self.square) + 1
-
-            for row in 0..<rows {
-                for column in 0..<columns where (row + column) % 2 == 0 {
-                    let rect = CGRect(x: CGFloat(column) * self.square, y: CGFloat(row) * self.square, width: self.square, height: self.square)
-                    context.fill(Path(rect), with: .color(Color(white: 0.65)))
-                }
             }
         }
     }

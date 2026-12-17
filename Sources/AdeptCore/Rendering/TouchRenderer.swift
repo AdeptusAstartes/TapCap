@@ -113,16 +113,16 @@ public final class TouchRenderer: @unchecked Sendable {
     ///   - clear: true starts from transparent (an overlay frame); false draws over what's in the buffer (footage).
     ///   - footage: the recording at this moment, for distortion effects; without it they're left out.
     public func render(frame: TouchFrame, into pixelBuffer: CVPixelBuffer, clear: Bool, footage: CVPixelBuffer? = nil) throws {
-        let texture = try wrap(pixelBuffer: pixelBuffer)
+        let texture = try self.wrap(pixelBuffer: pixelBuffer)
         let source = try footage.map { footage in
             return try self.wrap(pixelBuffer: footage)
         }
 
-        guard let commandBuffer = queue.makeCommandBuffer() else {
+        guard let commandBuffer = self.queue.makeCommandBuffer() else {
             throw TouchRendererError.setupFailed("no command buffer")
         }
 
-        try encode(frame: frame, into: CVMetalTextureGetTexture(texture)!, clear: clear, commandBuffer: commandBuffer,
+        try self.encode(frame: frame, into: CVMetalTextureGetTexture(texture)!, clear: clear, commandBuffer: commandBuffer,
                    footage: source.flatMap { source in
                        return CVMetalTextureGetTexture(source)
                    })
@@ -137,10 +137,10 @@ public final class TouchRenderer: @unchecked Sendable {
     /// Copies one frame into another, then draws the touches on top. Used for the preview, so the
     /// footage that was read is never written to.
     public func render(frame: TouchFrame, over footage: CVPixelBuffer, into pixelBuffer: CVPixelBuffer) throws {
-        let source = try wrap(pixelBuffer: footage)
-        let destination = try wrap(pixelBuffer: pixelBuffer)
+        let source = try self.wrap(pixelBuffer: footage)
+        let destination = try self.wrap(pixelBuffer: pixelBuffer)
 
-        guard let commandBuffer = queue.makeCommandBuffer(), let blit = commandBuffer.makeBlitCommandEncoder() else {
+        guard let commandBuffer = self.queue.makeCommandBuffer(), let blit = commandBuffer.makeBlitCommandEncoder() else {
             throw TouchRendererError.setupFailed("no command buffer")
         }
 
@@ -149,7 +149,7 @@ public final class TouchRenderer: @unchecked Sendable {
         blit.copy(from: sourceTexture, to: destinationTexture)
         blit.endEncoding()
 
-        try encode(frame: frame, into: destinationTexture, clear: false, commandBuffer: commandBuffer, footage: sourceTexture)
+        try self.encode(frame: frame, into: destinationTexture, clear: false, commandBuffer: commandBuffer, footage: sourceTexture)
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
 

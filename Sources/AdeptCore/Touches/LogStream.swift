@@ -87,13 +87,9 @@ final class LogStream<Item: Sendable>: @unchecked Sendable {
 
     /// The items after the first `count`.
     func items(after count: Int) -> [Item] {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return Array(self.items.dropFirst(count))
         }
-
-        return Array(self.items.dropFirst(count))
     }
 
     private func received(line: String) {
@@ -114,22 +110,14 @@ final class LogStream<Item: Sendable>: @unchecked Sendable {
     }
 
     private func isStreaming() -> Bool {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return self.streaming
         }
-
-        return self.streaming
     }
 
     private func receivedOutput() -> String {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return self.output.joined(separator: "\n")
         }
-
-        return self.output.joined(separator: "\n")
     }
 }

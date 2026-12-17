@@ -14,7 +14,7 @@ import QuartzCore
 /// Backs the Live Simulator: the simulator's screen, live (or a screenshot if it can't be shown
 /// live), with touches drawn over it in the style being edited. This is where style changes are
 /// seen instantly: the user makes touches with the mouse (click to tap, drag to swipe, hold for
-/// a long press). During a take it shows Maestro's touches.
+/// a long press). During a take it shows the test's touches.
 @MainActor
 @Observable
 final class LiveSimulatorViewModel: FrameSource {
@@ -39,12 +39,6 @@ final class LiveSimulatorViewModel: FrameSource {
 
     /// Why the simulator isn't live, if it isn't.
     private(set) var liveError: String?
-
-    // A press shorter than this, that doesn't move, is a tap; longer is a long press.
-    private let longPressThreshold = 0.35
-
-    // A press that moves this far (in view points) is a swipe.
-    private let swipeThreshold = 8.0
 
     private let editor: StyleEditorViewModel
     private let settings: SettingsViewModel
@@ -76,10 +70,8 @@ final class LiveSimulatorViewModel: FrameSource {
     // Where each take touch is in `takeTouches`, by its ID.
     @ObservationIgnored private var takeTouchIndexes: [Int: Int] = [:]
 
-    // Touches made with the mouse, in preview time, and the one being made right now.
-    private var madeTouches: [Touch] = []
-    private var pressing: Touch?
-    private var pressStartPoint = CGPoint.zero
+    // Touches made with the mouse, timed from `startTime`.
+    @ObservationIgnored private var mouseTouches = MouseTouches()
 
     init(editor: StyleEditorViewModel, settings: SettingsViewModel) {
         self.editor = editor
@@ -106,6 +98,35 @@ final class LiveSimulatorViewModel: FrameSource {
         }
 
         return live ? name : "\(name) (still)"
+    }
+
+    /// The delay, for showing: "0.25 s".
+    var delayText: String {
+        return "\(self.delay.formatted(.number.precision(.fractionLength(0...2)))) s"
+    }
+
+    /// How the view relates to the simulator during a take.
+    var followingText: String {
+        if self.delay == 0 {
+            return "No live view delay: the simulator shows as it is, and each touch is drawn when it reaches Adept, a little after it happened."
+        }
+
+        if self.isManualTake {
+            return "Make your touches in the Simulator window. This view shows them \(self.delayText) later, drawn in your style."
+        }
+
+        return "This view runs \(self.delayText) behind the simulator, so every touch shows exactly when it happened."
+    }
+
+    /// What happened to touches that arrived after the delay, or nil if none did.
+    var lateTouchesText: String? {
+        if self.lateTouches == 0 {
+            return nil
+        }
+
+        let touches = self.lateTouches == 1 ? "1 touch" : "\(self.lateTouches) touches"
+        let drawn = self.lateTouches == 1 ? "it was" : "they were"
+        return "\(touches) reached Adept later than the live view delay (\(self.delayText)), so \(drawn) drawn late here. Your videos aren't affected. You can raise the delay in Settings."
     }
 
     var statusText: String {
@@ -269,107 +290,40 @@ final class LiveSimulatorViewModel: FrameSource {
 
         let now = self.previewTime()
         let style = self.editor.style
-        var frame = TouchFrame()
-
-        var touches = self.madeTouches
-
-        if let pressing = self.pressing {
-            touches.append(self.liveTouch(pressing: pressing, now: now))
-        }
-
-        let made = TouchOverlay(touches: touches, style: style)
-        frame.append(contentsOf: made.frame(at: now))
-        self.forgetFinishedTouches(now: now)
-        return frame
+        let touches = self.mouseTouches.touches(at: now, style: style)
+        return TouchOverlay(touches: touches, style: style).frame(at: now)
     }
 
     // MARK: - Mouse touches
-    /// The mouse went down or moved. The first call starts the touch at the starting point.
+    /// The mouse went down or moved, at a point in the view. The first call starts the touch where the
+    /// mouse went down.
     func pressChanged(start: CGPoint, current: CGPoint, viewSize: CGSize) {
-        if self.pressing == nil {
-            self.pressBegan(at: start, viewSize: viewSize)
+        if !self.mouseTouches.isPressing {
+            self.press(at: start, viewSize: viewSize)
         }
 
-        self.pressMoved(to: current, viewSize: viewSize)
+        self.press(at: current, viewSize: viewSize)
     }
 
-    /// The mouse went down at a point in the preview view.
-    private func pressBegan(at point: CGPoint, viewSize: CGSize) {
-        guard let pixel = self.videoPoint(from: point, viewSize: viewSize) else {
-            return
-        }
-
-        self.pressStartPoint = point
-        var touch = Touch(kind: .longPress, start: self.previewTime(), from: pixel, to: pixel, move: 0)
-        touch.path = [PathPoint(time: 0, point: pixel)]
-        self.pressing = touch
-    }
-
-    /// The mouse moved while down. Far enough, and the press becomes a swipe.
-    private func pressMoved(to point: CGPoint, viewSize: CGSize) {
-        guard var touch = self.pressing, let pixel = self.videoPoint(from: point, viewSize: viewSize) else {
-            return
-        }
-
-        if touch.kind != .swipe && hypot(point.x - self.pressStartPoint.x, point.y - self.pressStartPoint.y) >= self.swipeThreshold {
-            touch.kind = .swipe
-        }
-
-        if touch.kind == .swipe {
-            touch.to = pixel
-
-            // The path as drawn, so the indicator and trail follow the mouse, curves and all.
-            touch.path?.append(PathPoint(time: self.previewTime() - touch.start, point: pixel))
-        }
-
-        self.pressing = touch
-    }
-
-    /// The mouse went up: the touch is finished and plays out its ending.
+    /// The mouse went up.
     func pressEnded(at point: CGPoint, viewSize: CGSize) {
-        self.pressMoved(to: point, viewSize: viewSize)
-
-        guard let touch = self.pressing else {
+        guard self.mouseTouches.isPressing else {
             return
         }
 
-        // Lifted now, for real: no moment-from-now lead like a held press gets.
-        var finished = touch
-        finished.move = max(self.previewTime() - touch.start, 0)
+        self.press(at: point, viewSize: viewSize)
+        self.mouseTouches.released(time: self.previewTime())
+    }
 
-        if finished.kind == .longPress && finished.move < self.longPressThreshold {
-            finished.kind = .tap
-            finished.move = 0
+    private func press(at point: CGPoint, viewSize: CGSize) {
+        if let pixel = self.videoPoint(from: point, viewSize: viewSize) {
+            self.mouseTouches.pressed(at: pixel, viewPoint: point, time: self.previewTime())
         }
-
-        self.madeTouches.append(finished)
-        self.pressing = nil
     }
 
     // MARK: - Helpers
     private func previewTime() -> Double {
         return CACurrentMediaTime() - self.startTime
-    }
-
-    /// The touch being made, as it stands right now. The finger is still down, so it's drawn as
-    /// lifting a moment from now (pushed back every frame); drawn as lifting right now, anything
-    /// that happens while a finger is held, like Charge gathering, would never show.
-    private func liveTouch(pressing: Touch, now: Double) -> Touch {
-        var touch = pressing
-        touch.move = max(now - touch.start, 0) + 0.5
-        return touch
-    }
-
-    private func forgetFinishedTouches(now: Double) {
-        let composer = TouchComposer(style: self.editor.style)
-
-        let touches = self.madeTouches.filter { touch in
-            return composer.endTime(of: touch) >= now
-        }
-
-        if touches.count != self.madeTouches.count {
-            self.madeTouches = touches
-        }
     }
 
     /// Converts a point in the preview view (which shows the whole frame, scaled to fit) to video pixels.
@@ -384,7 +338,7 @@ final class LiveSimulatorViewModel: FrameSource {
     }
 
     private func showBlankBackground(message: String) throws {
-        self.setBackground(frame: try Frames.makeBlankFrame())
+        self.setBackground(frame: try FrameMaker.makeBlankFrame())
         self.viewState = .noSimulator(message: message)
     }
 

@@ -269,7 +269,7 @@ struct RenderingTests {
         try await footage.finish()
 
         let preview = folder.appendingPathComponent("preview.mp4")
-        try await PreviewWriter.write(overlay: overlay, over: recording, to: preview, renderer: renderer)
+        try await CombinedVideoWriter.write(overlay: overlay, over: recording, to: preview, renderer: renderer)
         let frames = try await Pixels.frames(of: preview)
         #expect(frames.count == 30)
 
@@ -302,7 +302,7 @@ struct RenderingTests {
         let overlayURL = folder.appendingPathComponent("touches.mov")
         let previewURL = folder.appendingPathComponent("preview.mp4")
         try await OverlayWriter.write(overlay: overlay, size: info, to: overlayURL, renderer: renderer)
-        try await PreviewWriter.write(overlay: overlay, over: recording, to: previewURL, renderer: renderer)
+        try await CombinedVideoWriter.write(overlay: overlay, over: recording, to: previewURL, renderer: renderer)
 
         for url in [overlayURL, previewURL] {
             let track = try #require(try await AVURLAsset(url: url).loadTracks(withMediaType: .video).first)

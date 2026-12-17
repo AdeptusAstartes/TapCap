@@ -1,0 +1,93 @@
+//
+//  CenterView.swift
+//  Adept
+//
+//  Created on 12/17/26.
+//
+
+import SwiftUI
+
+/// The middle of the window: what to open with nothing open, otherwise the record bar, the panes and
+/// the output drawer.
+struct CenterView: View {
+    let viewModel: AppViewModel
+
+    private var documentViewModel: DocumentViewModel {
+        return self.viewModel.document
+    }
+
+    private var layoutViewModel: CenterLayoutViewModel {
+        return self.viewModel.centerLayout
+    }
+
+    var body: some View {
+        switch self.documentViewModel.viewState {
+        case .none:
+            StartView(documentViewModel: self.documentViewModel)
+
+        case .choosingFlow:
+            self.message(title: "Pick a flow or UI test", text: "Choose what to record from the list on the left. UI tests are listed once they're built: click List Tests.", showsOpen: false)
+
+        case .failed(let message):
+            self.message(title: "Couldn't open that", text: message, showsOpen: true)
+
+        case .open:
+            self.openFlow
+        }
+    }
+
+    private var openFlow: some View {
+        VStack(spacing: 0) {
+            RecordBar(documentViewModel: self.documentViewModel, devicesViewModel: self.viewModel.devices, recordingViewModel: self.viewModel.recording)
+
+            Divider()
+
+            if self.layoutViewModel.isOutputShown {
+                VSplitView {
+                    PanesView(viewModel: self.viewModel)
+                        .frame(minHeight: 240)
+
+                    VStack(spacing: 0) {
+                        self.statusLine
+
+                        OutputView(viewModel: self.viewModel.recording)
+                    }
+                    .frame(minHeight: 120, idealHeight: 200)
+                }
+            } else {
+                PanesView(viewModel: self.viewModel)
+
+                self.statusLine
+            }
+        }
+    }
+
+    /// Always under the panes: it opens the output drawer, and shows a take's progress.
+    @ViewBuilder
+    private var statusLine: some View {
+        Divider()
+
+        StatusLine(viewModel: self.viewModel.recording, layoutViewModel: self.layoutViewModel)
+    }
+
+    private func message(title: String, text: String, showsOpen: Bool) -> some View {
+        VStack(spacing: 14) {
+            Text(title)
+                .font(.title2.weight(.semibold))
+
+            Text(text)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: 440)
+
+            if showsOpen {
+                Button("Open…") {
+                    self.documentViewModel.chooseFile()
+                }
+                .controlSize(.large)
+            }
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}

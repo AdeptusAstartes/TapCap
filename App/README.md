@@ -1,0 +1,49 @@
+# The Mac app
+
+The thing to understand first: **the app is a face on the command-line tool.** Recording, rendering,
+listing and deleting takes all run the `adept` command bundled inside the app. The two can't drift
+apart, because there's only one implementation.
+
+Drawing is the exception. The style editor and the live view call AdeptCore directly, because a style
+change has to show on the next frame.
+
+## View → ViewModel → Manager
+
+- **Views** show state and pass on what the person does.
+- **ViewModels** hold a screen's state and decide what happens.
+- **Managers** do the work: running the CLI, files, the simulator, the GPU.
+
+`AppViewModel` creates every ViewModel once and connects them. When something in one has to lead to
+something in another (a take ending refreshes the list), that's written there, in one place, rather
+than in either of them.
+
+| Folder | What's in it |
+|---|---|
+| `MainWindow/` | The window: sidebar, center and panes. |
+| `Document/` | What's open, and opening it. |
+| `Recording/` | Choosing a simulator, recording a take, and following it. |
+| `Takes/` | The list of takes and what can be done with them. |
+| `Playback/` | Playing a take's videos. |
+| `UITests/` | The UI tests in the open project (see AdeptCore's `XcodeProjects/README.md`). |
+| `LiveSimulator/` | The simulator's screen, live, with touches drawn over it. |
+| `StyleEditor/` | The style panel and its preview. |
+| `Settings/` | Settings for this Mac. How touches look is in the Adept file instead. |
+| `Managers/` | The work. |
+| `Views/` | Views more than one feature uses. |
+
+## Talking to the CLI
+
+`CLIManager` has a method for each command. It runs `adept … --json`, which prints one `CommandEvent`
+per line. That type is in AdeptCore and both sides use it, so a change that breaks one side doesn't
+compile. Stop sends the command what Ctrl-C would.
+
+## The live view
+
+`SimulatorScreen` (AdeptCore) gives the simulator's framebuffer, and `MetalView` draws it with the
+touches on top, 60 times a second. Outside a take, the touches are the mouse's (`MouseTouches`), for
+trying out a style.
+
+During a take they're the test's. Those reach Adept a little after they happen, so the live view can
+run behind the simulator by a set delay (none by default; it's in Settings). `ScreenHistory` keeps the
+frames in between, and each touch is then drawn on the frame it belongs to. The videos are never
+affected: they're rendered from the finished recording.

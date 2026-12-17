@@ -52,9 +52,13 @@ Or open `Adept.xcodeproj` in Xcode and run the Adept scheme.
 ## Where files go
 
 - `App/<Feature>/`: a feature's views and ViewModels together (`App/Takes/`, `App/StyleEditor/`).
+- `App/Views/`: views more than one feature uses.
 - `App/Managers/`: the Managers only the app needs.
 - `Sources/AdeptCore/<Domain>/`: domain code the CLI and the app share, one folder per domain.
-- A domain folder can have a `README.md` that explains how it works. Read it before changing that code, and update it when a change makes it wrong.
+- `Sources/adept/Commands/`: one file per command.
+- One main type per file, named after it. Small types that only serve it (its error, a row's menu) can stay with it.
+- What passes between the CLI and the app is `CommandEvent` (`Sources/AdeptCore/CommandLine/`), used by both sides.
+- A domain folder can have a `README.md` that explains how it works: `App`, and in AdeptCore `Drawing` (which covers `Styles`, `Effects` and `Rendering` too), `Runners`, `Takes`, `Touches` and `XcodeProjects`. Read it before changing that code, and update it when a change makes it wrong.
 - **Always exclude READMEs from the build, in the same change that adds them.** They're for people reading the code, not for the product:
   - Under `Sources/` or `Tests/`: add the path to that target's `exclude` in `Package.swift`.
   - Under `App/`: select it in Xcode and turn off its target membership. Otherwise it's copied into the app's resources, and a second README would collide with the first.
@@ -85,6 +89,7 @@ Each style and each effect is one file that holds everything about it: its setti
 - Follow Swift's naming conventions.
 - Never use shorthand closure parameters (`$0`, `$1`); always name them.
 - Never use unnamed function parameters (`_`); every parameter has an external label.
+- Always use the one true brace style (1TBS): the opening brace goes on the same line as its statement, `else` and `catch` go on the same line as the closing brace before them (`} else {`), and every body has braces, even a single line.
 - Never collapse a closure onto one line; always expand it.
 - Never write one-line `guard` statements (`guard condition else { return }`); expand the `else` block, and leave a blank line after the guard's closing brace.
 - Leave a blank line after control blocks (`if`, `for`, `switch`, `while`) when more code follows, and a blank line before a comment.

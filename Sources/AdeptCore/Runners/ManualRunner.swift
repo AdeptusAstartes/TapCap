@@ -63,9 +63,9 @@ final class ManualRun: TestRun, @unchecked Sendable {
     }
 
     func interrupt() {
-        self.lock.lock()
-        self.stopped = true
-        self.lock.unlock()
+        self.lock.withLock {
+            self.stopped = true
+        }
     }
 
     /// Waits until stopped. There's nothing to pass or fail.
@@ -78,12 +78,8 @@ final class ManualRun: TestRun, @unchecked Sendable {
     }
 
     private func isStopped() -> Bool {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return self.stopped
         }
-
-        return self.stopped
     }
 }

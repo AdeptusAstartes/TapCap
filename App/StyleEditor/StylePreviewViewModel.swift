@@ -154,7 +154,7 @@ final class StylePreviewViewModel: FrameSource {
     }
 
     private func makeBackground() {
-        self.background = try? Frames.makeSolidFrame(width: Self.canvasSize, height: Self.canvasSize, gray: self.backdrop.gray)
-        self.pattern = try? Frames.makePatternFrame(width: Self.canvasSize, height: Self.canvasSize, gray: self.backdrop.gray)
+        self.background = try? FrameMaker.makeSolidFrame(width: Self.canvasSize, height: Self.canvasSize, gray: self.backdrop.gray)
+        self.pattern = try? FrameMaker.makePatternFrame(width: Self.canvasSize, height: Self.canvasSize, gray: self.backdrop.gray)
     }
 }

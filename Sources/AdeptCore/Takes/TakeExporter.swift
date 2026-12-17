@@ -52,7 +52,7 @@ public enum TakeExporter {
             progress(0.5 * Double(done) / Double(max(total, 1)))
         }
 
-        try await PreviewWriter.write(overlay: overlay, over: take.recordingURL, to: take.combinedURL, renderer: renderer) { done, total in
+        try await CombinedVideoWriter.write(overlay: overlay, over: take.recordingURL, to: take.combinedURL, renderer: renderer) { done, total in
             progress(0.5 + 0.5 * done / max(total, 0.001))
         }
 

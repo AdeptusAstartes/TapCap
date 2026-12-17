@@ -1,0 +1,60 @@
+//
+//  AdeptSettings.swift
+//  Adept
+//
+//  Created on 12/17/26.
+//
+
+import Foundation
+
+/// Everything in an Adept file (`<name>.adept.json`). Files are always written in full, so every
+/// setting is visible; a file missing settings still loads, with defaults for what's missing.
+public struct AdeptSettings: Equatable, Codable, Sendable {
+
+    /// The file format's version.
+    public var adept: Int = AdeptFile.formatVersion
+
+    /// What runs the take: "maestro" (a flow), "xcuitest" (a UI test) or "manual" (touches made
+    /// by hand in the Simulator).
+    public var runner: RunnerKind = .maestro
+
+    /// For Maestro: the flow to run, relative to the Adept file.
+    public var flow: String = ""
+
+    /// For XCUITest: the Xcode project or workspace, relative to the Adept file.
+    public var project: String = ""
+
+    /// For XCUITest: the scheme that builds the tests.
+    public var scheme: String = ""
+
+    /// For XCUITest: what to run, as xcodebuild's -only-testing takes it: a test
+    /// ("AppUITests/PreviewTests/testPreview"), a class or a whole test target.
+    public var test: String = ""
+
+    /// Where takes go. "~" is the home folder; a relative path is relative to the Adept file.
+    public var takesFolder: String = ""
+
+    /// Video pixels per screen point. 0 works it out from the simulator.
+    public var scale: Double = 0
+
+    public var style = TouchStyle()
+
+    public init() {
+    }
+}
+
+/// The kinds of runner an Adept file can name.
+public enum RunnerKind: String, Codable, Sendable {
+    case maestro
+    case xcuitest
+    case manual
+}
+
+extension AdeptSettings {
+
+    /// Whether two sets of settings draw touches the same way (only the style does; the flow,
+    /// folder and scale don't change how a take renders).
+    public func rendersSameAs(other: AdeptSettings) -> Bool {
+        return self.style == other.style
+    }
+}

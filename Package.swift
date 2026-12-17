@@ -39,8 +39,12 @@ let package = Package(
                 .product(name: "PathKit", package: "PathKit")
             ],
 
-            // Explains the folder to people; not part of the library.
+            // These explain the folders to people; they aren't part of the library.
             exclude: [
+                "Drawing/README.md",
+                "Runners/README.md",
+                "Takes/README.md",
+                "Touches/README.md",
                 "XcodeProjects/README.md"
             ],
             swiftSettings: swiftSettings

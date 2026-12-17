@@ -90,19 +90,15 @@ public final class MaestroLogSource: TouchSource, @unchecked Sendable {
     }
 
     private func keep(log: URL) {
-        self.lock.lock()
-        self.foundLog = log
-        self.lock.unlock()
+        self.lock.withLock {
+            self.foundLog = log
+        }
     }
 
     private func keptLog() -> URL? {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return self.foundLog
         }
-
-        return self.foundLog
     }
 }
 

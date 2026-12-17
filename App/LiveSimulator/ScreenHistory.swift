@@ -73,11 +73,6 @@ final class ScreenHistory {
         return shown?.frame ?? self.frames.first?.frame
     }
 
-    func clear() {
-        self.frames = []
-        self.lastCopy = .distantPast
-    }
-
     private func halfSizeCopy(of frame: CVPixelBuffer) -> CVPixelBuffer? {
         let size = CGSize(width: CVPixelBufferGetWidth(frame) / 2, height: CVPixelBufferGetHeight(frame) / 2)
 

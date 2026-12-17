@@ -42,30 +42,15 @@ public enum SimulatorScreenError: Error, CustomStringConvertible {
 public final class SimulatorScreen: @unchecked Sendable {
     private static let frameworkPath = "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/CoreSimulator"
 
-    /// How many frames the simulator has drawn since this connected, to tell when it changes.
-    public var framesDrawn: Int {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
-        }
-
-        return self.frameCount
-    }
-
     /// The screen's size in pixels.
     public var size: CGSize {
-        self.lock.lock()
+        return self.lock.withLock {
+            guard let frame = self.frame else {
+                return .zero
+            }
 
-        defer {
-            self.lock.unlock()
+            return CGSize(width: CVPixelBufferGetWidth(frame), height: CVPixelBufferGetHeight(frame))
         }
-
-        guard let frame = self.frame else {
-            return .zero
-        }
-
-        return CGSize(width: CVPixelBufferGetWidth(frame), height: CVPixelBufferGetHeight(frame))
     }
 
     private let screen: NSObject
@@ -77,7 +62,6 @@ public final class SimulatorScreen: @unchecked Sendable {
     // replaced when the simulator swaps to a new surface (a rotation, say).
     private var frame: CVPixelBuffer?
     private var surfaceID: IOSurfaceID = 0
-    private var frameCount = 0
 
     /// Connects to a booted simulator's main screen.
     public init(udid: String) async throws {
@@ -100,13 +84,9 @@ public final class SimulatorScreen: @unchecked Sendable {
 
     /// The screen as it is now: a BGRA frame that stays current as the simulator draws.
     public func currentFrame() -> CVPixelBuffer? {
-        self.lock.lock()
-
-        defer {
-            self.lock.unlock()
+        return self.lock.withLock {
+            return self.frame
         }
-
-        return self.frame
     }
 
     /// Stops listening to the simulator.
@@ -249,14 +229,9 @@ public final class SimulatorScreen: @unchecked Sendable {
             return
         }
 
-        let frameDrawn: @convention(block) () -> Void = { [weak self] in
-            guard let self else {
-                return
-            }
-
-            self.lock.lock()
-            self.frameCount += 1
-            self.lock.unlock()
+        // The framebuffer updates in place, so there's nothing to do as each frame is drawn, but the
+        // simulator needs a callback to call.
+        let frameDrawn: @convention(block) () -> Void = {
         }
 
         let surfacesChanged: @convention(block) () -> Void = { [weak self] in
