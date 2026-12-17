@@ -1,0 +1,7 @@
+2026-12-16 20:31:07.015677-0500 maestro-driver-iosUITests-Runner[50946:7984174] Long pressing 220.0, 504.0 for 3.0s
+2026-12-16 20:31:16.375846-0500 maestro-driver-iosUITests-Runner[50946:7984174] Tapping 271.0, 624.0
+2026-12-16 20:31:21.694830-0500 maestro-driver-iosUITests-Runner[50946:7984174] Device orientation is 3
+2026-12-16 20:31:21.842416-0500 maestro-driver-iosUITests-Runner[50946:7984174] [SwipeRouteHandlerV2] Swipe (v2) from (624.0, 192.0) to (624.0, 44.0) with 0.4 duration
+2026-12-17 11:30:15.551509-0500 maestro-driver-iosUITests-Runner[84720:9395436] Tapping 23.0, 846.0
+2026-12-17 11:30:16.085272-0500 maestro-driver-iosUITests-Runner[84720:9395436] Device orientation is 4
+2026-12-17 11:30:16.335998-0500 maestro-driver-iosUITests-Runner[84720:9395436] [SwipeRouteHandlerV2] Swipe (v2) from (624.0, 192.0) to (624.0, 44.0) with 0.4 duration

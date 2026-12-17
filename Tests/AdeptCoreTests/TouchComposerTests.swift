@@ -252,7 +252,7 @@ struct TouchComposerTests {
             DriverLogEvent(time: start.addingTimeInterval(11), processID: 1, kind: .tap(ScreenPoint(x: 1, y: 1)))
         ]
 
-        let touches = Touch.touches(from: events, recordingStart: start, duration: 10, scale: 3)
+        let touches = Touch.touches(from: events, recordingStart: start, duration: 10, scale: 3, screen: CGSize(width: 1206, height: 2622))
         #expect(touches == [Touch(kind: .tap, start: 2.5, from: VideoPoint(x: 987, y: 2466), to: VideoPoint(x: 987, y: 2466), move: 0)])
     }
 

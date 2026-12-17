@@ -75,4 +75,44 @@ struct DriverLogTests {
     @Test func emptyTextHasNoEvents() {
         #expect(DriverLog.events(in: "").isEmpty)
     }
+
+    // Real lines from Maestro 2.14.0 on an iPhone 18 Pro Max (440 × 956 points), turned each way.
+    // The app being tested logged where each swipe landed: (248, 624), then (192, 332) to (44, 332).
+    @Test func landscapeTouchesLandWhereTheAppSawThem() throws {
+        let url = try #require(Bundle.module.url(forResource: "driver-landscape-sample", withExtension: "log", subdirectory: "Fixtures"))
+        let events = try DriverLog.events(at: url)
+        let scale = 3.0
+        let touches = Touch.touches(from: events, recordingStart: try #require(events.first).time, duration: .greatestFiniteMagnitude,
+                                    scale: scale, screen: CGSize(width: 440 * scale, height: 956 * scale))
+
+        func pixel(x: Double, y: Double) -> VideoPoint {
+            return VideoPoint(x: x * scale, y: y * scale)
+        }
+
+        #expect(touches.map(\.kind) == [.longPress, .tap, .swipe, .tap, .swipe])
+        #expect(touches[0].from == pixel(x: 220, y: 504))
+        #expect(touches[0].move == 3)
+
+        // Taps are logged in portrait points even in landscape.
+        #expect(touches[1].from == pixel(x: 271, y: 624))
+        #expect(touches[3].from == pixel(x: 23, y: 846))
+
+        // Turned left, then right.
+        #expect(touches[2].from == pixel(x: 248, y: 624))
+        #expect(touches[2].to == pixel(x: 396, y: 624))
+        #expect(touches[4].from == pixel(x: 192, y: 332))
+        #expect(touches[4].to == pixel(x: 44, y: 332))
+    }
+
+    // The simulator is usually turned before recording starts.
+    @Test func orientationFromBeforeTheRecordingCounts() throws {
+        let events = DriverLog.events(in: """
+            2026-12-16 20:31:21.694830-0500 maestro-driver-iosUITests-Runner[50946:7984174] Device orientation is 3
+            2026-12-16 20:31:21.842416-0500 maestro-driver-iosUITests-Runner[50946:7984174] [SwipeRouteHandlerV2] Swipe (v2) from (624.0, 192.0) to (624.0, 44.0) with 0.4 duration
+            """)
+        let swipe = try #require(events.last)
+        let touches = Touch.touches(from: events, recordingStart: swipe.time, duration: 10, scale: 1, screen: CGSize(width: 440, height: 956))
+
+        #expect(touches.map(\.from) == [VideoPoint(x: 248, y: 624)])
+    }
 }

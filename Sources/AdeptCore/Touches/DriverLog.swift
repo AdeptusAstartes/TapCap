@@ -18,12 +18,27 @@ public struct ScreenPoint: Equatable, Codable, Sendable {
     }
 }
 
+/// How the simulator is turned, by the number the driver log gives it (`UIDeviceOrientation`'s).
+public enum ScreenOrientation: Int, Sendable {
+    case portrait = 1
+    case upsideDown = 2
+    case landscapeLeft = 3
+    case landscapeRight = 4
+}
+
 /// One thing Maestro's iOS driver did, read from its log.
 public struct DriverLogEvent: Equatable, Sendable {
 
     public enum Kind: Equatable, Sendable {
+        // Taps and long presses are in portrait points, however the simulator is turned.
         case tap(ScreenPoint)
+        case longPress(ScreenPoint, duration: Double)
+
+        // Swipes are in the points of the screen as it's turned (see `orientation`).
         case swipe(from: ScreenPoint, to: ScreenPoint, duration: Double)
+
+        // How the simulator is turned. Logged before every swipe.
+        case orientation(ScreenOrientation)
 
         // Maestro types through XCTest event synthesis, not by tapping keys, so typing has
         // text and a time but no position. The first character is sent alone, then the rest.
@@ -64,6 +79,8 @@ public enum DriverLog {
         // The duplicate "    t =    18.42s Swipe (v2) ..." lines have no wall-clock time, so they never match.
         let linePattern = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\.(\d+)([+-]\d{4}) \S+\[(\d+):\d+\] (.*)$/
         let tapPattern = /^Tapping (-?[\d.]+), (-?[\d.]+)$/
+        let longPressPattern = /^Long pressing (-?[\d.]+), (-?[\d.]+) for ([\d.]+)s$/
+        let orientationPattern = /^Device orientation is (\d+)$/
         let swipePattern = /^\[SwipeRouteHandlerV2\] Swipe \(v2\) from \((-?[\d.]+), (-?[\d.]+)\) to \((-?[\d.]+), (-?[\d.]+)\) with ([\d.]+) duration$/
         let textPattern = /^\[TextInputHelper\] (?:first character|remaining text): (.*)$/
 
@@ -83,6 +100,12 @@ public enum DriverLog {
 
             if let tap = try? tapPattern.wholeMatch(in: message) {
                 kind = point(x: tap.1, y: tap.2).map(DriverLogEvent.Kind.tap)
+            } else if let press = try? longPressPattern.wholeMatch(in: message) {
+                if let point = point(x: press.1, y: press.2), let duration = Double(press.3) {
+                    kind = .longPress(point, duration: duration)
+                }
+            } else if let turned = try? orientationPattern.wholeMatch(in: message) {
+                kind = Int(turned.1).flatMap(ScreenOrientation.init(rawValue:)).map(DriverLogEvent.Kind.orientation)
             } else if let swipe = try? swipePattern.wholeMatch(in: message) {
                 if let from = point(x: swipe.1, y: swipe.2), let to = point(x: swipe.3, y: swipe.4), let duration = Double(swipe.5) {
                     kind = .swipe(from: from, to: to, duration: duration)

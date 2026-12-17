@@ -20,7 +20,8 @@ public enum TakeExporter {
 
         let info = try await VideoInfo.load(url: take.recordingURL)
         return try MaestroLogSource.touches(log: URL(fileURLWithPath: path), recordingStart: take.record.recordingStart,
-                                            duration: info.duration, scale: take.record.scale)
+                                            duration: info.duration, scale: take.record.scale,
+                                            screen: CGSize(width: info.width, height: info.height))
     }
 
     /// The settings to export with: the take's Adept file as it is now, or the settings saved

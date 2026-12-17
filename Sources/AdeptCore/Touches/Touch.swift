@@ -68,10 +68,20 @@ public struct Touch: Equatable, Codable, Sendable {
     ///   - recordingStart: the wall-clock moment that is time 0 in the video.
     ///   - duration: the video's length; touches outside the recording are dropped.
     ///   - scale: video pixels per screen point (3 on an iPhone 18 Pro).
-    public static func touches(from events: [DriverLogEvent], recordingStart: Date, duration: Double, scale: Double) -> [Touch] {
+    ///   - screen: the screen's size in video pixels, portrait, to place swipes made in landscape;
+    ///     without it they're left as logged.
+    public static func touches(from events: [DriverLogEvent], recordingStart: Date, duration: Double, scale: Double, screen: CGSize?) -> [Touch] {
         var touches: [Touch] = []
+        var orientation = ScreenOrientation.portrait
 
         for event in events {
+
+            // Before the check below: the simulator may have been turned before recording began.
+            if case .orientation(let turned) = event.kind {
+                orientation = turned
+                continue
+            }
+
             let start = event.time.timeIntervalSince(recordingStart)
 
             if start < 0 || start > duration {
@@ -84,17 +94,43 @@ public struct Touch: Equatable, Codable, Sendable {
                 touches.append(Touch(kind: .tap, start: start, from: pixel, to: pixel, move: 0))
 
             case .swipe(let from, let to, let duration):
-                let fromPixel = VideoPoint(x: from.x * scale, y: from.y * scale)
-                let toPixel = VideoPoint(x: to.x * scale, y: to.y * scale)
-                touches.append(Touch(kind: .swipe, start: start, from: fromPixel, to: toPixel, move: duration))
+                touches.append(Touch(kind: .swipe, start: start,
+                                     from: Self.portrait(point: from, orientation: orientation, scale: scale, screen: screen),
+                                     to: Self.portrait(point: to, orientation: orientation, scale: scale, screen: screen), move: duration))
 
-            case .textInput:
+            case .longPress(let point, let duration):
+                let pixel = VideoPoint(x: point.x * scale, y: point.y * scale)
+                touches.append(Touch(kind: .longPress, start: start, from: pixel, to: pixel, move: duration))
 
-                // Typing has no position in the log; see Experiment B in the plan.
+            // Typing has no position: Maestro sends characters without tapping keys.
+            case .textInput, .orientation:
                 break
             }
         }
 
         return touches
+    }
+
+    /// A point on the screen as it's turned, in video pixels. Recordings are stored in portrait
+    /// however the simulator is turned (see `VideoInfo.transform`).
+    private static func portrait(point: ScreenPoint, orientation: ScreenOrientation, scale: Double, screen: CGSize?) -> VideoPoint {
+        let x = point.x * scale
+        let y = point.y * scale
+
+        guard let screen else {
+            return VideoPoint(x: x, y: y)
+        }
+
+        switch orientation {
+        case .landscapeLeft:
+            return VideoPoint(x: screen.width - y, y: x)
+
+        case .landscapeRight:
+            return VideoPoint(x: y, y: screen.height - x)
+
+        // Upside down, the points haven't been seen in a real log, so they're left as they are.
+        case .portrait, .upsideDown:
+            return VideoPoint(x: x, y: y)
+        }
     }
 }

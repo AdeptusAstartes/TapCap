@@ -12,11 +12,17 @@ import Foundation
 /// runner stops the driver.
 public final class MaestroLogSource: TouchSource, @unchecked Sendable {
     public let udid: String
+
+    /// The screen's size in pixels, portrait, if it's known.
+    private let screen: CGSize?
     private let lock = NSLock()
     private var foundLog: URL?
 
-    public init(udid: String) {
+    public init(udid: String, display: SimulatorDisplay?) {
         self.udid = udid
+        self.screen = display.map { display in
+            return CGSize(width: display.width, height: display.height)
+        }
     }
 
     /// Finds the driver log while the flow runs and reports each new touch as soon as it's
@@ -45,19 +51,26 @@ public final class MaestroLogSource: TouchSource, @unchecked Sendable {
             return
         }
 
-        // Each driver log line is a whole touch, so each gets its own ID.
-        var nextID = 0
+        // Every event so far: how the simulator is turned is logged before a swipe, and often read
+        // before it too.
+        var events: [DriverLogEvent] = []
+
+        // Each driver log line is a whole touch, so a touch's place in the log is its ID.
+        var reported = 0
 
         while !Task.isCancelled {
             let text = tail.newLines()
 
             if !text.isEmpty {
-                let events = DriverLog.events(in: text)
+                events += DriverLog.events(in: text)
+                let touches = Touch.touches(from: events, recordingStart: recordingStart, duration: .greatestFiniteMagnitude,
+                                            scale: scale, screen: self.screen)
 
-                for found in Touch.touches(from: events, recordingStart: recordingStart, duration: .greatestFiniteMagnitude, scale: scale) {
-                    touch(nextID, found)
-                    nextID += 1
+                for id in reported..<touches.count {
+                    touch(id, touches[id])
                 }
+
+                reported = touches.count
             }
 
             try? await Task.sleep(for: .milliseconds(50))
@@ -79,14 +92,16 @@ public final class MaestroLogSource: TouchSource, @unchecked Sendable {
             return TouchReading(touches: [], problem: "Couldn't find Maestro's driver log (xctest_runner_*.log), so there are no touches to draw.")
         }
 
-        let touches = (try? Self.touches(log: log, recordingStart: recordingStart, duration: duration, scale: scale)) ?? []
+        let touches = (try? Self.touches(log: log, recordingStart: recordingStart, duration: duration, scale: scale, screen: self.screen)) ?? []
         return TouchReading(touches: touches, log: log)
     }
 
     /// The touches in a driver log, in video time.
-    public static func touches(log: URL, recordingStart: Date, duration: Double, scale: Double) throws -> [Touch] {
+    ///
+    /// - Parameter screen: the screen's size in video pixels, portrait.
+    public static func touches(log: URL, recordingStart: Date, duration: Double, scale: Double, screen: CGSize?) throws -> [Touch] {
         let events = try DriverLog.events(at: log)
-        return Touch.touches(from: events, recordingStart: recordingStart, duration: duration, scale: scale)
+        return Touch.touches(from: events, recordingStart: recordingStart, duration: duration, scale: scale, screen: screen)
     }
 
     private func keep(log: URL) {

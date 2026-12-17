@@ -54,9 +54,10 @@ public struct MaestroRunner: TestRunner {
     /// The simulator's touch log (every touch with its real path), with Maestro's driver log as
     /// the backup when that can't be read.
     public func makeTouchSource(device: SimulatorDevice) async throws -> any TouchSource {
-        let driverLog = MaestroLogSource(udid: device.udid)
+        let display = try? await Simulator.display(of: device)
+        let driverLog = MaestroLogSource(udid: device.udid, display: display)
 
-        guard let display = try? await Simulator.display(of: device) else {
+        guard let display else {
             return driverLog
         }
 
