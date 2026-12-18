@@ -13,6 +13,14 @@ import Testing
 @Suite(.serialized, .enabled(if: TestDevices.areEnabled))
 struct IOSTakeTests {
 
+    /// A flow that fails: the take is kept, marked failed, with the touches made before it failed.
+    @Test func failingFlow() async throws {
+        var settings = AdeptSettings()
+        settings.runner = .maestro
+        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/failing/likes-three.yaml").path
+        try await self.check(settings: settings, counts: [.tap: 2], passed: false)
+    }
+
     @Test func maestro() async throws {
         var settings = AdeptSettings()
         settings.runner = .maestro
@@ -51,13 +59,14 @@ struct IOSTakeTests {
         }
     }
 
-    private func check(settings: AdeptSettings, counts: [Touch.Kind: Int], during: (@Sendable () async throws -> Void)? = nil) async throws {
+    private func check(settings: AdeptSettings, counts: [Touch.Kind: Int], passed: Bool = true,
+                       during: (@Sendable () async throws -> Void)? = nil) async throws {
         try await TestApps.onSimulator.value
         let device = try await TestDevices.simulator()
         let log = try await AppTouchLog.start(simulator: device)
         let (take, expected) = try await TakeCheck.record(settings: settings, device: device, log: log, during: during)
 
-        #expect(take.record.passed == (during == nil ? true : nil))
+        #expect(take.record.passed == (during == nil ? passed : nil))
         TakeCheck.check(take: take, expected: expected, counts: counts)
         try await TakeCheck.checkDrawing(take: take, display: try await device.display())
     }

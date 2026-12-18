@@ -31,7 +31,7 @@ struct TestBedListTests {
     @Test func testBedsFlows() throws {
         let document = try self.open(project: "TestBed", runner: .maestro)
         #expect(Self.lines(document: document) == [
-            "Flows in maestro", "journey.yaml", "like.yaml", "scroll.yaml", "subflows (1)", "start.yaml"
+            "Flows in maestro", "journey.yaml", "like.yaml", "scroll.yaml", "failing (1)", "likes-three.yaml", "subflows (1)", "start.yaml"
         ])
     }
 
@@ -55,7 +55,7 @@ struct TestBedListTests {
         #expect(self.startOpening(project: "TestBed/maestro")?.runners == [.maestro])
         let document = try self.open(project: "TestBed/maestro", runner: nil)
         #expect(Self.lines(document: document) == [
-            "Flows in maestro", "journey.yaml", "like.yaml", "scroll.yaml", "subflows (1)", "start.yaml"
+            "Flows in maestro", "journey.yaml", "like.yaml", "scroll.yaml", "failing (1)", "likes-three.yaml", "subflows (1)", "start.yaml"
         ])
     }
 

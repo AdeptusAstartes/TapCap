@@ -72,6 +72,7 @@ The folder is laid out like a real project's, to check how Adept lists flows:
 |---|---|
 | `journey.yaml`, `like.yaml`, `scroll.yaml` | At the top: Maestro runs these itself when it's given the folder |
 | `subflows/start.yaml`, a helper the two short flows use | Underneath, in its folder |
+| `failing/likes-three.yaml`, which fails on purpose: Adept's test of a failed take uses it | Underneath, in its folder |
 | `config.yaml` | Not listed: it's Maestro's settings, not a flow |
 
 ## Checking the app opens them right

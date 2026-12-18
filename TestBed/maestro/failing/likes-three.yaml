@@ -1,0 +1,11 @@
+# Fails on purpose, for Adept's test of a failed take: two taps, then it expects three likes. It's in a
+# subfolder so running the whole folder with Maestro doesn't run it.
+appId: com.example.gestures
+name: Likes three (fails)
+---
+- runFlow: ../subflows/start.yaml
+- tapOn:
+    id: likeButton
+- tapOn:
+    id: likeButton
+- assertVisible: "3 likes"
