@@ -24,13 +24,25 @@ struct ContentView: View {
         } detail: {
             CenterView(viewModel: self.viewModel)
                 .frame(minWidth: 380, maxWidth: .infinity)
-                // The style panel is a fixed width, wide enough for all of it; the center takes the rest.
-                .inspector(isPresented: self.$layout.isStylePanelShown) {
-                    StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview)
-                        .inspectorColumnWidth(420)
+        }
+        // A full-height column beside the sidebar and the center, as Xcode's inspector is. A fixed width, wide
+        // enough for all of it.
+        .inspector(isPresented: self.$layout.isStylePanelShown) {
+            StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview)
+                .inspectorColumnWidth(420)
+                // Its button at the window's trailing edge, over the panel while it's open (see `toolbarItems`).
+                .toolbar {
+                    ToolbarSpacer(.flexible)
+
+                    ToolbarItem {
+                        self.stylePanelButton
+                    }
                 }
         }
         .navigationTitle(self.document.title)
+        // Drawn by the toolbar itself instead (see `toolbarItems`), so the take's controls can follow it. The
+        // Window menu still shows the title.
+        .toolbar(removing: .title)
         .toolbar {
             self.toolbarItems
         }
@@ -100,34 +112,43 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
+        // The project's name, then what a take puts out and what it's recorded on, then the window's main action,
+        // all at the leading end and none over the style panel. Opening is in the File menu and on the start
+        // screen. macOS puts its own title after leading items, hence this one.
         ToolbarItem(placement: .navigation) {
-            Button {
-                self.document.chooseProject()
-            } label: {
-                Label("Open Project…", systemImage: "folder")
-                    .labelStyle(.titleAndIcon)
+            Text(self.document.title)
+                .font(.headline)
+                .padding(.horizontal, 8)
+        }
+        .sharedBackgroundVisibility(.hidden)
+
+        if self.document.canClose {
+            ToolbarItem(placement: .navigation) {
+                TakeSelector(devicesViewModel: self.viewModel.devices, recordingViewModel: self.recording)
             }
-            .help("Open the folder with your Maestro flows, or your Xcode or Android project")
+
+            ToolbarItem(placement: .navigation) {
+                RecordTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
+            }
         }
 
-        ToolbarItem(placement: .navigation) {
-            Button {
-                self.document.newManualRecording()
-            } label: {
-                Label("New Manual Recording…", systemImage: "hand.tap")
-                    .labelStyle(.titleAndIcon)
-            }
-            .help("Record touches you make yourself")
-        }
+        // While the panel is open its button is in the panel's part of the toolbar, at the window's trailing edge.
+        if !self.layout.isStylePanelShown {
+            ToolbarSpacer(.flexible)
 
-        ToolbarItem(placement: .primaryAction) {
-            Button {
-                self.layout.toggleStylePanel()
-            } label: {
-                Label(self.layout.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel", systemImage: "sidebar.trailing")
+            ToolbarItem(placement: .primaryAction) {
+                self.stylePanelButton
             }
-            .help(self.layout.isStylePanelShown ? "Hide the style panel" : "Show the style panel")
         }
+    }
+
+    private var stylePanelButton: some View {
+        Button {
+            self.layout.toggleStylePanel()
+        } label: {
+            Label(self.layout.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel", systemImage: "sidebar.trailing")
+        }
+        .help(self.layout.isStylePanelShown ? "Hide the style panel" : "Show the style panel")
     }
 
     init(viewModel: AppViewModel) {

@@ -8,8 +8,8 @@
 import AdeptCore
 import SwiftUI
 
-/// The middle of the window: what to open with nothing open, otherwise the record bar, the panes and
-/// the output drawer.
+/// The middle of the window: what to open with nothing open, otherwise the panes and the output drawer.
+/// Recording is in the toolbar (`TakeControls`).
 struct CenterView: View {
     let viewModel: AppViewModel
 
@@ -49,8 +49,6 @@ struct CenterView: View {
 
     private var openFlow: some View {
         VStack(spacing: 0) {
-            RecordBar(documentViewModel: self.documentViewModel, devicesViewModel: self.viewModel.devices, recordingViewModel: self.viewModel.recording)
-
             if let tool = self.viewModel.recording.missingTool {
                 MissingToolBanner(tool: tool)
             }
