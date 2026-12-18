@@ -139,7 +139,7 @@ final class LiveSimulatorViewModel: FrameSource {
             return "Getting the screen…"
 
         case .ready(_, let live):
-            let instructions = "Click to tap, drag to swipe, hold for a long press."
+            let instructions = "Click anywhere on the device in the preview area above to tap, drag to swipe, hold for a long press."
             return live ? instructions : "A still: \(self.liveError ?? "it can't be shown live"). \(instructions)"
 
         case .noSimulator(let message):
