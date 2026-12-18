@@ -38,7 +38,8 @@ Maestro has no pinch or multi-touch command, so `maestro/journey.yaml` skips the
 
 **iOS** (`ios/Gestures.xcodeproj`, a SwiftUI app with an XCUITest target). Beside the project is a workspace,
 `ios/Gestures.xcworkspace`, as CocoaPods makes, so Adept lists the workspace. There are two schemes: `Gestures`
-runs both UI tests (`JourneyUITests` and `LikeUITests`), and `Like` skips the journey.
+runs `JourneyUITests` and `LikeUITests`, `Like` only `LikeUITests`, and `Like Fails` only `FailingUITests`, which fails
+on purpose for Adept's test of a failed take.
 
 ```bash
 xcodebuild -project ios/Gestures.xcodeproj -scheme Gestures -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
@@ -56,6 +57,8 @@ The test uses UiAutomator rather than Compose's own testing APIs. UiAutomator's 
 Two more tests show how the other common libraries behave:
 
 - **`EspressoTest`:** a tap, a long press and a swipe. Espresso's touches go through the input dispatcher too, so Adept sees them.
+- **`FailingTest`:** fails on purpose, after two taps, for Adept's test of a failed take. Running all of the app's
+  tests runs it too, and it fails.
 - **`ComposeJourneyTest`:** the portrait half of the journey with Compose's testing APIs. Nothing outside the app sees its touches. It also isn't worth recording: those APIs run the app on a simulated clock, so 5.3 seconds of gestures play in about one, and a 1.5-second drag is over in a frame or two.
 
 Projects that are organized in other ways are in `TestProjects/`.

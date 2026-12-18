@@ -63,6 +63,11 @@
                BlueprintName = "GesturesUITests"
                ReferencedContainer = "container:Gestures.xcodeproj">
             </BuildableReference>
+            <SkippedTests>
+               <Test
+                  Identifier = "FailingUITests">
+               </Test>
+            </SkippedTests>
          </TestableReference>
       </Testables>
       <CommandLineArguments>

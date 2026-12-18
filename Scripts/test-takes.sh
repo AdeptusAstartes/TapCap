@@ -32,4 +32,6 @@ done
 #  The takes are kept in .build/TakeTests until the next run, to look at when something fails.
 rm -rf .build/TakeTests
 
-swift test --filter "$FILTER"
+# A build folder of its own: the package's usual one is locked while the tests run, which would hold up
+# Xcode's builds of the app (Scripts/embed-cli.sh builds there).
+swift test --scratch-path .build/take-tests --filter "$FILTER"

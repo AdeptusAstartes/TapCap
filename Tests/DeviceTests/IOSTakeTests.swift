@@ -21,6 +21,16 @@ struct IOSTakeTests {
         try await self.check(settings: settings, counts: [.tap: 2], passed: false)
     }
 
+    /// A UI test that fails: the same, through XCUITest's own report.
+    @Test func failingXCUITest() async throws {
+        var settings = AdeptSettings()
+        settings.runner = .xcuitest
+        settings.project = TestDevices.testBed.appendingPathComponent("ios/Gestures.xcodeproj").path
+        settings.scheme = "Like Fails"
+        settings.test = "GesturesUITests/FailingUITests/testLikesThree"
+        try await self.check(settings: settings, counts: [.tap: 2], passed: false)
+    }
+
     @Test func maestro() async throws {
         var settings = AdeptSettings()
         settings.runner = .maestro

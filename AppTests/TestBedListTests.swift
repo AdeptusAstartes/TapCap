@@ -46,7 +46,7 @@ struct TestBedListTests {
         let document = try self.open(project: "TestBed", runner: .instrumented)
         try await self.listAndroidTests(document: document)
         #expect(Self.lines(document: document) == [
-            "Android Tests in android", "ComposeJourneyTest/journey", "EspressoTest/gestures", "JourneyTest/journey"
+            "Android Tests in android", "ComposeJourneyTest/journey", "EspressoTest/gestures", "FailingTest/likesThree", "JourneyTest/journey"
         ])
     }
 
@@ -75,7 +75,7 @@ struct TestBedListTests {
         let document = try self.open(project: "TestBed/android", runner: nil)
         try await self.listAndroidTests(document: document)
         #expect(Self.lines(document: document) == [
-            "Android Tests in android", "ComposeJourneyTest/journey", "EspressoTest/gestures", "JourneyTest/journey"
+            "Android Tests in android", "ComposeJourneyTest/journey", "EspressoTest/gestures", "FailingTest/likesThree", "JourneyTest/journey"
         ])
     }
 
@@ -228,6 +228,10 @@ struct TestBedListTests {
         document.uiTests.choose(scheme: "Like", project: project.url)
         try await self.waitForIOSTests(document: document)
         #expect(Self.lines(document: document) == [heading, "Menu: Like", "LikeUITests/testLikeTwice"])
+
+        document.uiTests.choose(scheme: "Like Fails", project: project.url)
+        try await self.waitForIOSTests(document: document)
+        #expect(Self.lines(document: document) == [heading, "Menu: Like Fails", "FailingUITests/testLikesThree"])
     }
 
     /// Waits until the chosen scheme's tests are listed, or listing fails.

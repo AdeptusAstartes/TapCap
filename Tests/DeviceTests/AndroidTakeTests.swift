@@ -21,6 +21,12 @@ struct AndroidTakeTests {
         try await self.check(settings: settings, counts: [.tap: 2], passed: false)
     }
 
+    /// An Android test that fails. Android's test tool reports success either way, so Adept reads its
+    /// output to tell.
+    @Test func failingAndroidTest() async throws {
+        try await self.check(settings: self.settings(test: "com.example.gestures.FailingTest#likesThree"), counts: [.tap: 2], passed: false)
+    }
+
     @Test func maestro() async throws {
         var settings = AdeptSettings()
         settings.runner = .maestro

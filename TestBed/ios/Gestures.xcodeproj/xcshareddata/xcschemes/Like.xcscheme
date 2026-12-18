@@ -65,6 +65,9 @@
             </BuildableReference>
             <SkippedTests>
                <Test
+                  Identifier = "FailingUITests">
+               </Test>
+               <Test
                   Identifier = "JourneyUITests">
                </Test>
             </SkippedTests>
