@@ -42,8 +42,12 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Adept.app", "id": "F289049730D21EF900F3931F", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/AdeptTests.xctest", "id": "F289CB0130D495E100A3435F", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/AdeptUITests.xctest", "id": "F29EFD2B30D495E2006A0A47", "type": "wrapper.cfbundle", "index": false },
       ],
     },
+    { "kind": "folder", "path": "AppTests", "target-membership": [ "AdeptTests" ] },
+    { "kind": "folder", "path": "AppUITests", "target-membership": [ "AdeptUITests" ] },
   ],
   "targets": [
     {
@@ -105,6 +109,55 @@
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "6.0",
+      },
+    }, {
+      "name": "AdeptTests",
+      "id": "F289CB0030D495E100A3435F",
+      "product": "Products/AdeptTests.xctest",
+      "product-type": "bundle.unit-test",
+      "dependencies": [
+        "Adept",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "BUNDLE_LOADER": "$(TEST_HOST)",
+        "CODE_SIGN_IDENTITY": "-",
+        "CODE_SIGN_STYLE": "Automatic",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.adept.AdeptTests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Adept.app/Contents/MacOS/Adept",
+      },
+    }, {
+      "name": "AdeptUITests",
+      "id": "F29EFD2A30D495E2006A0A47",
+      "product": "Products/AdeptUITests.xctest",
+      "product-type": "bundle.ui-testing",
+      "dependencies": [
+        "Adept",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "CODE_SIGN_IDENTITY": "-",
+        "CODE_SIGN_STYLE": "Automatic",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.adept.AdeptUITests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TEST_TARGET_NAME": "Adept",
       },
     },
   ],

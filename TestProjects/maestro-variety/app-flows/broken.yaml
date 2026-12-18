@@ -1,0 +1,5 @@
+# A flow with a mistake in its steps: still a flow, and running it says what's wrong.
+appId: com.example.app
+---
+- launchApp
+- tapOnn: "Typo"

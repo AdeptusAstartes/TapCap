@@ -1,0 +1,5 @@
+# A flow for a website: url instead of appId.
+url: https://example.com
+---
+- launchApp
+- assertVisible: "Example Domain"

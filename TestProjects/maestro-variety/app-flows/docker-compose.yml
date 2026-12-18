@@ -1,0 +1,4 @@
+# Not a flow: no appId or url.
+services:
+  web:
+    image: example

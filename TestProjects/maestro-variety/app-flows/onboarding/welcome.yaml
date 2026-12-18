@@ -1,0 +1,4 @@
+appId: com.example.app
+---
+- launchApp
+- tapOn: "Get started"

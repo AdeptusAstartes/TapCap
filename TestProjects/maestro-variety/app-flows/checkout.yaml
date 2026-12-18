@@ -1,0 +1,7 @@
+appId: com.example.app
+name: Checkout
+tags:
+  - purchase
+---
+- launchApp
+- tapOn: "Buy"

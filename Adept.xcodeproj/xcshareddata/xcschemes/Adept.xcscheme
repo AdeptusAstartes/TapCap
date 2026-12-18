@@ -26,8 +26,45 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      shouldAutocreateTestPlan = "YES">
+      shouldUseLaunchSchemeArgsEnv = "NO">
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "F289049630D21EF900F3931F"
+            BuildableName = "Adept.app"
+            BlueprintName = "Adept"
+            ReferencedContainer = "container:Adept.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
+      <Testables>
+            <TestableReference
+               skipped = "NO">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "F289CB0030D495E100A3435F"
+                  BuildableName = "AdeptTests.xctest"
+                  BlueprintName = "AdeptTests"
+                  ReferencedContainer = "container:Adept.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "NO">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "F29EFD2A30D495E2006A0A47"
+                  BuildableName = "AdeptUITests.xctest"
+                  BlueprintName = "AdeptUITests"
+                  ReferencedContainer = "container:Adept.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+      </Testables>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "CFFIXED_USER_HOME"
+            value = "$(PROJECT_TEMP_DIR)/AppTestHome"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

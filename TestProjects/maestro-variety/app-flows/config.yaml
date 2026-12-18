@@ -1,0 +1,4 @@
+# Maestro runs the flows at the top, and the onboarding ones.
+flows:
+  - "*"
+  - "onboarding/*"

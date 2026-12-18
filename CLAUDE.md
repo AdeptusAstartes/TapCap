@@ -110,6 +110,17 @@ Each style and each effect is one file that holds everything about it: its setti
   //
   ```
 
+## Tests
+
+- `swift test`: the package's tests. Fast, and they need no devices.
+- `Scripts/test-takes.sh`: records real takes of `TestBed/`'s apps on a running simulator and emulator, and checks every touch against what the apps say they got.
+- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptTests`: the app's ViewModels, with no windows.
+- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptUITests`: clicks through the real app. They open the test beds (`TestBed/`, `TestProjects/`) and check the app lists and picks exactly what's in them. They take over the mouse while they run.
+- The UI tests' `RecordingTests` record real takes from the app, and run only when they're given a running simulator and emulator, by name, with the test bed's apps installed: `TEST_RUNNER_ADEPT_TEST_SIMULATOR="<simulator name>" TEST_RUNNER_ADEPT_TEST_EMULATOR=<AVD name> xcodebuild … test -only-testing:AdeptUITests`. The test that deletes a take leaves it in the Trash.
+- **Changing a test bed means changing the tests that use it, in the same change:** the UI tests' expected lists, the take tests' touch counts, and the test bed's README.
+- Tests check that Adept works, never how it looks: no tests of layout, sizes or design.
+- The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `AdeptApp.launch`), so they never see or change anyone's projects, settings or takes.
+
 ## Things to keep in mind
 
 - Log wording isn't a stable API: Maestro's driver log (`DriverLog.swift`), the simulator's recap log (`RecapLog.swift`), XCTest's gesture steps (`XCTestActionLog.swift`) and backboardd's touches (`BackBoardLog.swift`). Everything that depends on each lives in its one file, with tests built from real log lines.

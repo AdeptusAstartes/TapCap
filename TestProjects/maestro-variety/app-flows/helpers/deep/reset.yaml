@@ -1,0 +1,4 @@
+# A helper two folders down.
+appId: com.example.app
+---
+- clearState

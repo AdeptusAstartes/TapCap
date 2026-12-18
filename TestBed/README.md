@@ -36,7 +36,9 @@ Maestro has no pinch or multi-touch command, so `maestro/journey.yaml` skips the
 
 ## Running
 
-**iOS** (`ios/Gestures.xcodeproj`, a SwiftUI app with an XCUITest target):
+**iOS** (`ios/Gestures.xcodeproj`, a SwiftUI app with an XCUITest target). Beside the project is a workspace,
+`ios/Gestures.xcworkspace`, as CocoaPods makes, so Adept lists the workspace. There are two schemes: `Gestures`
+runs both UI tests (`JourneyUITests` and `LikeUITests`), and `Like` skips the journey.
 
 ```bash
 xcodebuild -project ios/Gestures.xcodeproj -scheme Gestures -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
@@ -71,6 +73,20 @@ The folder is laid out like a real project's, to check how Adept lists flows:
 | `journey.yaml`, `like.yaml`, `scroll.yaml` | At the top: Maestro runs these itself when it's given the folder |
 | `subflows/start.yaml`, a helper the two short flows use | Underneath, in its folder |
 | `config.yaml` | Not listed: it's Maestro's settings, not a flow |
+
+## Checking the app opens them right
+
+The Mac app's UI tests (`AppUITests/TestBedTests.swift`) open this test bed, its folders, and `TestProjects/`
+through File ▸ Open Project…, and check that the left panel lists exactly what's here, and that picking a test
+saves it. `AppTests/TestBedListTests.swift` checks the same lists in seconds, without the window. Change what's in
+here, and change those tests with it.
+
+```bash
+xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptUITests   # about 20 minutes; uses the mouse
+xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptTests     # seconds; no windows
+```
+
+Both run the app on a home folder of its own, so they never see your projects, settings or takes.
 
 ## Checking Adept against the apps
 
