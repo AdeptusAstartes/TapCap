@@ -420,10 +420,65 @@ final class DocumentViewModel {
     }
 
     func set(overridesStatusBar: Bool) {
-        self.openFile?.settings.overrideStatusBar = overridesStatusBar
-        self.overridesStatusBarChanged?()
+        self.change { settings in
+            settings.overrideStatusBar = overridesStatusBar
+        }
 
-        // Written now, with any style change still waiting to be.
+        self.overridesStatusBarChanged?()
+    }
+
+    /// The videos each take makes besides its own (see `VideoOutput`), in the order they're listed.
+    var outputs: [VideoOutput] {
+        return self.openFile?.settings.outputs ?? []
+    }
+
+    /// What the toolbar's Outputs button says: what each take makes, starting with the original videos, which are
+    /// always made. "Outputs: Original, App Store", "Outputs: Original + 2 more".
+    var outputsSummary: String {
+        let names = [Take.originalFolderName] + self.outputs.map(\.shortTitle)
+
+        if names.count > 2 {
+            return "Outputs: \(names[0]) + \(names.count - 1) more"
+        }
+
+        return "Outputs: " + names.joined(separator: ", ")
+    }
+
+    func set(output: VideoOutput, included: Bool) {
+        var outputs = Set(self.outputs)
+
+        if included {
+            outputs.insert(output)
+        } else {
+            outputs.remove(output)
+        }
+
+        self.change { settings in
+            settings.outputs = VideoOutput.sorted(outputs: outputs)
+        }
+    }
+
+    /// The color around the screen in an output whose shape it doesn't fill.
+    var letterboxColor: RGBColor {
+        return self.openFile.flatMap { file in
+            return RGBColor(hex: file.settings.letterboxColor)
+        } ?? RGBColor(red: 0, green: 0, blue: 0)
+    }
+
+    func set(letterboxColor: RGBColor) {
+        self.change { settings in
+            settings.letterboxColor = letterboxColor.hex
+        }
+    }
+
+    /// Changes a setting and writes the file now, with any style change still waiting to be.
+    private func change(settings change: (inout AdeptSettings) -> Void) {
+        guard var file = self.openFile else {
+            return
+        }
+
+        change(&file.settings)
+        self.openFile = file
         self.saveTask?.cancel()
         self.saveTask = nil
         self.save()

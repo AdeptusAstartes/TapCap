@@ -1,7 +1,9 @@
 # Takes
 
-A take is one recording: a folder with the simulator's video, the touches made during it, and the two
-videos rendered from them. Making one and reading it back both live here.
+A take is one recording: a folder with `.take.json` (the touches made during it, and what made them) and its
+videos. `Original` holds the recording and the two videos rendered from it, at the size they were recorded;
+each output the project asks for (`Video/VideoOutput.swift`) adds a folder with the same three at its size,
+(`Video/OutputWriter.swift`). Making a take and reading it back both live here.
 
 The thing to understand first: **one moment ties everything together.** The recording and the touches
 come from different programs that know nothing of each other. `recordingStart`, the wall-clock moment
@@ -20,7 +22,7 @@ drawn at the wrong time. That's why takes save it to the millisecond.
  run          the test runs, its touches reported live
  stop         recording stops, the touches are read in full, the runner cleans up
  save         .take.json
- render       touch-overlay.mov and combined.mp4
+ render       touch-overlay.mov and combined.mp4, then all three at each output's size
 ```
 
 What runs the test (`Runners/`) and what it runs on (`Devices/`) are protocols, so this order is the
@@ -39,7 +41,7 @@ signal, or a second one, leaves a video that won't play.
 | `Take.swift` | A take on disk: loading, saving, listing, moving to the Trash. |
 | `TakeRecord.swift` | What's in `.take.json`. |
 | `TakeVideo.swift` | A take's three videos and their file names. |
-| `TakeExporter.swift` | Renders the overlay and the combined video, at the end of a take or again later. |
+| `TakeExporter.swift` | Renders the overlay and the combined video, then the outputs, at the end of a take or again later. |
 
 ## Where takes go
 
@@ -51,7 +53,8 @@ folder. `AdeptFile.takesFolderURL` is the one place that decides this.
 
 People keep takes, so a newer Adept must never lose one:
 
-- `.take.json` has a format number. Older records are upgraded as they're read.
+- `.take.json` has a format number. Older records are upgraded as they're read, and so are their folders:
+  format 4 moved the videos into `Original`.
 - The touches are saved in the take. Maestro deletes its logs after 14 days, and the simulator never
   keeps the ones Adept streams.
 - The settings saved with a take are only a record. If they can't be read any more, they're dropped

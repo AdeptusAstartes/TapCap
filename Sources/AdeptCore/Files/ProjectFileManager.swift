@@ -106,16 +106,18 @@ public struct ProjectFileManager: Sendable {
     /// Makes a project's Adept file, with the default settings, and remembers it.
     ///
     /// - Parameter runner: the kind of test chosen for it.
-    public func makeFile(project: URL, runner: RunnerKind, locations: ProjectLocations) throws -> AdeptFile {
-        let file = AdeptFile.makeProject(workspace: project, runner: runner, url: locations.settingsFile, takesFolder: locations.takesFolder)
+    public func makeFile(project: URL, runner: RunnerKind, outputs: [VideoOutput] = [], locations: ProjectLocations) throws -> AdeptFile {
+        var file = AdeptFile.makeProject(workspace: project, runner: runner, url: locations.settingsFile, takesFolder: locations.takesFolder)
+        file.settings.outputs = outputs
         try self.saveNew(file: file, locations: locations)
         self.remember(file: file)
         return file
     }
 
     /// Makes an Adept file for touches made by hand.
-    public func makeManualFile(locations: ProjectLocations) throws -> AdeptFile {
-        let file = AdeptFile.makeManual(url: locations.settingsFile, takesFolder: locations.takesFolder)
+    public func makeManualFile(outputs: [VideoOutput] = [], locations: ProjectLocations) throws -> AdeptFile {
+        var file = AdeptFile.makeManual(url: locations.settingsFile, takesFolder: locations.takesFolder)
+        file.settings.outputs = outputs
         try self.saveNew(file: file, locations: locations)
         return file
     }

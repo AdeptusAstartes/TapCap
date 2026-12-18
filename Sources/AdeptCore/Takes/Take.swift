@@ -49,8 +49,9 @@ public struct UnreadableTake: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// A take: one folder holding its recording and `.take.json`, and once rendered, its touch
-/// overlay and combined video (see `TakeVideo`).
+/// A take: a folder holding `.take.json` and the take's videos (see `TakeVideo`). They're in `Original`, at the
+/// size they were recorded, and in a folder for each output the project asks for (see `VideoOutput`), at that
+/// output's size. Each folder has all three: the recording, the touch overlay and the combined video.
 public struct Take: Equatable, Sendable {
     public static let recordFileName = ".take.json"
 
@@ -59,7 +60,12 @@ public struct Take: Equatable, Sendable {
     ///
     /// 3: `runnerVersion` and `deviceToolVersion` (they were `maestroVersion` and `xcodeVersion`,
     /// which is wrong for UI tests and Android).
-    public static let formatVersion = 3
+    ///
+    /// 4: the videos are in `Original` (they were beside `.take.json`), with a folder for each output.
+    public static let formatVersion = 4
+
+    /// The folder for the videos at the size they were recorded.
+    public static let originalFolderName = "Original"
 
     /// ISO 8601 with fractions of a second: the recording's start is the sync point, so it
     /// can't be rounded to the second.
@@ -93,13 +99,19 @@ public struct Take: Equatable, Sendable {
         self.record = record
     }
 
-    public func url(of video: TakeVideo) -> URL {
-        return self.folder.appendingPathComponent(video.fileName)
+    /// A video, at the size it was recorded or an output's.
+    public func url(of video: TakeVideo, output: VideoOutput? = nil) -> URL {
+        return Self.videoFolder(take: self.folder, output: output).appendingPathComponent(video.fileName)
     }
 
     /// Whether a video has been written (the recording always has; the others once rendered).
-    public func has(video: TakeVideo) -> Bool {
-        return FileManager.default.fileExists(atPath: self.url(of: video).path)
+    public func has(video: TakeVideo, output: VideoOutput? = nil) -> Bool {
+        return FileManager.default.fileExists(atPath: self.url(of: video, output: output).path)
+    }
+
+    /// The folder with a take's videos at the size they were recorded (no output) or an output's.
+    public static func videoFolder(take folder: URL, output: VideoOutput?) -> URL {
+        return folder.appendingPathComponent(output?.folderName ?? Self.originalFolderName)
     }
 
     /// Reads a take. Records from older versions are upgraded; a saved copy of the settings
@@ -108,7 +120,7 @@ public struct Take: Equatable, Sendable {
         let url = folder.appendingPathComponent(Self.recordFileName)
 
         guard let data = try? Data(contentsOf: url) else {
-            if FileManager.default.fileExists(atPath: folder.appendingPathComponent("recording.mov").path) {
+            if Self.hasRecording(folder: folder) {
                 throw TakeError.interrupted(folder)
             }
 
@@ -127,6 +139,10 @@ public struct Take: Equatable, Sendable {
 
         if format < 2 {
             Self.renameFormatOneVideos(folder: folder)
+        }
+
+        if format < 4 {
+            Self.moveVideosIntoOriginal(folder: folder)
         }
 
         if format < 3 {
@@ -177,6 +193,22 @@ public struct Take: Equatable, Sendable {
 
             let old = folder.appendingPathComponent(oldName)
             let new = folder.appendingPathComponent(video.fileName)
+
+            if manager.fileExists(atPath: old.path) && !manager.fileExists(atPath: new.path) {
+                try? manager.moveItem(at: old, to: new)
+            }
+        }
+    }
+
+    // Up to format 3, the videos were beside .take.json.
+    private static func moveVideosIntoOriginal(folder: URL) {
+        let manager = FileManager.default
+        let original = Self.videoFolder(take: folder, output: nil)
+        try? manager.createDirectory(at: original, withIntermediateDirectories: true)
+
+        for video in TakeVideo.allCases {
+            let old = folder.appendingPathComponent(video.fileName)
+            let new = original.appendingPathComponent(video.fileName)
 
             if manager.fileExists(atPath: old.path) && !manager.fileExists(atPath: new.path) {
                 try? manager.moveItem(at: old, to: new)
@@ -251,9 +283,15 @@ public struct Take: Equatable, Sendable {
 
     /// Whether a folder is a take, readable or not: it has a record or a recording.
     public static func looksLikeTake(folder: URL) -> Bool {
+        return FileManager.default.fileExists(atPath: folder.appendingPathComponent(Self.recordFileName).path) || Self.hasRecording(folder: folder)
+    }
+
+    // A recording where this version puts it, or where takes up to format 3 did.
+    private static func hasRecording(folder: URL) -> Bool {
+        let name = TakeVideo.recording.fileName
         let manager = FileManager.default
-        return manager.fileExists(atPath: folder.appendingPathComponent(Self.recordFileName).path)
-            || manager.fileExists(atPath: folder.appendingPathComponent("recording.mov").path)
+        return manager.fileExists(atPath: Self.videoFolder(take: folder, output: nil).appendingPathComponent(name).path)
+            || manager.fileExists(atPath: folder.appendingPathComponent(name).path)
     }
 
     /// Moves a take folder to the Trash (not deleted outright, so it can be put back), even one

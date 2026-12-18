@@ -45,13 +45,19 @@ struct OverlayCommand: AsyncParsableCommand {
             let renderer = try TouchRenderer()
             output.say(text: "Take: \(take.folder.path)")
 
-            try await TakeExporter.export(take: take, settings: settings, renderer: renderer) { fraction in
+            let warnings = try await TakeExporter.export(take: take, settings: settings, renderer: renderer) { fraction in
                 output.progress(label: "Rendering", fraction: fraction)
             }
 
             output.endProgress()
+
+            for warning in warnings {
+                output.warn(text: warning)
+            }
+
             output.emit(event: .rendered)
-            output.say(text: "Wrote \(take.touchOverlayURL.lastPathComponent) and \(take.combinedURL.lastPathComponent).")
+            let folders = [Take.originalFolderName] + settings.outputs.map(\.folderName)
+            output.say(text: "Wrote the touch overlay and combined video in \(folders.joined(separator: ", ")).")
         }
     }
 

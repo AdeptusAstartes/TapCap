@@ -39,8 +39,9 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
         self.exportedSettings = take.record.exportedSettings
     }
 
+    /// A video at the size it was recorded.
     public func url(of video: TakeVideo) -> URL {
-        return self.folderURL.appendingPathComponent(video.fileName)
+        return Take.videoFolder(take: self.folderURL, output: nil).appendingPathComponent(video.fileName)
     }
 
     /// Whether a video has been written (the recording always has; the others once rendered).

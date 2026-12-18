@@ -1,0 +1,82 @@
+//
+//  OutputsPopover.swift
+//  Adept
+//
+//  Created on 12/18/26.
+//
+
+import AdeptCore
+import ColorSelector
+import SwiftUI
+
+/// What each take makes, in a popover from the toolbar's Outputs button: a checkbox for each output, and the
+/// letterbox color, around the screen where its shape doesn't fill the frame. Saved in the project's Adept file.
+struct OutputsPopover: View {
+    let documentViewModel: DocumentViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Outputs")
+                    .font(.headline)
+
+                Text("Each in a folder of its own in the take.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
+            OutputChoices(chosen: self.chosen)
+
+            Divider()
+
+            HStack {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Letterbox Color")
+
+                    Text("Around the screen, where its shape doesn't fill the frame.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer()
+
+                // No title: the row's own label names it.
+                ColorSelector(nsColor: self.letterboxColor, arrowEdge: .bottom)
+            }
+        }
+        .padding(16)
+        .frame(width: 320)
+    }
+
+    private var chosen: Binding<Set<VideoOutput>> {
+        return Binding(
+            get: {
+                return Set(self.documentViewModel.outputs)
+            },
+            set: { chosen in
+                for output in VideoOutput.allCases {
+                    if chosen.contains(output) != self.documentViewModel.outputs.contains(output) {
+                        self.documentViewModel.set(output: output, included: chosen.contains(output))
+                    }
+                }
+            }
+        )
+    }
+
+    private var letterboxColor: Binding<NSColor?> {
+        return Binding(
+            get: {
+                let color = self.documentViewModel.letterboxColor
+                return NSColor(srgbRed: color.red, green: color.green, blue: color.blue, alpha: 1)
+            },
+            set: { color in
+                guard let color = color?.usingColorSpace(.sRGB) else {
+                    return
+                }
+
+                self.documentViewModel.set(letterboxColor: RGBColor(red: color.redComponent, green: color.greenComponent, blue: color.blueComponent))
+            }
+        )
+    }
+}

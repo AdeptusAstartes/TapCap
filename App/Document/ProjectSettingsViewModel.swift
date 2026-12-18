@@ -36,6 +36,9 @@ final class ProjectSettingsViewModel: Identifiable {
     /// The kind of test to record, when there's more than one to choose from.
     var runner = RunnerKind.maestro
 
+    /// The videos each take makes besides its own. Asked here so everyone sees there's a choice.
+    var outputs: Set<VideoOutput> = []
+
     /// Set when the takes folder changed and there are takes in the old one, to ask about them.
     var isAskingToMoveTakes = false
 
@@ -112,6 +115,7 @@ final class ProjectSettingsViewModel: Identifiable {
         case .change(let file, _):
             self.locations = ProjectLocations(settingsFile: file.url, takesFolder: file.allTakesFolderURL)
             self.runner = file.settings.runner
+            self.outputs = Set(file.settings.outputs)
         }
     }
 
@@ -183,12 +187,13 @@ final class ProjectSettingsViewModel: Identifiable {
         switch self.purpose {
         case .newProject(let project, _):
             self.finish {
-                return try self.projectFileManager.makeFile(project: project, runner: self.runner, locations: self.locations)
+                return try self.projectFileManager.makeFile(project: project, runner: self.runner, outputs: VideoOutput.sorted(outputs: self.outputs),
+                                                            locations: self.locations)
             }
 
         case .newManualRecording:
             self.finish {
-                return try self.projectFileManager.makeManualFile(locations: self.locations)
+                return try self.projectFileManager.makeManualFile(outputs: VideoOutput.sorted(outputs: self.outputs), locations: self.locations)
             }
 
         case .change(let file, _):
@@ -209,8 +214,11 @@ final class ProjectSettingsViewModel: Identifiable {
             return
         }
 
+        var changed = file.choosing(runner: self.runner)
+        changed.settings.outputs = VideoOutput.sorted(outputs: self.outputs)
+
         self.finish {
-            return try self.projectFileManager.move(file: file.choosing(runner: self.runner), to: self.locations, movingTakes: movingTakes)
+            return try self.projectFileManager.move(file: changed, to: self.locations, movingTakes: movingTakes)
         }
     }
 

@@ -5,6 +5,7 @@
 //  Created on 12/15/26.
 //
 
+import CoreGraphics
 import Foundation
 
 /// Writes a take's touch overlay and combined video.
@@ -42,26 +43,77 @@ public enum TakeExporter {
         }
     }
 
-    /// Renders both files.
+    /// Renders the touch overlay and combined video at the size the take was recorded, then all three videos at
+    /// each output's size the settings ask for. Returns warnings about the outputs: an App Store preview that
+    /// App Store Connect will refuse for its length, or one asked of an Android take.
     ///
     /// - Parameter progress: the fraction done, 0 to 1.
+    @discardableResult
     @concurrent
-    public static func export(take: Take, settings: AdeptSettings, renderer: TouchRenderer, progress: @escaping (Double) -> Void) async throws {
+    public static func export(take: Take, settings: AdeptSettings, renderer: TouchRenderer, progress: @escaping (Double) -> Void) async throws -> [String] {
         let touches = try await self.touches(of: take)
         let info = try await VideoInfo.load(url: take.recordingURL)
         let overlay = TouchOverlay(touches: touches, style: settings.style)
+        let (outputs, warnings) = self.outputs(of: take, settings: settings, info: info)
+
+        // Each output's three videos take about as long as the original two together.
+        let steps = 2.0 + 2.0 * Double(outputs.count)
+        let report = { (step: Double, fraction: Double) in
+            progress((step + fraction) / steps)
+        }
 
         try await OverlayWriter.write(overlay: overlay, size: info, to: take.touchOverlayURL, recording: take.recordingURL, renderer: renderer) { done, total in
-            progress(0.5 * Double(done) / Double(max(total, 1)))
+            report(0, Double(done) / Double(max(total, 1)))
         }
 
         try await CombinedVideoWriter.write(overlay: overlay, over: take.recordingURL, to: take.combinedURL, renderer: renderer) { done, total in
-            progress(0.5 + 0.5 * done / max(total, 0.001))
+            report(1, done / max(total, 0.001))
+        }
+
+        let background = RGBColor(hex: settings.letterboxColor) ?? RGBColor(red: 0, green: 0, blue: 0)
+
+        for (index, output) in outputs.enumerated() {
+            try FileManager.default.createDirectory(at: Take.videoFolder(take: take.folder, output: output.output), withIntermediateDirectories: true)
+            let videos: [(TakeVideo, OutputWriter.Format)] = [(.recording, .h264), (.touchOverlay, .proRes4444), (.combined, .h264)]
+
+            for (part, (video, format)) in videos.enumerated() {
+                try await OutputWriter.write(from: take.url(of: video), to: take.url(of: video, output: output.output), output: output.output,
+                                             size: output.size, format: format, background: background) { fraction in
+                    report(2 + 2 * Double(index), (Double(part) + fraction) / Double(videos.count) * 2)
+                }
+            }
         }
 
         // Noted with the take, so a later style change shows the export is out of date.
         var exported = take
         exported.record.exportedSettings = settings
         try exported.save()
+        return warnings
+    }
+
+    /// The outputs the settings ask for that there are for this take, each with its size, and warnings about them.
+    private static func outputs(of take: Take, settings: AdeptSettings, info: VideoInfo) -> ([(output: VideoOutput, size: CGSize)], [String]) {
+        let platform = take.record.device.platform ?? .iOS
+
+        // The size as the take is shown: a landscape take's frames are stored portrait and marked turned.
+        let shown = CGRect(x: 0, y: 0, width: info.width, height: info.height).applying(info.transform).size
+        var outputs: [(output: VideoOutput, size: CGSize)] = []
+        var warnings: [String] = []
+
+        for output in settings.outputs {
+            guard let size = output.size(screen: shown, platform: platform) else {
+                warnings.append("No \(output.title) was made: App Store previews are for iOS apps, and this take is from an Android emulator.")
+                continue
+            }
+
+            outputs.append((output, size))
+
+            if output == .appStorePreview && !(15...30).contains(info.duration) {
+                warnings.append(String(format: "The App Store preview is %.1f seconds long. App Store Connect only takes previews 15 to 30 seconds long.",
+                                       info.duration))
+            }
+        }
+
+        return (outputs, warnings)
     }
 }

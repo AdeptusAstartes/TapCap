@@ -124,7 +124,7 @@ struct ContentView: View {
 
         if self.document.canClose {
             ToolbarItem(placement: .navigation) {
-                TakeSelector(devicesViewModel: self.viewModel.devices, recordingViewModel: self.recording)
+                TakeSelector(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, recordingViewModel: self.recording)
             }
 
             ToolbarItem(placement: .navigation) {

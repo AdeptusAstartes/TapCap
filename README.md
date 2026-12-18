@@ -74,3 +74,45 @@ To record a Compose app, write a separate script for the video:
   ```
 
 Adept never edits your source code to work around this.
+
+## What a take makes
+
+Every take makes three videos, at the size the simulator or emulator recorded, in the take's `Original` folder:
+
+| File | What it is | What it's for |
+|---|---|---|
+| `recording.mov` | The simulator's or emulator's own recording, untouched. | The source. Edit it when you want the app on its own. |
+| `touch-overlay.mov` | The touches alone, on a transparent background (ProRes 4444 with alpha). | A track above the recording in Final Cut Pro, Premiere, DaVinci Resolve or Matte, where you can move, retime, fade or recolor the touches. |
+| `combined.mp4` | The two together. | Uploading or sharing as it is, without an editor. |
+
+They're three files because people finish videos differently. Some upload `combined.mp4` straight away. Others
+edit, and an editor needs the app and the touches apart: once touches are drawn into the picture, they can't be
+moved, retimed or taken out. The touch layer lines up with the recording exactly, frame for frame.
+
+### Outputs
+
+Outputs, in the toolbar, also makes a take at other sizes. Each one checked gets a folder of its own, beside
+`Original`, with the same three files at its size:
+
+| Output | Folder | Size |
+|---|---|---|
+| App Store Preview | `App Store` | What App Store Connect accepts for the simulator's screen: 886×1920 from an iPhone with Face ID, 750×1334 from an iPhone SE, 1200×1600 from an iPad. Turned for landscape. iOS only. |
+| Square | `Square` | 1080×1080 |
+| 16:9 | `16x9` | 1920×1080 |
+
+The screen is never stretched: it's scaled the same both ways and centered.
+
+- **Square and 16:9 are letterboxed:** the whole screen, with the letterbox color around it, set under Outputs.
+- **An App Store preview does what Apple's iMovie does with one.** An iPhone's screen is a little narrower than its
+  preview's shape, so it's scaled to fill the frame and a few pixels come off the top and bottom. An iPad whose
+  screen is a different shape from its preview (all but the 13-inch) would lose too much that way, so it's
+  letterboxed.
+
+The touch layer is placed the same way, with clear bars, so it still lines up over the recording.
+The App Store's videos are H.264 at 30 frames a second with a silent stereo track, within
+[App Store Connect's requirements](https://developer.apple.com/help/app-store-connect/reference/app-preview-specifications).
+It takes previews from 15 to 30 seconds long, and Adept says so when a take is outside that.
+
+Outputs are saved with the project, so `adept take` makes the same ones. Re-render makes them again in the current
+style. A folder from an output you've since unchecked is left where it is.
+

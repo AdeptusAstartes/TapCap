@@ -44,6 +44,17 @@ struct ProjectSettingsSheet: View {
                 }
             }
 
+            VStack(alignment: .leading, spacing: 8) {
+                Text("What Each Take Makes")
+                    .font(.headline)
+
+                OutputChoices(chosen: self.$viewModel.outputs)
+
+                Text("You can change this anytime from Outputs in the toolbar.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
             LocationRow(title: "Settings File", url: self.viewModel.locations.settingsFile,
                         explanation: "How touches look, and what's recorded. To share it with your team, keep it in your repository.") {
                 self.viewModel.chooseSettingsFile()

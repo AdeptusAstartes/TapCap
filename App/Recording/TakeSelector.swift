@@ -11,45 +11,31 @@ import SwiftUI
 /// What a take puts out and what it's recorded on, as two menus in the toolbar: "Outputs" and the device. What's
 /// recorded is picked in the sidebar. Record Take is beside them (`RecordTakeButton`).
 struct TakeSelector: View {
+    let documentViewModel: DocumentViewModel
     @Bindable var devicesViewModel: DevicesViewModel
     let recordingViewModel: RecordingViewModel
+    @State private var isShowingOutputs = false
 
     var body: some View {
         HStack(spacing: 4) {
-            self.outputsMenu
+            self.outputsButton
 
             self.deviceMenu
         }
     }
 
-    /// What a take puts out besides its own videos. The outputs aren't built yet.
-    private var outputsMenu: some View {
-        Menu {
-            Section("Outputs") {
-                Button("App Store Preview") {
-                }
-                .disabled(true)
-
-                Button("Square") {
-                }
-                .disabled(true)
-
-                Button("16:9") {
-                }
-                .disabled(true)
-            }
-
-            Divider()
-
-            Button("Take Options…") {
-            }
-            .disabled(true)
+    /// What a take puts out besides its own videos, in a popover that stays open while they're chosen.
+    private var outputsButton: some View {
+        Button {
+            self.isShowingOutputs.toggle()
         } label: {
-            Label("Outputs", systemImage: "square.stack")
+            Label(self.documentViewModel.outputsSummary, systemImage: "square.stack")
                 .labelStyle(.titleAndIcon)
         }
-        .fixedSize()
         .help("What each take puts out besides its own videos")
+        .popover(isPresented: self.$isShowingOutputs, arrowEdge: .bottom) {
+            OutputsPopover(documentViewModel: self.documentViewModel)
+        }
     }
 
     /// The simulator or emulator to record. It can't change during a take.

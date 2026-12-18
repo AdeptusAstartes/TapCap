@@ -106,7 +106,9 @@ public final class TakeSession: @unchecked Sendable {
         let scale = self.file.settings.scale > 0 ? self.file.settings.scale : try await self.device.display().scale
         let source = try await self.device.makeTouchSource(for: self.file.settings.runner)
         let folder = try Take.makeFolder(in: self.file.takesFolderURL, date: Date())
-        let recording = self.device.makeRecording(to: folder.appendingPathComponent(TakeVideo.recording.fileName))
+        let original = Take.videoFolder(take: folder, output: nil)
+        try FileManager.default.createDirectory(at: original, withIntermediateDirectories: true)
+        let recording = self.device.makeRecording(to: original.appendingPathComponent(TakeVideo.recording.fileName))
         self.keep(recording: recording, event: event)
 
         let overrodeStatusBar = await self.overrideStatusBar(event: event)
@@ -153,8 +155,12 @@ public final class TakeSession: @unchecked Sendable {
         if let renderer {
             event(.phase(.rendering))
 
-            try await TakeExporter.export(take: take, settings: self.file.settings, renderer: renderer) { fraction in
+            let warnings = try await TakeExporter.export(take: take, settings: self.file.settings, renderer: renderer) { fraction in
                 event(.progress(fraction))
+            }
+
+            for warning in warnings {
+                event(.warning(warning))
             }
         }
 

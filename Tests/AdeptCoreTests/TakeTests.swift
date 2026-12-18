@@ -178,4 +178,29 @@ struct TakeTests {
         #expect(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("touches.mov").path))
         #expect(try Take.load(folder: folder).record.format == Take.formatVersion)
     }
+
+    // Up to format 3, the videos were beside .take.json; now they're in Original.
+    @Test func formatThreeVideosMoveIntoOriginal() throws {
+        let folder = try self.makeFolder()
+        var record = TakeRecord(adeptFile: "/a.adept.json", flow: "/a.yaml",
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
+                                recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", adeptVersion: "1.0.0", settings: AdeptSettings())
+        record.format = 3
+        try Take(folder: folder, record: record).save()
+
+        for video in TakeVideo.allCases {
+            try Data(video.fileName.utf8).write(to: folder.appendingPathComponent(video.fileName))
+        }
+
+        let take = try Take.load(folder: folder)
+
+        for video in TakeVideo.allCases {
+            #expect(try Data(contentsOf: take.url(of: video)) == Data(video.fileName.utf8))
+            #expect(take.url(of: video).deletingLastPathComponent().lastPathComponent == Take.originalFolderName)
+            #expect(!FileManager.default.fileExists(atPath: folder.appendingPathComponent(video.fileName).path))
+        }
+
+        #expect(try Take.load(folder: folder).record.format == Take.formatVersion)
+    }
 }

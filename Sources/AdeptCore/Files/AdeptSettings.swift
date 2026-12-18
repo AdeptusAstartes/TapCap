@@ -54,6 +54,12 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     /// a fixed time, full battery and signal, as in screenshots and app previews. The real one comes back after.
     public var overrideStatusBar: Bool = true
 
+    /// The videos each take makes besides its own, at sizes made for where they're going (see `VideoOutput`).
+    public var outputs: [VideoOutput] = []
+
+    /// The color around the screen in an output whose shape it doesn't fill: "#RRGGBB".
+    public var letterboxColor: String = "#000000"
+
     public var style = TouchStyle()
 
     public init() {
