@@ -21,7 +21,7 @@ struct AndroidTestsSection: View {
     var body: some View {
         Section("Android Tests in \(self.project.name)") {
             if let modules = self.project.modules {
-                if modules.count > 1 {
+                if self.project.showsModules {
                     Picker("Module", selection: self.moduleBinding) {
                         ForEach(modules, id: \.path) { module in
                             Text(module.path)
@@ -32,8 +32,8 @@ struct AndroidTestsSection: View {
 
                 self.variants
 
-                if let module = self.project.module {
-                    ForEach(AndroidTestChoice.choices(tests: self.project.tests)) { choice in
+                if let choices = self.project.choices, let module = self.project.module {
+                    ForEach(choices) { choice in
                         self.row(choice: choice, module: module)
                     }
                 } else {
@@ -72,7 +72,7 @@ struct AndroidTestsSection: View {
             }
 
         case .ready(let variants):
-            if variants.count > 1 {
+            if self.project.showsVariants {
                 Picker("Variant", selection: self.variantBinding) {
                     ForEach(variants, id: \.self) { variant in
                         Text(variant)

@@ -35,7 +35,7 @@ struct UITestsSection: View {
                 }
 
             case .ready, .listing:
-                if self.project.schemes.count > 1 {
+                if self.project.showsSchemes {
                     Picker("Scheme", selection: self.schemeBinding) {
                         ForEach(self.project.schemes, id: \.self) { scheme in
                             Text(scheme)
@@ -45,13 +45,13 @@ struct UITestsSection: View {
                     .disabled(self.project.viewState == .listing)
                 }
 
-                if let tests = self.project.tests, let scheme = self.project.scheme {
-                    if tests.isEmpty {
+                if let choices = self.project.choices, let scheme = self.project.scheme {
+                    if choices.isEmpty {
                         Text("\(scheme) has no tests.")
                             .foregroundStyle(.secondary)
                     }
 
-                    ForEach(UITestChoice.choices(tests: tests)) { choice in
+                    ForEach(choices) { choice in
                         TestRow(name: choice.title,
                                 isOpen: self.documentViewModel.isOpen(test: choice.id, project: self.project.url)) {
                             self.documentViewModel.open(test: choice.id, project: self.project.url, scheme: scheme)

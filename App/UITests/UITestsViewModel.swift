@@ -47,6 +47,21 @@ final class UITestsViewModel {
         var name: String {
             return self.url.lastPathComponent
         }
+
+        /// Whether there's a scheme menu: only when there's a choice.
+        var showsSchemes: Bool {
+            return self.schemes.count > 1
+        }
+
+        /// The sidebar's rows (each test, and each class and target as a whole): nil until there's a
+        /// scheme and its list, empty when the scheme has no tests.
+        var choices: [UITestChoice]? {
+            guard self.scheme != nil, let tests = self.tests else {
+                return nil
+            }
+
+            return UITestChoice.choices(tests: tests)
+        }
     }
 
     private(set) var projects: [Project] = []

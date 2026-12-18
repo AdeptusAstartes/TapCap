@@ -67,6 +67,30 @@ final class AndroidTestsViewModel {
 
             return self.variant.map(module.tests(variant:)) ?? module.tests
         }
+
+        /// Whether there's a module menu: only when there's a choice.
+        var showsModules: Bool {
+            return (self.modules?.count ?? 0) > 1
+        }
+
+        /// Whether there's a variant menu: only once the module's variants are known, and there's a choice.
+        var showsVariants: Bool {
+            guard case .ready(let variants) = self.moduleVariants else {
+                return false
+            }
+
+            return variants.count > 1
+        }
+
+        /// The sidebar's rows (each test, and each class as a whole): nil while no module is chosen,
+        /// which means the project has no UI tests once its modules are read.
+        var choices: [AndroidTestChoice]? {
+            guard self.module != nil else {
+                return nil
+            }
+
+            return AndroidTestChoice.choices(tests: self.tests)
+        }
     }
 
     private(set) var projects: [Project] = []
