@@ -12,6 +12,11 @@ import Foundation
 /// `UITestInputs`), so the list is only built again when one of them changes. Or, when listing them
 /// failed, why, so the same failure isn't built over and over.
 public struct TestListRecord: Codable, Equatable, Sendable {
+
+    /// Raised when lists are made differently, so older ones are listed again rather than trusted.
+    /// 2: a scheme's skipped tests are left out (format 1 had none and included them).
+    static let currentFormat = 2
+
     public var project: String
     public var scheme: String
     public var tests: [String]
@@ -26,6 +31,9 @@ public struct TestListRecord: Codable, Equatable, Sendable {
 
     /// Why the tests couldn't be listed; nil if they were.
     public var failure: String?
+
+    /// How the list was made; see `currentFormat`.
+    public var format: Int?
 }
 
 /// Saved test lists, one file per project and scheme in `~/Library/Caches/Adept/TestLists/`:
@@ -43,7 +51,11 @@ public enum TestListStore {
             return nil
         }
 
-        return try? JSONDecoder().decode(TestListRecord.self, from: data)
+        guard let record = try? JSONDecoder().decode(TestListRecord.self, from: data), record.format == TestListRecord.currentFormat else {
+            return nil
+        }
+
+        return record
     }
 
     public static func save(record: TestListRecord) {

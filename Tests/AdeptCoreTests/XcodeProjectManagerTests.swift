@@ -90,6 +90,53 @@ struct XcodeProjectManagerTests {
         #expect(try XcodeProjectManager().tests(enumeration: output) == ["GesturesUITests/JourneyUITests/testJourney"])
     }
 
+    /// xcodebuild's real list for a scheme that skips JourneyUITests: it's listed, marked disabled.
+    @Test func testsTheSchemeSkipsAreLeftOut() throws {
+        let output = """
+        {
+          "errors" : [],
+          "values" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "children" : [
+                        {
+                          "disabled" : true,
+                          "kind" : "test",
+                          "name" : "testJourney()"
+                        }
+                      ],
+                      "disabled" : true,
+                      "kind" : "class",
+                      "name" : "JourneyUITests"
+                    },
+                    {
+                      "children" : [
+                        {
+                          "kind" : "test",
+                          "name" : "testLikeTwice()"
+                        }
+                      ],
+                      "kind" : "class",
+                      "name" : "LikeUITests"
+                    }
+                  ],
+                  "kind" : "target",
+                  "name" : "GesturesUITests"
+                }
+              ],
+              "kind" : "plan",
+              "name" : "Like"
+            }
+          ]
+        }
+        """
+
+        #expect(try XcodeProjectManager().tests(enumeration: output) == ["GesturesUITests/LikeUITests/testLikeTwice"])
+    }
+
     @Test func everythingIgnoresWhatXcodeHasOpen() throws {
         let folder = try self.makeFolder()
         let project = folder.appendingPathComponent("App.xcodeproj")

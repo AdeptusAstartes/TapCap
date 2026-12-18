@@ -150,7 +150,7 @@ public struct XcodeProjectManager: Sendable {
 
         let chosen = try await device()
         var record = TestListRecord(project: project.standardizedFileURL.path, scheme: scheme, tests: [],
-                                    fingerprint: fingerprint, hashes: hashes, listed: Date())
+                                    fingerprint: fingerprint, hashes: hashes, listed: Date(), format: TestListRecord.currentFormat)
 
         do {
             record.tests = try await self.tests(project: project, scheme: scheme, device: chosen, step: step)
@@ -223,6 +223,11 @@ public struct XcodeProjectManager: Sendable {
 
         // Plan → target → class → test. Method names come with parentheses: "testJourney()".
         func collect(node: TestNode, path: [String]) {
+            // What the scheme skips (its SkippedTests) is listed too, marked disabled: the scheme won't run it.
+            if node.disabled == true {
+                return
+            }
+
             if node.kind == "test" {
                 let name = node.name.hasSuffix("()") ? String(node.name.dropLast(2)) : node.name
                 tests.append((path + [name]).joined(separator: "/"))
@@ -266,6 +271,7 @@ public struct XcodeProjectManager: Sendable {
     private struct TestNode: Decodable {
         let kind: String
         let name: String
+        let disabled: Bool?
         let children: [TestNode]?
     }
 }
