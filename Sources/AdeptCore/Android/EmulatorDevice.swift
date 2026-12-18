@@ -80,6 +80,42 @@ public struct EmulatorDevice: Device, Equatable {
         try await AndroidSDK.pull(serial: self.serial, from: remote, to: url)
     }
 
+    /// Android's demo mode, which SystemUI has for screenshots: 12:00 (Android has no time of its own, like
+    /// Apple's 9:41), a full battery that isn't charging, full Wi-Fi, and no notification icons. Cellular
+    /// isn't shown: demo mode's cellular settings draw a wrong icon on the emulator ("3G", empty bars).
+    ///
+    /// Android can't say whether demo mode is already on (entering it this way sets nothing that can be
+    /// read), so this always returns true.
+    public func overrideStatusBar() async throws -> Bool {
+        let demo = "am broadcast -a com.android.systemui.demo -e command"
+        try await self.withDemoModeAllowed(commands: [
+            "\(demo) enter",
+            "\(demo) clock -e hhmm 1200",
+            "\(demo) battery -e level 100 -e plugged false",
+            "\(demo) network -e wifi show -e level 4 -e fully true",
+            "\(demo) notifications -e visible false"
+        ])
+        return true
+    }
+
+    public func restoreStatusBar() async {
+        try? await self.withDemoModeAllowed(commands: ["am broadcast -a com.android.systemui.demo -e command exit"])
+    }
+
+    /// Runs demo mode commands. SystemUI ignores them, even "exit", unless the developer setting that allows
+    /// demo mode is on, so it's turned on for them and then put back as it was. Demo mode stays as the
+    /// commands left it either way.
+    private func withDemoModeAllowed(commands: [String]) async throws {
+        let allowed = try await AndroidSDK.shell(serial: self.serial, command: "settings get global sysui_demo_allowed")
+        let before = allowed.trimmingCharacters(in: .whitespacesAndNewlines) == "1" ? "1" : "0"
+        let all = ["settings put global sysui_demo_allowed 1"] + commands + ["settings put global sysui_demo_allowed \(before)"]
+
+        // Output goes nowhere: each broadcast prints a line about itself.
+        try await AndroidSDK.shell(serial: self.serial, command: all.map { command in
+            return command + " > /dev/null"
+        }.joined(separator: "; "))
+    }
+
     public func makeTouchSource(for runner: RunnerKind) async throws -> any TouchSource {
         let display = try await self.display()
         let screen = CGSize(width: display.width, height: display.height)

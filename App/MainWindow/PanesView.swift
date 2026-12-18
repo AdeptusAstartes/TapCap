@@ -58,6 +58,33 @@ struct PanesView: View {
     private var liveSimulatorPane: some View {
         VStack(spacing: 0) {
             PaneHeader(title: "Live Simulator", detail: self.viewModel.liveSimulator.deviceName) {
+                HStack(spacing: 4) {
+                    Toggle("Override Status Bar", isOn: self.overridesStatusBar)
+                        .toggleStyle(.checkbox)
+                        .disabled(self.viewModel.document.file == nil || self.recordingViewModel.isBusy)
+
+                    HelpButton(help: "What overriding the status bar does") {
+                        Text("""
+                        Replaces the device's real status bar with the kind you see in screenshots and app \
+                        previews: a fixed time, full battery and full signal. On an iOS simulator that's 9:41, \
+                        the time in Apple's own screenshots, with no carrier name. On an Android emulator it's \
+                        12:00 with full Wi-Fi, through Android's demo mode.
+
+                        It changes the simulator or emulator itself, right away, so the Live Simulator shows it \
+                        and your takes record it. Only what's drawn changes: the device's real time, battery and \
+                        network are untouched, and so is your app.
+
+                        The real status bar comes back when you turn this off, close the project or quit Adept. \
+                        On a simulator whose status bar you've overridden yourself, Adept leaves yours as it is.
+
+                        It's saved with the project, so adept take in Terminal does the same.
+                        """)
+                        .padding()
+                        .frame(width: 340)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
                 if !self.showsPlayer {
                     Button {
                         self.layoutViewModel.togglePlayer()
@@ -70,6 +97,17 @@ struct PanesView: View {
 
             LiveSimulatorView(viewModel: self.viewModel.liveSimulator)
         }
+    }
+
+    private var overridesStatusBar: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.viewModel.document.overridesStatusBar
+            },
+            set: { overrides in
+                self.viewModel.document.set(overridesStatusBar: overrides)
+            }
+        )
     }
 
     private var playerPane: some View {

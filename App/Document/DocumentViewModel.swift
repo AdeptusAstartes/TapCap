@@ -66,6 +66,9 @@ final class DocumentViewModel {
     /// Called after a file is opened or closed (not after saves), so the takes list can follow.
     @ObservationIgnored var fileOpened: (() -> Void)?
 
+    /// Called when the status bar override is turned on or off, so the device can follow at once.
+    @ObservationIgnored var overridesStatusBarChanged: (() -> Void)?
+
     // The Adept file that's open, whether or not one of its project's tests is picked.
     private var openFile: AdeptFile?
 
@@ -408,6 +411,22 @@ final class DocumentViewModel {
     func clearRecentPlaces() {
         self.documentManager.clearRecentPlaces()
         self.loadRecentPlaces()
+    }
+
+    /// Whether the device's status bar is overridden (a fixed time, full battery and signal) while this project
+    /// is open, and in its takes. Saved in the Adept file, so `adept take` does the same. False with nothing open.
+    var overridesStatusBar: Bool {
+        return self.openFile?.settings.overrideStatusBar ?? false
+    }
+
+    func set(overridesStatusBar: Bool) {
+        self.openFile?.settings.overrideStatusBar = overridesStatusBar
+        self.overridesStatusBarChanged?()
+
+        // Written now, with any style change still waiting to be.
+        self.saveTask?.cancel()
+        self.saveTask = nil
+        self.save()
     }
 
     /// Replaces the style with another (a take's, say). It's an edit like any other, so it's saved.

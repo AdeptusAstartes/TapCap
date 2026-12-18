@@ -50,6 +50,10 @@ public struct AdeptSettings: Equatable, Codable, Sendable {
     /// Video pixels per screen point. 0 works it out from the simulator.
     public var scale: Double = 0
 
+    /// Whether the device's status bar is overridden during takes (and while the app has the project open):
+    /// a fixed time, full battery and signal, as in screenshots and app previews. The real one comes back after.
+    public var overrideStatusBar: Bool = true
+
     public var style = TouchStyle()
 
     public init() {

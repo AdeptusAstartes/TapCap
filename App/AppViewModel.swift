@@ -25,6 +25,8 @@ final class AppViewModel {
     let settings: SettingsViewModel
     let welcome: WelcomeViewModel
 
+    private let statusBarManager = StatusBarManager()
+
     init() {
         self.settings = SettingsViewModel()
         self.welcome = WelcomeViewModel()
@@ -65,6 +67,19 @@ final class AppViewModel {
         }
     }
 
+    /// Adept is quitting: the device gets its own status bar back.
+    func quitting() async {
+        await self.statusBarManager.show(overridden: false, device: nil)
+    }
+
+    /// The device's status bar is overridden while the open project asks for it, so the Live Simulator
+    /// shows what a take will record.
+    private func updateStatusBar() {
+        Task {
+            await self.statusBarManager.show(overridden: self.document.overridesStatusBar, device: self.devices.selected)
+        }
+    }
+
     private func refreshDevices() async {
         await self.devices.refresh()
         self.document.uiTests.deviceChanged(udid: self.devices.testSimulator?.id)
@@ -73,6 +88,7 @@ final class AppViewModel {
     private func connect() {
         self.document.fileOpened = { [weak self] in
             self?.recording.checkTool()
+            self?.updateStatusBar()
             self?.devices.offer(platforms: self?.document.file?.runner.platforms ?? DevicePlatform.allCases)
 
             Task {
@@ -80,7 +96,12 @@ final class AppViewModel {
             }
         }
 
+        self.document.overridesStatusBarChanged = { [weak self] in
+            self?.updateStatusBar()
+        }
+
         self.devices.selectionChanged = { [weak self] device in
+            self?.updateStatusBar()
             self?.document.uiTests.deviceChanged(udid: self?.devices.testSimulator?.id)
 
             Task {
@@ -103,6 +124,10 @@ final class AppViewModel {
 
         self.recording.takeEnded = { [weak self] folder in
             self?.liveSimulator.endTake()
+
+            Task {
+                await self?.statusBarManager.reapply()
+            }
 
             Task {
                 await self?.takes.takeEnded(folder: folder)

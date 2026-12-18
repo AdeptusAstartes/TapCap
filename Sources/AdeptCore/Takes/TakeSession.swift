@@ -109,14 +109,23 @@ public final class TakeSession: @unchecked Sendable {
         let recording = self.device.makeRecording(to: folder.appendingPathComponent(TakeVideo.recording.fileName))
         self.keep(recording: recording, event: event)
 
-        let recordingStart = try await self.start(recording: recording, source: source, event: event)
+        let overrodeStatusBar = await self.overrideStatusBar(event: event)
+        let recordingStart: Date
         let passed: Bool?
+
+        do {
+            recordingStart = try await self.start(recording: recording, source: source, event: event)
+        } catch {
+            await self.restoreStatusBar(overridden: overrodeStatusBar)
+            throw error
+        }
 
         do {
             passed = try await self.runTest(source: source, recordingStart: recordingStart, scale: scale, event: event)
         } catch {
             source.stop()
             await recording.stop()
+            await self.restoreStatusBar(overridden: overrodeStatusBar)
             await self.runner.cleanUp(device: self.device)
             throw error
         }
@@ -127,6 +136,7 @@ public final class TakeSession: @unchecked Sendable {
         }
 
         await recording.stop()
+        await self.restoreStatusBar(overridden: overrodeStatusBar)
         let info = try await VideoInfo.load(url: recording.url)
         let reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
         await self.runner.cleanUp(device: self.device)
@@ -192,6 +202,27 @@ public final class TakeSession: @unchecked Sendable {
 
         if self.wasStopped {
             throw TakeSessionError.stoppedWhileBuilding
+        }
+    }
+
+    /// Overrides the status bar for the take, if the Adept file asks for it. A device that can't is no reason
+    /// to stop: the take goes on with a warning. Returns whether anything was changed, to put back.
+    private func overrideStatusBar(event: (TakeEvent) -> Void) async -> Bool {
+        guard self.file.settings.overrideStatusBar else {
+            return false
+        }
+
+        do {
+            return try await self.device.overrideStatusBar()
+        } catch {
+            event(.warning("Couldn't override the status bar, so the take shows it as it is: \(error)"))
+            return false
+        }
+    }
+
+    private func restoreStatusBar(overridden: Bool) async {
+        if overridden {
+            await self.device.restoreStatusBar()
         }
     }
 

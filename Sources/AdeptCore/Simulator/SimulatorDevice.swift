@@ -49,6 +49,14 @@ public struct SimulatorDevice: Device, Equatable {
         try await Simulator.screenshot(udid: self.udid, to: url)
     }
 
+    public func overrideStatusBar() async throws -> Bool {
+        return try await Simulator.overrideStatusBar(udid: self.udid)
+    }
+
+    public func restoreStatusBar() async {
+        await Simulator.restoreStatusBar(udid: self.udid)
+    }
+
     public func makeTouchSource(for runner: RunnerKind) async throws -> any TouchSource {
         switch runner {
         case .maestro:

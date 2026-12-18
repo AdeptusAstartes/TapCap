@@ -31,3 +31,6 @@ so `makeTouchSource(for:)` is here and each pairing is decided in one `switch`.
 3. A `LiveScreen` for the app's live view, and a screenshot for when that can't connect.
 4. A touch source for each runner it supports (see `Touches/README.md`).
 5. Finding the ones that are running, in `DeviceManager`.
+6. Optionally, overriding the status bar (`overrideStatusBar()` and `restoreStatusBar()`): a fixed time
+   that suits the platform, full battery and signal. Without them, the status bar shows as it is. Where the
+   platform can tell (iOS can, Android can't), one someone has already overridden by hand is left alone.

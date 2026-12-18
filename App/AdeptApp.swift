@@ -20,6 +20,10 @@ struct AdeptApp: App {
                 // can't be made narrower (windowResizability below), so nothing is cut off.
                 .frame(minWidth: 1180, minHeight: 680)
                 .task {
+                    self.appDelegate.quitting = { [viewModel = self.viewModel] in
+                        await viewModel.quitting()
+                    }
+
                     await self.viewModel.start()
                 }
         }

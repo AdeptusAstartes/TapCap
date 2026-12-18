@@ -76,6 +76,29 @@ public enum Simulator {
         try await Shell.run(executable: "/usr/bin/xcrun", arguments: ["simctl", "io", udid, "screenshot", url.path])
     }
 
+    /// Overrides the status bar the way Apple's own screenshots show it: 9:41, a full battery (not charging,
+    /// so no bolt), full Wi-Fi and cellular bars, and no carrier name. Returns false, changing nothing, when
+    /// the status bar already has overrides: they're someone's own, and they're used as they are.
+    public static func overrideStatusBar(udid: String) async throws -> Bool {
+        let current = try await Shell.run(executable: "/usr/bin/xcrun", arguments: ["simctl", "status_bar", udid, "list"])
+
+        // With no overrides, the list is only its two heading lines.
+        if current.split(whereSeparator: \.isNewline).count > 2 {
+            return false
+        }
+
+        try await Shell.run(executable: "/usr/bin/xcrun", arguments: [
+            "simctl", "status_bar", udid, "override", "--time", "9:41", "--dataNetwork", "wifi", "--wifiMode", "active", "--wifiBars", "3",
+            "--cellularMode", "active", "--cellularBars", "4", "--operatorName", "", "--batteryState", "discharging", "--batteryLevel", "100"
+        ])
+        return true
+    }
+
+    /// Takes away the overrides `overrideStatusBar` made.
+    public static func restoreStatusBar(udid: String) async {
+        _ = try? await Shell.run(executable: "/usr/bin/xcrun", arguments: ["simctl", "status_bar", udid, "clear"])
+    }
+
     private struct DeviceList: Decodable {
         let devices: [String: [Device]]
     }
