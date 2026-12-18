@@ -114,10 +114,9 @@ Each style and each effect is one file that holds everything about it: its setti
 
 - `swift test`: the package's tests. Fast, and they need no devices.
 - `Scripts/test-takes.sh`: records real takes of `TestBed/`'s apps on a running simulator and emulator, and checks every touch against what the apps say they got.
-- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptTests`: the app's ViewModels, with no windows.
-- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptUITests`: clicks through the real app. They open the test beds (`TestBed/`, `TestProjects/`) and check the app lists and picks exactly what's in them. They take over the mouse while they run.
-- The UI tests' `RecordingTests` record real takes from the app, and run only when they're given a running simulator and emulator, by name, with the test bed's apps installed: `TEST_RUNNER_ADEPT_TEST_SIMULATOR="<simulator name>" TEST_RUNNER_ADEPT_TEST_EMULATOR=<AVD name> xcodebuild … test -only-testing:AdeptUITests`. The test that deletes a take leaves it in the Trash.
-- **Changing a test bed means changing the tests that use it, in the same change:** the UI tests' expected lists, the take tests' touch counts, and the test bed's README.
+- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptTests`: the app's ViewModels, with no window, in seconds. They open the test beds (`TestBed/`, `TestProjects/`) every way a person can and check the app finds exactly what's in them, in the form the left panel shows it. This is where the app's behavior is tested.
+- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptUITests`: three tests that the window is wired up (menus, the Open panel, sheets, Record Take). About two minutes, and they take over the mouse and keyboard, so they need the Mac to themselves. Keep them few: whatever can be checked without the window goes in `AdeptTests`. In Xcode, ⌘U runs both.
+- **Changing a test bed means changing the tests that use it, in the same change:** the fast tests' expected lists, the take tests' touch counts, and the test bed's README.
 - Tests check that Adept works, never how it looks: no tests of layout, sizes or design.
 - The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `AdeptApp.launch`), so they never see or change anyone's projects, settings or takes.
 

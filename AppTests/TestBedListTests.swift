@@ -10,9 +10,9 @@ import Foundation
 import Testing
 @testable import Adept
 
-/// The fast half of the UI tests' `TestBedTests`: the same test beds, opened the same ways, with the same
-/// lists expected, but through the ViewModels the window shows, without the window. iOS tests are only
-/// found here, not listed: listing them builds them, which the UI tests do.
+/// The test beds, opened every way a person can, with exactly what the app should find in them, in the form
+/// the left panel shows it (its sections show what these ViewModels decide). No window: the UI tests only
+/// check the window is wired up. Listing iOS tests builds them for a booted simulator the first time.
 @MainActor
 @Suite(.serialized)
 struct TestBedListTests {
@@ -35,9 +35,11 @@ struct TestBedListTests {
         ])
     }
 
-    @Test func testBedsIOSProjectIsItsWorkspace() throws {
+    /// TestBed/ios has a workspace beside its project, as CocoaPods makes, so the workspace is listed; and
+    /// two schemes, the second skipping the journey. Listing builds the tests the first time.
+    @Test func testBedsIOSTests() async throws {
         let document = try self.open(project: "TestBed", runner: .xcuitest)
-        #expect(document.uiTests.projects.map(\.url.lastPathComponent) == ["Gestures.xcworkspace"])
+        try await self.checkIOSTests(document: document, heading: "UI Tests in Gestures.xcworkspace")
     }
 
     @Test func testBedsAndroidTests() async throws {
@@ -57,15 +59,15 @@ struct TestBedListTests {
         ])
     }
 
-    @Test func theIOSFolderAlone() throws {
+    @Test func theIOSFolderAlone() async throws {
         #expect(self.startOpening(project: "TestBed/ios")?.runners == [.xcuitest])
         let document = try self.open(project: "TestBed/ios", runner: nil)
-        #expect(document.uiTests.projects.map(\.url.lastPathComponent) == ["Gestures.xcworkspace"])
+        try await self.checkIOSTests(document: document, heading: "UI Tests in Gestures.xcworkspace")
     }
 
-    @Test func anXcodeProjectOpenedDirectly() throws {
+    @Test func anXcodeProjectOpenedDirectly() async throws {
         let document = try self.open(project: "TestBed/ios/Gestures.xcodeproj", runner: nil)
-        #expect(document.uiTests.projects.map(\.url.lastPathComponent) == ["Gestures.xcodeproj"])
+        try await self.checkIOSTests(document: document, heading: "UI Tests in Gestures.xcodeproj")
     }
 
     @Test func theAndroidFolderAlone() async throws {
@@ -209,6 +211,45 @@ struct TestBedListTests {
         return project
     }
 
+    /// Both schemes' tests. Listing builds them for a booted simulator; with none, the test says so.
+    private func checkIOSTests(document: DocumentViewModel, heading: String) async throws {
+        let simulator = try await DeviceManager().runningDevices().first { device in
+            return device.platform == .iOS
+        }
+        try #require(simulator != nil, "Boot a simulator: listing iOS tests builds them for one")
+        document.uiTests.deviceChanged(udid: simulator?.id)
+
+        try await self.waitForIOSTests(document: document)
+        #expect(Self.lines(document: document) == [
+            heading, "Menu: Gestures", "All of GesturesUITests", "JourneyUITests/testJourney", "LikeUITests/testLikeTwice"
+        ])
+
+        let project = try #require(document.uiTests.projects.first)
+        document.uiTests.choose(scheme: "Like", project: project.url)
+        try await self.waitForIOSTests(document: document)
+        #expect(Self.lines(document: document) == [heading, "Menu: Like", "LikeUITests/testLikeTwice"])
+    }
+
+    /// Waits until the chosen scheme's tests are listed, or listing fails.
+    private func waitForIOSTests(document: DocumentViewModel) async throws {
+        for _ in 0..<3000 {
+            let project = document.uiTests.projects.first
+
+            if case .failed(let message) = project?.viewState {
+                Issue.record("Listing failed: \(message)")
+                return
+            }
+
+            if project?.choices != nil {
+                return
+            }
+
+            try await Task.sleep(for: .milliseconds(100))
+        }
+
+        Issue.record("The tests weren't listed in five minutes")
+    }
+
     private func listAndroidTests(document: DocumentViewModel) async throws {
         for project in document.androidTests.projects {
             await document.androidTests.listTests(project: project.url)
@@ -232,7 +273,8 @@ struct TestBedListTests {
         }
     }
 
-    /// What the left panel shows, as the UI tests read it, with every folder of flows open.
+    /// What the left panel shows, as its sections draw it from these ViewModels, with every folder of flows
+    /// open.
     private static func lines(document: DocumentViewModel) -> [String] {
         var lines: [String] = []
 
@@ -248,18 +290,28 @@ struct TestBedListTests {
             }
         }
 
+        for project in document.uiTests.projects {
+            lines.append("UI Tests in \(project.name)")
+
+            if project.showsSchemes, let scheme = project.scheme {
+                lines.append("Menu: \(scheme)")
+            }
+
+            lines += (project.choices ?? []).map(\.title)
+        }
+
         for project in document.androidTests.projects {
             lines.append("Android Tests in \(project.name)")
 
-            if (project.modules?.count ?? 0) > 1, let module = project.modulePath {
+            if project.showsModules, let module = project.modulePath {
                 lines.append("Menu: \(module)")
             }
 
-            if case .ready(let variants) = project.moduleVariants, variants.count > 1, let variant = project.variant {
+            if project.showsVariants, let variant = project.variant {
                 lines.append("Menu: \(variant)")
             }
 
-            lines += AndroidTestChoice.choices(tests: project.tests).map(\.title)
+            lines += (project.choices ?? []).map(\.title)
         }
 
         return lines

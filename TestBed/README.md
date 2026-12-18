@@ -76,17 +76,17 @@ The folder is laid out like a real project's, to check how Adept lists flows:
 
 ## Checking the app opens them right
 
-The Mac app's UI tests (`AppUITests/TestBedTests.swift`) open this test bed, its folders, and `TestProjects/`
-through File ▸ Open Project…, and check that the left panel lists exactly what's here, and that picking a test
-saves it. `AppTests/TestBedListTests.swift` checks the same lists in seconds, without the window. Change what's in
-here, and change those tests with it.
+The Mac app's fast tests (`AppTests/TestBedListTests.swift`) open this test bed, its folders, and `TestProjects/`
+every way a person can, and check the app finds exactly what's here, in the form the left panel shows it. Change
+what's in here, and change those tests with it.
 
 ```bash
-xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptUITests   # about 20 minutes; uses the mouse
-xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptTests     # seconds; no windows
+xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptTests     # seconds; no window
+xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptUITests   # about two minutes; uses the mouse
 ```
 
-Both run the app on a home folder of its own, so they never see your projects, settings or takes.
+The UI tests only check the window is wired up: they open TestBed through the menu, record one take, and move
+the takes. Both run the app on a home folder of its own, so they never see your projects, settings or takes.
 
 ## Checking Adept against the apps
 
