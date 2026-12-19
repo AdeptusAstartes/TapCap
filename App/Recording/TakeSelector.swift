@@ -33,6 +33,10 @@ struct TakeSelector: View {
                 .labelStyle(.titleAndIcon)
         }
         .help("What each take puts out besides its own videos")
+        .accessibilityIdentifier("Outputs")
+        // macOS keeps a toolbar item's label from when it was made, so VoiceOver hears what's chosen now as its
+        // value.
+        .accessibilityValue(self.documentViewModel.outputsSummary)
         .popover(isPresented: self.$isShowingOutputs, arrowEdge: .bottom) {
             OutputsPopover(documentViewModel: self.documentViewModel)
         }
@@ -57,6 +61,7 @@ struct TakeSelector: View {
         .fixedSize()
         .disabled(self.recordingViewModel.isBusy)
         .help("The simulator or emulator to record")
+        .accessibilityIdentifier("Device")
     }
 
     private func isSelected(device: any Device) -> Binding<Bool> {

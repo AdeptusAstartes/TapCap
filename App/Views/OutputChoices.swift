@@ -27,6 +27,7 @@ struct OutputChoices: View {
                     OutputChoiceLabel(title: output.title, detail: Self.detail(output: output))
                 }
                 .toggleStyle(.checkbox)
+                .accessibilityIdentifier("Output \(output.rawValue)")
             }
         }
     }
