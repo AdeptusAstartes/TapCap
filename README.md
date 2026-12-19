@@ -5,9 +5,9 @@
 
 Adept records scripted tests on iOS simulators and Android emulators, and draws the touches.
 
-## Opening your project
+## Making a project
 
-Open the folder your app is in. Adept looks there, and in the folders directly inside it, for:
+File ▸ New Project… and choose the folder your app is in. Adept looks there, and in the folders directly inside it, for:
 
 | Looks for | What makes it one |
 |---|---|
@@ -15,8 +15,10 @@ Open the folder your app is in. Adept looks there, and in the folders directly i
 | **iOS UI tests** | an `.xcodeproj` or `.xcworkspace` with a UI test target |
 | **Android UI tests** | a Gradle project (`gradlew`) with a `src/androidTest` folder in one of its modules |
 
-The first time you open a project, Adept asks where to keep its settings file and its takes. If it has more
-than one kind of test, it asks which to use. File ▸ Project Settings… changes any of that later.
+You can also choose an Xcode project or a single flow. Adept asks where to keep the project's settings file
+(its Adept file) and its takes, and if it has more than one kind of test, which to use. File ▸ Project Settings…
+changes any of that later. File ▸ Open Project… opens a project again from its Adept file, and Open Recent
+lists the last ones.
 
 ### Maestro flows
 

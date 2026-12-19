@@ -18,9 +18,9 @@ struct StartView: View {
 
             HStack(alignment: .top, spacing: 16) {
                 StartChoice(title: "Record a Flow or Test", systemImage: "folder",
-                            text: "Open the folder with your Maestro flows (the one Maestro Studio opens), or your Xcode or Android project.",
-                            button: "Open Project…") {
-                    self.documentViewModel.chooseProject()
+                            text: "Choose the folder with your Maestro flows (the one Maestro Studio opens), a single flow, or your Xcode or Android project.",
+                            button: "New Project…") {
+                    self.documentViewModel.chooseNewProject()
                 }
 
                 StartChoice(title: "Record by Hand", systemImage: "hand.tap",
@@ -34,14 +34,14 @@ struct StartView: View {
             // As tall as the taller card needs, not as tall as the window.
             .fixedSize(horizontal: false, vertical: true)
 
-            Text("You can also drop a folder, project, flow or Adept file onto this window.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-
-            Button("Open a Single Flow or Adept File…") {
-                self.documentViewModel.chooseFile()
+            Button("Open an Existing Project…") {
+                self.documentViewModel.chooseExistingProject()
             }
             .buttonStyle(.link)
+
+            Text("You can also drop a project's Adept file onto this window, or a folder, Xcode project or flow to make a new one.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
 
             if !self.documentViewModel.recentPlaces.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {

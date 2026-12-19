@@ -17,6 +17,16 @@ import UniformTypeIdentifiers
 @Observable
 final class DocumentViewModel {
 
+    /// What the Open panel is choosing.
+    enum Chooser {
+
+        /// What a new project records: a folder of flows, an Xcode or Android project, or a single flow.
+        case newProject
+
+        /// An existing project's Adept file.
+        case existingProject
+    }
+
     enum ViewState: Equatable {
 
         // Nothing open yet.
@@ -53,9 +63,11 @@ final class DocumentViewModel {
     /// Whether the Open panel is showing.
     var isChoosingFile = false
 
-    /// Whether that panel is for a project (a folder of flows or an Xcode project) rather than
-    /// a single flow or Adept file.
-    private(set) var isChoosingProject = false
+    /// What that panel is for.
+    private(set) var chooser = Chooser.newProject
+
+    /// A place chosen for a new project that already is one, while Adept asks whether to open it instead.
+    var existingProject: URL?
 
     /// The sheet asking where a project's settings and takes go, while it's showing.
     var projectSettings: ProjectSettingsViewModel?
@@ -110,13 +122,17 @@ final class DocumentViewModel {
         return file.flowURL
     }
 
-    /// What the Open panel offers: for a project, a folder of flows or an Xcode project or workspace
-    /// (packages: folders that open as one file); otherwise also single flows and Adept files.
+    /// What the Open panel offers: for a new project, a folder, an Xcode project or workspace (packages: folders
+    /// that open as one file) or a single flow; for an existing one, Adept files (`.adept.json`, read as JSON).
     var openableTypes: [UTType] {
-        let extensions = self.isChoosingProject ? ["xcodeproj", "xcworkspace"] : ["xcodeproj", "xcworkspace", "json", "yaml", "yml"]
+        switch self.chooser {
+        case .newProject:
+            return [.folder] + ["xcodeproj", "xcworkspace", "yaml", "yml"].compactMap { fileExtension in
+                return UTType(filenameExtension: fileExtension)
+            }
 
-        return [.folder] + extensions.compactMap { fileExtension in
-            return UTType(filenameExtension: fileExtension)
+        case .existingProject:
+            return [.json]
         }
     }
 
@@ -170,17 +186,67 @@ final class DocumentViewModel {
         }
     }
 
-    /// Shows the Open panel for a single flow or Adept file (File ▸ Open File…).
-    func chooseFile() {
-        self.isChoosingProject = false
+    /// Shows the Open panel for what a new project records: the folder with the Maestro flows, the Android
+    /// project, the Xcode project with the UI tests, or a single flow (File ▸ New Project…).
+    func chooseNewProject() {
+        self.chooser = .newProject
         self.isChoosingFile = true
     }
 
-    /// Shows the Open panel for a project: the folder with the Maestro flows or the Android project, or
-    /// the Xcode project with the UI tests (File ▸ Open Project…).
-    func chooseProject() {
-        self.isChoosingProject = true
+    /// Shows the Open panel for an existing project's Adept file (File ▸ Open Project…).
+    func chooseExistingProject() {
+        self.chooser = .existingProject
         self.isChoosingFile = true
+    }
+
+    /// Something was chosen in the Open panel.
+    func chose(url: URL) {
+        switch self.chooser {
+        case .newProject:
+            self.newProject(url: url)
+
+        case .existingProject:
+            self.open(url: url)
+        }
+    }
+
+    /// Something was dropped on the window: an Adept file opens its project; anything else starts a new one.
+    func dropped(url: URL) {
+        if AdeptFile.isAdeptFile(url: url) {
+            self.open(url: url)
+        } else {
+            self.newProject(url: url)
+        }
+    }
+
+    /// Sets up a new project for a folder, an Xcode project or a single flow. One that's already a project
+    /// isn't made a second time: Adept asks whether to open it instead (`existingProject`).
+    func newProject(url: URL) {
+        do {
+            var exists = try self.documentManager.projectFile(for: url) != nil
+
+            if !exists && AdeptFile.isFlow(url: url) {
+                exists = try self.documentManager.ownFile(flow: url) != nil
+            }
+
+            if exists {
+                self.existingProject = url
+                return
+            }
+
+            self.saveNow()
+            self.setUp(project: url, contents: try self.documentManager.contents(of: url))
+        } catch {
+            self.fail(error: error)
+        }
+    }
+
+    /// Opens the project that was chosen for a new one, as asked.
+    func openExistingProject() {
+        if let url = self.existingProject {
+            self.existingProject = nil
+            self.open(url: url)
+        }
     }
 
     // MARK: - Opening

@@ -94,8 +94,14 @@ struct CenterView: View {
                 .frame(maxWidth: 440)
 
             if showsOpen {
-                Button("Open…") {
-                    self.documentViewModel.chooseFile()
+                HStack {
+                    Button("New Project…") {
+                        self.documentViewModel.chooseNewProject()
+                    }
+
+                    Button("Open Project…") {
+                        self.documentViewModel.chooseExistingProject()
+                    }
                 }
                 .controlSize(.large)
             }

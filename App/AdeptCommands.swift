@@ -35,20 +35,20 @@ struct AdeptCommands: Commands {
         }
 
         CommandGroup(replacing: .newItem) {
-            Button("New Manual Recording…") {
-                self.documentViewModel.newManualRecording()
+            Button("New Project…") {
+                self.documentViewModel.chooseNewProject()
             }
             .keyboardShortcut("n")
 
+            Button("New Manual Recording…") {
+                self.documentViewModel.newManualRecording()
+            }
+            .keyboardShortcut("n", modifiers: [.command, .shift])
+
             Button("Open Project…") {
-                self.documentViewModel.chooseProject()
+                self.documentViewModel.chooseExistingProject()
             }
             .keyboardShortcut("o")
-
-            Button("Open File…") {
-                self.documentViewModel.chooseFile()
-            }
-            .keyboardShortcut("o", modifiers: [.command, .shift])
 
             Menu("Open Recent") {
                 RecentPlacesItems(documentViewModel: self.documentViewModel)

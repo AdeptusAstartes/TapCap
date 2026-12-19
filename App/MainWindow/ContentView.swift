@@ -46,14 +46,25 @@ struct ContentView: View {
         .toolbar {
             self.toolbarItems
         }
-        // Drop a folder, flow, Xcode project or Adept file anywhere on the window to open it.
+        // Drop an Adept file anywhere on the window to open its project, or a folder, Xcode project or flow to
+        // make one.
         .dropDestination(for: URL.self) { urls, location in
             guard let url = urls.first else {
                 return false
             }
 
-            self.document.open(url: url)
+            self.document.dropped(url: url)
             return true
+        }
+        .alert("“\(self.document.existingProject?.lastPathComponent ?? "")” is already a project", isPresented: self.isShowingExistingProject) {
+            Button("Open It") {
+                self.document.openExistingProject()
+            }
+
+            Button("Cancel", role: .cancel) {
+            }
+        } message: {
+            Text("Adept already has its settings and takes. Open it instead of making another?")
         }
         .sheet(item: self.$document.projectSettings) { projectSettings in
             ProjectSettingsSheet(viewModel: projectSettings)
@@ -72,7 +83,7 @@ struct ContentView: View {
         }
         .fileImporter(isPresented: self.$document.isChoosingFile, allowedContentTypes: self.document.openableTypes) { result in
             if case .success(let url) = result {
-                self.document.open(url: url)
+                self.document.chose(url: url)
             }
         }
         .errorAlert(message: self.$recording.errorMessage)
@@ -95,6 +106,19 @@ struct ContentView: View {
                 self.viewModel.centerLayout.showPlayer()
             }
         }
+    }
+
+    private var isShowingExistingProject: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.document.existingProject != nil
+            },
+            set: { showing in
+                if !showing {
+                    self.document.existingProject = nil
+                }
+            }
+        )
     }
 
     private var isShowingMenuInstallMessage: Binding<Bool> {
