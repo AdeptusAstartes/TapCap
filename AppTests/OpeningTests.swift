@@ -219,8 +219,9 @@ struct OpeningTests {
         document.open(flow: flow)
         let file = try #require(document.file)
         let take = file.takesFolderURL.appendingPathComponent("2026-12-17 10.00.00")
-        try FileManager.default.createDirectory(at: take, withIntermediateDirectories: true)
-        try Data().write(to: take.appendingPathComponent("recording.mov"))
+        let recording = Take.videoFolder(take: take, output: nil).appendingPathComponent(TakeVideo.recording.fileName)
+        try FileManager.default.createDirectory(at: recording.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: recording)
         let newFolder = project.folder.appendingPathComponent("New takes")
 
         document.changeProjectSettings()
@@ -231,10 +232,50 @@ struct OpeningTests {
         #expect(sheet.takeCount == 1)
 
         sheet.change(movingTakes: true)
-        let moved = try #require(document.file).takesFolderURL.appendingPathComponent("2026-12-17 10.00.00/recording.mov")
+        let movedTake = try #require(document.file).takesFolderURL.appendingPathComponent("2026-12-17 10.00.00")
+        let moved = Take.videoFolder(take: movedTake, output: nil).appendingPathComponent(TakeVideo.recording.fileName)
         #expect(moved.path.hasPrefix(newFolder.path))
         #expect(FileManager.default.fileExists(atPath: moved.path))
         #expect(!FileManager.default.fileExists(atPath: take.path))
+    }
+
+    // MARK: - Outputs
+    /// The outputs chosen when a project is set up are saved in its Adept file, in the order they're listed.
+    @Test func theOutputsChosenInTheSetupAreSaved() throws {
+        let project = try TestProject()
+        try project.addFlow(path: "login.yaml")
+        try project.addFlow(path: "checkout.yaml")
+        let document = self.makeDocument()
+
+        document.open(url: project.url)
+        let sheet = try #require(document.projectSettings)
+        sheet.outputs = [.widescreen, .appStorePreview]
+        sheet.save()
+        #expect(try AdeptFile.load(url: sheet.locations.settingsFile).settings.outputs == [.appStorePreview, .widescreen])
+        #expect(document.outputs == [.appStorePreview, .widescreen])
+    }
+
+    /// Turning an output on or off saves it at once, and the toolbar's summary follows.
+    @Test func turningAnOutputOnOrOffSavesIt() throws {
+        let project = try TestProject()
+        try project.addFlow(path: "login.yaml")
+        try project.addFlow(path: "checkout.yaml")
+        let settingsFile = try self.setUp(project: project)
+        let document = self.makeDocument()
+        document.open(url: project.url)
+        #expect(document.outputsSummary == "Outputs: Original")
+
+        document.set(output: .square, included: true)
+        #expect(try AdeptFile.load(url: settingsFile).settings.outputs == [.square])
+        #expect(document.outputsSummary == "Outputs: Original, Square")
+
+        document.set(output: .appStorePreview, included: true)
+        #expect(try AdeptFile.load(url: settingsFile).settings.outputs == [.appStorePreview, .square])
+        #expect(document.outputsSummary == "Outputs: Original + 2 more")
+
+        document.set(output: .square, included: false)
+        #expect(try AdeptFile.load(url: settingsFile).settings.outputs == [.appStorePreview])
+        #expect(document.outputsSummary == "Outputs: Original, App Store")
     }
 
     // MARK: - Closing and recent projects
@@ -276,8 +317,9 @@ struct OpeningTests {
         let document = try self.setUp(project: project, document: self.makeDocument())
         document.open(flow: flow)
         let take = try #require(document.file).takesFolderURL.appendingPathComponent("2026-12-17 10.00.00")
-        try FileManager.default.createDirectory(at: take, withIntermediateDirectories: true)
-        try Data().write(to: take.appendingPathComponent("recording.mov"))
+        let recording = Take.videoFolder(take: take, output: nil).appendingPathComponent(TakeVideo.recording.fileName)
+        try FileManager.default.createDirectory(at: recording.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: recording)
         let newFolder = project.folder.appendingPathComponent("New takes")
 
         document.changeProjectSettings()

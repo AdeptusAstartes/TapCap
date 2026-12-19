@@ -56,7 +56,7 @@ enum AdeptApp {
     /// The repository's folder, where the test beds are.
     static let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 
-    /// Opens a project the way a person does: File ▸ Open Project…, typing its path into the panel, and
+    /// Starts a project the way a person does: File ▸ New Project…, typing its path into the panel, and
     /// accepting the setup sheet, with the kind of test chosen if it asks.
     static func open(project: String, kind: String?, app: XCUIApplication) {
         let sheet = Self.startOpening(project: project, app: app)
@@ -69,16 +69,18 @@ enum AdeptApp {
         sheet.buttons["Create"].click()
     }
 
-    /// Opens a project through File ▸ Open Project… and returns the setup sheet, which shows if it's new.
+    /// Starts a project through File ▸ New Project… and returns the setup sheet.
     static func startOpening(project: String, app: XCUIApplication) -> XCUIElement {
         // A path in the repository, or a full one (a copy in the test's home).
-        Self.choose(path: project.hasPrefix("/") ? project : Self.repository.appendingPathComponent(project).path, menuItem: "Open Project…", app: app)
+        Self.choose(path: project.hasPrefix("/") ? project : Self.repository.appendingPathComponent(project).path, menuItem: "New Project…", app: app)
         return app.windows.firstMatch.sheets.firstMatch
     }
 
-    /// Opens a single flow or Adept file through File ▸ Open File….
+    /// Opens an Adept file through File ▸ Open Project…, or starts a project of a single flow through
+    /// File ▸ New Project….
     static func openFile(path: String, app: XCUIApplication) {
-        Self.choose(path: path.hasPrefix("/") ? path : Self.repository.appendingPathComponent(path).path, menuItem: "Open File…", app: app)
+        let item = path.hasSuffix(".adept.json") ? "Open Project…" : "New Project…"
+        Self.choose(path: path.hasPrefix("/") ? path : Self.repository.appendingPathComponent(path).path, menuItem: item, app: app)
     }
 
     /// Clicks an item in the File menu.
@@ -181,10 +183,7 @@ enum AdeptApp {
     @discardableResult
     static func makeTake(flow: String, app: XCUIApplication, id: String = UUID().uuidString) throws -> URL {
         let file = try Self.adeptFileURL(app: app)
-        let settings = try Self.adeptFile(app: app)
-        // "~" is the app's home, not this test runner's.
-        let folder = (settings["takesFolder"] as? String ?? "").replacingOccurrences(of: "~", with: Self.home(app: app).path, options: .anchored)
-        let takes = URL(fileURLWithPath: folder, relativeTo: file.deletingLastPathComponent()).standardizedFileURL
+        let takes = try Self.takesFolder(app: app)
         let name = (flow as NSString).deletingPathExtension.replacingOccurrences(of: "/", with: "-")
         let take = takes.appendingPathComponent("\(name)/2026-12-17 10.00.00")
         try FileManager.default.createDirectory(at: take, withIntermediateDirectories: true)
@@ -193,13 +192,35 @@ enum AdeptApp {
             {
               "adeptFile": "\(file.path)", "adeptVersion": "development build",
               "device": { "deviceType": "iPhone", "name": "Test iPhone", "platform": "iOS", "udid": "\(id)" },
-              "deviceToolVersion": "27.2", "flow": "\(Self.repository.appendingPathComponent("TestBed/\(flow)").path)", "format": 3,
+              "deviceToolVersion": "27.2", "flow": "\(Self.repository.appendingPathComponent("TestBed/\(flow)").path)", "format": 4,
               "passed": true, "recordingStart": "2026-12-17T15:00:00.000Z", "runner": "maestro", "runnerVersion": "2.14.0",
               "scale": 3, "touches": []
             }
             """
         try record.write(to: take.appendingPathComponent(".take.json"), atomically: true, encoding: .utf8)
         return take
+    }
+
+    /// The project's takes folder, as its Adept file says.
+    static func takesFolder(app: XCUIApplication) throws -> URL {
+        let file = try Self.adeptFileURL(app: app)
+        let settings = try Self.adeptFile(app: app)
+        // "~" is the app's home, not this test runner's.
+        let folder = (settings["takesFolder"] as? String ?? "").replacingOccurrences(of: "~", with: Self.home(app: app).path, options: .anchored)
+        return URL(fileURLWithPath: folder, relativeTo: file.deletingLastPathComponent()).standardizedFileURL
+    }
+
+    /// Every take in the project's takes folder: the folders with a `.take.json`.
+    static func takeFolders(app: XCUIApplication) throws -> [URL] {
+        let items = FileManager.default.enumerator(at: try Self.takesFolder(app: app), includingPropertiesForKeys: nil)?.compactMap { item in
+            return item as? URL
+        } ?? []
+
+        return items.filter { url in
+            return url.lastPathComponent == ".take.json"
+        }.map { url in
+            return url.deletingLastPathComponent()
+        }
     }
 
     /// What the left panel shows, top to bottom: its text and buttons, and for a pop-up menu the choice,
@@ -291,6 +312,22 @@ enum AdeptApp {
     /// The row of a take in the left panel, found by its touches and device.
     static func takeRow(touches: String, app: XCUIApplication) -> XCUIElement {
         return Self.sidebarOutline(app: app).descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", touches)).firstMatch
+    }
+
+    /// Picks a flow or test in the left panel, and waits until it's picked: its takes are listed. A click
+    /// while the list is still being redrawn can be lost, so it's clicked again.
+    static func pick(row: String, app: XCUIApplication) {
+        let takes = Self.sidebarOutline(app: app).staticTexts["Takes"]
+
+        for _ in 0..<3 {
+            Self.sidebarOutline(app: app).buttons[row].click()
+
+            if takes.waitForExistence(timeout: 5) {
+                return
+            }
+        }
+
+        XCTFail("\(row) wasn't picked. The left panel shows: \(Self.sidebar(app: app))")
     }
 
     static func sidebarOutline(app: XCUIApplication) -> XCUIElement {

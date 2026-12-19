@@ -97,7 +97,7 @@ struct TakesTests {
               "device": { "deviceType": "iPhone", "name": "iPhone", "platform": "iOS", "udid": "test" },
               "deviceToolVersion": "27.2",
               "flow": "\(flow.path)",
-              "format": 3,
+              "format": 4,
               "passed": true,
               "recordingStart": "2026-12-17T15:00:00.000Z",
               "runner": "maestro",

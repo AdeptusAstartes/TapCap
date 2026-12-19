@@ -5,6 +5,7 @@
 //  Created on 12/18/26.
 //
 
+import AVFoundation
 import XCTest
 
 /// That the window is wired to the app: what's found, chosen and recorded is checked by the fast tests
@@ -13,7 +14,7 @@ import XCTest
 @MainActor
 final class WiringTests: XCTestCase {
 
-    /// File ▸ Open Project…, the Open panel and the setup sheet open a project, and picking a flow in the
+    /// File ▸ New Project…, the Open panel and the setup sheet start a project, and picking a flow in the
     /// left panel picks it.
     func testOpeningAProjectAndPickingAFlow() throws {
         let app = AdeptApp.launch(test: self)
@@ -28,31 +29,68 @@ final class WiringTests: XCTestCase {
         XCTAssertEqual(AdeptApp.pickedFlow(app: app), "like.yaml")
     }
 
-    /// Record Take runs the test and the take appears in the list, selected. Recording works the same for
-    /// every runner, so one is enough here: Espresso on an emulator, the quickest. Skipped with no
-    /// emulator running.
-    func testRecordingATake() throws {
+    /// Record Take runs the test, the take appears in the list, selected, and it's made at the outputs checked
+    /// in the toolbar too. Recording works the same for every runner, so one is enough here: Espresso on an
+    /// emulator, the quickest. Skipped with no emulator running.
+    func testRecordingATake() async throws {
         let app = AdeptApp.launch(test: self)
         AdeptApp.open(project: "TestBed/android", kind: nil, app: app)
         XCTAssertTrue(AdeptApp.waitForSidebar(row: "EspressoTest/gestures", app: app, timeout: 300))
-        AdeptApp.sidebarOutline(app: app).buttons["EspressoTest/gestures"].click()
+        AdeptApp.pick(row: "EspressoTest/gestures", app: app)
 
-        // The menu offers only emulators for an Android test.
-        let picker = app.windows.firstMatch.popUpButtons["Device"]
+        // The device menu offers only emulators for an Android test, and is titled with the one chosen.
+        let picker = app.windows.firstMatch.menuButtons["Device"]
         XCTAssertTrue(picker.waitForExistence(timeout: 30))
-        let emulator = picker.value as? String ?? ""
+        let emulator = picker.label.isEmpty ? picker.title : picker.label
         try XCTSkipIf(emulator.isEmpty || emulator.hasPrefix("No "), "Start an emulator to record on")
 
-        app.windows.firstMatch.buttons["Record Take"].click()
+        // Square, and App Store Preview, which Android takes skip with a warning. 16:9 stays off. The project
+        // is in this launch's own home, so the choice doesn't outlive the test.
+        app.windows.firstMatch.buttons["Outputs"].click()
+        let square = app.checkBoxes["Output square"]
+        XCTAssertTrue(square.waitForExistence(timeout: 10), "The Outputs popover didn't open")
+
+        for checkBox in [square, app.checkBoxes["Output appStorePreview"]] {
+            // The box itself, beside the first line: a click in the middle lands on its long description.
+            checkBox.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(CGVector(dx: 8, dy: 9)).click()
+            XCTAssertEqual(checkBox.value as? Int, 1, "\(checkBox.identifier) didn't turn on")
+        }
+
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertEqual(try AdeptApp.adeptFile(app: app)["outputs"] as? [String], ["appStorePreview", "square"])
+
+        let record = app.windows.firstMatch.buttons["Record Take"]
+        XCTAssertTrue(record.isEnabled, "Record Take is disabled. The window shows: \(AdeptApp.texts(in: app.windows.firstMatch))")
+        record.click()
         let stop = app.windows.firstMatch.buttons["Stop"]
         XCTAssertTrue(stop.waitForExistence(timeout: 30), "The take didn't start: \(AdeptApp.texts(in: app.windows.firstMatch))")
-        let ended = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: stop)], timeout: 600)
-        XCTAssertEqual(ended, .completed, "The take didn't end in 10 minutes")
+        await self.fulfillment(of: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: stop)], timeout: 600)
+        XCTAssertFalse(stop.exists, "The take didn't end in 10 minutes")
 
         let row = AdeptApp.takeRow(touches: "3 touches · \(emulator)", app: app)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "No take with 3 touches. The window shows: \(AdeptApp.texts(in: app.windows.firstMatch))")
         let selected = AdeptApp.sidebarOutline(app: app).outlineRows.containing(NSPredicate(format: "label == %@", row.label)).firstMatch
         XCTAssertTrue(selected.isSelected, "The new take isn't selected")
+
+        // The take's videos: the original and Square, and nothing for App Store Preview or 16:9.
+        let warning = app.windows.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@",
+                                                                                                    "No App Store Preview was made", "No App Store Preview was made")).firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 10), "No warning that App Store Preview was skipped: \(AdeptApp.texts(in: app.windows.firstMatch))")
+        let take = try XCTUnwrap(try AdeptApp.takeFolders(app: app).first)
+        let folders = try FileManager.default.contentsOfDirectory(atPath: take.path).filter { name in
+            return !name.hasPrefix(".")
+        }
+        XCTAssertEqual(Set(folders), ["Original", "Square"])
+
+        for folder in ["Original", "Square"] {
+            let videos = try FileManager.default.contentsOfDirectory(atPath: take.appendingPathComponent(folder).path)
+            XCTAssertEqual(Set(videos), ["recording.mov", "touch-overlay.mov", "combined.mp4"], folder)
+        }
+
+        let tracks = try await AVURLAsset(url: take.appendingPathComponent("Square/combined.mp4")).loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
+        let size = try await track.load(.naturalSize)
+        XCTAssertEqual(size, CGSize(width: 1080, height: 1080))
     }
 
     /// File ▸ Project Settings…, its Change… button, the Open panel and the question about the takes move
