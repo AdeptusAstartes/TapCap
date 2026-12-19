@@ -83,7 +83,12 @@ enum OutputWriter {
             // The writer interleaves the two, so the picture can be held up until the sound catches up with what
             // the encoder is still holding. Then more sound is written, never waiting on it.
             while !video.isReadyForMoreMediaData {
+                try writer.checkWriting(url: url)
+
                 if try audio?.appendWhileReady(until: duration.seconds, writer: writer, url: url) != true {
+                    // All the sound is written: marked finished, so the writer stops holding the picture back
+                    // waiting for more.
+                    audio?.finishIfWritten(until: duration.seconds)
                     try await Task.sleep(for: .milliseconds(2))
                 }
             }
@@ -104,7 +109,7 @@ enum OutputWriter {
         // The picture is done first, so the rest of the sound isn't held back waiting for more of it.
         video.markAsFinished()
         try await audio?.append(until: duration.seconds, writer: writer, url: url)
-        audio?.input.markAsFinished()
+        audio?.finishIfWritten(until: duration.seconds)
         await writer.finishWriting()
 
         if writer.status != .completed {
@@ -181,6 +186,7 @@ private final class SilentAudio {
 
     /// How many samples have been written.
     private var written = 0
+    private var isFinished = false
 
     init() {
         self.input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
@@ -197,10 +203,7 @@ private final class SilentAudio {
         let end = Int(seconds * Double(Self.sampleRate))
 
         while self.written < end {
-            while !self.input.isReadyForMoreMediaData {
-                try await Task.sleep(for: .milliseconds(2))
-            }
-
+            try await writer.waitUntilReady(input: self.input, url: url)
             let count = min(Self.pieceLength, end - self.written)
 
             guard let piece = Self.silence(samples: count, at: self.written), self.input.append(piece) else {
@@ -209,6 +212,16 @@ private final class SilentAudio {
 
             self.written += count
         }
+    }
+
+    /// Marks the sound finished once it's written up to `seconds`, the video's end.
+    func finishIfWritten(until seconds: Double) {
+        if self.isFinished || self.written < Int(seconds * Double(Self.sampleRate)) {
+            return
+        }
+
+        self.input.markAsFinished()
+        self.isFinished = true
     }
 
     /// Writes silence up to `seconds` for as long as the writer takes it, without waiting. Returns whether any

@@ -155,11 +155,11 @@ public final class TakeSession: @unchecked Sendable {
         if let renderer {
             event(.phase(.rendering))
 
-            let warnings = try await TakeExporter.export(take: take, settings: self.file.settings, renderer: renderer) { fraction in
+            let exported = try await TakeExporter.export(take: take, settings: self.file.settings, renderer: renderer) { fraction in
                 event(.progress(fraction))
             }
 
-            for warning in warnings {
+            for warning in exported.warnings {
                 event(.warning(warning))
             }
         }

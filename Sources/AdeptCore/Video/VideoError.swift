@@ -5,7 +5,7 @@
 //  Created on 12/17/26.
 //
 
-import Foundation
+import AVFoundation
 
 public enum VideoError: Error, CustomStringConvertible {
     case noVideoTrack(URL)
@@ -30,6 +30,25 @@ public enum VideoError: Error, CustomStringConvertible {
 
         case .readFailed(let url, let error):
             return "Reading \(url.path) failed: \(error?.localizedDescription ?? "unknown error")."
+        }
+    }
+}
+
+extension AVAssetWriter {
+
+    /// Waits until `input` takes more. A writer that has failed never takes more, so this throws its error
+    /// rather than waiting forever.
+    func waitUntilReady(input: AVAssetWriterInput, url: URL) async throws {
+        while !input.isReadyForMoreMediaData {
+            try self.checkWriting(url: url)
+            try await Task.sleep(for: .milliseconds(2))
+        }
+    }
+
+    /// Throws the writer's error if it has failed or been cancelled.
+    func checkWriting(url: URL) throws {
+        if self.status == .failed || self.status == .cancelled {
+            throw VideoError.writeFailed(url, self.error)
         }
     }
 }

@@ -43,14 +43,30 @@ public enum TakeExporter {
         }
     }
 
+    /// What an export made.
+    public struct Exported: Sendable {
+
+        /// The outputs made besides the original, in order. One asked for can be missing: the App Store's, for
+        /// an Android take.
+        public var outputs: [VideoOutput]
+
+        /// About the outputs: an App Store preview that App Store Connect will refuse for its length, or one
+        /// asked of an Android take.
+        public var warnings: [String]
+
+        /// The take's folders that were written, the original's first.
+        public var folderNames: [String] {
+            return [Take.originalFolderName] + self.outputs.map(\.folderName)
+        }
+    }
+
     /// Renders the touch overlay and combined video at the size the take was recorded, then all three videos at
-    /// each output's size the settings ask for. Returns warnings about the outputs: an App Store preview that
-    /// App Store Connect will refuse for its length, or one asked of an Android take.
+    /// each output's size the settings ask for.
     ///
     /// - Parameter progress: the fraction done, 0 to 1.
     @discardableResult
     @concurrent
-    public static func export(take: Take, settings: AdeptSettings, renderer: TouchRenderer, progress: @escaping (Double) -> Void) async throws -> [String] {
+    public static func export(take: Take, settings: AdeptSettings, renderer: TouchRenderer, progress: @escaping (Double) -> Void) async throws -> Exported {
         let touches = try await self.touches(of: take)
         let info = try await VideoInfo.load(url: take.recordingURL)
         let overlay = TouchOverlay(touches: touches, style: settings.style)
@@ -88,7 +104,7 @@ public enum TakeExporter {
         var exported = take
         exported.record.exportedSettings = settings
         try exported.save()
-        return warnings
+        return Exported(outputs: outputs.map(\.output), warnings: warnings)
     }
 
     /// The outputs the settings ask for that there are for this take, each with its size, and warnings about them.

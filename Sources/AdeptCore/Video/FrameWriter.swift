@@ -62,9 +62,7 @@ struct FrameWriter {
     }
 
     func append(buffer: CVPixelBuffer, at time: CMTime) async throws {
-        while !self.input.isReadyForMoreMediaData {
-            try await Task.sleep(for: .milliseconds(2))
-        }
+        try await self.writer.waitUntilReady(input: self.input, url: self.url)
 
         guard self.adaptor.append(buffer, withPresentationTime: time) else {
             throw VideoError.writeFailed(self.url, self.writer.error)
