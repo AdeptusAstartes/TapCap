@@ -18,7 +18,9 @@ drawn at the wrong time. That's why takes save it to the millisecond.
  check        the test exists; nothing left running would make it fail; versions are known
  build        UI tests only, before recording, so the build isn't in the video
  listen       the touch source starts first: a log stream misses its first moments
- record       simctl starts; this is recordingStart
+ start        a test that says when it begins (Maestro, XCUITest) starts here, and recording waits for
+              that line, so the seconds its tool takes to start up aren't in the video
+ record       simctl starts; this is recordingStart (other tests start after it)
  run          the test runs, its touches reported live
  stop         recording stops, the touches are read in full, the runner cleans up
  save         .take.json

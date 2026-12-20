@@ -60,7 +60,15 @@ public enum Maestro {
 
     /// `maestro test --udid <udid> <flow>`, with its output streamed line by line.
     public static func test(flow: URL, udid: String) throws -> ProcessTestRun {
-        return ProcessTestRun(executable: try self.executable(), arguments: ["test", "--udid", udid, flow.path])
+        return ProcessTestRun(executable: try self.executable(), arguments: ["test", "--udid", udid, flow.path]) { line in
+            return Self.saysFlowBegan(line: line)
+        }
+    }
+
+    /// Whether a line of `maestro test`'s output says the flow has begun, once Maestro and its driver are up:
+    /// " > Flow Like twice", about 6 seconds in, a quarter of a second before the flow's first command.
+    static func saysFlowBegan(line: String) -> Bool {
+        return line.trimmingCharacters(in: .whitespaces).hasPrefix("> Flow")
     }
 
     /// The Maestro driver running on a simulator, if there is one.

@@ -77,6 +77,15 @@ extension TestRunner {
 /// One run of a test.
 public protocol TestRun: Sendable {
 
+    /// Whether the run says, in its output, when the test itself begins (`saysTestBegan`). Its tool takes
+    /// seconds to start up first (Maestro its driver, xcodebuild the test runner), so such a run is started
+    /// before recording, and recording waits for the test, keeping the start-up out of the video. A run
+    /// that doesn't say is recorded from before it starts.
+    var announcesTest: Bool { get }
+
+    /// Whether a line of the run's output says the test has begun.
+    func saysTestBegan(line: String) -> Bool
+
     /// Starts the test; each line of its output goes to `line`.
     func start(line: @escaping @Sendable (String) -> Void) throws
 
@@ -87,13 +96,34 @@ public protocol TestRun: Sendable {
     func wait() async -> Bool
 }
 
+extension TestRun {
+    public var announcesTest: Bool {
+        return false
+    }
+
+    public func saysTestBegan(line: String) -> Bool {
+        return false
+    }
+}
+
 /// A test run that's one command-line process (`maestro test`, `xcodebuild test-without-building`):
 /// it passes if the process exits with 0.
 public final class ProcessTestRun: TestRun {
     private let process: StreamingProcess
+    private let testBegan: (@Sendable (String) -> Bool)?
 
-    init(executable: String, arguments: [String]) {
+    /// - Parameter testBegan: whether a line of the tool's output says the test has begun, if it says.
+    init(executable: String, arguments: [String], testBegan: (@Sendable (String) -> Bool)? = nil) {
         self.process = StreamingProcess(executable: executable, arguments: arguments)
+        self.testBegan = testBegan
+    }
+
+    public var announcesTest: Bool {
+        return self.testBegan != nil
+    }
+
+    public func saysTestBegan(line: String) -> Bool {
+        return self.testBegan?(line) ?? false
     }
 
     public func start(line: @escaping @Sendable (String) -> Void) throws {

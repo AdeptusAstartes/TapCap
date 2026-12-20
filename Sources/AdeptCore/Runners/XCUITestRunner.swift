@@ -73,6 +73,15 @@ public struct XCUITestRunner: TestRunner {
     public func makeRun(device: any Device) throws -> any TestRun {
         return ProcessTestRun(executable: "/usr/bin/xcrun", arguments: ["xcodebuild", "test-without-building"]
                               + XcodeProjectManager.arguments(project: self.file.projectURL, scheme: self.file.settings.scheme)
-                              + ["-destination", "id=\(device.id)", "-only-testing:\(self.file.settings.test)"])
+                              + ["-destination", "id=\(device.id)", "-only-testing:\(self.file.settings.test)"]) { line in
+            return Self.saysTestBegan(line: line)
+        }
+    }
+
+    /// Whether a line of xcodebuild's output says a test has begun, once the test runner is up:
+    /// "Test Case '-[GesturesUITests.GesturesUITests testLikeTwice]' started.", or, run in parallel,
+    /// "Test case 'GesturesUITests.testLikeTwice()' started on 'Clone 1 of iPhone 18 Pro'".
+    static func saysTestBegan(line: String) -> Bool {
+        return line.contains(/^Test [Cc]ase '.+' started/)
     }
 }

@@ -18,6 +18,12 @@ public enum TakeSessionError: Error, CustomStringConvertible {
     /// Stopped before recording began, so there's no take.
     case stoppedWhileBuilding
 
+    /// Stopped while the test's tool was starting up, before recording began.
+    case stoppedBeforeRecording
+
+    /// The test ended before it said it had begun, so nothing was recorded.
+    case testNeverBegan
+
     public var description: String {
         switch self {
         case .leftover(let problem):
@@ -28,6 +34,12 @@ public enum TakeSessionError: Error, CustomStringConvertible {
 
         case .stoppedWhileBuilding:
             return "Stopped while building, before recording started, so there's no take."
+
+        case .stoppedBeforeRecording:
+            return "Stopped while the test was starting up, before recording started, so there's no take."
+
+        case .testNeverBegan:
+            return "The test ended before it began, so nothing was recorded. Its output says why. If it did run, the wording Adept waits for may have changed."
         }
     }
 }
@@ -109,26 +121,31 @@ public final class TakeSession: @unchecked Sendable {
         let original = Take.videoFolder(take: folder, output: nil)
         try FileManager.default.createDirectory(at: original, withIntermediateDirectories: true)
         let recording = self.device.makeRecording(to: original.appendingPathComponent(TakeVideo.recording.fileName))
-        self.keep(recording: recording, event: event)
+        self.keep(event: event)
 
         let overrodeStatusBar = await self.overrideStatusBar(event: event)
         let recordingStart: Date
         let passed: Bool?
 
         do {
-            recordingStart = try await self.start(recording: recording, source: source, event: event)
-        } catch {
-            await self.restoreStatusBar(overridden: overrodeStatusBar)
-            throw error
-        }
-
-        do {
-            passed = try await self.runTest(source: source, recordingStart: recordingStart, scale: scale, event: event)
+            (recordingStart, passed) = try await self.record(recording: recording, source: source, scale: scale, event: event)
         } catch {
             source.stop()
-            await recording.stop()
+            let wasRecording = self.hasStarted(recording: recording)
+
+            if wasRecording {
+                await recording.stop()
+            }
+
             await self.restoreStatusBar(overridden: overrodeStatusBar)
             await self.runner.cleanUp(device: self.device)
+
+            // Nothing was recorded, so there's no take: its folders, made for it, are empty.
+            if !wasRecording {
+                try? FileManager.default.removeItem(at: original)
+                try? FileManager.default.removeItem(at: folder)
+            }
+
             throw error
         }
 
@@ -232,35 +249,76 @@ public final class TakeSession: @unchecked Sendable {
         }
     }
 
-    /// Starts listening for touches, then recording, and returns the moment recording began.
-    private func start(recording: any ScreenRecording, source: any TouchSource, event: (TakeEvent) -> Void) async throws -> Date {
-        event(.phase(.recording))
+    /// Records the test: starts listening for touches, then the recording and the test, and runs the test to
+    /// its end, reporting its touches as they're read. A test that says when it begins (`announcesTest`) is
+    /// started first, and recorded from that moment, so its tool's start-up (seconds of an unchanging
+    /// screen) isn't in the video. Any other is recorded from before it starts. Returns the moment recording
+    /// began, and whether the test passed, or nil if the take was stopped.
+    private func record(recording: any ScreenRecording, source: any TouchSource, scale: Double,
+                        event: @escaping @Sendable (TakeEvent) -> Void) async throws -> (Date, Bool?) {
         try await source.prepare()
-
-        do {
-            let recordingStart = try await recording.start()
-            event(.recordingStarted(recordingStart))
-            return recordingStart
-        } catch {
-            source.stop()
-            throw error
-        }
-    }
-
-    /// Runs the test to its end, reporting its touches as they're read. Returns whether it passed,
-    /// or nil if the take was stopped.
-    private func runTest(source: any TouchSource, recordingStart: Date, scale: Double,
-                         event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Bool? {
         let run = try self.runner.makeRun(device: self.device)
 
         if self.keep(run: run) {
-            return nil
+            throw TakeSessionError.stoppedBeforeRecording
         }
 
-        event(.phase(.running))
+        let recordingStart: Date
+        let ended: Task<Bool, Never>
 
-        try run.start { line in
-            event(.output(line))
+        if run.announcesTest {
+            let (began, signal) = AsyncStream<Void>.makeStream()
+            event(.phase(.running))
+
+            try run.start { line in
+                if run.saysTestBegan(line: line) {
+                    signal.yield()
+                }
+
+                event(.output(line))
+            }
+
+            ended = Task {
+                let passed = await run.wait()
+                signal.finish()
+                return passed
+            }
+
+            // The test begins, or ends (or is stopped) without beginning.
+            var iterator = began.makeAsyncIterator()
+            let hasBegun = await iterator.next() != nil
+
+            if self.wasStopped {
+                _ = await ended.value
+                throw TakeSessionError.stoppedBeforeRecording
+            }
+
+            guard hasBegun else {
+                _ = await ended.value
+                throw TakeSessionError.testNeverBegan
+            }
+
+            do {
+                recordingStart = try await self.start(recording: recording, event: event)
+            } catch {
+                // The test is already running; without a recording it has to stop too.
+                run.interrupt()
+                _ = await ended.value
+                throw error
+            }
+
+            event(.phase(.running))
+        } else {
+            recordingStart = try await self.start(recording: recording, event: event)
+            event(.phase(.running))
+
+            try run.start { line in
+                event(.output(line))
+            }
+
+            ended = Task {
+                return await run.wait()
+            }
         }
 
         let watcher = Task {
@@ -269,10 +327,23 @@ public final class TakeSession: @unchecked Sendable {
             }
         }
 
-        let passed = await run.wait()
+        let passed = await ended.value
         watcher.cancel()
         await watcher.value
-        return self.wasStopped ? nil : passed
+        return (recordingStart, self.wasStopped ? nil : passed)
+    }
+
+    /// Starts recording, and returns the moment it began.
+    private func start(recording: any ScreenRecording, event: (TakeEvent) -> Void) async throws -> Date {
+        event(.phase(.recording))
+
+        if self.keep(recording: recording) {
+            throw TakeSessionError.stoppedBeforeRecording
+        }
+
+        let recordingStart = try await recording.start()
+        event(.recordingStarted(recordingStart))
+        return recordingStart
     }
 
     /// Passes on what went wrong reading the touches. A test that ran to its end with no touches at
@@ -290,11 +361,26 @@ public final class TakeSession: @unchecked Sendable {
     }
 
     // MARK: - Stopping
-    /// Keeps the recording and the event reporter, so `stop()` can use them.
-    private func keep(recording: any ScreenRecording, event: @escaping @Sendable (TakeEvent) -> Void) {
+    /// Keeps the event reporter, so `stop()` can use it.
+    private func keep(event: @escaping @Sendable (TakeEvent) -> Void) {
         self.lock.withLock {
-            self.recording = recording
             self.report = event
+        }
+    }
+
+    /// Keeps the recording, just before it starts, so `stop()` can stop it; true if a stop was already asked
+    /// for, and it mustn't start.
+    private func keep(recording: any ScreenRecording) -> Bool {
+        return self.lock.withLock {
+            self.recording = recording
+            return self.stopRequested
+        }
+    }
+
+    /// Whether the recording was started (it's kept just before it starts).
+    private func hasStarted(recording: any ScreenRecording) -> Bool {
+        return self.lock.withLock {
+            return self.recording != nil
         }
     }
 
