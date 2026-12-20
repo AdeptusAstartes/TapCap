@@ -123,7 +123,8 @@ final class DocumentViewModel {
     }
 
     /// What the Open panel offers: for a new project, a folder, an Xcode project or workspace (packages: folders
-    /// that open as one file) or a single flow; for an existing one, Adept files (`.adept.json`, read as JSON).
+    /// that open as one file) or a single flow; for an existing one, project files (`.adept`, and `.adept.json`
+    /// from before they had a type of their own, offered as JSON).
     var openableTypes: [UTType] {
         switch self.chooser {
         case .newProject:

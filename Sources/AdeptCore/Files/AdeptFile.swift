@@ -12,7 +12,13 @@ import Foundation
 /// test only, or for touches made by hand; then it names no `workspace`.
 public struct AdeptFile: Equatable, Sendable {
     public static let formatVersion = 5
-    public static let fileExtension = ".adept.json"
+    /// A project file's ending. It's JSON inside, and the app declares the type as JSON, so editors and Git
+    /// treat it as text; its own ending makes it a project in the Finder, which opens it in Adept.
+    public static let fileExtension = ".adept"
+
+    /// How project files ended before they had a type of their own. They still open, and the app renames
+    /// them (`ProjectFileManager.renamingOldFile`).
+    public static let oldFileExtension = ".adept.json"
 
     public var url: URL
     public var settings: AdeptSettings
@@ -20,13 +26,13 @@ public struct AdeptFile: Equatable, Sendable {
     /// Settings in the file that Adept doesn't know (likely typos), as "style.colr".
     public var unknownSettings: [String] = []
 
-    /// The file's name without ".adept.json".
+    /// The file's name without ".adept".
     public var name: String {
         return Self.name(of: self.url)
     }
 
     public var flowURL: URL {
-        return URL(fileURLWithPath: self.settings.flow, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
+        return self.resolve(path: self.settings.flow)
     }
 
     /// What runs this file's test during a take.
@@ -47,7 +53,7 @@ public struct AdeptFile: Equatable, Sendable {
     }
 
     public var projectURL: URL {
-        return URL(fileURLWithPath: self.settings.project, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
+        return self.resolve(path: self.settings.project)
     }
 
     /// The flow, or the project with the test; nil for touches made by hand.
@@ -90,7 +96,7 @@ public struct AdeptFile: Equatable, Sendable {
             return nil
         }
 
-        return URL(fileURLWithPath: self.settings.workspace, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
+        return self.resolve(path: self.settings.workspace)
     }
 
     /// Whether there's something to run. A project's file has nothing until one of its tests is picked.
@@ -118,8 +124,7 @@ public struct AdeptFile: Equatable, Sendable {
 
     /// The folder all of the file's takes are in.
     public var allTakesFolderURL: URL {
-        let expanded = NSString(string: self.settings.takesFolder).expandingTildeInPath
-        return URL(fileURLWithPath: expanded, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
+        return self.resolve(path: self.settings.takesFolder)
     }
 
     /// The name of the picked test's folder of takes, or nil for a file that has only one thing to run:
@@ -173,11 +178,11 @@ public struct AdeptFile: Equatable, Sendable {
     /// projects had a file, and still uses the ones that are there.
     public static func url(forFlow flow: URL) -> URL {
         let name = flow.deletingPathExtension().lastPathComponent
-        return flow.deletingLastPathComponent().appendingPathComponent(name + Self.fileExtension)
+        return flow.deletingLastPathComponent().appendingPathComponent(name + Self.oldFileExtension)
     }
 
     public static func isAdeptFile(url: URL) -> Bool {
-        return url.lastPathComponent.hasSuffix(Self.fileExtension)
+        return url.lastPathComponent.hasSuffix(Self.fileExtension) || url.lastPathComponent.hasSuffix(Self.oldFileExtension)
     }
 
     public static func isFlow(url: URL) -> Bool {
@@ -281,23 +286,27 @@ public struct AdeptFile: Equatable, Sendable {
     }
 
     // MARK: - Paths
-    /// How the file refers to something else. In the same Git repository that's a relative path, so it
-    /// works on a teammate's Mac. Anywhere else it's the full path, so the file can be moved.
+    /// How the file refers to something else. What's in its folder, or below it, is relative ("maestro"), so
+    /// the file and what it refers to can move together, to a teammate's Mac or anywhere: a file kept in an
+    /// app's repository works in every clone. Anything else is the full path, so the file can move on its own,
+    /// with "~" for the home folder: it works for whoever opens it, and a shared file doesn't carry its
+    /// author's user name.
     private func path(to target: URL) -> String {
-        let folder = self.url.deletingLastPathComponent().standardizedFileURL
+        let folder = self.url.deletingLastPathComponent().standardizedFileURL.pathComponents
         let target = target.standardizedFileURL
 
-        guard let repository = GitRepository.root(containing: folder), repository == GitRepository.root(containing: target) else {
-            return target.path
+        guard target.pathComponents.starts(with: folder) else {
+            return Self.abbreviated(path: target)
         }
 
-        let from = folder.pathComponents
-        let to = target.pathComponents
-        let shared = zip(from, to).prefix { first, second in
-            return first == second
-        }.count
-        let path = Array(repeating: "..", count: from.count - shared) + to.dropFirst(shared)
-        return path.isEmpty ? "." : path.joined(separator: "/")
+        let inside = target.pathComponents.dropFirst(folder.count)
+        return inside.isEmpty ? "." : inside.joined(separator: "/")
+    }
+
+    /// Where a path in the file points: relative to the file's folder, or from "~" or "/".
+    private func resolve(path: String) -> URL {
+        let expanded = NSString(string: path).expandingTildeInPath
+        return URL(fileURLWithPath: expanded, relativeTo: self.url.deletingLastPathComponent()).standardizedFileURL
     }
 
     /// "~/Movies/Adept/App" rather than the home folder's full path.
@@ -420,8 +429,10 @@ public struct AdeptFile: Equatable, Sendable {
     static func name(of url: URL) -> String {
         let fileName = url.lastPathComponent
 
-        if fileName.hasSuffix(Self.fileExtension) {
-            return String(fileName.dropLast(Self.fileExtension.count))
+        for ending in [Self.oldFileExtension, Self.fileExtension] {
+            if fileName.hasSuffix(ending) {
+                return String(fileName.dropLast(ending.count))
+            }
         }
 
         return url.deletingPathExtension().lastPathComponent

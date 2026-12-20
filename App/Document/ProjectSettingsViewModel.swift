@@ -8,8 +8,8 @@
 import AdeptCore
 import Foundation
 
-/// Backs the sheet that says where a project's settings file and takes go: shown once, when a project is
-/// first opened or a manual recording is made, and again from File ▸ Project Settings….
+/// Backs the sheet that sets up a new project or manual recording (what to record, its takes folder and
+/// outputs, then a Save panel for its file), and changes them later from File ▸ Project Settings….
 @MainActor
 @Observable
 final class ProjectSettingsViewModel: Identifiable {
@@ -69,11 +69,17 @@ final class ProjectSettingsViewModel: Identifiable {
     }
 
     var saveTitle: String {
+        return self.isNew ? "Create…" : "Save"
+    }
+
+    /// Whether this makes a file, rather than changing one. A new file's place is chosen last, in a Save
+    /// panel; the sheet shows it only when changing.
+    var isNew: Bool {
         if case .change = self.purpose {
-            return "Save"
+            return false
         }
 
-        return "Create"
+        return true
     }
 
     var asksForName: Bool {
@@ -135,8 +141,10 @@ final class ProjectSettingsViewModel: Identifiable {
         }
     }
 
-    /// What was chosen in the panel; separate from it, so tests can choose without one.
-    func choose(settingsFile: URL) {
+    /// What was chosen in the panel; separate from it, so tests can choose without one. Returns whether it
+    /// was taken.
+    @discardableResult
+    func choose(settingsFile: URL) -> Bool {
         var url = settingsFile
 
         // The panel lets people type any name, and Adept knows its files by how they end.
@@ -147,12 +155,20 @@ final class ProjectSettingsViewModel: Identifiable {
             // The panel asked about replacing the name typed, not this one.
             if FileManager.default.fileExists(atPath: url.path) {
                 self.errorMessage = "There's already a file named \(url.lastPathComponent) there. Choose another name."
-                return
+                return false
             }
         }
 
         self.hasChosenFile = true
         self.locations.settingsFile = url
+
+        // A new project's takes folder is named after its file, unless it was chosen.
+        if self.isNew && !self.hasChosenFolder {
+            let name = String(url.lastPathComponent.dropLast(AdeptFile.fileExtension.count))
+            self.locations.takesFolder = self.locations.takesFolder.deletingLastPathComponent().appendingPathComponent(name)
+        }
+
+        return true
     }
 
     func choose(takesFolder: URL) {
@@ -175,6 +191,25 @@ final class ProjectSettingsViewModel: Identifiable {
     // MARK: - Finishing
     func cancel() {
         self.finished(nil)
+    }
+
+    /// The sheet's button. A new file is saved where the person chooses in a Save panel, which starts beside
+    /// what it records. Cancelling the panel leaves the sheet open.
+    func confirm() {
+        guard self.isNew else {
+            self.save()
+            return
+        }
+
+        guard self.canSave, let url = self.finderManager.chooseFile(startingAt: self.locations.settingsFile,
+                                                                     message: "Choose where to save the project file. Keep it with your app to share it with your team.",
+                                                                     prompt: "Create") else {
+            return
+        }
+
+        if self.choose(settingsFile: url) {
+            self.save()
+        }
     }
 
     /// Saves the file where it was chosen to go. If that leaves takes behind in the old folder, it asks

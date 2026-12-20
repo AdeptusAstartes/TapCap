@@ -19,14 +19,14 @@ struct TakeCommand: AsyncParsableCommand {
         Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.
 
         Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, an Android \
-        project's folder with --module, --variant and --test, or an Adept file (.adept.json), which \
+        project's folder with --module, --variant and --test, or a project file (.adept), which \
         runs the test picked last. A project has one Adept file, shared with the app. If it has none \
         yet, one is made in ~/Documents/Adept (or the folder used last), or where --settings says. With \
         nothing given, the last one used runs again.
         """
     )
 
-    @Argument(help: "A Maestro flow (.yaml), an Xcode project or workspace, an Android project's folder, or an Adept file (.adept.json).")
+    @Argument(help: "A Maestro flow (.yaml), an Xcode project or workspace, an Android project's folder, or a project file (.adept).")
     var file: String?
 
     @Option(help: "For an Xcode project: the scheme that builds the UI tests.")

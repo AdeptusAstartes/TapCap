@@ -40,8 +40,9 @@ than in either of them.
 A project is a folder of flows and tests, an Xcode project, or a single flow, made with File ▸ New Project….
 It has one Adept file, with the style all its tests share and the test that was picked last, and File ▸ Open
 Project… opens it again from that file. Choosing a place that's already a project offers to open it rather
-than make a second. A new project gets a sheet asking where that file and the takes go, and if it has more than one kind of
-test, which to record (`ProjectSettingsSheet`). File ▸ Project Settings… changes both. Only the chosen
+than make a second. A new project gets a sheet asking which kind of test to record if it has more than one, its outputs and
+its takes folder (`ProjectSettingsSheet`), then a Save panel for its file, starting beside what it records.
+File ▸ Project Settings… changes all of it, and moves the file. Only the chosen
 kind is loaded, so opening a repository never builds something nobody asked for. Nothing else ever asks, least of all Record Take.
 
 `DocumentViewModel` holds the file. Its `file` is nil until a test is picked, because most of the window

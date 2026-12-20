@@ -40,7 +40,7 @@ public enum AdeptFileError: Error, CustomStringConvertible {
             return "\(url.path): the project \"\(project)\" doesn't exist. A path in \"project\" that doesn't start with / is relative to the Adept file."
 
         case .notAFlow(let url):
-            return "\(url.path) isn't a flow (.yaml or .yml), an Xcode project or workspace, an Android project's folder (with gradlew), or an Adept file (.adept.json)."
+            return "\(url.path) isn't a flow (.yaml or .yml), an Xcode project or workspace, an Android project's folder (with gradlew), or a project file (.adept)."
 
         case .noAppID(let url):
             return "\(url.lastPathComponent) isn't a Maestro flow: it has no appId (or url) line above its steps, which Maestro needs."

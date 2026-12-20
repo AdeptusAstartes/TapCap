@@ -15,7 +15,7 @@ struct ShowCommand: AsyncParsableCommand {
         abstract: "Print the settings in use and the file they come from."
     )
 
-    @Argument(help: "A Maestro flow (.yaml) or an Adept file (.adept.json). Defaults to the last one used.")
+    @Argument(help: "A Maestro flow (.yaml) or a project file (.adept). Defaults to the last one used.")
     var file: String?
 
     func run() async throws {

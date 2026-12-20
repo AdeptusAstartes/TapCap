@@ -24,10 +24,12 @@ final class FinderManager {
     }
 
     /// Asks where to save a file, starting from `url`. Nil if the person cancels.
-    func chooseFile(startingAt url: URL, message: String) -> URL? {
+    ///
+    /// - Parameter prompt: the panel's button.
+    func chooseFile(startingAt url: URL, message: String, prompt: String = "Choose") -> URL? {
         let panel = NSSavePanel()
         panel.message = message
-        panel.prompt = "Choose"
+        panel.prompt = prompt
         panel.nameFieldStringValue = url.lastPathComponent
         panel.directoryURL = Self.nearestFolder(to: url)
         panel.isExtensionHidden = false

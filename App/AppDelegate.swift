@@ -12,9 +12,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// What has to finish before Adept quits (putting a device's status bar back). Set by the app.
     var quitting: (@MainActor () async -> Void)?
 
+    /// Opens a project file the Finder hands over (a double-click on a .adept file). Set by the app once its
+    /// window is up; files that arrive before that wait for it.
+    var opening: (@MainActor (URL) -> Void)? {
+        didSet {
+            self.openWaitingFiles()
+        }
+    }
+
+    private var waitingFiles: [URL] = []
+
     // No window tabs, so View has no Show Tab Bar or Show All Tabs.
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
+    // Adept has one window, so of several files only the last stays open.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        self.waitingFiles += urls
+        self.openWaitingFiles()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -35,5 +51,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         return .terminateLater
+    }
+
+    private func openWaitingFiles() {
+        guard let opening = self.opening else {
+            return
+        }
+
+        let files = self.waitingFiles
+        self.waitingFiles = []
+
+        for file in files {
+            MainActor.assumeIsolated {
+                opening(file)
+            }
+        }
     }
 }

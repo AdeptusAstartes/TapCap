@@ -95,7 +95,7 @@ struct DocumentManager: Sendable {
     /// An Adept file someone opened, and its project, if it's a project's file. Where it is now is
     /// remembered, so a file that was moved is found again.
     func openedFile(at url: URL) throws -> (file: AdeptFile, project: URL?) {
-        let file = try AdeptFile.load(url: url)
+        let file = try self.projectFileManager.renamingOldFile(try AdeptFile.load(url: url))
 
         guard let project = file.workspaceURL else {
             return (file, nil)
@@ -111,7 +111,11 @@ struct DocumentManager: Sendable {
 
     /// A project's Adept file, or nil if it isn't set up yet (or its file is gone).
     func projectFile(for project: URL) throws -> AdeptFile? {
-        return try self.projectFileManager.file(for: project).map(AdeptFile.load(url:))
+        guard let url = self.projectFileManager.file(for: project) else {
+            return nil
+        }
+
+        return try self.projectFileManager.renamingOldFile(try AdeptFile.load(url: url))
     }
 
     /// The Adept file beside a flow, from before projects had one, if it's there.

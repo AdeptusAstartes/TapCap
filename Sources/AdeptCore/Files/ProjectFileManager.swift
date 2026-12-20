@@ -72,17 +72,49 @@ public struct ProjectFileManager: Sendable {
         state.save(to: self.stateURL)
     }
 
-    // MARK: - Making
-    /// Where to put a new project's settings and takes, unless the person says otherwise: in the folders
-    /// used last, under the project's name.
-    public func suggestion(for project: URL) -> ProjectLocations {
-        return self.suggestion(name: Self.name(project: project))
+    /// A project file with the old ending (`.adept.json`) renamed to the new one, and remembered there. The
+    /// same file if it already has the new ending, or a file with the new name is in the way.
+    public func renamingOldFile(_ file: AdeptFile) throws -> AdeptFile {
+        guard file.url.lastPathComponent.hasSuffix(AdeptFile.oldFileExtension) else {
+            return file
+        }
+
+        let renamed = file.url.deletingLastPathComponent().appendingPathComponent(file.name + AdeptFile.fileExtension)
+
+        if FileManager.default.fileExists(atPath: renamed.path) {
+            return file
+        }
+
+        try FileManager.default.moveItem(at: file.url, to: renamed)
+        var moved = file
+        moved.url = renamed
+        self.remember(file: moved)
+        return moved
     }
 
-    /// The same for a name. One that's already used gets a number.
+    // MARK: - Making
+    /// Where to put a new project's file and takes, unless the person says otherwise. The file goes with what
+    /// it records: in the folder that was opened, or beside the Xcode project or flow, where it can be kept
+    /// with them (people often move it up, to the top of their repository). The takes go in the folder used
+    /// last for takes, under the project's name.
+    public func suggestion(for project: URL) -> ProjectLocations {
+        var isFolder: ObjCBool = false
+        let isPlainFolder = FileManager.default.fileExists(atPath: project.path, isDirectory: &isFolder) && isFolder.boolValue
+            && !AdeptFile.isXcodeProject(url: project)
+        let folder = isPlainFolder ? project : project.deletingLastPathComponent()
+        return self.suggestion(name: Self.name(project: project), in: folder)
+    }
+
+    /// The same for something with no project, by name: the file goes in the folder used last for them, or
+    /// ~/Documents/Adept. A name that's already used gets a number.
     public func suggestion(name: String) -> ProjectLocations {
         let state = AdeptState.load(from: self.stateURL)
         let files = state.adeptFilesFolder.map(URL.init(fileURLWithPath:)) ?? self.home.appendingPathComponent("Documents/Adept")
+        return self.suggestion(name: name, in: files)
+    }
+
+    private func suggestion(name: String, in files: URL) -> ProjectLocations {
+        let state = AdeptState.load(from: self.stateURL)
         let takes = state.takesFolder.map(URL.init(fileURLWithPath:)) ?? self.home.appendingPathComponent("Movies/Adept")
         let safeName = name.replacingOccurrences(of: "/", with: "-")
         var number = 1
@@ -109,7 +141,7 @@ public struct ProjectFileManager: Sendable {
     public func makeFile(project: URL, runner: RunnerKind, outputs: [VideoOutput] = [], locations: ProjectLocations) throws -> AdeptFile {
         var file = AdeptFile.makeProject(workspace: project, runner: runner, url: locations.settingsFile, takesFolder: locations.takesFolder)
         file.settings.outputs = outputs
-        try self.saveNew(file: file, locations: locations)
+        try self.saveNew(file: file, locations: locations, isManual: false)
         self.remember(file: file)
         return file
     }
@@ -118,15 +150,21 @@ public struct ProjectFileManager: Sendable {
     public func makeManualFile(outputs: [VideoOutput] = [], locations: ProjectLocations) throws -> AdeptFile {
         var file = AdeptFile.makeManual(url: locations.settingsFile, takesFolder: locations.takesFolder)
         file.settings.outputs = outputs
-        try self.saveNew(file: file, locations: locations)
+        try self.saveNew(file: file, locations: locations, isManual: true)
         return file
     }
 
-    private func saveNew(file: AdeptFile, locations: ProjectLocations) throws {
+    /// Saves a new file, and remembers the folders chosen, to offer them next time. A project's file goes
+    /// with its project, so only a manual recording's folder is offered again.
+    private func saveNew(file: AdeptFile, locations: ProjectLocations, isManual: Bool) throws {
         try FileManager.default.createDirectory(at: file.url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try file.save()
         var state = AdeptState.load(from: self.stateURL)
-        state.adeptFilesFolder = locations.settingsFile.deletingLastPathComponent().path
+
+        if isManual {
+            state.adeptFilesFolder = locations.settingsFile.deletingLastPathComponent().path
+        }
+
         state.takesFolder = locations.takesFolder.deletingLastPathComponent().path
         state.save(to: self.stateURL)
     }

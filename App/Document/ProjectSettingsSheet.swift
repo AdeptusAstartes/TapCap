@@ -8,8 +8,9 @@
 import AdeptCore
 import SwiftUI
 
-/// Asks where a project's settings file and takes go, which kind of test to record if it has more than
-/// one, and for a manual recording's name.
+/// Sets up a new project or manual recording: its name (manual only), which kind of test to record if
+/// there's more than one, its outputs and takes folder. Its file's place is asked last, in a Save panel.
+/// From Project Settings…, it moves the file too.
 struct ProjectSettingsSheet: View {
     @Bindable var viewModel: ProjectSettingsViewModel
 
@@ -21,7 +22,7 @@ struct ProjectSettingsSheet: View {
             if self.viewModel.asksForName {
                 TextField("Name", text: self.$viewModel.name, prompt: Text("App Store preview"))
                     .onSubmit {
-                        self.viewModel.save()
+                        self.viewModel.confirm()
                     }
             }
 
@@ -55,9 +56,11 @@ struct ProjectSettingsSheet: View {
                     .foregroundStyle(.secondary)
             }
 
-            LocationRow(title: "Settings File", url: self.viewModel.locations.settingsFile,
-                        explanation: "How touches look, and what's recorded. To share it with your team, keep it in your repository.") {
-                self.viewModel.chooseSettingsFile()
+            if !self.viewModel.isNew {
+                LocationRow(title: "Project File", url: self.viewModel.locations.settingsFile,
+                            explanation: "How touches look, and what's recorded. To share it with your team, keep it in your repository.") {
+                    self.viewModel.chooseSettingsFile()
+                }
             }
 
             LocationRow(title: "Takes Folder", url: self.viewModel.locations.takesFolder,
@@ -74,7 +77,7 @@ struct ProjectSettingsSheet: View {
                 .keyboardShortcut(.cancelAction)
 
                 Button(self.viewModel.saveTitle) {
-                    self.viewModel.save()
+                    self.viewModel.confirm()
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!self.viewModel.canSave)

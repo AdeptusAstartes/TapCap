@@ -15,7 +15,7 @@ struct ListCommand: AsyncParsableCommand {
         abstract: "List an Adept file's takes, newest first."
     )
 
-    @Argument(help: "A Maestro flow (.yaml) or an Adept file (.adept.json). Defaults to the last one used.")
+    @Argument(help: "A Maestro flow (.yaml) or a project file (.adept). Defaults to the last one used.")
     var file: String?
 
     @OptionGroup

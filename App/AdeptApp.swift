@@ -25,6 +25,11 @@ struct AdeptApp: App {
                     }
 
                     await self.viewModel.start()
+
+                    // After start, which reopens the last project, so a file double-clicked to launch Adept wins.
+                    self.appDelegate.opening = { [viewModel = self.viewModel] url in
+                        viewModel.document.dropped(url: url)
+                    }
                 }
         }
         .defaultSize(width: 1440, height: 900)

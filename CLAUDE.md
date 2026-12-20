@@ -126,5 +126,5 @@ Each style and each effect is one file that holds everything about it: its setti
 - The live simulator view uses CoreSimulator, a private Apple framework (as Simulator.app and idb do). Everything that touches it lives in `SimulatorScreen.swift`, which fails with an error rather than guessing; the app falls back to a screenshot.
 - Adept never redirects or copies Maestro's output, and never writes into a folder Maestro owns.
 - Test fixtures must not contain real app bundle IDs, names or other personal data; use placeholders such as `com.example.app`.
-- A project (the folder, Xcode project or flow someone opens) has one Adept file (`*.adept.json`) and one style for all its tests. People choose where it's saved, so never look for it beside the project: `ProjectFileManager` knows where each one is.
+- A project (the folder, Xcode project or flow someone opens) has one project file (`*.adept`, JSON inside; the code calls it `AdeptFile`) and one style for all its tests. People choose where it's saved, so never look for it beside the project: `ProjectFileManager` knows where each one is.
 - Adept files are always written in full (every setting), so users can see and edit everything.

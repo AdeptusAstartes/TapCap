@@ -110,28 +110,39 @@ struct ProjectFileTests {
     }
 
     // MARK: - Paths
-    // In a repository the file is shared, so its paths have to work on another Mac.
-    @Test func pathsAreRelativeInARepository() throws {
-        let folder = try self.makeFolder(named: [".git", "settings", "maestro"])
-        let file = AdeptFile.makeProject(workspace: folder.appendingPathComponent("maestro"), runner: .maestro, url: folder.appendingPathComponent("settings/App.adept.json"), takesFolder: folder)
+    // What's beside the file or below it moves with it, to another Mac too, so its paths are relative.
+    @Test func pathsBelowTheFileAreRelative() throws {
+        let folder = try self.makeFolder(named: ["maestro"])
+        let file = AdeptFile.makeProject(workspace: folder.appendingPathComponent("maestro"), runner: .maestro, url: folder.appendingPathComponent("App.adept.json"), takesFolder: folder)
             .picking(flow: folder.appendingPathComponent("maestro/login.yaml"))
 
-        #expect(file.settings.workspace == "../maestro")
-        #expect(file.settings.flow == "../maestro/login.yaml")
+        #expect(file.settings.workspace == "maestro")
+        #expect(file.settings.flow == "maestro/login.yaml")
         #expect(file.flowURL.path == folder.appendingPathComponent("maestro/login.yaml").path)
     }
 
-    // Outside it, they have to survive the file being moved.
-    @Test func pathsAreFullOutsideARepository() throws {
-        let folder = try self.makeFolder(named: ["repo/.git", "repo/maestro", "documents"])
+    // Anything else has to survive the file being moved on its own, so its path is full.
+    @Test func pathsElsewhereAreFull() throws {
+        let folder = try self.makeFolder(named: ["repo/maestro", "documents"])
         let file = AdeptFile.makeProject(workspace: folder.appendingPathComponent("repo/maestro"), runner: .maestro, url: folder.appendingPathComponent("documents/App.adept.json"), takesFolder: folder)
         #expect(file.settings.workspace == folder.appendingPathComponent("repo/maestro").path)
 
-        // Moved into the repository, they become relative, and still point to the same place.
+        // Moved above it, they become relative, and still point to the same place.
         let moved = file.picking(flow: folder.appendingPathComponent("repo/maestro/login.yaml")).moved(to: folder.appendingPathComponent("repo/App.adept.json"), takesFolder: folder)
         #expect(moved.settings.workspace == "maestro")
         #expect(moved.settings.flow == "maestro/login.yaml")
         #expect(moved.workspaceURL?.path == file.workspaceURL?.path)
+    }
+
+    // A file kept in a repository is shared: a path in the home folder works for whoever opens it, and
+    // doesn't carry the author's user name.
+    @Test func pathsInTheHomeFolderStartWithTilde() throws {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let file = AdeptFile.makeProject(workspace: home.appendingPathComponent("Code/App"), runner: .maestro,
+                                         url: URL(fileURLWithPath: "/tmp/App.adept.json"), takesFolder: home.appendingPathComponent("Movies/Adept/App"))
+        #expect(file.settings.workspace == "~/Code/App")
+        #expect(file.settings.takesFolder == "~/Movies/Adept/App")
+        #expect(file.workspaceURL?.path == home.appendingPathComponent("Code/App").path)
     }
 
     // MARK: - Where files are
@@ -147,9 +158,10 @@ struct ProjectFileTests {
         #expect(manager.file(containing: project.appendingPathComponent("sub/login.yaml"))?.path == file.url.path)
         #expect(manager.file(containing: home.appendingPathComponent("code/other.yaml")) == nil)
 
-        // The next project is offered the same folders.
+        // The next one is offered the same takes folder. The file goes with its project, so its folder isn't
+        // offered again.
         let next = manager.suggestion(name: "Next")
-        #expect(next.settingsFile.path == home.appendingPathComponent("chosen/Next.adept.json").path)
+        #expect(next.settingsFile.path == home.appendingPathComponent("Documents/Adept/Next.adept").path)
         #expect(next.takesFolder.path == home.appendingPathComponent("videos/Next").path)
 
         // Once the file is gone, the project has none.
@@ -157,17 +169,24 @@ struct ProjectFileTests {
         #expect(manager.file(for: project) == nil)
     }
 
-    @Test func suggestionsStartInDocumentsAndNeverReuseAName() throws {
-        let home = try self.makeFolder(named: ["HikingApp/.git", "HikingApp/maestro", "Movies/Adept/HikingApp"])
+    // The file is offered beside what it records, where it can be kept with it; the takes, in Movies.
+    @Test func suggestionsGoWithTheProjectAndNeverReuseAName() throws {
+        let home = try self.makeFolder(named: ["HikingApp/.git", "HikingApp/maestro", "HikingApp/Trails.xcodeproj", "Movies/Adept/HikingApp"])
         let manager = self.manager(home: home)
 
         let flows = manager.suggestion(for: home.appendingPathComponent("HikingApp/maestro"))
-        #expect(flows.settingsFile.path == home.appendingPathComponent("Documents/Adept/HikingApp-maestro.adept.json").path)
+        #expect(flows.settingsFile.path == home.appendingPathComponent("HikingApp/maestro/HikingApp-maestro.adept").path)
         #expect(flows.takesFolder.path == home.appendingPathComponent("Movies/Adept/HikingApp-maestro").path)
 
+        // Beside an Xcode project, not inside it.
+        let trails = manager.suggestion(for: home.appendingPathComponent("HikingApp/Trails.xcodeproj"))
+        #expect(trails.settingsFile.path == home.appendingPathComponent("HikingApp/Trails.adept").path)
+
         // There are takes under this name already.
-        #expect(manager.suggestion(for: home.appendingPathComponent("HikingApp")).settingsFile.lastPathComponent == "HikingApp 2.adept.json")
-        #expect(manager.suggestion(for: home.appendingPathComponent("HikingApp/Trails.xcodeproj")).settingsFile.lastPathComponent == "Trails.adept.json")
+        #expect(manager.suggestion(for: home.appendingPathComponent("HikingApp")).settingsFile.lastPathComponent == "HikingApp 2.adept")
+
+        // With no project, in Documents.
+        #expect(manager.suggestion(name: "Demo").settingsFile.path == home.appendingPathComponent("Documents/Adept/Demo.adept").path)
     }
 
     // MARK: - Moving
@@ -206,5 +225,20 @@ struct ProjectFileTests {
         #expect(FileManager.default.fileExists(atPath: file.url.path))
         #expect(manager.takeCount(file: file) == 1)
         #expect(manager.takeCount(file: moved) == 0)
+    }
+
+    // Files from before projects had a type of their own are renamed when opened, and found there after.
+    @Test func oldFilesAreRenamed() throws {
+        let home = try self.makeFolder(named: ["flows"])
+        let manager = self.manager(home: home)
+        let project = home.appendingPathComponent("flows")
+        let old = try manager.makeFile(project: project, runner: .maestro,
+                                       locations: ProjectLocations(settingsFile: home.appendingPathComponent("App.adept.json"), takesFolder: home.appendingPathComponent("takes")))
+
+        let renamed = try manager.renamingOldFile(AdeptFile.load(url: old.url))
+        #expect(renamed.url.lastPathComponent == "App.adept")
+        #expect(!FileManager.default.fileExists(atPath: old.url.path))
+        #expect(manager.file(for: project)?.lastPathComponent == "App.adept")
+        #expect(renamed.workspaceURL?.path == project.path)
     }
 }

@@ -16,7 +16,7 @@ struct EditCommand: AsyncParsableCommand {
         discussion: "Uses $VISUAL or $EDITOR, or the default app for JSON files."
     )
 
-    @Argument(help: "A Maestro flow (.yaml) or an Adept file (.adept.json). Defaults to the last one used.")
+    @Argument(help: "A Maestro flow (.yaml) or a project file (.adept). Defaults to the last one used.")
     var file: String?
 
     func run() async throws {

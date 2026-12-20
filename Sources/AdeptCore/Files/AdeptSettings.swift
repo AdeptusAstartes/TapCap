@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// Everything in an Adept file (`<name>.adept.json`). Files are always written in full, so every
+/// Everything in a project file (`<name>.adept`). Files are always written in full, so every
 /// setting is visible; a file missing settings still loads, with defaults for what's missing.
 public struct AdeptSettings: Equatable, Codable, Sendable {
 

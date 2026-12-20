@@ -15,10 +15,18 @@ File ▸ New Project… and choose the folder your app is in. Adept looks there,
 | **iOS UI tests** | an `.xcodeproj` or `.xcworkspace` with a UI test target |
 | **Android UI tests** | a Gradle project (`gradlew`) with a `src/androidTest` folder in one of its modules |
 
-You can also choose an Xcode project or a single flow. Adept asks where to keep the project's settings file
-(its Adept file) and its takes, and if it has more than one kind of test, which to use. File ▸ Project Settings…
-changes any of that later. File ▸ Open Project… opens a project again from its Adept file, and Open Recent
-lists the last ones.
+You can also choose an Xcode project or a single flow. Adept asks which kind of test to use if there's more
+than one, where the takes go and what each take makes. Last, it asks where to save the project file. It
+starts beside what you chose, and you can save it anywhere: at the top of your repository, to share it with
+your team, or outside it.
+
+The project file is small: your style, your outputs and the test you picked. Commit it if you like. The takes
+are large videos, so they go elsewhere, in `~/Movies/Adept` unless you choose another folder. In the project
+file, paths to things in its own folder, or below it, are relative, so a clone on another Mac works. Paths in
+your home folder start with `~`, so they don't carry your user name.
+
+File ▸ Project Settings… changes any of that later. File ▸ Open Project… opens a project again from its
+project file, and Open Recent lists the last ones.
 
 ### Maestro flows
 

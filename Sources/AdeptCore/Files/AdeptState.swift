@@ -24,7 +24,8 @@ public struct AdeptState: Codable, Sendable {
     /// Each project's Adept file, by the path of what was opened.
     public var adeptFiles: [String: String]?
 
-    /// The folders the last new project's Adept file and takes were put in, offered for the next one.
+    /// The folders the last manual recording's Adept file, and the last new project's takes, were put in,
+    /// offered for the next one.
     public var adeptFilesFolder: String?
     public var takesFolder: String?
 
