@@ -132,21 +132,21 @@ enum OutputWriter {
             .concatenating(CGAffineTransform(scaleX: scale, y: scale))
             .concatenating(CGAffineTransform(translationX: picture.minX, y: picture.minY))
 
-        let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: track)
+        var layer = AVVideoCompositionLayerInstruction.Configuration(assetTrack: track)
         layer.setTransform(transform, at: .zero)
 
-        let instruction = AVMutableVideoCompositionInstruction()
+        var instruction = AVVideoCompositionInstruction.Configuration()
         instruction.timeRange = CMTimeRange(start: .zero, duration: duration)
-        instruction.layerInstructions = [layer]
+        instruction.layerInstructions = [AVVideoCompositionLayerInstruction(configuration: layer)]
         instruction.backgroundColor = format == .proRes4444
             ? CGColor(red: 0, green: 0, blue: 0, alpha: 0)
             : CGColor(srgbRed: background.red, green: background.green, blue: background.blue, alpha: 1)
 
-        let composition = AVMutableVideoComposition()
+        var composition = AVVideoComposition.Configuration()
         composition.renderSize = size
         composition.frameDuration = CMTime(value: 1, timescale: self.frameRate)
-        composition.instructions = [instruction]
-        return composition
+        composition.instructions = [AVVideoCompositionInstruction(configuration: instruction)]
+        return AVVideoComposition(configuration: composition)
     }
 
     private static func videoSettings(size: CGSize, format: Format) -> [String: Any] {
@@ -226,6 +226,7 @@ private final class SilentAudio {
 
     /// Writes silence up to `seconds` for as long as the writer takes it, without waiting. Returns whether any
     /// was written.
+    @discardableResult
     func appendWhileReady(until seconds: Double, writer: AVAssetWriter, url: URL) throws -> Bool {
         let end = Int(seconds * Double(Self.sampleRate))
         var wrote = false
