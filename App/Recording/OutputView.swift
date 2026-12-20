@@ -1,6 +1,6 @@
 //
 //  OutputView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
@@ -55,7 +55,7 @@ struct OutputView: View {
 
                     // Long lines wrap: laid out whole, one line would make the drawer as wide as itself, wider
                     // than the window has room for, and the window would lay itself out again and again until
-                    // AppKit gave up and Adept crashed.
+                    // AppKit gave up and TapCap crashed.
                     ForEach(Array(self.viewModel.output.enumerated()), id: \.offset) { item in
                         Text(item.element)
                             .font(.system(.callout, design: .monospaced))

@@ -1,14 +1,14 @@
 //
 //  CLIRun.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
-/// A running `adept` command.
+/// A running `tapcap` command.
 final class CLIRun: @unchecked Sendable {
 
     /// What the command reports, as it's printed. Ends when the command exits.

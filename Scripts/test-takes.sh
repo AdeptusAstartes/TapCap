@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 #  test-takes.sh
-#  Adept
+#  TapCap
 #
 #  Created on 12/17/26.
 #
@@ -19,12 +19,12 @@ set -eu
 cd "$(dirname "$0")/.."
 
 FILTER="^DeviceTests\."
-export ADEPT_TEST_TAKES=1
+export TAPCAP_TEST_TAKES=1
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --simulator) export ADEPT_TEST_SIMULATOR="$2"; shift 2 ;;
-        --emulator) export ADEPT_TEST_EMULATOR="$2"; shift 2 ;;
+        --simulator) export TAPCAP_TEST_SIMULATOR="$2"; shift 2 ;;
+        --emulator) export TAPCAP_TEST_EMULATOR="$2"; shift 2 ;;
         *) FILTER="^DeviceTests\.$1"; shift ;;
     esac
 done

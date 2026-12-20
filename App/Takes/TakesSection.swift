@@ -1,11 +1,11 @@
 //
 //  TakesSection.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// The open flow's or test's takes in the sidebar, newest first. Each take expands to its videos;

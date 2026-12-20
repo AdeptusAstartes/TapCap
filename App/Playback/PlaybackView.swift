@@ -1,11 +1,11 @@
 //
 //  PlaybackView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import AVKit
 import SwiftUI
 

@@ -1,6 +1,6 @@
 //
 //  TakeCheck.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
@@ -8,7 +8,7 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import AdeptCore
+@testable import TapCapCore
 
 /// Records a take the way the app and the command do, and checks it against what the app was touched with.
 enum TakeCheck {
@@ -20,14 +20,14 @@ enum TakeCheck {
     /// Records a take and returns it with the touches the app got.
     ///
     /// - Parameter during: what to do once recording has started, for takes made by hand. The take stops after it.
-    static func record(settings: AdeptSettings, device: any Device, log: AppTouchLog,
+    static func record(settings: TapCapSettings, device: any Device, log: AppTouchLog,
                        during: (@Sendable () async throws -> Void)? = nil) async throws -> (take: Take, expected: [Touch]) {
         let folder = TestDevices.takesFolder.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         var settings = settings
         settings.takesFolder = folder.path
-        let session = TakeSession(file: AdeptFile(url: folder.appendingPathComponent("test.adept.json"), settings: settings), device: device)
+        let session = TakeSession(file: TapCapFile(url: folder.appendingPathComponent("test.tapcap.json"), settings: settings), device: device)
 
         let take = try await session.run(renderer: try TouchRenderer()) { event in
             switch event {
@@ -70,7 +70,7 @@ enum TakeCheck {
             guard let index = left.indices.min(by: { first, second in
                 return Self.difference(touch: left[first], expected: touch) < Self.difference(touch: left[second], expected: touch)
             }), Self.difference(touch: left[index], expected: touch) < 10 else {
-                Issue.record("Adept missed a \(touch.kind) at \(touch.start) s, from \(touch.from)")
+                Issue.record("TapCap missed a \(touch.kind) at \(touch.start) s, from \(touch.from)")
                 continue
             }
 
@@ -83,7 +83,7 @@ enum TakeCheck {
         }
 
         for touch in left {
-            Issue.record("Adept has a \(touch.kind) at \(touch.start) s the app didn't get, from \(touch.from)")
+            Issue.record("TapCap has a \(touch.kind) at \(touch.start) s the app didn't get, from \(touch.from)")
         }
     }
 

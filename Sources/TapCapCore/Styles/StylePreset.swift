@@ -1,0 +1,88 @@
+//
+//  StylePreset.swift
+//  TapCap
+//
+//  Created on 12/17/26.
+//
+
+import Foundation
+
+/// A named look within a style: every setting except color, size and effects, which stay as the
+/// person set them when a preset is picked. A preset also tunes each effect for its look, used
+/// when that effect is on.
+public struct StylePreset: Equatable, Identifiable, Sendable {
+    public var name: String
+    public var style: TouchStyle
+
+    /// Each effect, tuned for this preset (whether each is on is ignored).
+    public var effects: EffectSettings
+
+    public var id: String {
+        return "\(self.style.indicator.rawValue).\(self.name)"
+    }
+
+    public init(name: String, style: TouchStyle, effects: EffectSettings = EffectSettings()) {
+        self.name = name
+        self.style = style
+        self.effects = effects
+    }
+
+    /// The preset's look, keeping another style's color, size and effects. Effects that are on
+    /// get this preset's tuning.
+    public func applied(keeping current: TouchStyle) -> TouchStyle {
+        var style = self.style
+        style.presetName = self.name
+        style.color = current.color
+        style.touchSize = current.touchSize
+
+        for effect in Effect.allCases {
+            effect.type.set(on: current.isOn(effect: effect), in: &style.effects, tuning: self.effects)
+        }
+
+        return style
+    }
+
+    /// This preset's look with an effect turned on (with this preset's tuning for it) or off.
+    public func tuned(effect: Effect, on: Bool) -> TouchStyle {
+        var style = self.style
+        effect.type.set(on: on && effect.type.styles.contains(style.indicator), in: &style.effects, tuning: self.effects)
+        return style
+    }
+
+    /// Whether a style is this preset, whatever its color, size and effects.
+    public func matches(style: TouchStyle) -> Bool {
+        var preset = self.applied(keeping: style)
+        preset.effects = style.effects
+        return preset.drawsLike(other: style)
+    }
+}
+
+extension TouchStyle {
+
+    /// A style's own look, which picking the style loads.
+    public static func tuned(kind: IndicatorKind) -> TouchStyle {
+        return kind.indicator.tuned
+    }
+
+    /// A style's presets. The first is the style's own look (`tuned(kind:)`).
+    public static func presets(kind: IndicatorKind) -> [StylePreset] {
+        return kind.indicator.presets
+    }
+
+    /// The preset this style is (ignoring color, size and effects), or nil if it's been customized.
+    public var preset: StylePreset? {
+        return Self.presets(kind: self.indicator).first { preset in
+            return preset.matches(style: self)
+        }
+    }
+
+    /// The preset the style comes from: the one last picked, even if its settings have been changed since, or
+    /// for a style saved before that was kept, the one it matches. Nil if neither is known.
+    public var basePreset: StylePreset? {
+        let picked = Self.presets(kind: self.indicator).first { preset in
+            return preset.name == self.presetName
+        }
+
+        return picked ?? self.preset
+    }
+}

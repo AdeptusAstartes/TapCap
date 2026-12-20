@@ -1,11 +1,11 @@
 //
 //  FlowsSection.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// A folder of Maestro flows: the ones Maestro would run for it, then the ones in its subfolders, closed

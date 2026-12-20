@@ -4,14 +4,14 @@ Guidance for Claude Code (and for human contributors) working in this repository
 
 ## Project
 
-Adept draws touch indicators (taps, swipes, long presses, pinches) for iOS Simulator recordings made with Maestro flows or XCUITests. Their touches are injected inside the simulator, so screen recorders can't see them; Adept reads them from the simulator's own log (see `Touches/RecapLog.swift`) and draws them as a separate transparent video (ProRes 4444 with alpha) that lines up with the recording, plus the recording with the touches drawn in.
+TapCap draws touch indicators (taps, swipes, long presses, pinches) for iOS Simulator recordings made with Maestro flows or XCUITests. Their touches are injected inside the simulator, so screen recorders can't see them; TapCap reads them from the simulator's own log (see `Touches/RecapLog.swift`) and draws them as a separate transparent video (ProRes 4444 with alpha) that lines up with the recording, plus the recording with the touches drawn in.
 
 It's a Swift package plus an Xcode project for the app:
 
-- `Sources/AdeptCore`: everything shared — log parsing, the style model, the Metal renderer, video writing, the simulator and Maestro, Adept files and takes.
-- `Sources/adept`: the command-line tool.
-- `App` and `Adept.xcodeproj`: the Mac app (Xcode's newer `project.xcproj` format; edit it with Xcode or `xcrun xcodeproj`). It links `AdeptCore` from the package, and `Scripts/embed-cli.sh` builds `adept` and puts it in the app as `Contents/Helpers/adept` (not `Contents/MacOS`, where it would collide with the app's own `Adept` on a case-insensitive disk). The app runs that CLI for actions (takes, exports, the takes list), so the two have the same features by construction. The style editor and its live preview use `AdeptCore` directly.
-- `Tests/AdeptCoreTests`: Swift Testing tests.
+- `Sources/TapCapCore`: everything shared — log parsing, the style model, the Metal renderer, video writing, the simulator and Maestro, TapCap files and takes.
+- `Sources/tapcap`: the command-line tool.
+- `App` and `TapCap.xcodeproj`: the Mac app (Xcode's newer `project.xcproj` format; edit it with Xcode or `xcrun xcodeproj`). It links `TapCapCore` from the package, and `Scripts/embed-cli.sh` builds `tapcap` and puts it in the app as `Contents/Helpers/tapcap` (not `Contents/MacOS`, where it would collide with the app's own `TapCap` on a case-insensitive disk). The app runs that CLI for actions (takes, exports, the takes list), so the two have the same features by construction. The style editor and its live preview use `TapCapCore` directly.
+- `Tests/TapCapCoreTests`: Swift Testing tests.
 
 Requirements: macOS 26 or later, Xcode, and Maestro.
 
@@ -20,11 +20,11 @@ Requirements: macOS 26 or later, Xcode, and Maestro.
 ```bash
 swift build
 swift test
-swift run adept --help
-xcodebuild -project Adept.xcodeproj -scheme Adept build
+swift run tapcap --help
+xcodebuild -project TapCap.xcodeproj -scheme TapCap build
 ```
 
-Or open `Adept.xcodeproj` in Xcode and run the Adept scheme.
+Or open `TapCap.xcodeproj` in Xcode and run the TapCap scheme.
 
 ## Development philosophy
 
@@ -54,11 +54,11 @@ Or open `Adept.xcodeproj` in Xcode and run the Adept scheme.
 - `App/<Feature>/`: a feature's views and ViewModels together (`App/Takes/`, `App/StyleEditor/`).
 - `App/Views/`: views more than one feature uses.
 - `App/Managers/`: the Managers only the app needs.
-- `Sources/AdeptCore/<Domain>/`: domain code the CLI and the app share, one folder per domain.
-- `Sources/adept/Commands/`: one file per command.
+- `Sources/TapCapCore/<Domain>/`: domain code the CLI and the app share, one folder per domain.
+- `Sources/tapcap/Commands/`: one file per command.
 - One main type per file, named after it. Small types that only serve it (its error, a row's menu) can stay with it.
-- What passes between the CLI and the app is `CommandEvent` (`Sources/AdeptCore/CommandLine/`), used by both sides.
-- A domain folder can have a `README.md` that explains how it works: `App`, and in AdeptCore `Android`, `Devices`, `Drawing` (which covers `Styles`, `Effects` and `Rendering` too), `Runners`, `Takes`, `Touches` and `XcodeProjects`. Read it before changing that code, and update it when a change makes it wrong.
+- What passes between the CLI and the app is `CommandEvent` (`Sources/TapCapCore/CommandLine/`), used by both sides.
+- A domain folder can have a `README.md` that explains how it works: `App`, and in TapCapCore `Android`, `Devices`, `Drawing` (which covers `Styles`, `Effects` and `Rendering` too), `Runners`, `Takes`, `Touches` and `XcodeProjects`. Read it before changing that code, and update it when a change makes it wrong.
 - **Always exclude READMEs from the build, in the same change that adds them.** They're for people reading the code, not for the product:
   - Under `Sources/` or `Tests/`: add the path to that target's `exclude` in `Package.swift`.
   - Under `App/`: select it in Xcode and turn off its target membership. Otherwise it's copied into the app's resources, and a second README would collide with the first.
@@ -68,24 +68,24 @@ Or open `Adept.xcodeproj` in Xcode and run the Adept scheme.
 
 Each style and each effect is one file that holds everything about it: its settings, presets or per-preset tuning, its controls in the editor's Advanced panel, when it happens, how it draws, and (for effects) its Metal code.
 
-- **Styles** (`Sources/AdeptCore/Styles/`) conform to `Indicator`. To add one: write its file, add a case to `IndicatorKind` with its type in `IndicatorKind.indicator`, and, if it has settings of its own, a property for them on `TouchStyle`.
-- **Effects** (`Sources/AdeptCore/Effects/`) conform to `TouchEffect`; every hook has a default, so an effect implements only what it uses. To add one: write its file, add a property for it to `EffectSettings`, and a case to `Effect` with its type in `Effect.type`. Its `styles` say which styles offer it (effects are curated: only where they've been tuned to look good).
+- **Styles** (`Sources/TapCapCore/Styles/`) conform to `Indicator`. To add one: write its file, add a case to `IndicatorKind` with its type in `IndicatorKind.indicator`, and, if it has settings of its own, a property for them on `TouchStyle`.
+- **Effects** (`Sources/TapCapCore/Effects/`) conform to `TouchEffect`; every hook has a default, so an effect implements only what it uses. To add one: write its file, add a property for it to `EffectSettings`, and a case to `Effect` with its type in `Effect.type`. Its `styles` say which styles offer it (effects are curated: only where they've been tuned to look good).
 - **Distortions** (effects that redraw the app's pixels) conform to `Distortion`. Each has its own draw struct and GPU pipeline: its `shaderSource` defines the struct and a vertex and fragment function named after it (`rippleVertex`, `rippleFragment`), and it adds draws with `TouchFrame.add(distortion:draw:)`. Only one distortion is on at a time.
-- `TouchComposer` keeps only the timing every touch shares and puts the pieces together; `TouchMoment` is what styles and effects draw from. Renaming or moving a setting needs a step in `Upgrades.swift`, so older Adept files and takes still load.
+- `TouchComposer` keeps only the timing every touch shares and puts the pieces together; `TouchMoment` is what styles and effects draw from. Renaming or moving a setting needs a step in `Upgrades.swift`, so older TapCap files and takes still load.
 
 ## Devices, runners and touch sources
 
-- **Devices** (`Sources/AdeptCore/Devices/`) conform to `Device`: what a take is recorded on, and the only place platforms differ. A device gives its screen's size, makes its recording, shows its screen live, picks the touch source for a runner, and finds anything running on it that would make a take fail. iOS simulators are in `Simulator/`, Android emulators in `Android/`.
-- **Runners** (`Sources/AdeptCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro, XCUITest, or `ManualRunner` for touches made by hand). A runner that `builds` is built before recording starts. A runner says which platforms it runs on and whether its tool is missing, checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), and cleans up after the take. `AdeptFile.runner` picks it.
-- **Touch sources** (`Sources/AdeptCore/Touches/`) conform to `TouchSource`: where a take's touches come from. A source watches while the test runs (touches are shown live) and gives the take's touches once it's over, before the runner cleans up. `TakeSession` puts the device, the runner and the source together.
+- **Devices** (`Sources/TapCapCore/Devices/`) conform to `Device`: what a take is recorded on, and the only place platforms differ. A device gives its screen's size, makes its recording, shows its screen live, picks the touch source for a runner, and finds anything running on it that would make a take fail. iOS simulators are in `Simulator/`, Android emulators in `Android/`.
+- **Runners** (`Sources/TapCapCore/Runners/`) conform to `TestRunner`: what runs the test during a take (Maestro, XCUITest, or `ManualRunner` for touches made by hand). A runner that `builds` is built before recording starts. A runner says which platforms it runs on and whether its tool is missing, checks its target, gives its tool's version, finds and stops anything left running on the device that would make a take fail, starts the test (`TestRun`: start, interrupt like Ctrl-C, wait for pass or fail), and cleans up after the take. `TapCapFile.runner` picks it.
+- **Touch sources** (`Sources/TapCapCore/Touches/`) conform to `TouchSource`: where a take's touches come from. A source watches while the test runs (touches are shown live) and gives the take's touches once it's over, before the runner cleans up. `TakeSession` puts the device, the runner and the source together.
 
 ## Xcode projects
 
-`Sources/AdeptCore/XcodeProjects/` finds projects, schemes and tests, behind `XcodeProjectManager`. Listing tests takes a build, so lists are saved and only rebuilt when the files that decide them change. Read its `README.md` before changing it, and update the README when the behavior changes.
+`Sources/TapCapCore/XcodeProjects/` finds projects, schemes and tests, behind `XcodeProjectManager`. Listing tests takes a build, so lists are saved and only rebuilt when the files that decide them change. Read its `README.md` before changing it, and update the README when the behavior changes.
 
 ## Code style
 
-- Swift 6 with approachable concurrency, and **nonisolated** as the default isolation (not `MainActor`), in the package and the app. Mark ViewModels `@MainActor` explicitly. With approachable concurrency a nonisolated `async` function runs on its caller's actor, so heavy work in `AdeptCore` (rendering, reading video, parsing logs) is marked `@concurrent`.
+- Swift 6 with approachable concurrency, and **nonisolated** as the default isolation (not `MainActor`), in the package and the app. Mark ViewModels `@MainActor` explicitly. With approachable concurrency a nonisolated `async` function runs on its caller's actor, so heavy work in `TapCapCore` (rendering, reading video, parsing logs) is marked `@concurrent`.
 - Use async/await for asynchronous work, not completion handlers.
 - Follow Swift's naming conventions.
 - Never use shorthand closure parameters (`$0`, `$1`); always name them.
@@ -104,7 +104,7 @@ Each style and each effect is one file that holds everything about it: its setti
   ```swift
   //
   //  FileName.swift
-  //  Adept
+  //  TapCap
   //
   //  Created on 12/15/26.
   //
@@ -114,17 +114,17 @@ Each style and each effect is one file that holds everything about it: its setti
 
 - `swift test`: the package's tests. Fast, and they need no devices.
 - `Scripts/test-takes.sh`: records real takes of `TestBed/`'s apps on a running simulator and emulator, and checks every touch against what the apps say they got.
-- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptTests`: the app's ViewModels, with no window, in seconds. They open the test beds (`TestBed/`, `TestProjects/`) every way a person can and check the app finds exactly what's in them, in the form the left panel shows it. This is where the app's behavior is tested.
-- `xcodebuild -project Adept.xcodeproj -scheme Adept test -only-testing:AdeptUITests`: three tests that the window is wired up (menus, the Open panel, sheets, Record Take). About two minutes, and they take over the mouse and keyboard, so they need the Mac to themselves. Keep them few: whatever can be checked without the window goes in `AdeptTests`. In Xcode, ⌘U runs both.
+- `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapTests`: the app's ViewModels, with no window, in seconds. They open the test beds (`TestBed/`, `TestProjects/`) every way a person can and check the app finds exactly what's in them, in the form the left panel shows it. This is where the app's behavior is tested.
+- `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapUITests`: three tests that the window is wired up (menus, the Open panel, sheets, Record Take). About two minutes, and they take over the mouse and keyboard, so they need the Mac to themselves. Keep them few: whatever can be checked without the window goes in `TapCapTests`. In Xcode, ⌘U runs both.
 - **Changing a test bed means changing the tests that use it, in the same change:** the fast tests' expected lists, the take tests' touch counts, and the test bed's README.
-- Tests check that Adept works, never how it looks: no tests of layout, sizes or design.
-- The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `AdeptApp.launch`), so they never see or change anyone's projects, settings or takes.
+- Tests check that TapCap works, never how it looks: no tests of layout, sizes or design.
+- The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `TapCapApp.launch`), so they never see or change anyone's projects, settings or takes.
 
 ## Things to keep in mind
 
 - Log wording isn't a stable API: Maestro's driver log (`DriverLog.swift`), the simulator's recap log (`RecapLog.swift`), XCTest's gesture steps (`XCTestActionLog.swift`) and backboardd's touches (`BackBoardLog.swift`). Everything that depends on each lives in its one file, with tests built from real log lines.
 - The live simulator view uses CoreSimulator, a private Apple framework (as Simulator.app and idb do). Everything that touches it lives in `SimulatorScreen.swift`, which fails with an error rather than guessing; the app falls back to a screenshot.
-- Adept never redirects or copies Maestro's output, and never writes into a folder Maestro owns.
+- TapCap never redirects or copies Maestro's output, and never writes into a folder Maestro owns.
 - Test fixtures must not contain real app bundle IDs, names or other personal data; use placeholders such as `com.example.app`.
-- A project (the folder, Xcode project or flow someone opens) has one project file (`*.adept`, JSON inside; the code calls it `AdeptFile`) and one style for all its tests. People choose where it's saved, so never look for it beside the project: `ProjectFileManager` knows where each one is.
-- Adept files are always written in full (every setting), so users can see and edit everything.
+- A project (the folder, Xcode project or flow someone opens) has one project file (`*.tapcap`, JSON inside; the code calls it `TapCapFile`) and one style for all its tests. People choose where it's saved, so never look for it beside the project: `ProjectFileManager` knows where each one is.
+- TapCap files are always written in full (every setting), so users can see and edit everything.

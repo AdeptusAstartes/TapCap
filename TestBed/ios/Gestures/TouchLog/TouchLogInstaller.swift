@@ -1,6 +1,6 @@
 //
 //  TouchLogInstaller.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/16/26.
 //
@@ -9,7 +9,7 @@
 import SwiftUI
 import UIKit
 
-/// Ground truth for Adept's touch sources: in debug builds, logs every touch the app receives to the unified log
+/// Ground truth for TapCap's touch sources: in debug builds, logs every touch the app receives to the unified log
 /// (subsystem `com.example.gestures`, category `Touches`), one line per touch per phase:
 ///
 ///     touch phase=began id=1 x=201.0 y=437.3 portraitX=201.0 portraitY=437.3 uptime=12345.678901 wall=1797464860.075123 orientation=portrait

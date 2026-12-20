@@ -1,6 +1,6 @@
 //
 //  StartView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
@@ -24,7 +24,7 @@ struct StartView: View {
                 }
 
                 StartChoice(title: "Record by Hand", systemImage: "hand.tap",
-                            text: "Use the simulator or emulator yourself while Adept records your touches.",
+                            text: "Use the simulator or emulator yourself while TapCap records your touches.",
                             button: "New Manual Recording…") {
                     self.documentViewModel.newManualRecording()
                 }
@@ -39,7 +39,7 @@ struct StartView: View {
             }
             .buttonStyle(.link)
 
-            Text("You can also drop a project's Adept file onto this window, or a folder, Xcode project or flow to make a new one.")
+            Text("You can also drop a project's TapCap file onto this window, or a folder, Xcode project or flow to make a new one.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
 

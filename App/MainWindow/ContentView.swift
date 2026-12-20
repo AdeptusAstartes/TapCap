@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
@@ -54,7 +54,7 @@ struct ContentView: View {
         .toolbar {
             self.toolbarItems
         }
-        // Drop an Adept file anywhere on the window to open its project, or a folder, Xcode project or flow to
+        // Drop a TapCap file anywhere on the window to open its project, or a folder, Xcode project or flow to
         // make one.
         .dropDestination(for: URL.self) { urls, location in
             guard let url = urls.first else {
@@ -72,13 +72,13 @@ struct ContentView: View {
             Button("Cancel", role: .cancel) {
             }
         } message: {
-            Text("Adept already has its settings and takes. Open it instead of making another?")
+            Text("TapCap already has its settings and takes. Open it instead of making another?")
         }
         .sheet(item: self.$document.projectSettings) { projectSettings in
             ProjectSettingsSheet(viewModel: projectSettings)
                 .interactiveDismissDisabled()
         }
-        .alert("adept command", isPresented: self.isShowingMenuInstallMessage) {
+        .alert("tapcap command", isPresented: self.isShowingMenuInstallMessage) {
             Button("OK") {
                 self.welcome.menuInstallMessage = nil
             }

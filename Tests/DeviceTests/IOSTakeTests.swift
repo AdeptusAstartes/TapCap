@@ -1,13 +1,13 @@
 //
 //  IOSTakeTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
 import Foundation
 import Testing
-@testable import AdeptCore
+@testable import TapCapCore
 
 /// Real takes on an iOS simulator, one for each way of making touches.
 @Suite(.serialized, .enabled(if: TestDevices.areEnabled))
@@ -15,7 +15,7 @@ struct IOSTakeTests {
 
     /// A flow that fails: the take is kept, marked failed, with the touches made before it failed.
     @Test func failingFlow() async throws {
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .maestro
         settings.flow = TestDevices.testBed.appendingPathComponent("maestro/failing/likes-three.yaml").path
         try await self.check(settings: settings, counts: [.tap: 2], passed: false)
@@ -23,7 +23,7 @@ struct IOSTakeTests {
 
     /// A UI test that fails: the same, through XCUITest's own report.
     @Test func failingXCUITest() async throws {
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .xcuitest
         settings.project = TestDevices.testBed.appendingPathComponent("ios/Gestures.xcodeproj").path
         settings.scheme = "Like Fails"
@@ -32,7 +32,7 @@ struct IOSTakeTests {
     }
 
     @Test func maestro() async throws {
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .maestro
         settings.flow = TestDevices.testBed.appendingPathComponent("maestro/journey.yaml").path
         try await self.check(settings: settings, counts: [.tap: 11, .swipe: 5, .longPress: 1])
@@ -40,7 +40,7 @@ struct IOSTakeTests {
 
     /// With two pinches: two fingers each.
     @Test func xcuitest() async throws {
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .xcuitest
         settings.project = TestDevices.testBed.appendingPathComponent("ios/Gestures.xcodeproj").path
         settings.scheme = "Gestures"
@@ -52,7 +52,7 @@ struct IOSTakeTests {
     /// every touch iOS handles, whoever made it, and doesn't know about Maestro.
     @Test func byHand() async throws {
         let device = try await TestDevices.simulator()
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .manual
 
         try await self.check(settings: settings, counts: [.tap: 1, .swipe: 2]) {
@@ -69,7 +69,7 @@ struct IOSTakeTests {
         }
     }
 
-    private func check(settings: AdeptSettings, counts: [Touch.Kind: Int], passed: Bool = true,
+    private func check(settings: TapCapSettings, counts: [Touch.Kind: Int], passed: Bool = true,
                        during: (@Sendable () async throws -> Void)? = nil) async throws {
         try await TestApps.onSimulator.value
         let device = try await TestDevices.simulator()

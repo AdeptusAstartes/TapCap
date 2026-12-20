@@ -1,11 +1,11 @@
 //
 //  StylePreviewStrip.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// The preview: a stage in the preview's own background color with the gesture repeating in

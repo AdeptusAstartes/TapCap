@@ -1,11 +1,11 @@
 //
 //  UnreadableTakeRow.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// A take that can't be read: its folder name and why, so it's never silently missing.

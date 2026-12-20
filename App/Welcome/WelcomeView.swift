@@ -1,14 +1,14 @@
 //
 //  WelcomeView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
-/// The welcome sheet: what Adept does in a line, then what this Mac has of what it works with, each with a
+/// The welcome sheet: what TapCap does in a line, then what this Mac has of what it works with, each with a
 /// way to get it.
 struct WelcomeView: View {
     let viewModel: WelcomeViewModel
@@ -21,7 +21,7 @@ struct WelcomeView: View {
                     .frame(width: 64, height: 64)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Welcome to Adept")
+                    Text("Welcome to TapCap")
                         .font(.title.weight(.semibold))
 
                     Text("Record your app in a simulator or emulator, with every touch drawn on it.")
@@ -39,7 +39,7 @@ struct WelcomeView: View {
             }
 
             HStack {
-                Text("Open this again from Help ▸ Welcome to Adept.")
+                Text("Open this again from Help ▸ Welcome to TapCap.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
@@ -70,7 +70,7 @@ struct WelcomeChecksView: View {
                            return "Version \(version)."
                        } ?? "Not found.")
 
-            // What Adept uses is the Android SDK (the emulator and adb), which Android Studio downloads the
+            // What TapCap uses is the Android SDK (the emulator and adb), which Android Studio downloads the
             // first time it's set up; it's named for Android Studio because that's what people install.
             WelcomeRow(state: self.checks.hasAndroidSDK ? .ready : .optional, title: "Android Studio",
                        purpose: "For Android emulators: record Maestro flows, instrumented tests, or touches you make yourself.",
@@ -92,12 +92,12 @@ struct WelcomeChecksView: View {
 
     @ViewBuilder
     private var commandLineToolRow: some View {
-        let title = "adept command"
+        let title = "tapcap command"
         let purpose = "Records and renders from Terminal or scripts, with the same features as the app."
 
         switch self.checks.commandLineTool {
         case .installed:
-            WelcomeRow(state: .ready, title: title, purpose: purpose, status: "Installed. Type adept --help in Terminal.")
+            WelcomeRow(state: .ready, title: title, purpose: purpose, status: "Installed. Type tapcap --help in Terminal.")
 
         case .notInstalled:
             WelcomeRow(state: .optional, title: title, purpose: purpose, status: "Not installed.") {
@@ -105,16 +105,16 @@ struct WelcomeChecksView: View {
             }
 
         case .elsewhere(let path):
-            WelcomeRow(state: .optional, title: title, purpose: purpose, status: "Runs another copy of Adept (\(path)).") {
+            WelcomeRow(state: .optional, title: title, purpose: purpose, status: "Runs another copy of TapCap (\(path)).") {
                 self.installButton(title: "Use This Copy…")
             }
 
         case .notInApplications:
-            WelcomeRow(state: .optional, title: title, purpose: purpose, status: "To install it, move Adept to your Applications folder first.")
+            WelcomeRow(state: .optional, title: title, purpose: purpose, status: "To install it, move TapCap to your Applications folder first.")
 
         case .blocked:
             WelcomeRow(state: .optional, title: title, purpose: purpose,
-                       status: "Something else is already at /usr/local/bin/adept. Remove it to install Adept's.")
+                       status: "Something else is already at /usr/local/bin/tapcap. Remove it to install TapCap's.")
         }
     }
 

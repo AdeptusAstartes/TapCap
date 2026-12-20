@@ -1,11 +1,11 @@
 //
 //  SidebarView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// The open project's flows, UI tests or Android tests, and the takes of the one picked.

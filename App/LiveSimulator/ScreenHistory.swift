@@ -1,18 +1,18 @@
 //
 //  ScreenHistory.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import CoreVideo
 import Foundation
 import Metal
 import MetalPerformanceShaders
 
 /// The last few seconds of the simulator's screen, so the live view during a take can show the
-/// screen as it was a moment ago. Each touch reaches Adept a little after it happens; showing the
+/// screen as it was a moment ago. Each touch reaches TapCap a little after it happens; showing the
 /// screen late by a fixed amount (the live view delay, in Settings) lets every touch be drawn at
 /// the moment it really happened.
 ///

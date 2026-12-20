@@ -1,11 +1,11 @@
 //
 //  DocumentManager.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 enum DocumentError: Error, CustomStringConvertible {
@@ -16,7 +16,7 @@ enum DocumentError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .nothingToRecord(let folder):
-            return "There's nothing to record in \(folder.lastPathComponent). Adept looks in it, and in the folders directly inside it, for Maestro flows, Xcode projects with UI tests, and Android projects."
+            return "There's nothing to record in \(folder.lastPathComponent). TapCap looks in it, and in the folders directly inside it, for Maestro flows, Xcode projects with UI tests, and Android projects."
 
         case .missingProject(let file, let project):
             return "\(file.lastPathComponent) is for \(project.path), which doesn't exist. If the project was moved, change \"workspace\" in the file to where it is now."
@@ -27,8 +27,8 @@ enum DocumentError: Error, CustomStringConvertible {
     }
 }
 
-/// Finds and saves the Adept files the app opens, and remembers what was open. The format itself is
-/// AdeptCore's `AdeptFile`, and which file is whose its `ProjectFileManager`. Not a singleton: it
+/// Finds and saves the TapCap files the app opens, and remembers what was open. The format itself is
+/// TapCapCore's `TapCapFile`, and which file is whose its `ProjectFileManager`. Not a singleton: it
 /// keeps no state.
 struct DocumentManager: Sendable {
     private let projectFileManager = ProjectFileManager()
@@ -42,7 +42,7 @@ struct DocumentManager: Sendable {
         // A folder of flows, Xcode projects or Android projects.
         case folder
 
-        // A single flow or Adept file.
+        // A single flow or TapCap file.
         case file
     }
 
@@ -52,13 +52,13 @@ struct DocumentManager: Sendable {
         /// The folder or project, if it's still there.
         var place: URL?
 
-        /// The Adept file.
+        /// The TapCap file.
         var file: URL?
     }
 
     // MARK: - Opening
     func kind(of url: URL) -> Kind {
-        if AdeptFile.isXcodeProject(url: url) {
+        if TapCapFile.isXcodeProject(url: url) {
             return .project
         }
 
@@ -71,15 +71,15 @@ struct DocumentManager: Sendable {
     func contents(of project: URL) throws -> ProjectContents {
         if self.kind(of: project) == .file {
             if MaestroWorkspace.isConfig(url: project) {
-                throw AdeptFileError.workspaceConfig(project)
+                throw TapCapFileError.workspaceConfig(project)
             }
 
-            if !AdeptFile.isFlow(url: project) {
-                throw AdeptFileError.notAFlow(project)
+            if !TapCapFile.isFlow(url: project) {
+                throw TapCapFileError.notAFlow(project)
             }
 
             if !MaestroWorkspace.isFlow(file: project) {
-                throw AdeptFileError.noAppID(project)
+                throw TapCapFileError.noAppID(project)
             }
         }
 
@@ -92,10 +92,10 @@ struct DocumentManager: Sendable {
         return contents
     }
 
-    /// An Adept file someone opened, and its project, if it's a project's file. Where it is now is
+    /// A TapCap file someone opened, and its project, if it's a project's file. Where it is now is
     /// remembered, so a file that was moved is found again.
-    func openedFile(at url: URL) throws -> (file: AdeptFile, project: URL?) {
-        let file = try self.projectFileManager.renamingOldFile(try AdeptFile.load(url: url))
+    func openedFile(at url: URL) throws -> (file: TapCapFile, project: URL?) {
+        let file = try self.projectFileManager.renamingOldFile(try TapCapFile.load(url: url))
 
         guard let project = file.workspaceURL else {
             return (file, nil)
@@ -109,23 +109,23 @@ struct DocumentManager: Sendable {
         return (file, project)
     }
 
-    /// A project's Adept file, or nil if it isn't set up yet (or its file is gone).
-    func projectFile(for project: URL) throws -> AdeptFile? {
+    /// A project's TapCap file, or nil if it isn't set up yet (or its file is gone).
+    func projectFile(for project: URL) throws -> TapCapFile? {
         guard let url = self.projectFileManager.file(for: project) else {
             return nil
         }
 
-        return try self.projectFileManager.renamingOldFile(try AdeptFile.load(url: url))
+        return try self.projectFileManager.renamingOldFile(try TapCapFile.load(url: url))
     }
 
-    /// The Adept file beside a flow, from before projects had one, if it's there.
-    func ownFile(flow: URL) throws -> AdeptFile? {
-        let url = AdeptFile.url(forFlow: flow)
-        return FileManager.default.fileExists(atPath: url.path) ? try AdeptFile.load(url: url) : nil
+    /// The TapCap file beside a flow, from before projects had one, if it's there.
+    func ownFile(flow: URL) throws -> TapCapFile? {
+        let url = TapCapFile.url(forFlow: flow)
+        return FileManager.default.fileExists(atPath: url.path) ? try TapCapFile.load(url: url) : nil
     }
 
     // MARK: - Saving
-    func save(file: AdeptFile) throws {
+    func save(file: TapCapFile) throws {
         do {
             try file.save()
         } catch {
@@ -134,14 +134,14 @@ struct DocumentManager: Sendable {
     }
 
     /// When the file was last written, to notice edits made outside the app.
-    func modificationDate(of file: AdeptFile) -> Date? {
+    func modificationDate(of file: TapCapFile) -> Date? {
         return (try? FileManager.default.attributesOfItem(atPath: file.url.path))?[.modificationDate] as? Date
     }
 
     // MARK: - Remembering
     /// What to reopen at launch.
     func lastSession() -> LastSession {
-        let state = AdeptState.load()
+        let state = TapCapState.load()
         let place = state.lastWorkspace.map { path in
             return URL(fileURLWithPath: path)
         }.flatMap { url in
@@ -153,23 +153,23 @@ struct DocumentManager: Sendable {
         return LastSession(place: place, file: file)
     }
 
-    func remember(file: AdeptFile) {
-        AdeptState.remember(file: file.url)
+    func remember(file: TapCapFile) {
+        TapCapState.remember(file: file.url)
     }
 
     /// Remembers the folder or project that's open (nil for a single file).
     func remember(place: URL?) {
-        AdeptState.remember(workspace: place)
+        TapCapState.remember(workspace: place)
     }
 
     /// Forgets what was open, so nothing is reopened. Recent places stay.
     func forgetSession() {
-        AdeptState.forget()
+        TapCapState.forget()
     }
 
     /// What was opened recently that still exists, newest first.
     func recentPlaces() -> [URL] {
-        return (AdeptState.load().recentPlaces ?? []).map { path in
+        return (TapCapState.load().recentPlaces ?? []).map { path in
             return URL(fileURLWithPath: path)
         }.filter { url in
             return FileManager.default.fileExists(atPath: url.path)
@@ -177,10 +177,10 @@ struct DocumentManager: Sendable {
     }
 
     func remember(recent url: URL) {
-        AdeptState.remember(recent: url)
+        TapCapState.remember(recent: url)
     }
 
     func clearRecentPlaces() {
-        AdeptState.clearRecentPlaces()
+        TapCapState.clearRecentPlaces()
     }
 }

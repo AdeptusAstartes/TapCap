@@ -1,7 +1,7 @@
 // swift-tools-version: 6.2
 //
 //  Package.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
@@ -16,13 +16,13 @@ let swiftSettings: [SwiftSetting] = [
 ]
 
 let package = Package(
-    name: "Adept",
+    name: "TapCap",
     platforms: [
         .macOS(.v26)
     ],
     products: [
-        .library(name: "AdeptCore", targets: ["AdeptCore"]),
-        .executable(name: "adept", targets: ["adept"])
+        .library(name: "TapCapCore", targets: ["TapCapCore"]),
+        .executable(name: "tapcap", targets: ["tapcap"])
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
@@ -39,7 +39,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "AdeptCore",
+            name: "TapCapCore",
             dependencies: [
                 .product(name: "XcodeProj", package: "XcodeProj"),
                 .product(name: "PathKit", package: "PathKit"),
@@ -61,16 +61,16 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
         .executableTarget(
-            name: "adept",
+            name: "tapcap",
             dependencies: [
-                "AdeptCore",
+                "TapCapCore",
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ],
             swiftSettings: swiftSettings
         ),
         .testTarget(
-            name: "AdeptCoreTests",
-            dependencies: ["AdeptCore"],
+            name: "TapCapCoreTests",
+            dependencies: ["TapCapCore"],
             resources: [
                 .copy("Fixtures")
             ],
@@ -80,7 +80,7 @@ let package = Package(
         // Real takes on a simulator and an emulator. Skipped unless Scripts/test-takes.sh runs them.
         .testTarget(
             name: "DeviceTests",
-            dependencies: ["AdeptCore"],
+            dependencies: ["TapCapCore"],
             swiftSettings: swiftSettings
         )
     ]

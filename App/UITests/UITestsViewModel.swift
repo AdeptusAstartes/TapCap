@@ -1,18 +1,18 @@
 //
 //  UITestsViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/16/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 /// The UI tests that can be recorded: the Xcode projects in the open folder (or the project
 /// opened), their schemes, and each scheme's tests. The managers do the work: `XcodeProjectManager`
 /// finds projects and decides, through the CLI, whether a list has to be built again, and
 /// `FileWatcher` says when the files that decide a list change. How that stays accurate without
-/// building all the time is in AdeptCore's XcodeProjects/README.md.
+/// building all the time is in TapCapCore's XcodeProjects/README.md.
 @MainActor
 @Observable
 final class UITestsViewModel {

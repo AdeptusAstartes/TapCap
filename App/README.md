@@ -1,10 +1,10 @@
 # The Mac app
 
 The thing to understand first: **the app is a face on the command-line tool.** Recording, rendering,
-listing and deleting takes all run the `adept` command bundled inside the app. The two can't drift
+listing and deleting takes all run the `tapcap` command bundled inside the app. The two can't drift
 apart, because there's only one implementation.
 
-Drawing is the exception. The style editor and the live view call AdeptCore directly, because a style
+Drawing is the exception. The style editor and the live view call TapCapCore directly, because a style
 change has to show on the next frame.
 
 ## View → ViewModel → Manager
@@ -19,7 +19,7 @@ than in either of them.
 
 | Folder | What's in it |
 |---|---|
-| `Welcome/` | The welcome sheet: shown at the first launch, and from Help. It checks for Xcode, Maestro and the Android SDK, and installs the `adept` command (`CommandLineToolManager`). |
+| `Welcome/` | The welcome sheet: shown at the first launch, and from Help. It checks for Xcode, Maestro and the Android SDK, and installs the `tapcap` command (`CommandLineToolManager`). |
 | `About/` | The About window. `Credits.rtf` is its list of libraries and licenses: add to it with each new library. |
 | `MainWindow/` | The window: sidebar, center and panes. |
 | `Document/` | What's open, and opening it. |
@@ -27,18 +27,18 @@ than in either of them.
 | `Takes/` | The list of takes and what can be done with them. |
 | `Playback/` | Playing a take's videos. |
 | `Flows/` | The Maestro flows in the open project. |
-| `UITests/` | The UI tests in the open project (see AdeptCore's `XcodeProjects/README.md`). |
+| `UITests/` | The UI tests in the open project (see TapCapCore's `XcodeProjects/README.md`). |
 | `AndroidTests/` | The Android tests in the open project. |
 | `LiveSimulator/` | The device's screen, live, with touches drawn over it. |
 | `StyleEditor/` | The style panel and its preview. |
-| `Settings/` | Settings for this Mac. How touches look is in the Adept file instead. |
+| `Settings/` | Settings for this Mac. How touches look is in the TapCap file instead. |
 | `Managers/` | The work. |
 | `Views/` | Views more than one feature uses. |
 
 ## What's open
 
 A project is a folder of flows and tests, an Xcode project, or a single flow, made with File ▸ New Project….
-It has one Adept file, with the style all its tests share and the test that was picked last, and File ▸ Open
+It has one TapCap file, with the style all its tests share and the test that was picked last, and File ▸ Open
 Project… opens it again from that file. Choosing a place that's already a project offers to open it rather
 than make a second. A new project gets a sheet asking which kind of test to record if it has more than one, its outputs and
 its takes folder (`ProjectSettingsSheet`), then a Save panel for its file, starting beside what it records.
@@ -46,22 +46,22 @@ File ▸ Project Settings… changes all of it, and moves the file. Only the cho
 kind is loaded, so opening a repository never builds something nobody asked for. Nothing else ever asks, least of all Record Take.
 
 `DocumentViewModel` holds the file. Its `file` is nil until a test is picked, because most of the window
-is about the picked test. Which file belongs to which project is `ProjectFileManager`'s job (AdeptCore),
+is about the picked test. Which file belongs to which project is `ProjectFileManager`'s job (TapCapCore),
 so the CLI finds the same one.
 
 ## Talking to the CLI
 
-`CLIManager` has a method for each command. It runs `adept … --json`, which prints one `CommandEvent`
-per line. That type is in AdeptCore and both sides use it, so a change that breaks one side doesn't
+`CLIManager` has a method for each command. It runs `tapcap … --json`, which prints one `CommandEvent`
+per line. That type is in TapCapCore and both sides use it, so a change that breaks one side doesn't
 compile. Stop sends the command what Ctrl-C would.
 
 ## The live view
 
-The device's `LiveScreen` (AdeptCore) gives its screen as it is now, and `MetalView` draws it with the
+The device's `LiveScreen` (TapCapCore) gives its screen as it is now, and `MetalView` draws it with the
 touches on top, 60 times a second. Outside a take, the touches are the mouse's (`MouseTouches`), for
 trying out a style.
 
-During a take they're the test's. Those reach Adept a little after they happen, so the live view can
+During a take they're the test's. Those reach TapCap a little after they happen, so the live view can
 run behind the device by a set delay (none by default; it's in Settings). `ScreenHistory` keeps the
 frames in between, and each touch is then drawn on the frame it belongs to. The videos are never
 affected: they're rendered from the finished recording.

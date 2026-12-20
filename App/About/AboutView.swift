@@ -1,19 +1,19 @@
 //
 //  AboutView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
-/// The About window: what Adept is, its version and copyright, and the open source it's built with.
+/// The About window: what TapCap is, its version and copyright, and the open source it's built with.
 /// The standard About panel shows the same, but can't be made big enough to read the licenses in.
 struct AboutView: View {
     static let windowID = "about"
 
-    private static let projectURL = URL(string: "https://github.com/AdeptusAstartes/Adept")
+    private static let projectURL = URL(string: "https://github.com/AdeptusAstartes/TapCap")
 
     /// Always this year's, whenever the app was built.
     private var copyright: String {
@@ -29,17 +29,17 @@ struct AboutView: View {
                     .frame(width: 112, height: 112)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Adept")
+                    Text("TapCap")
                         .font(.largeTitle.weight(.semibold))
 
-                    Text("Version \(AdeptVersion.current)")
+                    Text("Version \(TapCapVersion.current)")
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
 
                     Text("Touch indicators for iOS Simulator and Android emulator recordings.")
 
                     if let url = Self.projectURL {
-                        Link("Adept on GitHub", destination: url)
+                        Link("TapCap on GitHub", destination: url)
                     }
 
                     Text(self.copyright)
@@ -59,7 +59,7 @@ struct AboutView: View {
     }
 }
 
-/// `Credits.rtf`: the open source libraries Adept is built with, and their licenses.
+/// `Credits.rtf`: the open source libraries TapCap is built with, and their licenses.
 private struct CreditsView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -87,7 +87,7 @@ struct AboutButton: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("About Adept") {
+        Button("About TapCap") {
             self.openWindow(id: AboutView.windowID)
         }
     }

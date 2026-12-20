@@ -1,6 +1,6 @@
 //
 //  ErrorAlert.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
@@ -26,7 +26,7 @@ private struct ErrorAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert("Adept", isPresented: self.isShowing) {
+            .alert("TapCap", isPresented: self.isShowing) {
                 Button("OK") {
                     self.message = nil
                 }

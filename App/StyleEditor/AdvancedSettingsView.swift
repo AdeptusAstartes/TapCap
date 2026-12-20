@@ -1,11 +1,11 @@
 //
 //  AdvancedSettingsView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// Every other style setting, behind the Advanced button. Changing any of them makes the preset Custom.

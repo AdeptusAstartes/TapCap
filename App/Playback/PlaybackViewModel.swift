@@ -1,11 +1,11 @@
 //
 //  PlaybackViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import AVFoundation
 import Foundation
 

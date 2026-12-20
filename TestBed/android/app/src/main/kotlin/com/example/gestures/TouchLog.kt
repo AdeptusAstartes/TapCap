@@ -6,7 +6,7 @@ import android.view.MotionEvent
 import android.view.Surface
 
 /**
- * Ground truth for Adept's touch sources: in debug builds, logs every touch the app receives to logcat (tag
+ * Ground truth for TapCap's touch sources: in debug builds, logs every touch the app receives to logcat (tag
  * `TouchLog`), one line per finger per event, with batched moves logged from their historical samples:
  *
  *     touch phase=down id=0 x=640.0 y=1500.0 uptime=40.223000 wall=1797464860.075123 rotation=0

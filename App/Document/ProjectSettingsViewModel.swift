@@ -1,11 +1,11 @@
 //
 //  ProjectSettingsViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 /// Backs the sheet that sets up a new project or manual recording (what to record, its takes folder and
@@ -19,7 +19,7 @@ final class ProjectSettingsViewModel: Identifiable {
         case newManualRecording
 
         // The project that's open, to move its settings or takes, or choose another kind of test.
-        case change(AdeptFile, ProjectContents)
+        case change(TapCapFile, ProjectContents)
     }
 
     let purpose: Purpose
@@ -47,7 +47,7 @@ final class ProjectSettingsViewModel: Identifiable {
 
     var errorMessage: String?
 
-    private let finished: (AdeptFile?) -> Void
+    private let finished: (TapCapFile?) -> Void
     private let projectFileManager = ProjectFileManager()
     private let finderManager = FinderManager()
 
@@ -106,7 +106,7 @@ final class ProjectSettingsViewModel: Identifiable {
     }
 
     /// - Parameter finished: called once, with the file made or changed, or nil if the person cancelled.
-    init(purpose: Purpose, finished: @escaping (AdeptFile?) -> Void) {
+    init(purpose: Purpose, finished: @escaping (TapCapFile?) -> Void) {
         self.purpose = purpose
         self.finished = finished
 
@@ -147,10 +147,10 @@ final class ProjectSettingsViewModel: Identifiable {
     func choose(settingsFile: URL) -> Bool {
         var url = settingsFile
 
-        // The panel lets people type any name, and Adept knows its files by how they end.
-        if !AdeptFile.isAdeptFile(url: url) {
-            let name = url.lastPathComponent.replacingOccurrences(of: ".json", with: "").replacingOccurrences(of: ".adept", with: "")
-            url = url.deletingLastPathComponent().appendingPathComponent(name + AdeptFile.fileExtension)
+        // The panel lets people type any name, and TapCap knows its files by how they end.
+        if !TapCapFile.isTapCapFile(url: url) {
+            let name = url.lastPathComponent.replacingOccurrences(of: ".json", with: "").replacingOccurrences(of: ".tapcap", with: "")
+            url = url.deletingLastPathComponent().appendingPathComponent(name + TapCapFile.fileExtension)
 
             // The panel asked about replacing the name typed, not this one.
             if FileManager.default.fileExists(atPath: url.path) {
@@ -164,7 +164,7 @@ final class ProjectSettingsViewModel: Identifiable {
 
         // A new project's takes folder is named after its file, unless it was chosen.
         if self.isNew && !self.hasChosenFolder {
-            let name = String(url.lastPathComponent.dropLast(AdeptFile.fileExtension.count))
+            let name = String(url.lastPathComponent.dropLast(TapCapFile.fileExtension.count))
             self.locations.takesFolder = self.locations.takesFolder.deletingLastPathComponent().appendingPathComponent(name)
         }
 
@@ -257,7 +257,7 @@ final class ProjectSettingsViewModel: Identifiable {
         }
     }
 
-    private func finish(work: () throws -> AdeptFile) {
+    private func finish(work: () throws -> TapCapFile) {
         do {
             self.finished(try work())
         } catch {

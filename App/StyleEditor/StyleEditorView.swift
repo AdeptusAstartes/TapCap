@@ -1,11 +1,11 @@
 //
 //  StyleEditorView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// Every style setting, under a pinned preview that stays in view while the settings scroll. When the style

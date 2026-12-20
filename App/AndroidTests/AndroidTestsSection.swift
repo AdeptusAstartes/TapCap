@@ -1,11 +1,11 @@
 //
 //  AndroidTestsSection.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// An Android project's tests: its module and build variant, if there's more than one to choose from,

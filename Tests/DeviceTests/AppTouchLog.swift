@@ -1,14 +1,14 @@
 //
 //  AppTouchLog.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
 import Foundation
-@testable import AdeptCore
+@testable import TapCapCore
 
-/// What the test bed's app says it was touched with, which is what Adept's touches are checked against.
+/// What the test bed's app says it was touched with, which is what TapCap's touches are checked against.
 /// Debug builds log every touch (see "Ground truth" in TestBed/README.md):
 ///
 ///     touch phase=down id=0 x=640.0 y=1476.0 uptime=2654.017000 wall=1797470902.375000 rotation=0
@@ -43,7 +43,7 @@ final class AppTouchLog: @unchecked Sendable {
     }
 
     /// Starts listening to the app on an emulator. Its wall clock can be seconds off the Mac's, so the
-    /// difference is measured, a different way from how Adept does it: asking for the time.
+    /// difference is measured, a different way from how TapCap does it: asking for the time.
     static func start(emulator: EmulatorDevice) async throws -> AppTouchLog {
         let display = try await emulator.display()
         let screen = CGSize(width: display.width, height: display.height)

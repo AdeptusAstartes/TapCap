@@ -1,11 +1,11 @@
 //
 //  LiveSimulatorViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import CoreGraphics
 import CoreVideo
 import Foundation
@@ -56,7 +56,7 @@ final class LiveSimulatorViewModel: FrameSource {
     /// The live view delay for the take being followed, in seconds.
     private(set) var delay = SettingsViewModel.defaultLiveViewDelay
 
-    /// Touches in the last take that reached Adept later than the delay, so they were drawn late
+    /// Touches in the last take that reached TapCap later than the delay, so they were drawn late
     /// in the live view (never in the videos).
     private(set) var lateTouches = 0
 
@@ -112,7 +112,7 @@ final class LiveSimulatorViewModel: FrameSource {
         }
 
         if self.delay == 0 {
-            return "No live view delay: the screen shows as it is, and each touch is drawn when it reaches Adept, a little after it happened."
+            return "No live view delay: the screen shows as it is, and each touch is drawn when it reaches TapCap, a little after it happened."
         }
 
         if self.takeRunner == .manual {
@@ -130,7 +130,7 @@ final class LiveSimulatorViewModel: FrameSource {
 
         let touches = self.lateTouches == 1 ? "1 touch" : "\(self.lateTouches) touches"
         let drawn = self.lateTouches == 1 ? "it was" : "they were"
-        return "\(touches) reached Adept later than the live view delay (\(self.delayText)), so \(drawn) drawn late here. Your videos aren't affected. You can raise the delay in Settings."
+        return "\(touches) reached TapCap later than the live view delay (\(self.delayText)), so \(drawn) drawn late here. Your videos aren't affected. You can raise the delay in Settings."
     }
 
     var statusText: String {

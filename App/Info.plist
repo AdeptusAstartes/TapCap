@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Merged with the keys Xcode generates. A project file (.adept) is a type of Adept's own, declared as JSON
-     so editors and Git treat it as text; Adept opens it on a double-click. -->
+<!-- Merged with the keys Xcode generates. A project file (.tapcap) is a type of TapCap's own, declared as JSON
+     so editors and Git treat it as text; TapCap opens it on a double-click. -->
 <plist version="1.0">
 <dict>
 	<key>UTExportedTypeDeclarations</key>
@@ -10,7 +10,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER).project</string>
 			<key>UTTypeDescription</key>
-			<string>Adept Project</string>
+			<string>TapCap Project</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.json</string>
@@ -19,7 +19,7 @@
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>adept</string>
+					<string>tapcap</string>
 				</array>
 			</dict>
 		</dict>
@@ -28,7 +28,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Adept Project</string>
+			<string>TapCap Project</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>

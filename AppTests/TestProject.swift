@@ -1,11 +1,11 @@
 //
 //  TestProject.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 /// A small project made on disk for one test, in the test home folder (see `AppHomeTests`).

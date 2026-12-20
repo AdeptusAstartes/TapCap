@@ -1,14 +1,14 @@
 //
 //  SettingsViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
 import Foundation
 
-/// The app's own settings (Adept ▸ Settings…), kept in the app's preferences. They change how
-/// the app behaves on this Mac, not how touches are drawn, so they aren't in Adept files.
+/// The app's own settings (TapCap ▸ Settings…), kept in the app's preferences. They change how
+/// the app behaves on this Mac, not how touches are drawn, so they aren't in TapCap files.
 @MainActor
 @Observable
 final class SettingsViewModel {
@@ -17,7 +17,7 @@ final class SettingsViewModel {
     /// is, with each touch drawn when it arrives (a little late), to compare.
     static let liveViewDelayRange = 0.0...3.0
 
-    /// The delay on a fresh install: none. Touches reach Adept within tens of milliseconds on a fast
+    /// The delay on a fresh install: none. Touches reach TapCap within tens of milliseconds on a fast
     /// Mac (3–56 ms measured), too little to see; a delay is for Macs where they don't.
     static let defaultLiveViewDelay = 0.0
 

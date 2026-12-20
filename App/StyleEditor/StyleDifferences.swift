@@ -1,11 +1,11 @@
 //
 //  StyleDifferences.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/20/26.
 //
 
-import AdeptCore
+import TapCapCore
 
 /// How the style being edited differs from the one the selected take was rendered in, for the style panel's
 /// warning and the dot beside each setting that differs.

@@ -1,14 +1,14 @@
 //
 //  StyleDifferencesTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/20/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 import Testing
-@testable import Adept
+@testable import TapCap
 
 /// What the style panel marks as different from the playing take's style: only the highest level that
 /// differs (the style, else the preset, else each setting), plus color, size and effects at every level.

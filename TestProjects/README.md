@@ -1,14 +1,14 @@
 # Test projects
 
-Small projects that are set up in ways `TestBed/` isn't, to check that Adept finds, builds and runs the right
-test in them. Each is as small as it can be: one screen, one button, and tests that tap it once. Whether Adept
+Small projects that are set up in ways `TestBed/` isn't, to check that TapCap finds, builds and runs the right
+test in them. Each is as small as it can be: one screen, one button, and tests that tap it once. Whether TapCap
 draws gestures correctly is `TestBed/`'s job.
 
-Open one at a time in Adept.
+Open one at a time in TapCap.
 
 ## `android-variants`
 
-What Adept should offer:
+What TapCap should offer:
 
 | Module | Variant | Tests |
 |---|---|---|
@@ -22,14 +22,14 @@ library's test runs without any app installed.
 It also covers two smaller things: a test runner that isn't the standard one, and a build folder that's been
 moved.
 
-It's written with Android's views instead of Compose, so Adept is tried with both.
+It's written with Android's views instead of Compose, so TapCap is tried with both.
 
 ## `maestro-variety`
 
-Only Maestro flows (YAML, nothing to build), laid out to try each of Adept's rules for finding them. It has no
+Only Maestro flows (YAML, nothing to build), laid out to try each of TapCap's rules for finding them. It has no
 app: the flows are only listed, never run.
 
-| File | Why it's there | What Adept should do |
+| File | Why it's there | What TapCap should do |
 |---|---|---|
 | `app-flows/`, `web-flows/` | two folders of flows, and none at the top | list both, by name |
 | `app-flows/config.yaml` | `flows:` takes the top level and `onboarding/*` | not list it |
@@ -41,5 +41,5 @@ app: the flows are only listed, never run.
 | `web-flows/home.yaml` | a flow for a website: `url` instead of `appId` | list it |
 | `notes/settings.yaml` | a folder with no flows at all | not list the folder |
 
-Opening `TestProjects/` itself finds only `android-variants`: these flows are deeper than Adept looks.
+Opening `TestProjects/` itself finds only `android-variants`: these flows are deeper than TapCap looks.
 

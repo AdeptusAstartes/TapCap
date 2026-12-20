@@ -11,5 +11,5 @@ android/.idea/
 xcuserdata/
 DerivedData/
 
-# Adept files: they turn a folder into an Adept project, and each person makes their own
-*.adept.json
+# TapCap files: they turn a folder into a TapCap project, and each person makes their own
+*.tapcap.json

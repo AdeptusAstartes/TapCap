@@ -1,13 +1,13 @@
 //
 //  CommandLineToolManager.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
 import Foundation
 
-/// Where the `adept` command stands on this Mac.
+/// Where the `tapcap` command stands on this Mac.
 enum CommandLineToolStatus: Equatable {
 
     /// It runs the copy inside this app.
@@ -16,35 +16,35 @@ enum CommandLineToolStatus: Equatable {
     /// Not installed.
     case notInstalled
 
-    /// It runs another copy of Adept, at this path. Installing points it at this one.
+    /// It runs another copy of TapCap, at this path. Installing points it at this one.
     case elsewhere(String)
 
-    /// This copy of Adept can't install it: it isn't in an Applications folder, so the link would break
+    /// This copy of TapCap can't install it: it isn't in an Applications folder, so the link would break
     /// once it moves (a build run from Xcode, or an app opened straight from the disk image).
     case notInApplications
 
-    /// Something that isn't a link to Adept is already at `/usr/local/bin/adept`; Adept won't replace it.
+    /// Something that isn't a link to TapCap is already at `/usr/local/bin/tapcap`; TapCap won't replace it.
     case blocked
 }
 
-/// Puts the `adept` command on the PATH: a link at `/usr/local/bin/adept` to the copy inside this app,
+/// Puts the `tapcap` command on the PATH: a link at `/usr/local/bin/tapcap` to the copy inside this app,
 /// so updating the app updates the command. Homebrew's cask makes its own link instead, which counts
 /// as installed too. Not a singleton: it keeps no state.
 final class CommandLineToolManager {
-    private static let link = URL(fileURLWithPath: "/usr/local/bin/adept")
+    private static let link = URL(fileURLWithPath: "/usr/local/bin/tapcap")
 
     /// Where Homebrew links commands on Apple silicon; on Intel it uses `/usr/local/bin`.
-    private static let homebrewLink = URL(fileURLWithPath: "/opt/homebrew/bin/adept")
+    private static let homebrewLink = URL(fileURLWithPath: "/opt/homebrew/bin/tapcap")
 
     /// The copy inside this app.
     private var helper: URL {
-        return Bundle.main.bundleURL.appending(path: "Contents/Helpers/adept")
+        return Bundle.main.bundleURL.appending(path: "Contents/Helpers/tapcap")
     }
 
     func status() -> CommandLineToolStatus {
         let ownLink = Self.destination(of: Self.link)
 
-        // Either link running this copy means `adept` is this app's.
+        // Either link running this copy means `tapcap` is this app's.
         for destination in [ownLink, Self.destination(of: Self.homebrewLink)] {
             if destination == self.helper.resolvingSymlinksInPath().path {
                 return .installed
@@ -72,8 +72,8 @@ final class CommandLineToolManager {
         // The path goes in as an argument, so no quoting in it can change the command.
         let script = [
             "on run arguments",
-            "do shell script \"mkdir -p /usr/local/bin && ln -sfn \" & quoted form of (item 1 of arguments) & \" /usr/local/bin/adept\" "
-                + "with prompt \"Adept wants to install the adept command in /usr/local/bin.\" with administrator privileges",
+            "do shell script \"mkdir -p /usr/local/bin && ln -sfn \" & quoted form of (item 1 of arguments) & \" /usr/local/bin/tapcap\" "
+                + "with prompt \"TapCap wants to install the tapcap command in /usr/local/bin.\" with administrator privileges",
             "end run"
         ]
         let arguments = script.flatMap { line in
@@ -140,7 +140,7 @@ enum CommandLineToolError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .installFailed(let message):
-            return "Couldn't install the adept command: \(message)"
+            return "Couldn't install the tapcap command: \(message)"
         }
     }
 }

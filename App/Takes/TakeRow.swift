@@ -1,11 +1,11 @@
 //
 //  TakeRow.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// A take: when it was recorded, whether its test passed, how long it is, its touches and its device.
@@ -18,7 +18,7 @@ struct TakeRow: View {
 
             HStack(spacing: 6) {
                 // No tooltip: the row says how the take ended in words, and a tooltip in a list row is hosted in an
-                // AppKit view that sent the window's layout into a loop, crashing Adept.
+                // AppKit view that sent the window's layout into a loop, crashing TapCap.
                 Image(systemName: self.resultSymbol)
                     .foregroundStyle(self.resultColor)
                     .accessibilityLabel(self.resultHelp)

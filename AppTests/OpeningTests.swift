@@ -1,14 +1,14 @@
 //
 //  OpeningTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 import Testing
-@testable import Adept
+@testable import TapCap
 
 /// Opening projects the way the File menu and the start screen do. The setup sheet isn't shown: its
 /// ViewModel is answered directly.
@@ -60,7 +60,7 @@ struct OpeningTests {
         #expect(document.viewState == .choosingFlow(workspace: project.name))
     }
 
-    /// The settings file deleted outside Adept: the project is set up again rather than failing.
+    /// The settings file deleted outside TapCap: the project is set up again rather than failing.
     @Test func aProjectWhoseSettingsFileIsGoneIsSetUpAgain() throws {
         let project = try TestProject()
         try project.addFlow(path: "login.yaml")
@@ -95,13 +95,13 @@ struct OpeningTests {
         #expect(relaunched.flowURL?.path == checkout.path)
     }
 
-    /// A flow's own Adept file, from before projects had one, still opens.
-    @Test func anOldAdeptFileBesideAFlowStillOpens() throws {
+    /// A flow's own TapCap file, from before projects had one, still opens.
+    @Test func anOldTapCapFileBesideAFlowStillOpens() throws {
         let project = try TestProject()
         let flow = try project.addFlow(path: "journey.yaml")
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.flow = flow.lastPathComponent
-        try AdeptFile(url: AdeptFile.url(forFlow: flow), settings: settings).save()
+        try TapCapFile(url: TapCapFile.url(forFlow: flow), settings: settings).save()
 
         let document = self.makeDocument()
         document.open(url: flow)
@@ -181,7 +181,7 @@ struct OpeningTests {
         try project.addFlow(path: "login.yaml")
         try project.addFlow(path: "checkout.yaml")
         let document = try self.setUp(project: project, document: self.makeDocument())
-        let moved = project.folder.appendingPathComponent("Elsewhere/Settings" + AdeptFile.fileExtension)
+        let moved = project.folder.appendingPathComponent("Elsewhere/Settings" + TapCapFile.fileExtension)
         try FileManager.default.createDirectory(at: moved.deletingLastPathComponent(), withIntermediateDirectories: true)
 
         document.changeProjectSettings()
@@ -198,8 +198,8 @@ struct OpeningTests {
         #expect(reopened.viewState == .choosingFlow(workspace: "Settings"))
     }
 
-    /// A name typed without Adept's ending gets it, so Adept still knows the file.
-    @Test func aSettingsFileNameGetsAdeptsEnding() throws {
+    /// A name typed without TapCap's ending gets it, so TapCap still knows the file.
+    @Test func aSettingsFileNameGetsTapCapsEnding() throws {
         let project = try TestProject()
         try project.addFlow(path: "login.yaml")
         let document = self.makeDocument()
@@ -207,7 +207,7 @@ struct OpeningTests {
         let sheet = try #require(document.projectSettings)
 
         sheet.choose(settingsFile: project.folder.appendingPathComponent("Mine"))
-        #expect(sheet.locations.settingsFile.lastPathComponent == "Mine" + AdeptFile.fileExtension)
+        #expect(sheet.locations.settingsFile.lastPathComponent == "Mine" + TapCapFile.fileExtension)
     }
 
     /// Moving the takes folder asks whether the takes go too, and they do when the answer is yes.
@@ -240,7 +240,7 @@ struct OpeningTests {
     }
 
     // MARK: - Outputs
-    /// The outputs chosen when a project is set up are saved in its Adept file, in the order they're listed.
+    /// The outputs chosen when a project is set up are saved in its TapCap file, in the order they're listed.
     @Test func theOutputsChosenInTheSetupAreSaved() throws {
         let project = try TestProject()
         try project.addFlow(path: "login.yaml")
@@ -251,7 +251,7 @@ struct OpeningTests {
         let sheet = try #require(document.projectSettings)
         sheet.outputs = [.widescreen, .appStorePreview]
         sheet.save()
-        #expect(try AdeptFile.load(url: sheet.locations.settingsFile).settings.outputs == [.appStorePreview, .widescreen])
+        #expect(try TapCapFile.load(url: sheet.locations.settingsFile).settings.outputs == [.appStorePreview, .widescreen])
         #expect(document.outputs == [.appStorePreview, .widescreen])
     }
 
@@ -266,15 +266,15 @@ struct OpeningTests {
         #expect(document.outputsSummary == "Outputs: Original")
 
         document.set(output: .square, included: true)
-        #expect(try AdeptFile.load(url: settingsFile).settings.outputs == [.square])
+        #expect(try TapCapFile.load(url: settingsFile).settings.outputs == [.square])
         #expect(document.outputsSummary == "Outputs: Original, Square")
 
         document.set(output: .appStorePreview, included: true)
-        #expect(try AdeptFile.load(url: settingsFile).settings.outputs == [.appStorePreview, .square])
+        #expect(try TapCapFile.load(url: settingsFile).settings.outputs == [.appStorePreview, .square])
         #expect(document.outputsSummary == "Outputs: Original + 2 more")
 
         document.set(output: .square, included: false)
-        #expect(try AdeptFile.load(url: settingsFile).settings.outputs == [.appStorePreview])
+        #expect(try TapCapFile.load(url: settingsFile).settings.outputs == [.appStorePreview])
         #expect(document.outputsSummary == "Outputs: Original, App Store")
     }
 

@@ -1,14 +1,14 @@
 //
 //  UndoTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/20/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 import Testing
-@testable import Adept
+@testable import TapCap
 
 /// Undo and Redo of what's changed in a project: its settings, its style, and takes moved to the Trash.
 @MainActor
@@ -26,11 +26,11 @@ struct UndoTests {
         #expect(undo.undoActionName == "Change Outputs")
 
         undo.undo()
-        #expect(try AdeptFile.load(url: url).settings.outputs == [])
+        #expect(try TapCapFile.load(url: url).settings.outputs == [])
         #expect(document.outputs == [])
 
         undo.redo()
-        #expect(try AdeptFile.load(url: url).settings.outputs == [.square])
+        #expect(try TapCapFile.load(url: url).settings.outputs == [.square])
         #expect(document.outputs == [.square])
     }
 
@@ -44,15 +44,15 @@ struct UndoTests {
 
         editor.style.color = "#FF0000"
         try await self.waitForSave()
-        #expect(try AdeptFile.load(url: url).settings.style.color == "#FF0000")
+        #expect(try TapCapFile.load(url: url).settings.style.color == "#FF0000")
         #expect(undo.undoActionName == "Change Color")
 
         undo.undo()
-        #expect(try AdeptFile.load(url: url).settings.style.color == original)
+        #expect(try TapCapFile.load(url: url).settings.style.color == original)
         #expect(editor.style.color == original)
 
         undo.redo()
-        #expect(try AdeptFile.load(url: url).settings.style.color == "#FF0000")
+        #expect(try TapCapFile.load(url: url).settings.style.color == "#FF0000")
         _ = document
     }
 
@@ -68,10 +68,10 @@ struct UndoTests {
         }
 
         try await self.waitForSave()
-        #expect(try AdeptFile.load(url: url).settings.style.color == "#0000FF")
+        #expect(try TapCapFile.load(url: url).settings.style.color == "#0000FF")
 
         undo.undo()
-        #expect(try AdeptFile.load(url: url).settings.style.color == original)
+        #expect(try TapCapFile.load(url: url).settings.style.color == original)
         #expect(!undo.canUndo)
         _ = document
     }
@@ -156,14 +156,14 @@ struct UndoTests {
         #expect(condition())
     }
 
-    /// Makes a take of a flow, as `adept take` leaves it, without its videos.
-    private func makeTake(file: AdeptFile, flow: URL, name: String) throws -> URL {
+    /// Makes a take of a flow, as `tapcap take` leaves it, without its videos.
+    private func makeTake(file: TapCapFile, flow: URL, name: String) throws -> URL {
         let folder = file.picking(flow: flow).takesFolderURL.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let record = """
             {
-              "adeptFile": "\(file.url.path)",
-              "adeptVersion": "development build",
+              "tapCapFile": "\(file.url.path)",
+              "tapCapVersion": "development build",
               "device": { "deviceType": "iPhone", "name": "iPhone", "platform": "iOS", "udid": "test" },
               "deviceToolVersion": "27.2",
               "flow": "\(flow.path)",

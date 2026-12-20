@@ -6,5 +6,5 @@ local.properties
 .idea/
 *.iml
 
-# Adept files: each person makes their own
-*.adept.json
+# TapCap files: each person makes their own
+*.tapcap.json

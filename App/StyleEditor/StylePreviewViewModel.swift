@@ -1,11 +1,11 @@
 //
 //  StylePreviewViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/16/26.
 //
 
-import AdeptCore
+import TapCapCore
 import CoreGraphics
 import CoreVideo
 import QuartzCore

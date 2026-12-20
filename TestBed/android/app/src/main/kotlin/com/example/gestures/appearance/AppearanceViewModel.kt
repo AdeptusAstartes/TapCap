@@ -7,7 +7,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * Whether the app is dark or light. It always starts dark, whatever the emulator is set to, because
- * Adept starts the app and can't choose the emulator's appearance.
+ * TapCap starts the app and can't choose the emulator's appearance.
  */
 class AppearanceViewModel {
     var isDark by mutableStateOf(true)

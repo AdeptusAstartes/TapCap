@@ -1,0 +1,454 @@
+//
+//  TakeSession.swift
+//  TapCap
+//
+//  Created on 12/15/26.
+//
+
+import Foundation
+
+public enum TakeSessionError: Error, CustomStringConvertible {
+
+    /// Something already running on the device would make the take fail; says what.
+    case leftover(String)
+
+    /// The runner's tests can't run on this device.
+    case wrongDevice(name: String, platform: DevicePlatform, needed: [DevicePlatform])
+
+    /// Stopped before recording began, so there's no take.
+    case stoppedWhileBuilding
+
+    /// Stopped while the test's tool was starting up, before recording began.
+    case stoppedBeforeRecording
+
+    /// The test ended before it said it had begun, so nothing was recorded.
+    case testNeverBegan
+
+    public var description: String {
+        switch self {
+        case .leftover(let problem):
+            return problem
+
+        case .wrongDevice(let name, let platform, let needed):
+            return "\(name) is an \(platform.deviceKind), and this test only runs on an \(DevicePlatform.deviceKinds(of: needed))."
+
+        case .stoppedWhileBuilding:
+            return "Stopped while building, before recording started, so there's no take."
+
+        case .stoppedBeforeRecording:
+            return "Stopped while the test was starting up, before recording started, so there's no take."
+
+        case .testNeverBegan:
+            return "The test ended before it began, so nothing was recorded. Its output says why. If it did run, the wording TapCap waits for may have changed."
+        }
+    }
+}
+
+/// Records one take: starts the screen recording, runs the test, stops the recording, reads the
+/// touches, lets the runner clean up, saves the take, and renders it.
+public final class TakeSession: @unchecked Sendable {
+    public let file: TapCapFile
+    public let device: any Device
+    public let runner: any TestRunner
+    private let lock = NSLock()
+    private var stopRequested = false
+    private var testRun: (any TestRun)?
+    private var building: Task<Void, Error>?
+    private var recording: (any ScreenRecording)?
+    private var report: (@Sendable (TakeEvent) -> Void)?
+
+    // What the test printed and what TapCap warned about, saved with the take.
+    private var output: [String] = []
+    private var warnings: [String] = []
+
+    /// Whether `stop()` was called.
+    private var wasStopped: Bool {
+        return self.lock.withLock {
+            return self.stopRequested
+        }
+    }
+
+    public init(file: TapCapFile, device: any Device) {
+        self.file = file
+        self.device = device
+        self.runner = file.runner
+    }
+
+    /// Stops the take early, as Ctrl-C would. The recording stops at once (not after the test
+    /// has shut down, which can take a second or two), and what was recorded is still saved and
+    /// rendered.
+    public func stop() {
+        self.lock.lock()
+        let first = !self.stopRequested
+        self.stopRequested = true
+        let run = self.testRun
+        let building = self.building
+        let recording = self.recording
+        let report = self.report
+        self.lock.unlock()
+
+        guard first else {
+            return
+        }
+
+        building?.cancel()
+        recording?.interrupt()
+        run?.interrupt()
+        report?(.phase(.stopping))
+    }
+
+    /// Runs the take. Check for (and stop) anything left running on the device first: with
+    /// something there, this throws `TakeSessionError.leftover`.
+    ///
+    /// - Parameter renderer: renders the touch overlay and combined video at the end; nil skips that.
+    public func run(renderer: TouchRenderer?, event report: @escaping @Sendable (TakeEvent) -> Void) async throws -> Take {
+        // Every event passes through here, so the take can keep its output and warnings.
+        let event: @Sendable (TakeEvent) -> Void = { [self] taken in
+            self.keep(saved: taken)
+            report(taken)
+        }
+
+        try self.runner.checkTarget()
+
+        guard self.runner.platforms.contains(self.device.platform) else {
+            throw TakeSessionError.wrongDevice(name: self.device.name, platform: self.device.platform, needed: self.runner.platforms)
+        }
+
+        if let problem = await self.runner.leftoverProblem(device: self.device) {
+            throw TakeSessionError.leftover(problem)
+        }
+
+        let versions = try await self.checkVersions(event: event)
+
+        // Built before recording, so the build isn't in the video.
+        if self.runner.builds {
+            try await self.build(event: event)
+        }
+
+        let scale = self.file.settings.scale > 0 ? self.file.settings.scale : try await self.device.display().scale
+        let source = try await self.device.makeTouchSource(for: self.file.settings.runner)
+        let folder = try Take.makeFolder(in: self.file.takesFolderURL, date: Date())
+        let original = Take.videoFolder(take: folder, output: nil)
+        try FileManager.default.createDirectory(at: original, withIntermediateDirectories: true)
+        let recording = self.device.makeRecording(to: original.appendingPathComponent(TakeVideo.recording.fileName))
+        self.keep(event: event)
+
+        let overrodeStatusBar = await self.overrideStatusBar(event: event)
+        let recordingStart: Date
+        let passed: Bool?
+
+        do {
+            (recordingStart, passed) = try await self.record(recording: recording, source: source, scale: scale, event: event)
+        } catch {
+            source.stop()
+            let wasRecording = self.hasStarted(recording: recording)
+
+            if wasRecording {
+                await recording.stop()
+            }
+
+            await self.restoreStatusBar(overridden: overrodeStatusBar)
+            await self.runner.cleanUp(device: self.device)
+
+            // Nothing was recorded, so there's no take: its folders, made for it, are empty.
+            if !wasRecording {
+                try? FileManager.default.removeItem(at: original)
+                try? FileManager.default.removeItem(at: folder)
+            }
+
+            throw error
+        }
+
+        // A stop asked for has already reported this.
+        if !self.wasStopped {
+            event(.phase(.stopping))
+        }
+
+        await recording.stop()
+        await self.restoreStatusBar(overridden: overrodeStatusBar)
+        let info = try await VideoInfo.load(url: recording.url)
+        let reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
+        await self.runner.cleanUp(device: self.device)
+        self.warn(about: reading, passed: passed, runner: versions.runner, event: event)
+
+        let record = TakeRecord(tapCapFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
+                                test: self.file.settings.test.isEmpty ? nil : self.file.settings.test, device: TakeDevice(device: self.device), scale: scale,
+                                recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
+                                runnerVersion: versions.runner.version, deviceToolVersion: versions.device.version, tapCapVersion: TapCapVersion.current,
+                                settings: self.file.settings)
+        var take = Take(folder: folder, record: record)
+        try self.saveOutput(take: take)
+        take.record.warnings = self.savedWarnings
+        try take.save()
+
+        if let renderer {
+            event(.phase(.rendering))
+
+            let exported = try await TakeExporter.export(take: take, settings: self.file.settings, renderer: renderer) { fraction in
+                event(.progress(fraction))
+            }
+
+            for warning in exported.warnings {
+                event(.warning(warning))
+            }
+
+            // The export saved the take too; this adds its warnings.
+            if !exported.warnings.isEmpty, let rendered = try? Take.load(folder: folder) {
+                take = rendered
+                take.record.warnings = self.savedWarnings
+                try take.save()
+            }
+        }
+
+        event(.phase(.done))
+        return take
+    }
+
+    // MARK: - Steps
+    /// The versions of what runs the test and of the device's tool, with a warning for each that TapCap
+    /// hasn't been tested with. They can be one and the same (Xcode, for a UI test).
+    private func checkVersions(event: (TakeEvent) -> Void) async throws -> (runner: ToolVersion, device: ToolVersion) {
+        let runner = try await self.runner.toolVersion(device: self.device)
+        let device = try await self.device.toolVersion()
+
+        for tool in runner == device ? [runner] : [runner, device] {
+            if let warning = tool.warning {
+                event(.warning(warning))
+            }
+        }
+
+        return (runner, device)
+    }
+
+    /// Builds the test, in a task `stop()` can cancel.
+    private func build(event: @escaping @Sendable (TakeEvent) -> Void) async throws {
+        event(.phase(.building))
+        let runner = self.runner
+        let device = self.device
+
+        let build = Task {
+            try await runner.build(device: device) { line in
+                event(.output(line))
+            }
+        }
+
+        if self.keep(building: build) {
+            build.cancel()
+        }
+
+        do {
+            try await build.value
+        } catch is CancellationError {
+            throw TakeSessionError.stoppedWhileBuilding
+        }
+
+        if self.wasStopped {
+            throw TakeSessionError.stoppedWhileBuilding
+        }
+    }
+
+    /// Overrides the status bar for the take, if the TapCap file asks for it. A device that can't is no reason
+    /// to stop: the take goes on with a warning. Returns whether anything was changed, to put back.
+    private func overrideStatusBar(event: (TakeEvent) -> Void) async -> Bool {
+        guard self.file.settings.overrideStatusBar else {
+            return false
+        }
+
+        do {
+            return try await self.device.overrideStatusBar()
+        } catch {
+            event(.warning("Couldn't override the status bar, so the take shows it as it is: \(error)"))
+            return false
+        }
+    }
+
+    private func restoreStatusBar(overridden: Bool) async {
+        if overridden {
+            await self.device.restoreStatusBar()
+        }
+    }
+
+    /// Records the test: starts listening for touches, then the recording and the test, and runs the test to
+    /// its end, reporting its touches as they're read. A test that says when it begins (`announcesTest`) is
+    /// started first, and recorded from that moment, so its tool's start-up (seconds of an unchanging
+    /// screen) isn't in the video. Any other is recorded from before it starts. Returns the moment recording
+    /// began, and whether the test passed, or nil if the take was stopped.
+    private func record(recording: any ScreenRecording, source: any TouchSource, scale: Double,
+                        event: @escaping @Sendable (TakeEvent) -> Void) async throws -> (Date, Bool?) {
+        try await source.prepare()
+        let run = try self.runner.makeRun(device: self.device)
+
+        if self.keep(run: run) {
+            throw TakeSessionError.stoppedBeforeRecording
+        }
+
+        let recordingStart: Date
+        let ended: Task<Bool, Never>
+
+        if run.announcesTest {
+            let (began, signal) = AsyncStream<Void>.makeStream()
+            event(.phase(.running))
+
+            try run.start { line in
+                if run.saysTestBegan(line: line) {
+                    signal.yield()
+                }
+
+                event(.output(line))
+            }
+
+            ended = Task {
+                let passed = await run.wait()
+                signal.finish()
+                return passed
+            }
+
+            // The test begins, or ends (or is stopped) without beginning.
+            var iterator = began.makeAsyncIterator()
+            let hasBegun = await iterator.next() != nil
+
+            if self.wasStopped {
+                _ = await ended.value
+                throw TakeSessionError.stoppedBeforeRecording
+            }
+
+            guard hasBegun else {
+                _ = await ended.value
+                throw TakeSessionError.testNeverBegan
+            }
+
+            do {
+                recordingStart = try await self.start(recording: recording, event: event)
+            } catch {
+                // The test is already running; without a recording it has to stop too.
+                run.interrupt()
+                _ = await ended.value
+                throw error
+            }
+
+            event(.phase(.running))
+        } else {
+            recordingStart = try await self.start(recording: recording, event: event)
+            event(.phase(.running))
+
+            try run.start { line in
+                event(.output(line))
+            }
+
+            ended = Task {
+                return await run.wait()
+            }
+        }
+
+        let watcher = Task {
+            await source.watch(recordingStart: recordingStart, scale: scale) { id, touch in
+                event(.touch(touch, id: id))
+            }
+        }
+
+        let passed = await ended.value
+        watcher.cancel()
+        await watcher.value
+        return (recordingStart, self.wasStopped ? nil : passed)
+    }
+
+    /// Starts recording, and returns the moment it began.
+    private func start(recording: any ScreenRecording, event: (TakeEvent) -> Void) async throws -> Date {
+        event(.phase(.recording))
+
+        if self.keep(recording: recording) {
+            throw TakeSessionError.stoppedBeforeRecording
+        }
+
+        let recordingStart = try await recording.start()
+        event(.recordingStarted(recordingStart))
+        return recordingStart
+    }
+
+    /// Passes on what went wrong reading the touches. A test that ran to its end with no touches at
+    /// all is suspicious too: a log TapCap reads may have changed its wording.
+    private func warn(about reading: TouchReading, passed: Bool?, runner: ToolVersion, event: (TakeEvent) -> Void) {
+        for warning in reading.warnings {
+            event(.warning(warning))
+        }
+
+        if let problem = reading.problem {
+            event(.warning(problem))
+        } else if reading.touches.isEmpty && passed != nil {
+            event(.warning("No touches were found. TapCap was tested with \(runner.title) \(runner.testedList); this is \(runner.version)."))
+        }
+    }
+
+    // MARK: - Saving
+    /// Keeps the test's output lines and TapCap's warnings, to save with the take.
+    private func keep(saved event: TakeEvent) {
+        self.lock.withLock {
+            switch event {
+            case .output(let line):
+                self.output.append(line)
+
+            case .warning(let message):
+                self.warnings.append(message)
+
+            default:
+                break
+            }
+        }
+    }
+
+    private var savedWarnings: [String] {
+        return self.lock.withLock {
+            return self.warnings
+        }
+    }
+
+    /// Writes the test's output into the take's folder, one line after another, as it was printed.
+    private func saveOutput(take: Take) throws {
+        let lines = self.lock.withLock {
+            return self.output
+        }
+
+        let text = lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n"
+        try text.write(to: take.folder.appendingPathComponent(Take.outputFileName), atomically: true, encoding: .utf8)
+    }
+
+    // MARK: - Stopping
+    /// Keeps the event reporter, so `stop()` can use it.
+    private func keep(event: @escaping @Sendable (TakeEvent) -> Void) {
+        self.lock.withLock {
+            self.report = event
+        }
+    }
+
+    /// Keeps the recording, just before it starts, so `stop()` can stop it; true if a stop was already asked
+    /// for, and it mustn't start.
+    private func keep(recording: any ScreenRecording) -> Bool {
+        return self.lock.withLock {
+            self.recording = recording
+            return self.stopRequested
+        }
+    }
+
+    /// Whether the recording was started (it's kept just before it starts).
+    private func hasStarted(recording: any ScreenRecording) -> Bool {
+        return self.lock.withLock {
+            return self.recording != nil
+        }
+    }
+
+    /// Keeps the build so `stop()` can cancel it; true if a stop was already asked for.
+    private func keep(building: Task<Void, Error>) -> Bool {
+        return self.lock.withLock {
+            self.building = building
+            return self.stopRequested
+        }
+    }
+
+    /// Keeps the run so `stop()` can interrupt it; true if a stop was already asked for.
+    private func keep(run: any TestRun) -> Bool {
+        return self.lock.withLock {
+            self.testRun = run
+            return self.stopRequested
+        }
+    }
+}

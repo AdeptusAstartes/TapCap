@@ -1,13 +1,13 @@
-# Adept
+# TapCap
 
 > [!NOTE]
 > Vibe-coded with ❤️ by Claude Code. Guided every step of the way by an expert software developer.
 
-Adept records scripted tests on iOS simulators and Android emulators, and draws the touches.
+TapCap records scripted tests on iOS simulators and Android emulators, and draws the touches.
 
 ## Making a project
 
-File ▸ New Project… and choose the folder your app is in. Adept looks there, and in the folders directly inside it, for:
+File ▸ New Project… and choose the folder your app is in. TapCap looks there, and in the folders directly inside it, for:
 
 | Looks for | What makes it one |
 |---|---|
@@ -15,13 +15,13 @@ File ▸ New Project… and choose the folder your app is in. Adept looks there,
 | **iOS UI tests** | an `.xcodeproj` or `.xcworkspace` with a UI test target |
 | **Android UI tests** | a Gradle project (`gradlew`) with a `src/androidTest` folder in one of its modules |
 
-You can also choose an Xcode project or a single flow. Adept asks which kind of test to use if there's more
+You can also choose an Xcode project or a single flow. TapCap asks which kind of test to use if there's more
 than one, where the takes go and what each take makes. Last, it asks where to save the project file. It
 starts beside what you chose, and you can save it anywhere: at the top of your repository, to share it with
 your team, or outside it.
 
 The project file is small: your style, your outputs and the test you picked. Commit it if you like. The takes
-are large videos, so they go elsewhere, in `~/Movies/Adept` unless you choose another folder. In the project
+are large videos, so they go elsewhere, in `~/Movies/TapCap` unless you choose another folder. In the project
 file, paths to things in its own folder, or below it, are relative, so a clone on another Mac works. Paths in
 your home folder start with `~`, so they don't carry your user name.
 
@@ -40,16 +40,16 @@ appId: com.example.app
 ```
 
 `appId` is the app Maestro opens, and a flow for a website has `url` instead. Maestro won't run a flow without
-one of them, so yours already have it. Adept only checks that the line is there, to tell flows from other YAML
+one of them, so yours already have it. TapCap only checks that the line is there, to tell flows from other YAML
 files like `docker-compose.yml`. It doesn't matter which app it names.
 
-At the top, Adept lists the flows Maestro itself would run from that folder: the ones directly in it, or the
+At the top, TapCap lists the flows Maestro itself would run from that folder: the ones directly in it, or the
 ones your `config.yaml` names under `flows:`. Flows in subfolders are below, by folder. Those are often helpers
 for other flows, but you can record one by itself. Recording a flow runs only that flow, and the ones it calls.
 
 ### Android UI tests
 
-Adept records JUnit 4 tests, marked `@Test`, in a module's `src/androidTest` folder or the folder for one build
+TapCap records JUnit 4 tests, marked `@Test`, in a module's `src/androidTest` folder or the folder for one build
 variant (`src/androidTestFree`). That's where Android Studio puts them.
 
 ## What can drive a recording
@@ -83,7 +83,7 @@ To record a Compose app, write a separate script for the video:
   Modifier.semantics { testTagsAsResourceId = true }
   ```
 
-Adept never edits your source code to work around this.
+TapCap never edits your source code to work around this.
 
 ## What a take makes
 
@@ -121,8 +121,8 @@ The screen is never stretched: it's scaled the same both ways and centered.
 The touch layer is placed the same way, with clear bars, so it still lines up over the recording.
 The App Store's videos are H.264 at 30 frames a second with a silent stereo track, within
 [App Store Connect's requirements](https://developer.apple.com/help/app-store-connect/reference/app-preview-specifications).
-It takes previews from 15 to 30 seconds long, and Adept says so when a take is outside that.
+It takes previews from 15 to 30 seconds long, and TapCap says so when a take is outside that.
 
-Outputs are saved with the project, so `adept take` makes the same ones. Re-render makes them again in the current
+Outputs are saved with the project, so `tapcap take` makes the same ones. Re-render makes them again in the current
 style. A folder from an output you've since unchecked is left where it is.
 

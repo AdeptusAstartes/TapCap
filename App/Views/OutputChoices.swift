@@ -1,11 +1,11 @@
 //
 //  OutputChoices.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/18/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// What each take makes, as checkboxes: the original videos, at the size they were recorded, which are always

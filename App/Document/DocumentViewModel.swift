@@ -1,18 +1,18 @@
 //
 //  DocumentViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import class AppKit.NSEvent
 import Foundation
 import UniformTypeIdentifiers
 
-/// What's open: a project (a folder of flows and tests, an Xcode project or a single flow) and its Adept
+/// What's open: a project (a folder of flows and tests, an Xcode project or a single flow) and its TapCap
 /// file, which says which of its tests is picked and how touches look. The style editor edits that style,
-/// and every change is saved to the file (in full, like every Adept file), so the CLI sees the same
+/// and every change is saved to the file (in full, like every TapCap file), so the CLI sees the same
 /// settings.
 @MainActor
 @Observable
@@ -24,7 +24,7 @@ final class DocumentViewModel {
         /// What a new project records: a folder of flows, an Xcode or Android project, or a single flow.
         case newProject
 
-        /// An existing project's Adept file.
+        /// An existing project's TapCap file.
         case existingProject
     }
 
@@ -45,8 +45,8 @@ final class DocumentViewModel {
 
     private(set) var viewState: ViewState = .none
 
-    /// The Adept file that's open, once there's a test in it to run.
-    var file: AdeptFile? {
+    /// The TapCap file that's open, once there's a test in it to run.
+    var file: TapCapFile? {
         return self.openFile.flatMap { file in
             return file.hasTest ? file : nil
         }
@@ -67,7 +67,7 @@ final class DocumentViewModel {
     /// What that panel is for.
     private(set) var chooser = Chooser.newProject
 
-    /// A place chosen for a new project that already is one, while Adept asks whether to open it instead.
+    /// A place chosen for a new project that already is one, while TapCap asks whether to open it instead.
     var existingProject: URL?
 
     /// The sheet asking where a project's settings and takes go, while it's showing.
@@ -82,8 +82,8 @@ final class DocumentViewModel {
     /// Called when the status bar override is turned on or off, so the device can follow at once.
     @ObservationIgnored var overridesStatusBarChanged: (() -> Void)?
 
-    // The Adept file that's open, whether or not one of its project's tests is picked.
-    private var openFile: AdeptFile?
+    // The TapCap file that's open, whether or not one of its project's tests is picked.
+    private var openFile: TapCapFile?
 
     private let editor: StyleEditorViewModel
     private let documentManager = DocumentManager()
@@ -102,7 +102,7 @@ final class DocumentViewModel {
     var title: String {
         switch self.viewState {
         case .none:
-            return "Adept"
+            return "TapCap"
 
         case .choosingFlow(let workspace):
             return workspace
@@ -111,7 +111,7 @@ final class DocumentViewModel {
             return name
 
         case .failed:
-            return "Adept"
+            return "TapCap"
         }
     }
 
@@ -130,7 +130,7 @@ final class DocumentViewModel {
     }
 
     /// What the Open panel offers: for a new project, a folder, an Xcode project or workspace (packages: folders
-    /// that open as one file) or a single flow; for an existing one, project files (`.adept`, and `.adept.json`
+    /// that open as one file) or a single flow; for an existing one, project files (`.tapcap`, and `.tapcap.json`
     /// from before they had a type of their own, offered as JSON).
     var openableTypes: [UTType] {
         switch self.chooser {
@@ -140,7 +140,7 @@ final class DocumentViewModel {
             }
 
         case .existingProject:
-            return [UTType(filenameExtension: "adept"), .json].compactMap { type in
+            return [UTType(filenameExtension: "tapcap"), .json].compactMap { type in
                 return type
             }
         }
@@ -203,7 +203,7 @@ final class DocumentViewModel {
         self.isChoosingFile = true
     }
 
-    /// Shows the Open panel for an existing project's Adept file (File ▸ Open Project…).
+    /// Shows the Open panel for an existing project's TapCap file (File ▸ Open Project…).
     func chooseExistingProject() {
         self.chooser = .existingProject
         self.isChoosingFile = true
@@ -220,9 +220,9 @@ final class DocumentViewModel {
         }
     }
 
-    /// Something was dropped on the window: an Adept file opens its project; anything else starts a new one.
+    /// Something was dropped on the window: a TapCap file opens its project; anything else starts a new one.
     func dropped(url: URL) {
-        if AdeptFile.isAdeptFile(url: url) {
+        if TapCapFile.isTapCapFile(url: url) {
             self.open(url: url)
         } else {
             self.newProject(url: url)
@@ -230,12 +230,12 @@ final class DocumentViewModel {
     }
 
     /// Sets up a new project for a folder, an Xcode project or a single flow. One that's already a project
-    /// isn't made a second time: Adept asks whether to open it instead (`existingProject`).
+    /// isn't made a second time: TapCap asks whether to open it instead (`existingProject`).
     func newProject(url: URL) {
         do {
             var exists = try self.documentManager.projectFile(for: url) != nil
 
-            if !exists && AdeptFile.isFlow(url: url) {
+            if !exists && TapCapFile.isFlow(url: url) {
                 exists = try self.documentManager.ownFile(flow: url) != nil
             }
 
@@ -260,13 +260,13 @@ final class DocumentViewModel {
     }
 
     // MARK: - Opening
-    /// Opens anything Adept can: a folder, an Xcode project, a flow or an Adept file. A project that's
+    /// Opens anything TapCap can: a folder, an Xcode project, a flow or a TapCap file. A project that's
     /// opened for the first time is set up first.
     func open(url: URL) {
         self.saveNow()
 
         do {
-            if AdeptFile.isAdeptFile(url: url) {
+            if TapCapFile.isTapCapFile(url: url) {
                 let (file, project) = try self.documentManager.openedFile(at: url)
 
                 if let project {
@@ -282,7 +282,7 @@ final class DocumentViewModel {
 
             if let file = try self.documentManager.projectFile(for: url) {
                 self.open(project: url, file: file, contents: contents)
-            } else if AdeptFile.isFlow(url: url), let file = try self.documentManager.ownFile(flow: url) {
+            } else if TapCapFile.isFlow(url: url), let file = try self.documentManager.ownFile(flow: url) {
                 self.open(single: file)
             } else {
                 self.setUp(project: url, contents: contents)
@@ -326,7 +326,7 @@ final class DocumentViewModel {
     }
 
     /// Opens a project, with the test picked last if it's still there.
-    private func open(project: URL, file: AdeptFile, contents: ProjectContents) {
+    private func open(project: URL, file: TapCapFile, contents: ProjectContents) {
 
         // The kind chosen for it may be gone since.
         let runner = contents.runners.contains(file.settings.runner) ? file.settings.runner : contents.runners.first ?? .maestro
@@ -351,7 +351,7 @@ final class DocumentViewModel {
     /// The flow to pick when there's nothing to choose: a flow opened by itself, or the only one in a
     /// folder with no other tests.
     private func onlyFlow(project: URL, contents: ProjectContents) -> URL? {
-        if AdeptFile.isFlow(url: project) {
+        if TapCapFile.isFlow(url: project) {
             return project
         }
 
@@ -361,7 +361,7 @@ final class DocumentViewModel {
 
     /// Opens a file with only one thing to run: a manual recording, or a flow's or test's own file from
     /// before projects had one.
-    private func open(single file: AdeptFile) {
+    private func open(single file: TapCapFile) {
         self.list()
         self.rememberOpened(url: file.url, place: nil)
 
@@ -376,8 +376,8 @@ final class DocumentViewModel {
         }
     }
 
-    /// Picks a test: saved in the project's file, so it's the one `adept take` runs too.
-    private func pick(picking: (AdeptFile) -> AdeptFile) {
+    /// Picks a test: saved in the project's file, so it's the one `tapcap take` runs too.
+    private func pick(picking: (TapCapFile) -> TapCapFile) {
         self.saveNow()
 
         guard let picked = self.openFile.map(picking) else {
@@ -418,7 +418,7 @@ final class DocumentViewModel {
     }
 
     /// Whether the test a file runs is in the project that's open.
-    private func contains(file: AdeptFile) -> Bool {
+    private func contains(file: TapCapFile) -> Bool {
         switch file.settings.runner {
         case .maestro:
             return self.workspaces.contains { workspace in
@@ -494,7 +494,7 @@ final class DocumentViewModel {
     }
 
     /// Whether the device's status bar is overridden (a fixed time, full battery and signal) while this project
-    /// is open, and in its takes. Saved in the Adept file, so `adept take` does the same. False with nothing open.
+    /// is open, and in its takes. Saved in the TapCap file, so `tapcap take` does the same. False with nothing open.
     var overridesStatusBar: Bool {
         return self.openFile?.settings.overrideStatusBar ?? false
     }
@@ -553,7 +553,7 @@ final class DocumentViewModel {
 
     /// Changes a setting and writes the file now, after any style change still waiting to be, so each can be
     /// undone on its own.
-    private func change(action: String, settings change: (inout AdeptSettings) -> Void) {
+    private func change(action: String, settings change: (inout TapCapSettings) -> Void) {
         self.saveNow()
 
         guard var file = self.openFile else {
@@ -582,16 +582,16 @@ final class DocumentViewModel {
         self.save()
     }
 
-    /// Picks up edits made to the file outside the app (in an editor, or by `adept edit`).
+    /// Picks up edits made to the file outside the app (in an editor, or by `tapcap edit`).
     func reloadIfChanged() {
         guard let file = self.openFile, self.saveTask == nil, self.documentManager.modificationDate(of: file) != self.knownDate else {
             return
         }
 
         do {
-            let changed = try AdeptFile.load(url: file.url)
+            let changed = try TapCapFile.load(url: file.url)
 
-            // `adept take` may have picked a test of another kind, which has to be listed first.
+            // `tapcap take` may have picked a test of another kind, which has to be listed first.
             if let project = changed.workspaceURL, changed.settings.runner != file.settings.runner {
                 self.open(project: project, file: changed, contents: try self.documentManager.contents(of: project))
                 return
@@ -607,7 +607,7 @@ final class DocumentViewModel {
         }
     }
 
-    private func show(file: AdeptFile) {
+    private func show(file: TapCapFile) {
         self.openFile = file
         self.knownDate = self.documentManager.modificationDate(of: file)
         self.saved = UndoableSettings(settings: file.settings)
@@ -716,14 +716,14 @@ private struct UndoableSettings: Equatable {
     var letterboxColor: String
     var overrideStatusBar: Bool
 
-    init(settings: AdeptSettings) {
+    init(settings: TapCapSettings) {
         self.style = settings.style
         self.outputs = settings.outputs
         self.letterboxColor = settings.letterboxColor
         self.overrideStatusBar = settings.overrideStatusBar
     }
 
-    func apply(to settings: inout AdeptSettings) {
+    func apply(to settings: inout TapCapSettings) {
         settings.style = self.style
         settings.outputs = self.outputs
         settings.letterboxColor = self.letterboxColor

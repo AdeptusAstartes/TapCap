@@ -1,11 +1,11 @@
 //
 //  MouseTouches.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import CoreGraphics
 
 /// Touches made with the mouse on the Live Simulator: click to tap, drag to swipe, hold for a long

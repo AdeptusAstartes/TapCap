@@ -1,15 +1,15 @@
 //
 //  WelcomeViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
-/// The welcome sheet: shown once, at the first launch, and again from Help ▸ Welcome to Adept. It checks
-/// what this Mac has of what Adept works with. Nothing stops the app from opening: each tool is only
+/// The welcome sheet: shown once, at the first launch, and again from Help ▸ Welcome to TapCap. It checks
+/// what this Mac has of what TapCap works with. Nothing stops the app from opening: each tool is only
 /// needed for some takes, and the command only for Terminal.
 @MainActor
 @Observable
@@ -87,15 +87,15 @@ final class WelcomeViewModel {
         await self.check()
     }
 
-    /// Adept ▸ Install Command Line Tool…: installs it, or says why it can't, then says how it went.
+    /// TapCap ▸ Install Command Line Tool…: installs it, or says why it can't, then says how it went.
     func installCommandLineToolFromMenu() async {
         switch self.commandLineTools.status() {
         case .notInApplications:
-            self.menuInstallMessage = "To install the adept command, move Adept to your Applications folder first."
+            self.menuInstallMessage = "To install the tapcap command, move TapCap to your Applications folder first."
             return
 
         case .blocked:
-            self.menuInstallMessage = "Something else is already at /usr/local/bin/adept. Remove it, then install again."
+            self.menuInstallMessage = "Something else is already at /usr/local/bin/tapcap. Remove it, then install again."
             return
 
         case .installed, .notInstalled, .elsewhere:
@@ -105,7 +105,7 @@ final class WelcomeViewModel {
         if let error = await self.install() {
             self.menuInstallMessage = error
         } else if self.commandLineTools.status() == .installed {
-            self.menuInstallMessage = "The adept command is installed. Type adept --help in Terminal."
+            self.menuInstallMessage = "The tapcap command is installed. Type tapcap --help in Terminal."
         }
 
         if self.isShown {
@@ -135,7 +135,7 @@ final class WelcomeViewModel {
         // Maestro runs on Java and takes a second or two to say its version; the rest is quick.
         let hasMaestro = Maestro.isInstalled
         let maestroVersion = hasMaestro ? try? await Maestro.version() : nil
-        let checks = Checks(xcode: await AdeptVersion.installedXcode(), hasMaestro: hasMaestro, maestroVersion: maestroVersion,
+        let checks = Checks(xcode: await TapCapVersion.installedXcode(), hasMaestro: hasMaestro, maestroVersion: maestroVersion,
                             hasAndroidSDK: AndroidSDK.isInstalled, commandLineTool: self.commandLineTools.status())
         self.viewState = .checked(checks)
     }

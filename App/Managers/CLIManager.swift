@@ -1,29 +1,29 @@
 //
 //  CLIManager.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 struct CLIError: Error, CustomStringConvertible {
     var description: String
 }
 
-/// Runs the `adept` command-line tool bundled with the app, so the app and the CLI do the same
+/// Runs the `tapcap` command-line tool bundled with the app, so the app and the CLI do the same
 /// thing by construction. Each command the app uses is a method here, and answers with the
 /// `CommandEvent`s the CLI prints. Not a singleton: it keeps no state.
 final class CLIManager: Sendable {
 
-    /// The `adept` inside the app (Contents/Helpers/adept).
+    /// The `tapcap` inside the app (Contents/Helpers/tapcap).
     private var executable: URL {
-        return Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/adept")
+        return Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/tapcap")
     }
 
     // MARK: - Takes
-    /// Starts a take of an Adept file on a simulator.
+    /// Starts a take of a TapCap file on a simulator.
     ///
     /// - Parameter stoppingLeftover: stop what's already running on the simulator (a Maestro driver)
     ///   first. The person has to have agreed.
@@ -37,15 +37,15 @@ final class CLIManager: Sendable {
         return try self.run(arguments: arguments)
     }
 
-    /// Starts rendering a take's touch overlay and combined video again, in the style of an Adept file
+    /// Starts rendering a take's touch overlay and combined video again, in the style of a TapCap file
     /// (nil: the one the take was made with, wherever that was).
     func render(take folder: String, file: URL?) throws -> CLIRun {
         return try self.run(arguments: ["overlay", folder] + (file.map { file in
-            return ["--adept-file", file.path]
+            return ["--tapcap-file", file.path]
         } ?? []))
     }
 
-    /// The takes of an Adept file, newest first, and the ones that can't be read.
+    /// The takes of a TapCap file, newest first, and the ones that can't be read.
     func takes(file: URL) async throws -> (takes: [TakeSummary], unreadable: [UnreadableTake]) {
         return try await self.result(arguments: ["list", file.path]) { event in
             guard case .takes(let takes, let unreadable) = event else {
@@ -130,13 +130,13 @@ final class CLIManager: Sendable {
         }
 
         guard let result else {
-            throw CLIError(description: "adept finished without a result.")
+            throw CLIError(description: "tapcap finished without a result.")
         }
 
         return result
     }
 
-    /// Starts `adept <arguments> --json`. Events arrive as they're printed; the stream ends when
+    /// Starts `tapcap <arguments> --json`. Events arrive as they're printed; the stream ends when
     /// the command exits. A command that fails without saying why ends with an error made up here.
     private func run(arguments: [String]) throws -> CLIRun {
         let process = Process()
@@ -197,7 +197,7 @@ final class CLIManager: Sendable {
 
             if process.terminationStatus != 0 && !sawError {
                 let message = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-                continuation.yield(.error(message.isEmpty ? "adept exited with status \(process.terminationStatus)." : message))
+                continuation.yield(.error(message.isEmpty ? "tapcap exited with status \(process.terminationStatus)." : message))
             }
 
             continuation.finish()

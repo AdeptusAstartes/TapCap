@@ -1,6 +1,6 @@
 //
 //  PanesView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
@@ -79,10 +79,10 @@ struct PanesView: View {
                         and your takes record it. Only what's drawn changes: the device's real time, battery and \
                         network are untouched, and so is your app.
 
-                        The real status bar comes back when you turn this off, close the project or quit Adept. \
-                        On a simulator whose status bar you've overridden yourself, Adept leaves yours as it is.
+                        The real status bar comes back when you turn this off, close the project or quit TapCap. \
+                        On a simulator whose status bar you've overridden yourself, TapCap leaves yours as it is.
 
-                        It's saved with the project, so adept take in Terminal does the same.
+                        It's saved with the project, so tapcap take in Terminal does the same.
                         """)
                         .padding()
                         .frame(width: 340)

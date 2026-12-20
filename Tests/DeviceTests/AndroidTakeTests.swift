@@ -1,13 +1,13 @@
 //
 //  AndroidTakeTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
 import Foundation
 import Testing
-@testable import AdeptCore
+@testable import TapCapCore
 
 /// Real takes on an Android emulator, one for each way of making touches.
 @Suite(.serialized, .enabled(if: TestDevices.areEnabled))
@@ -15,20 +15,20 @@ struct AndroidTakeTests {
 
     /// A flow that fails: the take is kept, marked failed, with the touches made before it failed.
     @Test func failingFlow() async throws {
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .maestro
         settings.flow = TestDevices.testBed.appendingPathComponent("maestro/failing/likes-three.yaml").path
         try await self.check(settings: settings, counts: [.tap: 2], passed: false)
     }
 
-    /// An Android test that fails. Android's test tool reports success either way, so Adept reads its
+    /// An Android test that fails. Android's test tool reports success either way, so TapCap reads its
     /// output to tell.
     @Test func failingAndroidTest() async throws {
         try await self.check(settings: self.settings(test: "com.example.gestures.FailingTest#likesThree"), counts: [.tap: 2], passed: false)
     }
 
     @Test func maestro() async throws {
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .maestro
         settings.flow = TestDevices.testBed.appendingPathComponent("maestro/journey.yaml").path
         try await self.check(settings: settings, counts: [.tap: 11, .swipe: 5, .longPress: 1])
@@ -49,7 +49,7 @@ struct AndroidTakeTests {
         let device = try await TestDevices.emulator()
         try await AndroidSDK.shell(serial: device.id, command: "am start -W -S -n com.example.gestures/.MainActivity")
 
-        var settings = AdeptSettings()
+        var settings = TapCapSettings()
         settings.runner = .manual
 
         try await self.check(settings: settings, counts: [.tap: 2, .swipe: 1, .longPress: 1]) {
@@ -79,8 +79,8 @@ struct AndroidTakeTests {
         }
     }
 
-    private func settings(test: String) -> AdeptSettings {
-        var settings = AdeptSettings()
+    private func settings(test: String) -> TapCapSettings {
+        var settings = TapCapSettings()
         settings.runner = .instrumented
         settings.project = TestDevices.testBed.appendingPathComponent("android").path
         settings.module = ":app"
@@ -89,7 +89,7 @@ struct AndroidTakeTests {
         return settings
     }
 
-    private func check(settings: AdeptSettings, counts: [Touch.Kind: Int], passed: Bool = true,
+    private func check(settings: TapCapSettings, counts: [Touch.Kind: Int], passed: Bool = true,
                        during: (@Sendable () async throws -> Void)? = nil) async throws {
         try await TestApps.onEmulator.value
         let device = try await TestDevices.emulator()

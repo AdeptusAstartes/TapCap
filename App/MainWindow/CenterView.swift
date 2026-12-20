@@ -1,11 +1,11 @@
 //
 //  CenterView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// The middle of the window: what to open with nothing open, otherwise the panes and the output drawer.
@@ -62,7 +62,7 @@ struct CenterView: View {
 
             // A panel under the panes, as Xcode's debug area is, resized from its top edge. Not a split view: inside
             // the window's own split views (sidebar, center, style panel), one sent the layout into a loop that
-            // crashed Adept.
+            // crashed TapCap.
             if self.layoutViewModel.isOutputShown {
                 OutputView(viewModel: self.viewModel.recording)
                     .frame(height: self.layoutViewModel.outputHeight)

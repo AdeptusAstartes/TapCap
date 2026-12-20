@@ -1,11 +1,11 @@
 //
 //  DevicesViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 /// The simulators and emulators running, and the one chosen: takes record it, and the Live Simulator

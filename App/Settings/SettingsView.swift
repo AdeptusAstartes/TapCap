@@ -1,13 +1,13 @@
 //
 //  SettingsView.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
 import SwiftUI
 
-/// Adept ▸ Settings…
+/// TapCap ▸ Settings…
 struct SettingsView: View {
     @Bindable var viewModel: SettingsViewModel
 
@@ -74,7 +74,7 @@ private struct HideSimulatorHelp: View {
 
             Text("During a flow or UI test take, the Simulator window and the Live Simulator show the same screen. The Live Simulator also draws the touches, and with a live view delay it runs behind the Simulator window, which is distracting to watch side by side.")
 
-            Text("With this on, Adept hides the Simulator (as ⌘H would) when an automated take starts, leaving just the Live Simulator, and shows it again when the take ends. It never hides it during manual takes, which need it.")
+            Text("With this on, TapCap hides the Simulator (as ⌘H would) when an automated take starts, leaving just the Live Simulator, and shows it again when the take ends. It never hides it during manual takes, which need it.")
         }
         .font(.callout)
         .fixedSize(horizontal: false, vertical: true)
@@ -90,17 +90,17 @@ private struct LiveViewDelayHelp: View {
             Text("Live view delay")
                 .font(.headline)
 
-            Text("During a take, the Live Simulator shows the simulator's screen with each touch drawn on it. Both reach Adept a moment after they happen: how long depends on your Mac and how busy it is, and it differs from touch to touch. So the Live Simulator is never exactly in step with the Simulator window.")
+            Text("During a take, the Live Simulator shows the simulator's screen with each touch drawn on it. Both reach TapCap a moment after they happen: how long depends on your Mac and how busy it is, and it differs from touch to touch. So the Live Simulator is never exactly in step with the Simulator window.")
 
             Text("No delay")
                 .font(.subheadline.weight(.semibold))
 
-            Text("The screen shows as soon as it arrives, and each touch is drawn as soon as Adept learns of it, so it lands slightly after it really happened. Usually that's too little to notice. On a slow or busy Mac, touches can visibly lag what's on screen, and short taps can be cut off.")
+            Text("The screen shows as soon as it arrives, and each touch is drawn as soon as TapCap learns of it, so it lands slightly after it really happened. Usually that's too little to notice. On a slow or busy Mac, touches can visibly lag what's on screen, and short taps can be cut off.")
 
             Text("A delay")
                 .font(.subheadline.weight(.semibold))
 
-            Text("Adept keeps the last moments of the screen and shows them that far behind, which gives each touch time to arrive. Every touch that arrives within the delay is drawn exactly when and where it happened; one that takes longer is drawn late. A longer delay keeps more of the screen in memory, and what you watch is further behind.")
+            Text("TapCap keeps the last moments of the screen and shows them that far behind, which gives each touch time to arrive. Every touch that arrives within the delay is drawn exactly when and where it happened; one that takes longer is drawn late. A longer delay keeps more of the screen in memory, and what you watch is further behind.")
 
             Text("Start with no delay. If touches in the Live Simulator look late or cut short, set a delay and raise it until they don't. Recorded videos always draw every touch exactly when and where it happened, whatever this is set to.")
                 .foregroundStyle(.secondary)

@@ -1,14 +1,14 @@
 //
 //  TakesViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
-/// The open Adept file's takes: the list, which are selected, and what can be done with them.
+/// The open TapCap file's takes: the list, which are selected, and what can be done with them.
 @MainActor
 @Observable
 final class TakesViewModel {
@@ -146,7 +146,7 @@ final class TakesViewModel {
         self.selection = []
     }
 
-    /// Makes the style the playing take was rendered in the current style (saved to the Adept file,
+    /// Makes the style the playing take was rendered in the current style (saved to the TapCap file,
     /// like any style change), so the editor matches what's playing.
     func usePlayingStyle() {
         if let rendered = self.playing?.exportedSettings {

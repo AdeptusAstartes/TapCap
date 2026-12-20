@@ -1,6 +1,6 @@
 //
 //  WiringTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/18/26.
 //
@@ -17,26 +17,26 @@ final class WiringTests: XCTestCase {
     /// File ▸ New Project…, the Open panel and the setup sheet start a project, and picking a flow in the
     /// left panel picks it.
     func testOpeningAProjectAndPickingAFlow() throws {
-        let app = AdeptApp.launch(test: self)
-        let sheet = AdeptApp.startOpening(project: "TestBed", app: app)
+        let app = TapCapApp.launch(test: self)
+        let sheet = TapCapApp.startOpening(project: "TestBed", app: app)
         XCTAssertTrue(sheet.waitForExistence(timeout: 10), "The setup sheet didn't show")
         XCTAssertEqual(sheet.radioButtons.count, 3, "TestBed has three kinds of test to choose from")
         sheet.radioButtons["Maestro flows"].click()
-        AdeptApp.create(sheet: sheet, app: app)
+        TapCapApp.create(sheet: sheet, app: app)
 
-        XCTAssertTrue(AdeptApp.waitForSidebar(row: "like.yaml", app: app, timeout: 10), "\(AdeptApp.sidebar(app: app))")
-        AdeptApp.sidebarOutline(app: app).buttons["like.yaml"].click()
-        XCTAssertEqual(AdeptApp.pickedFlow(app: app), "like.yaml")
+        XCTAssertTrue(TapCapApp.waitForSidebar(row: "like.yaml", app: app, timeout: 10), "\(TapCapApp.sidebar(app: app))")
+        TapCapApp.sidebarOutline(app: app).buttons["like.yaml"].click()
+        XCTAssertEqual(TapCapApp.pickedFlow(app: app), "like.yaml")
     }
 
     /// Record Take runs the test, the take appears in the list, selected, and it's made at the outputs checked
     /// in the toolbar too. Recording works the same for every runner, so one is enough here: Espresso on an
     /// emulator, the quickest. Skipped with no emulator running.
     func testRecordingATake() async throws {
-        let app = AdeptApp.launch(test: self)
-        AdeptApp.open(project: "TestBed/android", kind: nil, app: app)
-        XCTAssertTrue(AdeptApp.waitForSidebar(row: "EspressoTest/gestures", app: app, timeout: 300))
-        AdeptApp.pick(row: "EspressoTest/gestures", app: app)
+        let app = TapCapApp.launch(test: self)
+        TapCapApp.open(project: "TestBed/android", kind: nil, app: app)
+        XCTAssertTrue(TapCapApp.waitForSidebar(row: "EspressoTest/gestures", app: app, timeout: 300))
+        TapCapApp.pick(row: "EspressoTest/gestures", app: app)
 
         // The device menu offers only emulators for an Android test, and is titled with the one chosen.
         let picker = app.windows.firstMatch.menuButtons["Device"]
@@ -57,27 +57,27 @@ final class WiringTests: XCTestCase {
         }
 
         app.typeKey(.escape, modifierFlags: [])
-        XCTAssertEqual(try AdeptApp.adeptFile(app: app)["outputs"] as? [String], ["appStorePreview", "square"])
+        XCTAssertEqual(try TapCapApp.tapCapFile(app: app)["outputs"] as? [String], ["appStorePreview", "square"])
         XCTAssertEqual(app.windows.firstMatch.buttons["Outputs"].value as? String, "Outputs: Original + 2 more")
 
         let record = app.windows.firstMatch.buttons["Record Take"]
-        XCTAssertTrue(record.isEnabled, "Record Take is disabled. The window shows: \(AdeptApp.texts(in: app.windows.firstMatch))")
+        XCTAssertTrue(record.isEnabled, "Record Take is disabled. The window shows: \(TapCapApp.texts(in: app.windows.firstMatch))")
         record.click()
         let stop = app.windows.firstMatch.buttons["Stop"]
-        XCTAssertTrue(stop.waitForExistence(timeout: 30), "The take didn't start: \(AdeptApp.texts(in: app.windows.firstMatch))")
+        XCTAssertTrue(stop.waitForExistence(timeout: 30), "The take didn't start: \(TapCapApp.texts(in: app.windows.firstMatch))")
         await self.fulfillment(of: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: stop)], timeout: 600)
         XCTAssertFalse(stop.exists, "The take didn't end in 10 minutes")
 
-        let row = AdeptApp.takeRow(touches: "3 touches · \(emulator)", app: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "No take with 3 touches. The window shows: \(AdeptApp.texts(in: app.windows.firstMatch))")
-        let selected = AdeptApp.sidebarOutline(app: app).outlineRows.containing(NSPredicate(format: "label == %@", row.label)).firstMatch
+        let row = TapCapApp.takeRow(touches: "3 touches · \(emulator)", app: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "No take with 3 touches. The window shows: \(TapCapApp.texts(in: app.windows.firstMatch))")
+        let selected = TapCapApp.sidebarOutline(app: app).outlineRows.containing(NSPredicate(format: "label == %@", row.label)).firstMatch
         XCTAssertTrue(selected.isSelected, "The new take isn't selected")
 
         // The take's videos: the original and Square, and nothing for App Store Preview or 16:9.
         let warning = app.windows.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@",
                                                                                                     "No App Store Preview was made", "No App Store Preview was made")).firstMatch
-        XCTAssertTrue(warning.waitForExistence(timeout: 10), "No warning that App Store Preview was skipped: \(AdeptApp.texts(in: app.windows.firstMatch))")
-        let take = try XCTUnwrap(try AdeptApp.takeFolders(app: app).first)
+        XCTAssertTrue(warning.waitForExistence(timeout: 10), "No warning that App Store Preview was skipped: \(TapCapApp.texts(in: app.windows.firstMatch))")
+        let take = try XCTUnwrap(try TapCapApp.takeFolders(app: app).first)
         let folders = try FileManager.default.contentsOfDirectory(atPath: take.path).filter { name in
             return !name.hasPrefix(".")
         }
@@ -97,21 +97,21 @@ final class WiringTests: XCTestCase {
     /// File ▸ Project Settings…, its Change… button, the Open panel and the question about the takes move
     /// them.
     func testMovingTheTakesFolder() throws {
-        let app = AdeptApp.launch(test: self)
-        AdeptApp.open(project: "TestBed", kind: "Maestro flows", app: app)
-        XCTAssertTrue(AdeptApp.waitForSidebar(row: "like.yaml", app: app, timeout: 10))
-        AdeptApp.sidebarOutline(app: app).buttons["like.yaml"].click()
-        let take = try AdeptApp.makeTake(flow: "maestro/like.yaml", app: app)
-        let newFolder = AdeptApp.home(app: app).appendingPathComponent("New Takes")
+        let app = TapCapApp.launch(test: self)
+        TapCapApp.open(project: "TestBed", kind: "Maestro flows", app: app)
+        XCTAssertTrue(TapCapApp.waitForSidebar(row: "like.yaml", app: app, timeout: 10))
+        TapCapApp.sidebarOutline(app: app).buttons["like.yaml"].click()
+        let take = try TapCapApp.makeTake(flow: "maestro/like.yaml", app: app)
+        let newFolder = TapCapApp.home(app: app).appendingPathComponent("New Takes")
         try FileManager.default.createDirectory(at: newFolder, withIntermediateDirectories: true)
 
-        AdeptApp.menu(item: "Project Settings…", app: app)
+        TapCapApp.menu(item: "Project Settings…", app: app)
         let sheet = app.windows.firstMatch.sheets.firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
 
         // The second Change… is the takes folder's.
         sheet.buttons.matching(identifier: "Change…").element(boundBy: 1).click()
-        AdeptApp.choose(path: newFolder.path, app: app)
+        TapCapApp.choose(path: newFolder.path, app: app)
         sheet.buttons["Save"].click()
 
         let move = app.buttons["Move"]

@@ -1,11 +1,11 @@
 //
 //  RenderManager.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 /// The GPU renderer, shared by everything in the app. A singleton because there's one GPU and

@@ -1,16 +1,16 @@
 //
 //  TakesTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 import Testing
-@testable import Adept
+@testable import TapCap
 
-/// The takes list, which the app gets from the bundled `adept` command.
+/// The takes list, which the app gets from the bundled `tapcap` command.
 @MainActor
 @Suite(.serialized)
 struct TakesTests {
@@ -103,30 +103,30 @@ struct TakesTests {
 
     // MARK: - Helpers
     /// Sets a project up, with its takes in a folder of the test's choosing, and opens it.
-    private func open(project: TestProject, takesFolder: URL?, app: AppViewModel) throws -> AdeptFile {
+    private func open(project: TestProject, takesFolder: URL?, app: AppViewModel) throws -> TapCapFile {
         app.document.open(url: project.url)
         let sheet = try #require(app.document.projectSettings)
         let url = sheet.locations.settingsFile
         sheet.save()
 
         if let takesFolder {
-            var file = try AdeptFile.load(url: url)
+            var file = try TapCapFile.load(url: url)
             file.settings.takesFolder = takesFolder.path
             try file.save()
             app.document.open(url: project.url)
         }
 
-        return try app.document.file ?? AdeptFile.load(url: url)
+        return try app.document.file ?? TapCapFile.load(url: url)
     }
 
-    /// Makes a take of a flow, as `adept take` leaves it, without its videos.
-    private func makeTake(file: AdeptFile, flow: URL, name: String = "2026-12-17 10.00.00") throws -> URL {
+    /// Makes a take of a flow, as `tapcap take` leaves it, without its videos.
+    private func makeTake(file: TapCapFile, flow: URL, name: String = "2026-12-17 10.00.00") throws -> URL {
         let folder = file.picking(flow: flow).takesFolderURL.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let record = """
             {
-              "adeptFile": "\(file.url.path)",
-              "adeptVersion": "development build",
+              "tapCapFile": "\(file.url.path)",
+              "tapCapVersion": "development build",
               "device": { "deviceType": "iPhone", "name": "iPhone", "platform": "iOS", "udid": "test" },
               "deviceToolVersion": "27.2",
               "flow": "\(flow.path)",

@@ -1,11 +1,11 @@
 //
 //  SimulatorManager.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import AppKit
 import CoreVideo
 import Foundation
@@ -57,7 +57,7 @@ final class SimulatorManager {
 
     /// A screenshot of a device's screen, at full resolution, as a BGRA frame.
     func screenshot(of device: any Device) async throws -> CVPixelBuffer {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("adept-screenshot-\(UUID().uuidString).png")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-screenshot-\(UUID().uuidString).png")
 
         defer {
             try? FileManager.default.removeItem(at: file)

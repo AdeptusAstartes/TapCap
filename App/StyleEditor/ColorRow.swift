@@ -1,11 +1,11 @@
 //
 //  ColorRow.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import ColorSelector
 import SwiftUI
 

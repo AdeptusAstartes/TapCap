@@ -1,16 +1,16 @@
 //
 //  OutputsPopover.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/18/26.
 //
 
-import AdeptCore
+import TapCapCore
 import ColorSelector
 import SwiftUI
 
 /// What each take makes, in a popover from the toolbar's Outputs button: a checkbox for each output, and the
-/// letterbox color, around the screen where its shape doesn't fill the frame. Saved in the project's Adept file.
+/// letterbox color, around the screen where its shape doesn't fill the frame. Saved in the project's TapCap file.
 struct OutputsPopover: View {
     let documentViewModel: DocumentViewModel
 

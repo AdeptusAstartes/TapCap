@@ -1,11 +1,11 @@
 //
 //  TakeVideoRow.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// One of a take's videos, under the take.

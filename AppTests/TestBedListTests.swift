@@ -1,14 +1,14 @@
 //
 //  TestBedListTests.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 import Testing
-@testable import Adept
+@testable import TapCap
 
 /// The test beds, opened every way a person can, with exactly what the app should find in them, in the form
 /// the left panel shows it (its sections show what these ViewModels decide). No window: the UI tests only
@@ -79,7 +79,7 @@ struct TestBedListTests {
         ])
     }
 
-    /// maestro-variety's flows are two folders down, deeper than Adept looks.
+    /// maestro-variety's flows are two folders down, deeper than TapCap looks.
     @Test func theTestProjectsFolder() async throws {
         #expect(self.startOpening(project: "TestProjects")?.runners == [.instrumented])
         let document = try self.open(project: "TestProjects", runner: nil)
@@ -150,8 +150,8 @@ struct TestBedListTests {
         ])
     }
 
-    // MARK: - An Adept file
-    @Test func openingAnAdeptFileOpensItsProjectAndTest() throws {
+    // MARK: - A TapCap file
+    @Test func openingATapCapFileOpensItsProjectAndTest() throws {
         let document = try self.open(project: "TestBed", runner: .maestro)
         let scroll = Self.repository.appendingPathComponent("TestBed/maestro/scroll.yaml")
         document.open(flow: scroll)
@@ -180,7 +180,7 @@ struct TestBedListTests {
         let sheet = try #require(document.projectSettings)
 
         // Each test's settings file is its own.
-        sheet.choose(settingsFile: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + AdeptFile.fileExtension))
+        sheet.choose(settingsFile: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + TapCapFile.fileExtension))
 
         if let runner {
             sheet.runner = runner
@@ -192,7 +192,7 @@ struct TestBedListTests {
 
     /// Every test opens its test bed for the first time: the app forgets the projects other tests opened.
     private static func forgetProjects() {
-        try? FileManager.default.removeItem(at: AdeptState.url)
+        try? FileManager.default.removeItem(at: TapCapState.url)
     }
 
     private static func url(project: String) -> URL {

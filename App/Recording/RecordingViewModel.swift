@@ -1,15 +1,15 @@
 //
 //  RecordingViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import AppKit
 import Foundation
 
-/// Records takes, and renders finished ones again. Both run the bundled `adept` command, one at a
+/// Records takes, and renders finished ones again. Both run the bundled `tapcap` command, one at a
 /// time, so the app does exactly what the CLI does.
 @MainActor
 @Observable
@@ -223,7 +223,7 @@ final class RecordingViewModel {
         }
     }
 
-    /// Shows what a take's test printed, and what Adept warned about, as saved with it; nil clears the
+    /// Shows what a take's test printed, and what TapCap warned about, as saved with it; nil clears the
     /// drawer. Ignored while a take or render is running: the drawer shows that one live.
     func show(take: TakeSummary?) {
         guard !self.isBusy else {
@@ -251,7 +251,7 @@ final class RecordingViewModel {
     }
 
     // MARK: - Running the command
-    /// Starts a command, with the Adept file it reads saved first. Nil (with an error showing) if it
+    /// Starts a command, with the TapCap file it reads saved first. Nil (with an error showing) if it
     /// couldn't start.
     private func start(state: ViewState, command: () throws -> CLIRun) -> CLIRun? {
         self.document.saveNow()

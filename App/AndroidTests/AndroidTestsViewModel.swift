@@ -1,11 +1,11 @@
 //
 //  AndroidTestsViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 /// The Android tests that can be recorded: the open Android projects, and their modules, build variants and

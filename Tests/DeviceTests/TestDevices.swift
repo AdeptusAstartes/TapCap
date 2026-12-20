@@ -1,18 +1,18 @@
 //
 //  TestDevices.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
 import Foundation
 import Testing
-@testable import AdeptCore
+@testable import TapCapCore
 
 /// What these tests run on. They need a booted simulator and a running emulator, and take minutes, so a
 /// plain `swift test` skips them: `Scripts/test-takes.sh` runs them.
 enum TestDevices {
-    static let areEnabled = ProcessInfo.processInfo.environment["ADEPT_TEST_TAKES"] != nil
+    static let areEnabled = ProcessInfo.processInfo.environment["TAPCAP_TEST_TAKES"] != nil
 
     static let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     static let testBed = Self.repository.appendingPathComponent("TestBed")
@@ -21,11 +21,11 @@ enum TestDevices {
     static let takesFolder = Self.repository.appendingPathComponent(".build/TakeTests")
 
     static func simulator() async throws -> SimulatorDevice {
-        return try Self.pick(devices: try await Simulator.bootedDevices(), variable: "ADEPT_TEST_SIMULATOR", kind: "simulator")
+        return try Self.pick(devices: try await Simulator.bootedDevices(), variable: "TAPCAP_TEST_SIMULATOR", kind: "simulator")
     }
 
     static func emulator() async throws -> EmulatorDevice {
-        return try Self.pick(devices: try await Emulator.runningDevices(), variable: "ADEPT_TEST_EMULATOR", kind: "emulator")
+        return try Self.pick(devices: try await Emulator.runningDevices(), variable: "TAPCAP_TEST_EMULATOR", kind: "emulator")
     }
 
     /// The device the environment names, or the only one running.

@@ -1,11 +1,11 @@
 //
 //  ProjectSettingsSheet.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// Sets up a new project or manual recording: its name (manual only), which kind of test to record if
@@ -98,7 +98,7 @@ struct ProjectSettingsSheet: View {
             Button("Cancel", role: .cancel) {
             }
         } message: {
-            Text("Takes left in the old folder aren't deleted, but Adept won't list them anymore.")
+            Text("Takes left in the old folder aren't deleted, but TapCap won't list them anymore.")
         }
         .errorAlert(message: self.$viewModel.errorMessage)
     }

@@ -1,6 +1,6 @@
 //
 //  AppDelegate.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
@@ -9,10 +9,10 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
-    /// What has to finish before Adept quits (putting a device's status bar back). Set by the app.
+    /// What has to finish before TapCap quits (putting a device's status bar back). Set by the app.
     var quitting: (@MainActor () async -> Void)?
 
-    /// Opens a project file the Finder hands over (a double-click on a .adept file). Set by the app once its
+    /// Opens a project file the Finder hands over (a double-click on a .tapcap file). Set by the app once its
     /// window is up; files that arrive before that wait for it.
     var opening: (@MainActor (URL) -> Void)? {
         didSet {
@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWindow.allowsAutomaticWindowTabbing = false
     }
 
-    // Adept has one window, so of several files only the last stays open.
+    // TapCap has one window, so of several files only the last stays open.
     func application(_ application: NSApplication, open urls: [URL]) {
         self.waitingFiles += urls
         self.openWaitingFiles()

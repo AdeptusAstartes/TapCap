@@ -1,11 +1,11 @@
 //
 //  TakeSelector.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/18/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// What a take puts out and what it's recorded on, as two menus in the toolbar: "Outputs" and the device. What's

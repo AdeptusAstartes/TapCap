@@ -1,15 +1,15 @@
 //
 //  StyleEditorViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/15/26.
 //
 
-import AdeptCore
+import TapCapCore
 import AppKit
 
 /// Backs the style editor. Picking a style loads its tuned values; each style remembers its
-/// tweaks while the app is open (not saved). The style showing is the open Adept file's.
+/// tweaks while the app is open (not saved). The style showing is the open TapCap file's.
 @MainActor
 @Observable
 final class StyleEditorViewModel {
@@ -22,7 +22,7 @@ final class StyleEditorViewModel {
     /// Whether every setting is showing, not just the style, preset, color and size.
     var showsAdvanced = false
 
-    /// Called after every edit, so the open Adept file can be saved.
+    /// Called after every edit, so the open TapCap file can be saved.
     @ObservationIgnored var styleChanged: (() -> Void)?
 
     /// The style the selected take was rendered in, or nil. Set by the app; what it reads is observed, so the
@@ -228,7 +228,7 @@ final class StyleEditorViewModel {
     }
 
     /// The style's color as "#RRGGBB" (or "#RRGGBBAA" when it isn't fully opaque), exactly as
-    /// stored in the Adept file and drawn.
+    /// stored in the TapCap file and drawn.
     var hexColor: String {
         return self.style.color.uppercased()
     }
@@ -269,7 +269,7 @@ final class StyleEditorViewModel {
         return true
     }
 
-    /// Shows an Adept file's style. Tweaks to other styles are forgotten, since they belonged to
+    /// Shows a TapCap file's style. Tweaks to other styles are forgotten, since they belonged to
     /// the file shown before.
     func load(style: TouchStyle) {
         self.isLoading = true

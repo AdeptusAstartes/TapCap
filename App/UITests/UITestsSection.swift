@@ -1,11 +1,11 @@
 //
 //  UITestsSection.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import SwiftUI
 
 /// A project's UI tests: its scheme, a button to list the scheme's tests (which builds them for

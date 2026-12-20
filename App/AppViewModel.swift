@@ -1,11 +1,11 @@
 //
 //  AppViewModel.swift
-//  Adept
+//  TapCap
 //
 //  Created on 12/17/26.
 //
 
-import AdeptCore
+import TapCapCore
 import Foundation
 
 /// Creates the app's ViewModels once and connects them: what one does that another has to follow is
@@ -63,7 +63,7 @@ final class AppViewModel {
         }
     }
 
-    /// The app came to the front: picks up edits made to the Adept file elsewhere, a tool installed
+    /// The app came to the front: picks up edits made to the TapCap file elsewhere, a tool installed
     /// meanwhile, and devices started or shut down.
     func becameActive() {
         self.document.reloadIfChanged()
@@ -75,7 +75,7 @@ final class AppViewModel {
         }
     }
 
-    /// Adept is quitting: the device gets its own status bar back.
+    /// TapCap is quitting: the device gets its own status bar back.
     func quitting() async {
         await self.statusBarManager.show(overridden: false, device: nil)
     }

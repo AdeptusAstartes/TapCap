@@ -11,7 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Fails on purpose, for Adept's test of a failed take: two taps on the like button, then a failure, like
+ * Fails on purpose, for TapCap's test of a failed take: two taps on the like button, then a failure, like
  * `maestro/failing/likes-three.yaml`. Running all of the app's tests runs it too, and it fails.
  */
 @RunWith(AndroidJUnit4::class)
