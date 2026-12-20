@@ -17,8 +17,11 @@ struct TakeRow: View {
             Text(self.take.recordingStart.formatted(date: .abbreviated, time: .standard))
 
             HStack(spacing: 6) {
+                // No tooltip: the row says how the take ended in words, and a tooltip in a list row is hosted in an
+                // AppKit view that sent the window's layout into a loop, crashing Adept.
                 Image(systemName: self.resultSymbol)
                     .foregroundStyle(self.resultColor)
+                    .accessibilityLabel(self.resultHelp)
 
                 Text(self.details)
 
@@ -32,19 +35,47 @@ struct TakeRow: View {
         .padding(.vertical, 2)
     }
 
-    /// "0:33 · 4 touches · iPhone 18 Pro". Takes from before durations were saved have none.
+    /// "Passed · 0:33 · 4 touches · iPhone 18 Pro". Takes from before durations were saved have none.
     private var details: String {
         let parts = [
+            self.resultTitle,
             self.take.duration.map { duration in
                 return Duration.seconds(duration).formatted(.time(pattern: .minuteSecond))
             },
-            "\(self.take.touches) touches",
+            self.take.touches == 1 ? "1 touch" : "\(self.take.touches) touches",
             self.take.device
         ]
 
         return parts.compactMap { part in
             return part
         }.joined(separator: " · ")
+    }
+
+    /// How the take ended, beside its icon, so it reads without hovering.
+    private var resultTitle: String {
+        switch self.take.passed {
+        case .some(true):
+            return "Passed"
+
+        case .some(false):
+            return "Failed"
+
+        case .none:
+            return "Stopped"
+        }
+    }
+
+    private var resultHelp: String {
+        switch self.take.passed {
+        case .some(true):
+            return "The test passed"
+
+        case .some(false):
+            return "The test failed"
+
+        case .none:
+            return "Stopped before the test finished"
+        }
     }
 
     private var resultSymbol: String {
