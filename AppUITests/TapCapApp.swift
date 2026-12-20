@@ -11,15 +11,18 @@ import XCTest
 @MainActor
 enum TapCapApp {
 
-    static func launch(test: XCTestCase) -> XCUIApplication {
+    /// Launches the app on a home folder of its own. A first launch shows the welcome sheet, with no window
+    /// layout saved, as on a Mac that's never run TapCap.
+    static func launch(test: XCTestCase, firstLaunch: Bool = false) -> XCUIApplication {
         let home = FileManager.default.temporaryDirectory.appendingPathComponent("TapCapUITests-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        Self.copyTestBeds(to: home.appendingPathComponent("Repository"))
 
         test.addTeardownBlock {
             try? FileManager.default.removeItem(at: home)
         }
 
-        return Self.launch(home: home, test: test)
+        return Self.launch(home: home, test: test, firstLaunch: firstLaunch)
     }
 
     /// Quits the app and launches it again on the same home folder, as a person reopening it would.
@@ -28,7 +31,7 @@ enum TapCapApp {
         return Self.launch(home: URL(fileURLWithPath: app.launchEnvironment["CFFIXED_USER_HOME"] ?? ""), test: test)
     }
 
-    private static func launch(home: URL, test: XCTestCase) -> XCUIApplication {
+    private static func launch(home: URL, test: XCTestCase, firstLaunch: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["CFFIXED_USER_HOME"] = home.path
 
@@ -42,8 +45,13 @@ enum TapCapApp {
             app.launchEnvironment["ANDROID_HOME"] = ProcessInfo.processInfo.environment["ANDROID_HOME"] ?? real + "/Library/Android/sdk"
         }
 
-        // Every launch on a new home is a first launch, and the welcome sheet would cover the window.
-        app.launchArguments += ["-hasShownWelcome", "YES"]
+        // Settings given as arguments win over saved ones. Saved settings are shared by every test in a run
+        // (the scheme clears them before it), so a first launch sets aside the window's layout too.
+        if firstLaunch {
+            app.launchArguments += ["-hasShownWelcome", "NO", "-NSWindow Frame main", "", "-NSSplitView Subview Frames main, SidebarNavigationSplitView", "()"]
+        } else {
+            app.launchArguments += ["-hasShownWelcome", "YES"]
+        }
         app.launch()
 
         test.addTeardownBlock {
@@ -53,8 +61,43 @@ enum TapCapApp {
         return app
     }
 
-    /// The repository's folder, where the test beds are.
+    /// The repository's folder, where the test beds are. The app is given copies of them (`testBeds(app:)`):
+    /// opening them where they are, often under ~/Desktop, would ask for access to that folder.
     static let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+
+    /// The copy of the repository's test beds in the app's home: TestBed and TestProjects.
+    static func testBeds(app: XCUIApplication) -> URL {
+        return Self.home(app: app).appendingPathComponent("Repository")
+    }
+
+    /// Copies TestBed and TestProjects, without what their builds leave in them.
+    private static func copyTestBeds(to folder: URL) {
+        let manager = FileManager.default
+        let skipped: Set<String> = ["build", ".gradle", ".kotlin"]
+
+        for name in ["TestBed", "TestProjects"] {
+            let source = Self.repository.appendingPathComponent(name)
+            let items = manager.enumerator(at: source, includingPropertiesForKeys: [.isDirectoryKey])
+
+            while let item = items?.nextObject() as? URL {
+                if skipped.contains(item.lastPathComponent) {
+                    items?.skipDescendants()
+                    continue
+                }
+
+                let relative = String(item.path.dropFirst(source.path.count))
+                let destination = folder.appendingPathComponent(name + relative)
+                let isFolder = (try? item.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+
+                if isFolder {
+                    try? manager.createDirectory(at: destination, withIntermediateDirectories: true)
+                } else {
+                    try? manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try? manager.copyItem(at: item, to: destination)
+                }
+            }
+        }
+    }
 
     /// Starts a project the way a person does: File ▸ New Project…, typing its path into the panel, and
     /// accepting the setup sheet, with the kind of test chosen if it asks.
@@ -70,10 +113,11 @@ enum TapCapApp {
     }
 
     /// Clicks the setup sheet's Create… and saves the project file in the app's home, never beside the test
-    /// bed in the repository, where the Save panel starts.
+    /// bed, where the Save panel starts.
     static func create(sheet: XCUIElement, app: XCUIApplication) {
         sheet.buttons["Create…"].click()
-        let create = app.buttons.matching(NSPredicate(format: "label == %@", "Create")).firstMatch
+        let panel = app.dialogs["save-panel"]
+        let create = panel.buttons["OKButton"]
         XCTAssertTrue(create.waitForExistence(timeout: 10), "The Save panel didn't show")
         app.typeKey("g", modifierFlags: [.command, .shift])
         app.typeText(Self.home(app: app).path + "\n")
@@ -82,8 +126,8 @@ enum TapCapApp {
 
     /// Starts a project through File ▸ New Project… and returns the setup sheet.
     static func startOpening(project: String, app: XCUIApplication) -> XCUIElement {
-        // A path in the repository, or a full one (a copy in the test's home).
-        Self.choose(path: project.hasPrefix("/") ? project : Self.repository.appendingPathComponent(project).path, menuItem: "New Project…", app: app)
+        // A path in the test beds, or a full one (a copy in the test's home).
+        Self.choose(path: project.hasPrefix("/") ? project : Self.testBeds(app: app).appendingPathComponent(project).path, menuItem: "New Project…", app: app)
         return app.windows.firstMatch.sheets.firstMatch
     }
 
@@ -91,7 +135,7 @@ enum TapCapApp {
     /// File ▸ New Project….
     static func openFile(path: String, app: XCUIApplication) {
         let item = path.hasSuffix(".tapcap") ? "Open Project…" : "New Project…"
-        Self.choose(path: path.hasPrefix("/") ? path : Self.repository.appendingPathComponent(path).path, menuItem: item, app: app)
+        Self.choose(path: path.hasPrefix("/") ? path : Self.testBeds(app: app).appendingPathComponent(path).path, menuItem: item, app: app)
     }
 
     /// Clicks an item in the File menu.
@@ -178,7 +222,7 @@ enum TapCapApp {
         try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
 
         for part in parts {
-            try FileManager.default.copyItem(at: Self.repository.appendingPathComponent("TestBed/\(part)"), to: project.appendingPathComponent(part))
+            try FileManager.default.copyItem(at: Self.testBeds(app: app).appendingPathComponent("TestBed/\(part)"), to: project.appendingPathComponent(part))
         }
 
         return project.path
@@ -203,7 +247,7 @@ enum TapCapApp {
             {
               "tapCapFile": "\(file.path)", "tapCapVersion": "development build",
               "device": { "deviceType": "iPhone", "name": "Test iPhone", "platform": "iOS", "udid": "\(id)" },
-              "deviceToolVersion": "27.2", "flow": "\(Self.repository.appendingPathComponent("TestBed/\(flow)").path)", "format": 4,
+              "deviceToolVersion": "27.2", "flow": "\(Self.testBeds(app: app).appendingPathComponent("TestBed/\(flow)").path)", "format": 4,
               "passed": true, "recordingStart": "2026-12-17T15:00:00.000Z", "runner": "maestro", "runnerVersion": "2.14.0",
               "scale": 3, "touches": []
             }

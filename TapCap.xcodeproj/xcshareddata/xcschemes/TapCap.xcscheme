@@ -23,7 +23,7 @@
       </BuildActionEntries>
    </BuildAction>
    <TestAction
-      buildConfiguration = "Debug"
+      buildConfiguration = "Testing"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "NO">
@@ -31,8 +31,8 @@
          <ExecutionAction
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
-               title = "Make the tests&apos; home folder"
-               scriptText = "mkdir -p &quot;$PROJECT_TEMP_DIR/AppTestHome&quot;&#10;">
+               title = "Make the tests&apos; home folder, and start their settings afresh"
+               scriptText = "mkdir -p &quot;$PROJECT_TEMP_DIR/AppTestHome/Repository&quot;&#10;# The test beds, copied: the app opening them in the repository, often under ~/Desktop, would ask for access to it.&#10;rsync -a --delete --exclude build --exclude .gradle --exclude .kotlin &quot;$SRCROOT/TestBed&quot; &quot;$SRCROOT/TestProjects&quot; &quot;$PROJECT_TEMP_DIR/AppTestHome/Repository/&quot;&#10;# The Testing build has its own bundle ID, so its settings never mix with the real app&apos;s.&#10;defaults delete com.nativitymobile.tapcap.tests 2&gt;/dev/null || true&#10;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"

@@ -14,6 +14,19 @@ import XCTest
 @MainActor
 final class WiringTests: XCTestCase {
 
+    /// A first launch, as on a Mac that's never run TapCap: the welcome sheet, then the start screen, and a new
+    /// project on a test bed gets as far as its flows. A crash at first launch once got past every other test.
+    func testFirstLaunch() throws {
+        let app = TapCapApp.launch(test: self, firstLaunch: true)
+        let welcome = app.windows.firstMatch.sheets.firstMatch
+        XCTAssertTrue(welcome.buttons["Get Started"].waitForExistence(timeout: 15), "The welcome sheet didn't show")
+        welcome.buttons["Get Started"].click()
+
+        XCTAssertTrue(app.windows.firstMatch.buttons["New Project…"].waitForExistence(timeout: 10), "The start screen didn't show")
+        TapCapApp.open(project: "TestBed/maestro", kind: nil, app: app)
+        XCTAssertTrue(TapCapApp.waitForSidebar(row: "like.yaml", app: app, timeout: 15), "\(TapCapApp.sidebar(app: app))")
+    }
+
     /// File ▸ New Project…, the Open panel and the setup sheet start a project, and picking a flow in the
     /// left panel picks it.
     func testOpeningAProjectAndPickingAFlow() throws {

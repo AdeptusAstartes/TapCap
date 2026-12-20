@@ -16,7 +16,9 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct TestBedListTests {
-    static let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    /// A copy of the repository's test beds in the test home, which the scheme makes before each run: the app
+    /// opening them where they are, often under ~/Desktop, would ask for access to that folder.
+    static let repository = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Repository")
 
     init() {
         Self.useRealAndroidTools()
