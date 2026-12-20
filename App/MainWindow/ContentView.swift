@@ -31,6 +31,13 @@ struct ContentView: View {
         .inspector(isPresented: self.$layout.isStylePanelShown) {
             StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview, takesViewModel: self.takes)
                 .inspectorColumnWidth(420)
+                // A line along its leading edge, so the touch preview's black never runs into the player's.
+                .overlay(alignment: .leading) {
+                    Rectangle()
+                        .fill(.separator)
+                        .frame(width: 1)
+                        .ignoresSafeArea()
+                }
                 // Its button at the window's trailing edge, over the panel while it's open (see `toolbarItems`).
                 .toolbar {
                     ToolbarSpacer(.flexible)

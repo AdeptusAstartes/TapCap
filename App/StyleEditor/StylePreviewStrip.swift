@@ -23,7 +23,9 @@ struct StylePreviewStrip: View {
                     .frame(width: 240, height: 240)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
-                    .background(self.backdropColor)
+                    // Kept inside the panel: by default a color fills the margin macOS leaves along the
+                    // inspector's edge too, and black ran into the player's black beside it.
+                    .background(self.backdropColor, ignoresSafeAreaEdges: [])
             }
 
             HStack {
