@@ -17,6 +17,7 @@ final class CenterLayoutViewModel {
     private static let outputShownKey = "centerLayoutMaestroOutputShown"
     private static let stylePanelShownKey = "stylePanelShown"
 
+
     /// The player under the Live Simulator instead of beside it (suits landscape videos).
     private(set) var isStacked: Bool {
         didSet {
@@ -46,6 +47,9 @@ final class CenterLayoutViewModel {
         }
     }
 
+    /// Counts View ▸ Split Panes Evenly (and double-clicks on the divider): each one splits the panes in half.
+    private(set) var evenSplits = 0
+
     init() {
         let defaults = UserDefaults.standard
         self.isStacked = defaults.bool(forKey: Self.stackedKey)
@@ -68,6 +72,10 @@ final class CenterLayoutViewModel {
 
     func togglePlayer() {
         self.isPlayerShown.toggle()
+    }
+
+    func splitEvenly() {
+        self.evenSplits += 1
     }
 
     /// Something was picked to play, so the player has to be showing.

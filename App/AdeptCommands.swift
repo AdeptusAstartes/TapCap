@@ -103,6 +103,12 @@ struct AdeptCommands: Commands {
                 self.centerLayoutViewModel.toggleStacked()
             }
 
+            Button("Split Panes Evenly") {
+                self.centerLayoutViewModel.splitEvenly()
+            }
+            .keyboardShortcut("=", modifiers: [.command, .control])
+            .disabled(!self.centerLayoutViewModel.isPlayerShown)
+
             Button(self.centerLayoutViewModel.isOutputShown ? "Hide Output" : "Show Output") {
                 self.centerLayoutViewModel.toggleOutput()
             }
