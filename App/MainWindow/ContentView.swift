@@ -16,6 +16,7 @@ struct ContentView: View {
     @Bindable private var takes: TakesViewModel
     @Bindable private var welcome: WelcomeViewModel
     @Bindable private var layout: CenterLayoutViewModel
+    @Environment(\.undoManager) private var undoManager
 
     var body: some View {
         NavigationSplitView {
@@ -100,6 +101,12 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { notification in
             self.viewModel.becameActive()
+        }
+        .onAppear {
+            self.viewModel.undoManager = self.undoManager
+        }
+        .onChange(of: self.undoManager) { oldManager, manager in
+            self.viewModel.undoManager = manager
         }
         .onChange(of: self.takes.selection) { oldSelection, selection in
             if selection.count == 1 {

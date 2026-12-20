@@ -295,13 +295,16 @@ public struct Take: Equatable, Sendable {
     }
 
     /// Moves a take folder to the Trash (not deleted outright, so it can be put back), even one
-    /// that can't be read.
-    public static func moveToTrash(folder: URL) throws {
+    /// that can't be read. Returns where it is in the Trash, so it can be put back.
+    @discardableResult
+    public static func moveToTrash(folder: URL) throws -> URL {
         guard Self.looksLikeTake(folder: folder) else {
             throw TakeError.notATake(folder)
         }
 
-        try FileManager.default.trashItem(at: folder, resultingItemURL: nil)
+        var trashed: NSURL?
+        try FileManager.default.trashItem(at: folder, resultingItemURL: &trashed)
+        return (trashed as URL?) ?? folder
     }
 
     /// A new, empty take folder named for the moment: `yyyy-MM-dd HH.mm.ss`.

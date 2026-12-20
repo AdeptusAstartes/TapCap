@@ -59,6 +59,11 @@ final class FinderManager {
         return folder
     }
 
+    /// Puts something back from the Trash where it was (Undo of Move to Trash).
+    func putBack(from trashed: URL, to place: URL) throws {
+        try FileManager.default.moveItem(at: trashed, to: place)
+    }
+
     func copyPath(of url: URL) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(url.path, forType: .string)

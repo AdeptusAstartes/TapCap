@@ -57,13 +57,14 @@ final class CLIManager: Sendable {
     }
 
     /// Moves take folders to the Trash.
-    func delete(takes folders: [String]) async throws {
-        try await self.result(arguments: ["delete"] + folders) { event -> Void? in
-            guard case .deleted = event else {
+    /// Moves takes to the Trash, and returns where each one went, to put it back.
+    func delete(takes folders: [String]) async throws -> [TrashedTake] {
+        return try await self.result(arguments: ["delete"] + folders) { event -> [TrashedTake]? in
+            guard case .deleted(let trashed) = event else {
                 return nil
             }
 
-            return ()
+            return trashed
         }
     }
 

@@ -31,12 +31,14 @@ struct DeleteCommand: AsyncParsableCommand {
             }
 
             // Works on a take that can't be read too, so it can always be cleared away.
+            var trashed: [TrashedTake] = []
+
             for folder in folders {
-                try Take.moveToTrash(folder: folder)
+                trashed.append(TrashedTake(folder: folder, trashed: try Take.moveToTrash(folder: folder)))
                 output.say(text: "Moved \(folder.lastPathComponent) to the Trash.")
             }
 
-            output.emit(event: .deleted)
+            output.emit(event: .deleted(trashed))
         }
     }
 }

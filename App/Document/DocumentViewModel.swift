@@ -6,6 +6,7 @@
 //
 
 import AdeptCore
+import class AppKit.NSEvent
 import Foundation
 import UniformTypeIdentifiers
 
@@ -89,6 +90,12 @@ final class DocumentViewModel {
 
     @ObservationIgnored private var saveTask: Task<Void, Never>?
 
+    /// The window's, for Edit ▸ Undo. Set by the app.
+    @ObservationIgnored weak var undoManager: UndoManager?
+
+    // What can be undone, as it was last saved: the start of the next change's undo.
+    @ObservationIgnored private var saved: UndoableSettings?
+
     // The file's modification date as of the last read or write, to notice edits made elsewhere.
     @ObservationIgnored private var knownDate: Date?
 
@@ -133,7 +140,9 @@ final class DocumentViewModel {
             }
 
         case .existingProject:
-            return [.json]
+            return [UTType(filenameExtension: "adept"), .json].compactMap { type in
+                return type
+            }
         }
     }
 
@@ -326,12 +335,14 @@ final class DocumentViewModel {
         self.rememberOpened(url: project, place: project)
 
         if let only = self.onlyFlow(project: project, contents: contents) {
+            self.undoManager?.removeAllActions()
             self.show(file: file)
             self.open(flow: only)
             return
         }
 
         let isPickedHere = file.hasTest && self.contains(file: file) && (try? file.runner.checkTarget()) != nil
+        self.undoManager?.removeAllActions()
         self.show(file: isPickedHere ? file : file.pickingNothing())
         self.documentManager.remember(file: file)
         self.fileOpened?()
@@ -356,6 +367,7 @@ final class DocumentViewModel {
 
         do {
             try file.runner.checkTarget()
+            self.undoManager?.removeAllActions()
             self.show(file: file)
             self.documentManager.remember(file: file)
             self.fileOpened?()
@@ -468,6 +480,7 @@ final class DocumentViewModel {
     /// watched, and nothing reopened at the next launch.
     func close() {
         self.saveNow()
+        self.undoManager?.removeAllActions()
         self.openFile = nil
         self.list()
         self.documentManager.forgetSession()
@@ -487,7 +500,7 @@ final class DocumentViewModel {
     }
 
     func set(overridesStatusBar: Bool) {
-        self.change { settings in
+        self.change(action: overridesStatusBar ? "Turn On Override Status Bar" : "Turn Off Override Status Bar") { settings in
             settings.overrideStatusBar = overridesStatusBar
         }
 
@@ -520,7 +533,7 @@ final class DocumentViewModel {
             outputs.remove(output)
         }
 
-        self.change { settings in
+        self.change(action: "Change Outputs") { settings in
             settings.outputs = VideoOutput.sorted(outputs: outputs)
         }
     }
@@ -533,21 +546,23 @@ final class DocumentViewModel {
     }
 
     func set(letterboxColor: RGBColor) {
-        self.change { settings in
+        self.change(action: "Change Letterbox Color") { settings in
             settings.letterboxColor = letterboxColor.hex
         }
     }
 
-    /// Changes a setting and writes the file now, with any style change still waiting to be.
-    private func change(settings change: (inout AdeptSettings) -> Void) {
+    /// Changes a setting and writes the file now, after any style change still waiting to be, so each can be
+    /// undone on its own.
+    private func change(action: String, settings change: (inout AdeptSettings) -> Void) {
+        self.saveNow()
+
         guard var file = self.openFile else {
             return
         }
 
+        self.registerUndo(action: action)
         change(&file.settings)
         self.openFile = file
-        self.saveTask?.cancel()
-        self.saveTask = nil
         self.save()
     }
 
@@ -582,7 +597,9 @@ final class DocumentViewModel {
                 return
             }
 
-            // Or another test of the same kind, which has its own takes.
+            // Or another test of the same kind, which has its own takes. Edited elsewhere, the file's earlier
+            // states can't be undone to.
+            self.undoManager?.removeAllActions()
             self.show(file: changed)
             self.fileOpened?()
         } catch {
@@ -593,6 +610,7 @@ final class DocumentViewModel {
     private func show(file: AdeptFile) {
         self.openFile = file
         self.knownDate = self.documentManager.modificationDate(of: file)
+        self.saved = UndoableSettings(settings: file.settings)
         self.editor.load(style: file.settings.style)
         self.viewState = file.hasTest ? .open(name: file.name) : .choosingFlow(workspace: file.name)
     }
@@ -604,9 +622,26 @@ final class DocumentViewModel {
             return
         }
 
+        // A control can report the value it already has (a slider, when it's pressed): nothing to save or undo.
+        if self.saveTask == nil && self.editor.style == self.saved?.style {
+            return
+        }
+
+        // The first change since the last save starts the undo, named for it (a drag goes on changing the same
+        // setting); the rest of the drag joins it.
+        if self.saveTask == nil, var changed = self.saved {
+            changed.style = self.editor.style
+            self.registerUndo(action: self.saved?.change(to: changed))
+        }
+
         self.saveTask?.cancel()
         self.saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
+
+            // A drag isn't over until the mouse is up, however long it pauses: it's saved, and undone, as one.
+            while NSEvent.pressedMouseButtons != 0 && !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
 
             guard !Task.isCancelled, let self else {
                 return
@@ -628,12 +663,103 @@ final class DocumentViewModel {
             try self.documentManager.save(file: file)
             self.openFile = file
             self.knownDate = self.documentManager.modificationDate(of: file)
+            self.saved = UndoableSettings(settings: file.settings)
         } catch {
             self.viewState = .failed(message: String(describing: error))
         }
     }
 
+    // MARK: - Undo
+    /// Makes the next change undoable, back to the settings as last saved. Named as it's registered: macOS
+    /// names a step only while it's being made, and a name set later starts an empty step of its own.
+    private func registerUndo(action: String?) {
+        guard let saved = self.saved, let undoManager = self.undoManager else {
+            return
+        }
+
+        undoManager.registerUndo(withTarget: self) { target in
+            target.restore(settings: saved)
+        }
+
+        undoManager.setActionName(action ?? "")
+    }
+
+    /// Puts settings back, for Undo or Redo, making the change they replace undoable in turn.
+    private func restore(settings: UndoableSettings) {
+        self.saveNow()
+
+        guard var file = self.openFile, let current = self.saved else {
+            return
+        }
+
+        self.registerUndo(action: settings.change(to: current))
+        settings.apply(to: &file.settings)
+        self.openFile = file
+        self.editor.load(style: settings.style)
+        self.save()
+
+        if settings.overrideStatusBar != current.overrideStatusBar {
+            self.overridesStatusBarChanged?()
+        }
+    }
+
     private func loadRecentPlaces() {
         self.recentPlaces = self.documentManager.recentPlaces()
+    }
+}
+
+/// What Edit ▸ Undo can take back in a project's file: everything the window changes but which test is picked,
+/// which is choosing rather than changing.
+private struct UndoableSettings: Equatable {
+    var style: TouchStyle
+    var outputs: [VideoOutput]
+    var letterboxColor: String
+    var overrideStatusBar: Bool
+
+    init(settings: AdeptSettings) {
+        self.style = settings.style
+        self.outputs = settings.outputs
+        self.letterboxColor = settings.letterboxColor
+        self.overrideStatusBar = settings.overrideStatusBar
+    }
+
+    func apply(to settings: inout AdeptSettings) {
+        settings.style = self.style
+        settings.outputs = self.outputs
+        settings.letterboxColor = self.letterboxColor
+        settings.overrideStatusBar = self.overrideStatusBar
+    }
+
+    /// What the change from these settings to others is called in Edit ▸ Undo: "Change Color".
+    func change(to other: UndoableSettings) -> String {
+        if self.outputs != other.outputs {
+            return "Change Outputs"
+        }
+
+        if self.letterboxColor != other.letterboxColor {
+            return "Change Letterbox Color"
+        }
+
+        if self.overrideStatusBar != other.overrideStatusBar {
+            return other.overrideStatusBar ? "Turn On Override Status Bar" : "Turn Off Override Status Bar"
+        }
+
+        if self.style.indicator != other.style.indicator {
+            return "Change Style"
+        }
+
+        if self.style.color != other.style.color {
+            return "Change Color"
+        }
+
+        if self.style.touchSize != other.style.touchSize {
+            return "Change Touch Size"
+        }
+
+        if self.style.effects != other.style.effects {
+            return "Change Effects"
+        }
+
+        return "Change Style Settings"
     }
 }

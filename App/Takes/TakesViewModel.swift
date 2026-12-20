@@ -44,6 +44,9 @@ final class TakesViewModel {
     private let cliManager = CLIManager()
     private let finderManager = FinderManager()
 
+    /// The window's, for Edit ▸ Undo of Move to Trash. Set by the app.
+    @ObservationIgnored weak var undoManager: UndoManager?
+
     /// The take playing.
     var playing: TakeSummary? {
         return self.takes.first { take in
@@ -276,11 +279,40 @@ final class TakesViewModel {
         }
 
         do {
-            try await self.cliManager.delete(takes: folders)
+            let trashed = try await self.cliManager.delete(takes: folders)
+            self.undoManager?.registerUndo(withTarget: self) { target in
+                target.putBack(takes: trashed)
+            }
+
+            self.undoManager?.setActionName(trashed.count == 1 ? "Move to Trash" : "Move \(trashed.count) Takes to Trash")
         } catch {
             self.errorMessage = String(describing: error)
         }
 
         await self.refresh()
+    }
+
+    /// Undo of Move to Trash: puts the takes back where they were, selected, and makes that undoable in turn.
+    private func putBack(takes trashed: [TrashedTake]) {
+        do {
+            for take in trashed {
+                try self.finderManager.putBack(from: URL(fileURLWithPath: take.trashed), to: URL(fileURLWithPath: take.folder))
+            }
+        } catch {
+            self.errorMessage = "Couldn't put it back: \(error.localizedDescription)"
+        }
+
+        self.undoManager?.registerUndo(withTarget: self) { target in
+            Task {
+                await target.delete(folders: trashed.map(\.folder))
+            }
+        }
+
+        self.undoManager?.setActionName(trashed.count == 1 ? "Move to Trash" : "Move \(trashed.count) Takes to Trash")
+
+        Task {
+            await self.refresh()
+            self.selection = Set(trashed.map(\.folder))
+        }
     }
 }

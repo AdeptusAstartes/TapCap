@@ -35,7 +35,9 @@ public enum CommandEvent: Codable, Sendable {
     /// `passed` is nil for a take that was stopped.
     case recorded(folder: URL, passed: Bool?)
     case rendered
-    case deleted
+
+    /// Each take moved to the Trash, and where it is there, so the app can put it back (Undo).
+    case deleted([TrashedTake])
     case takes([TakeSummary], unreadable: [UnreadableTake])
     case schemes([String])
     case tests([String])
@@ -68,5 +70,16 @@ public enum CommandEvent: Codable, Sendable {
         }
 
         return try? decoder.decode(CommandEvent.self, from: Data(line.utf8))
+    }
+}
+
+/// A take moved to the Trash: where it was, and where it is now.
+public struct TrashedTake: Equatable, Codable, Sendable {
+    public var folder: String
+    public var trashed: String
+
+    public init(folder: URL, trashed: URL) {
+        self.folder = folder.path
+        self.trashed = trashed.path
     }
 }

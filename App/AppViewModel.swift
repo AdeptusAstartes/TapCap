@@ -27,6 +27,14 @@ final class AppViewModel {
 
     private let statusBarManager = StatusBarManager()
 
+    /// The window's, for Edit ▸ Undo: changes to the project file, and moving takes to the Trash.
+    @ObservationIgnored weak var undoManager: UndoManager? {
+        didSet {
+            self.document.undoManager = self.undoManager
+            self.takes.undoManager = self.undoManager
+        }
+    }
+
     init() {
         self.settings = SettingsViewModel()
         self.welcome = WelcomeViewModel()
