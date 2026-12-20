@@ -18,6 +18,14 @@ struct TestBeganTests {
         #expect(!Maestro.saysFlowBegan(line: "  Launch app \"com.example.gestures\" with clear state... COMPLETED"))
     }
 
+    // `am instrument -r`: a status block per test, its code 1 when it starts and 0 when it passes.
+    @Test func amInstrumentSaysWhenATestBegins() {
+        #expect(!InstrumentedTestRun.saysTestBegan(line: "INSTRUMENTATION_STATUS: test=journey"))
+        #expect(InstrumentedTestRun.saysTestBegan(line: "INSTRUMENTATION_STATUS_CODE: 1"))
+        #expect(!InstrumentedTestRun.saysTestBegan(line: "INSTRUMENTATION_STATUS_CODE: 0"))
+        #expect(!InstrumentedTestRun.saysTestBegan(line: "INSTRUMENTATION_CODE: -1"))
+    }
+
     @Test func xcodebuildSaysWhenATestBegins() {
         #expect(XCUITestRunner.saysTestBegan(line: "Test Case '-[GesturesUITests.GesturesUITests testLikeTwice]' started."))
         #expect(XCUITestRunner.saysTestBegan(line: "Test case 'GesturesUITests.testLikeTwice()' started on 'Clone 1 of iPhone 18 Pro'"))

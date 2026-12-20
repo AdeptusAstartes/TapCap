@@ -126,6 +126,8 @@ struct Instrumentation: Equatable {
 }
 
 /// One `am instrument`. It exits with 0 whatever happens, so what it prints says whether the test passed.
+/// It runs with `-r`, which reports each test as it starts, so recording can wait for the test itself rather
+/// than the test app starting up (`announcesTest`).
 final class InstrumentedTestRun: TestRun, @unchecked Sendable {
     private let serial: String
     private let target: String
@@ -138,7 +140,7 @@ final class InstrumentedTestRun: TestRun, @unchecked Sendable {
         self.target = instrumentation.target
 
         self.process = StreamingProcess(executable: try AndroidSDK.adb(), arguments: [
-            "-s", serial, "shell", "am instrument -w \(Self.choice(test: test)) \(instrumentation.component)"
+            "-s", serial, "shell", "am instrument -w -r \(Self.choice(test: test)) \(instrumentation.component)"
         ])
     }
 
@@ -189,7 +191,21 @@ final class InstrumentedTestRun: TestRun, @unchecked Sendable {
         }
     }
 
-    /// "OK (1 test)". A test that doesn't exist gives "OK (0 tests)", which isn't a pass.
+    var announcesTest: Bool {
+        return true
+    }
+
+    /// With `-r`, a test starting is reported as status code 1 (0 is a pass, -2 a failure).
+    func saysTestBegan(line: String) -> Bool {
+        return Self.saysTestBegan(line: line)
+    }
+
+    static func saysTestBegan(line: String) -> Bool {
+        return line.trimmingCharacters(in: .whitespaces) == "INSTRUMENTATION_STATUS_CODE: 1"
+    }
+
+    /// "OK (1 test)", also printed with `-r`, at the end of its result stream. A test that doesn't exist gives
+    /// "OK (0 tests)", which isn't a pass.
     static func saysPassed(line: String) -> Bool {
         guard let match = line.firstMatch(of: /^OK \((\d+) tests?\)/) else {
             return false
