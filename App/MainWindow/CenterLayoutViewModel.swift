@@ -16,7 +16,10 @@ final class CenterLayoutViewModel {
     private static let playerShownKey = "centerLayoutPlayerShown"
     private static let outputShownKey = "centerLayoutMaestroOutputShown"
     private static let stylePanelShownKey = "stylePanelShown"
+    private static let outputHeightKey = "outputHeight"
 
+    /// How tall the output drawer can be made.
+    static let outputHeights: ClosedRange<Double> = 100...600
 
     /// The player under the Live Simulator instead of beside it (suits landscape videos).
     private(set) var isStacked: Bool {
@@ -47,6 +50,13 @@ final class CenterLayoutViewModel {
         }
     }
 
+    /// The output drawer's height, dragged from its top edge, kept between launches.
+    private(set) var outputHeight: Double {
+        didSet {
+            UserDefaults.standard.set(self.outputHeight, forKey: Self.outputHeightKey)
+        }
+    }
+
     /// Counts View ▸ Split Panes Evenly (and double-clicks on the divider): each one splits the panes in half.
     private(set) var evenSplits = 0
 
@@ -56,6 +66,7 @@ final class CenterLayoutViewModel {
         self.isPlayerShown = defaults.object(forKey: Self.playerShownKey) as? Bool ?? true
         self.isOutputShown = defaults.bool(forKey: Self.outputShownKey)
         self.isStylePanelShown = defaults.object(forKey: Self.stylePanelShownKey) as? Bool ?? true
+        self.outputHeight = defaults.object(forKey: Self.outputHeightKey) as? Double ?? 200
     }
 
     func toggleStylePanel() {
@@ -72,6 +83,11 @@ final class CenterLayoutViewModel {
 
     func togglePlayer() {
         self.isPlayerShown.toggle()
+    }
+
+    /// Sets the drawer's height, kept within `outputHeights`.
+    func resizeOutput(to height: Double) {
+        self.outputHeight = min(max(height, Self.outputHeights.lowerBound), Self.outputHeights.upperBound)
     }
 
     func splitEvenly() {

@@ -57,6 +57,10 @@ public final class TakeSession: @unchecked Sendable {
     private var recording: (any ScreenRecording)?
     private var report: (@Sendable (TakeEvent) -> Void)?
 
+    // What the test printed and what Adept warned about, saved with the take.
+    private var output: [String] = []
+    private var warnings: [String] = []
+
     /// Whether `stop()` was called.
     private var wasStopped: Bool {
         return self.lock.withLock {
@@ -97,7 +101,13 @@ public final class TakeSession: @unchecked Sendable {
     /// something there, this throws `TakeSessionError.leftover`.
     ///
     /// - Parameter renderer: renders the touch overlay and combined video at the end; nil skips that.
-    public func run(renderer: TouchRenderer?, event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Take {
+    public func run(renderer: TouchRenderer?, event report: @escaping @Sendable (TakeEvent) -> Void) async throws -> Take {
+        // Every event passes through here, so the take can keep its output and warnings.
+        let event: @Sendable (TakeEvent) -> Void = { [self] taken in
+            self.keep(saved: taken)
+            report(taken)
+        }
+
         try self.runner.checkTarget()
 
         guard self.runner.platforms.contains(self.device.platform) else {
@@ -166,7 +176,9 @@ public final class TakeSession: @unchecked Sendable {
                                 recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
                                 runnerVersion: versions.runner.version, deviceToolVersion: versions.device.version, adeptVersion: AdeptVersion.current,
                                 settings: self.file.settings)
-        let take = Take(folder: folder, record: record)
+        var take = Take(folder: folder, record: record)
+        try self.saveOutput(take: take)
+        take.record.warnings = self.savedWarnings
         try take.save()
 
         if let renderer {
@@ -178,6 +190,13 @@ public final class TakeSession: @unchecked Sendable {
 
             for warning in exported.warnings {
                 event(.warning(warning))
+            }
+
+            // The export saved the take too; this adds its warnings.
+            if !exported.warnings.isEmpty, let rendered = try? Take.load(folder: folder) {
+                take = rendered
+                take.record.warnings = self.savedWarnings
+                try take.save()
             }
         }
 
@@ -358,6 +377,39 @@ public final class TakeSession: @unchecked Sendable {
         } else if reading.touches.isEmpty && passed != nil {
             event(.warning("No touches were found. Adept was tested with \(runner.title) \(runner.testedList); this is \(runner.version)."))
         }
+    }
+
+    // MARK: - Saving
+    /// Keeps the test's output lines and Adept's warnings, to save with the take.
+    private func keep(saved event: TakeEvent) {
+        self.lock.withLock {
+            switch event {
+            case .output(let line):
+                self.output.append(line)
+
+            case .warning(let message):
+                self.warnings.append(message)
+
+            default:
+                break
+            }
+        }
+    }
+
+    private var savedWarnings: [String] {
+        return self.lock.withLock {
+            return self.warnings
+        }
+    }
+
+    /// Writes the test's output into the take's folder, one line after another, as it was printed.
+    private func saveOutput(take: Take) throws {
+        let lines = self.lock.withLock {
+            return self.output
+        }
+
+        let text = lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n"
+        try text.write(to: take.folder.appendingPathComponent(Take.outputFileName), atomically: true, encoding: .utf8)
     }
 
     // MARK: - Stopping

@@ -27,7 +27,7 @@ final class RecordingViewModel {
 
     private(set) var viewState: ViewState = .idle
 
-    /// The test's output during the current or last take.
+    /// The test's output: live during a take, otherwise the selected take's, as saved with it.
     private(set) var output: [String] = []
 
     /// Whether the last take's flow or test failed (not passed, and not stopped).
@@ -221,6 +221,18 @@ final class RecordingViewModel {
             self.hiddenApps = []
             self.takeEnded?(folder)
         }
+    }
+
+    /// Shows what a take's test printed, and what Adept warned about, as saved with it; nil clears the
+    /// drawer. Ignored while a take or render is running: the drawer shows that one live.
+    func show(take: TakeSummary?) {
+        guard !self.isBusy else {
+            return
+        }
+
+        self.output = take?.savedOutput() ?? []
+        self.warnings = take?.warnings ?? []
+        self.lastTakeFailed = take?.passed == false
     }
 
     // MARK: - Rendering

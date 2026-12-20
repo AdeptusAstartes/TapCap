@@ -55,6 +55,9 @@ public struct UnreadableTake: Codable, Equatable, Identifiable, Sendable {
 public struct Take: Equatable, Sendable {
     public static let recordFileName = ".take.json"
 
+    /// Everything the test (and its build) printed during the take, as it printed it.
+    public static let outputFileName = "output.log"
+
     /// 2: the rendered videos are `touch-overlay.mov` and `combined.mp4` (they were
     /// `touches.mov` and `preview.mp4`).
     ///

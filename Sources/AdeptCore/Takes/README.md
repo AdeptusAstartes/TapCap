@@ -1,6 +1,7 @@
 # Takes
 
-A take is one recording: a folder with `.take.json` (the touches made during it, and what made them) and its
+A take is one recording: a folder with `.take.json` (the touches made during it, what made them, and what
+Adept warned about), `output.log` (everything the test and its build printed, as they printed it) and its
 videos. `Original` holds the recording and the two videos rendered from it, at the size they were recorded;
 each output the project asks for (`Video/VideoOutput.swift`) adds a folder with the same three at its size,
 (`Video/OutputWriter.swift`). Making a take and reading it back both live here.
@@ -23,7 +24,7 @@ drawn at the wrong time. That's why takes save it to the millisecond.
  record       simctl starts; this is recordingStart (other tests start after it)
  run          the test runs, its touches reported live
  stop         recording stops, the touches are read in full, the runner cleans up
- save         .take.json
+ save         .take.json, and output.log
  render       touch-overlay.mov and combined.mp4, then all three at each output's size
 ```
 

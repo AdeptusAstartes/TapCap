@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-/// The output drawer: everything the test printed during the current or last take, under any warnings,
-/// which stay put while the output scrolls.
+/// The output drawer: everything the test printed, live during a take and otherwise for the selected take,
+/// under any warnings, which stay put while the output scrolls.
 struct OutputView: View {
     let viewModel: RecordingViewModel
 
@@ -22,6 +22,8 @@ struct OutputView: View {
 
             self.output
         }
+        // As wide as it's given, whatever it holds: the panes above it decide the width, not the output.
+        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
         .background(.background.secondary)
     }
 
@@ -47,14 +49,18 @@ struct OutputView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     if self.viewModel.output.isEmpty {
-                        Text("The test's output shows here during a take.")
+                        Text("What the test prints shows here, live during a take, and for the take selected.")
                             .foregroundStyle(.secondary)
                     }
 
+                    // Long lines wrap: laid out whole, one line would make the drawer as wide as itself, wider
+                    // than the window has room for, and the window would lay itself out again and again until
+                    // AppKit gave up and Adept crashed.
                     ForEach(Array(self.viewModel.output.enumerated()), id: \.offset) { item in
                         Text(item.element)
                             .font(.system(.callout, design: .monospaced))
                             .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
                             .id(item.offset)
                     }
                 }

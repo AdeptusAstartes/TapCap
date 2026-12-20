@@ -25,6 +25,9 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     /// What the take's videos were last rendered with, so the app can tell they're out of date.
     public var exportedSettings: AdeptSettings?
 
+    /// What Adept warned about while recording it.
+    public var warnings: [String]?
+
     public var id: String {
         return self.folder
     }
@@ -42,6 +45,20 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
         self.touches = take.record.touches.count
         self.isExported = take.isExported
         self.exportedSettings = take.record.exportedSettings
+        self.warnings = take.record.warnings
+    }
+
+    /// What the test printed during the take, line by line; empty if it printed nothing.
+    public func savedOutput() -> [String] {
+        let url = self.folderURL.appendingPathComponent(Take.outputFileName)
+
+        guard let text = try? String(contentsOf: url, encoding: .utf8), !text.isEmpty else {
+            return []
+        }
+
+        return text.split(separator: "\n", omittingEmptySubsequences: false).dropLast(text.hasSuffix("\n") ? 1 : 0).map { line in
+            return String(line)
+        }
     }
 
     /// A video at the size it was recorded.

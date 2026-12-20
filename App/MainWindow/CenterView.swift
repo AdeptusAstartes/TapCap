@@ -55,22 +55,20 @@ struct CenterView: View {
 
             Divider()
 
+            PanesView(viewModel: self.viewModel)
+                .frame(minHeight: 240)
+
+            self.statusLine
+
+            // A panel under the panes, as Xcode's debug area is, resized from its top edge. Not a split view: inside
+            // the window's own split views (sidebar, center, style panel), one sent the layout into a loop that
+            // crashed Adept.
             if self.layoutViewModel.isOutputShown {
-                VSplitView {
-                    PanesView(viewModel: self.viewModel)
-                        .frame(minHeight: 240)
-
-                    VStack(spacing: 0) {
-                        self.statusLine
-
-                        OutputView(viewModel: self.viewModel.recording)
+                OutputView(viewModel: self.viewModel.recording)
+                    .frame(height: self.layoutViewModel.outputHeight)
+                    .overlay(alignment: .top) {
+                        ResizeHandle(layoutViewModel: self.layoutViewModel)
                     }
-                    .frame(minHeight: 120, idealHeight: 200)
-                }
-            } else {
-                PanesView(viewModel: self.viewModel)
-
-                self.statusLine
             }
         }
     }

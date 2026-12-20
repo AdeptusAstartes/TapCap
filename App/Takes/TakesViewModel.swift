@@ -165,6 +165,7 @@ final class TakesViewModel {
             self.playingID = nil
             self.playingVideo = .combined
             self.playback.load(folder: nil, video: .combined)
+            self.recording.show(take: nil)
             return
         }
 
@@ -178,9 +179,15 @@ final class TakesViewModel {
             return takeID != selected && video.fileName == URL(fileURLWithPath: selected).lastPathComponent
         }
 
+        let isOtherTake = takeID != self.playingID
         self.playingID = takeID
         self.playingVideo = video ?? .combined
         self.playback.load(folder: URL(fileURLWithPath: takeID), video: self.playingVideo)
+
+        // Another of the same take's videos keeps the drawer as it is.
+        if isOtherTake {
+            self.recording.show(take: self.playing)
+        }
     }
 
     /// The take something selected belongs to: itself, or the take whose video it is.
