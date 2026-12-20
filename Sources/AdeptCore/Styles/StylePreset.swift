@@ -31,6 +31,7 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
     /// get this preset's tuning.
     public func applied(keeping current: TouchStyle) -> TouchStyle {
         var style = self.style
+        style.presetName = self.name
         style.color = current.color
         style.touchSize = current.touchSize
 
@@ -52,7 +53,7 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
     public func matches(style: TouchStyle) -> Bool {
         var preset = self.applied(keeping: style)
         preset.effects = style.effects
-        return preset == style
+        return preset.drawsLike(other: style)
     }
 }
 
@@ -73,5 +74,15 @@ extension TouchStyle {
         return Self.presets(kind: self.indicator).first { preset in
             return preset.matches(style: self)
         }
+    }
+
+    /// The preset the style comes from: the one last picked, even if its settings have been changed since, or
+    /// for a style saved before that was kept, the one it matches. Nil if neither is known.
+    public var basePreset: StylePreset? {
+        let picked = Self.presets(kind: self.indicator).first { preset in
+            return preset.name == self.presetName
+        }
+
+        return picked ?? self.preset
     }
 }

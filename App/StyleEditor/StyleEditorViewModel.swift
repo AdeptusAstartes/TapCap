@@ -25,6 +25,12 @@ final class StyleEditorViewModel {
     /// Called after every edit, so the open Adept file can be saved.
     @ObservationIgnored var styleChanged: (() -> Void)?
 
+    /// The style the selected take was rendered in, or nil. Set by the app; what it reads is observed, so the
+    /// panel follows the take selected.
+    @ObservationIgnored var takeStyle: () -> TouchStyle? = {
+        return nil
+    }
+
     /// Stands for a style that's been changed from every preset.
     static let customPresetID = "custom"
 
@@ -55,6 +61,64 @@ final class StyleEditorViewModel {
     /// The presets for the style showing.
     var presets: [StylePreset] {
         return TouchStyle.presets(kind: self.kind)
+    }
+
+    /// How the style differs from the selected take's.
+    var differences: StyleDifferences {
+        return StyleDifferences(style: self.style, reference: self.takeStyle())
+    }
+
+    // MARK: - Resetting to the take's style
+    /// Puts every setting back to the selected take's style.
+    func resetStyle() {
+        if let take = self.takeStyle() {
+            self.style = take
+        }
+    }
+
+    /// Puts what the preset decides back to the take's, keeping color, size and which effects are on, which the
+    /// preset doesn't.
+    func resetPreset() {
+        guard var take = self.takeStyle() else {
+            return
+        }
+
+        take.color = self.style.color
+        take.touchSize = self.style.touchSize
+        take.effects = self.style.effects
+        self.style = take
+    }
+
+    /// Puts one setting back to the take's.
+    func reset<Value>(setting keyPath: WritableKeyPath<TouchStyle, Value>) {
+        if let take = self.takeStyle() {
+            self.style[keyPath: keyPath] = take[keyPath: keyPath]
+        }
+    }
+
+    /// Turns these effects on or off as they are in the take.
+    func reset(effects: [Effect]) {
+        guard let take = self.takeStyle() else {
+            return
+        }
+
+        var style = self.style
+
+        for effect in effects where style.isOn(effect: effect) != take.isOn(effect: effect) {
+            style = style.turning(effect: effect, on: take.isOn(effect: effect))
+        }
+
+        self.style = style
+    }
+
+    /// The preset menu's item for a style changed from every preset: "Trace (Custom)", or "Custom" when it's
+    /// not known which preset it came from.
+    var customPresetTitle: String {
+        guard let base = self.style.basePreset else {
+            return "Custom"
+        }
+
+        return "\(base.name) (Custom)"
     }
 
     /// The preset the style matches (ignoring color and size), or `Self.customPresetID`.

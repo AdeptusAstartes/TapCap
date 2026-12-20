@@ -30,10 +30,10 @@ struct PlaybackView: View {
 
                     Spacer()
 
-                    Button("Use This Video's Style") {
+                    Button("Reset Style") {
                         self.takesViewModel.usePlayingStyle()
                     }
-                    .help("Make the style this video was rendered in the current style.")
+                    .help("Put every setting back to the style this video was rendered in.")
 
                     Button("Re-render") {
                         self.takesViewModel.render()

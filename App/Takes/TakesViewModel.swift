@@ -64,6 +64,15 @@ final class TakesViewModel {
         return "\(when) · \(self.playingVideo.title)"
     }
 
+    /// The style the playing take's videos were rendered in, or nil if it hasn't been rendered.
+    var playingRenderedStyle: TouchStyle? {
+        guard let take = self.playing, take.isExported else {
+            return nil
+        }
+
+        return take.exportedSettings?.style
+    }
+
     /// Whether the playing take's videos were rendered in a different style than the current one.
     var isPlayingOutOfDate: Bool {
         guard let take = self.playing, take.isExported, let rendered = take.exportedSettings,

@@ -19,12 +19,18 @@ struct ColorRow: View {
     var body: some View {
         // `footer:` named: ColorSelector also has an initializer whose trailing closure is a
         // label shown in the row, not in the popover.
-        ColorSelector("Color", nsColor: self.$viewModel.pickerColor, arrowEdge: .bottom, footer: {
-            HexField(viewModel: self.viewModel)
-        })
-        .showsAlpha(true)
-        .pickerSize(.constant(CGSize(width: 200, height: 360)))
-        .environment(\.swatchColors, Self.swatches)
+        LabeledContent {
+            ColorSelector(nsColor: self.$viewModel.pickerColor, arrowEdge: .bottom, footer: {
+                HexField(viewModel: self.viewModel)
+            })
+            .showsAlpha(true)
+            .pickerSize(.constant(CGSize(width: 200, height: 360)))
+            .environment(\.swatchColors, Self.swatches)
+        } label: {
+            MarkedTitle(title: "Color", isMarked: self.viewModel.differences.colorDiffers) {
+                self.viewModel.reset(setting: \.color)
+            }
+        }
     }
 
     /// Our swatches, from their exact hex values.

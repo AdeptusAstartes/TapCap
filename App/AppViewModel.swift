@@ -117,6 +117,11 @@ final class AppViewModel {
             }
         }
 
+        // The style panel marks how the style differs from the take playing.
+        self.styleEditor.takeStyle = { [weak self] in
+            return self?.takes.playingRenderedStyle
+        }
+
         self.recording.takeBegan = { [weak self] runner in
             self?.takes.stopPlaying()
             self?.liveSimulator.beginTake(runner: runner)

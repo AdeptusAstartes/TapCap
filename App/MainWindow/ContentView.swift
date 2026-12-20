@@ -29,7 +29,7 @@ struct ContentView: View {
         // A full-height column beside the sidebar and the center, as Xcode's inspector is. A fixed width, wide
         // enough for all of it.
         .inspector(isPresented: self.$layout.isStylePanelShown) {
-            StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview)
+            StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview, takesViewModel: self.takes)
                 .inspectorColumnWidth(420)
                 // Its button at the window's trailing edge, over the panel while it's open (see `toolbarItems`).
                 .toolbar {

@@ -14,6 +14,11 @@ struct SettingSlider: View {
     let range: ClosedRange<Double>
     var unit: String = ""
 
+    /// Whether it differs from the selected take's style, which puts a dot after its title, and a button that
+    /// resets it.
+    var isMarked = false
+    var reset: (() -> Void)? = nil
+
     var body: some View {
         LabeledContent {
             HStack {
@@ -25,7 +30,7 @@ struct SettingSlider: View {
                     .foregroundStyle(.secondary)
             }
         } label: {
-            Text(self.title)
+            MarkedTitle(title: self.title, isMarked: self.isMarked, reset: self.reset)
         }
     }
 

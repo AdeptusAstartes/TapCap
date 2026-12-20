@@ -87,6 +87,11 @@ public struct Trail: Equatable, Codable, Sendable {
 public struct TouchStyle: Equatable, Codable, Sendable {
     public var indicator: IndicatorKind = .ring
 
+    /// The preset the style was last set from, by name ("Trace"), kept when its settings are changed so the
+    /// editor can say "Trace (Custom)". Empty if none was picked (files from before it was saved). It changes
+    /// nothing drawn.
+    public var presetName: String = ""
+
     /// The touch's own size: the diameter of the area the finger covers, in video pixels.
     /// Pulses, rings, bursts and flames can reach beyond it.
     public var touchSize: Double = 117
@@ -121,6 +126,14 @@ public struct TouchStyle: Equatable, Codable, Sendable {
 
     /// Maestro's flings can be shorter than a frame (0.03 s), so swipes are drawn over at least this long.
     public var minimumSwipe: Double = 0.12
+
+    /// Whether the two draw the same touches: everything but `presetName`, which only says where a style came
+    /// from.
+    public func drawsLike(other: TouchStyle) -> Bool {
+        var other = other
+        other.presetName = self.presetName
+        return self == other
+    }
 
     /// The look's color, or white if `color` isn't a valid "#RRGGBB" or "#RRGGBBAA".
     public var rgbColor: RGBColor {

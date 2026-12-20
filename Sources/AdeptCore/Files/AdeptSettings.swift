@@ -81,6 +81,6 @@ extension AdeptSettings {
     /// Whether two sets of settings draw touches the same way (only the style does; the flow,
     /// folder and scale don't change how a take renders).
     public func rendersSameAs(other: AdeptSettings) -> Bool {
-        return self.style == other.style
+        return self.style.drawsLike(other: other.style)
     }
 }
