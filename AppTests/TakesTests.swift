@@ -68,6 +68,39 @@ struct TakesTests {
         #expect(!FileManager.default.fileExists(atPath: take.path))
     }
 
+    /// Selecting one of a take's videos plays that take, with that video.
+    @Test func selectingATakesVideoPlaysItsTake() async throws {
+        let project = try TestProject()
+        let flow = try project.addFlow(path: "journey.yaml")
+        let app = AppViewModel()
+        let file = try self.open(project: project, takesFolder: nil, app: app)
+        let take = try self.makeTake(file: file, flow: flow)
+        await app.takes.refresh()
+        let summary = try #require(app.takes.takes.first)
+
+        app.takes.selection = [TakesViewModel.selectionID(take: summary, video: .recording)]
+        #expect(app.takes.playingID == take.path)
+        #expect(app.takes.playingVideo == .recording)
+    }
+
+    /// Several selected takes go to the Trash together, with the Delete key.
+    @Test func deletingSeveralSelectedTakes() async throws {
+        let project = try TestProject()
+        let flow = try project.addFlow(path: "journey.yaml")
+        let app = AppViewModel()
+        let file = try self.open(project: project, takesFolder: nil, app: app)
+        let first = try self.makeTake(file: file, flow: flow, name: "2026-12-17 10.00.00")
+        let second = try self.makeTake(file: file, flow: flow, name: "2026-12-17 11.00.00")
+        await app.takes.refresh()
+        #expect(app.takes.takes.count == 2)
+
+        app.takes.selection = Set(app.takes.takes.map(\.id))
+        await app.takes.deleteSelectedTakes()
+        #expect(app.takes.takes.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: first.path))
+        #expect(!FileManager.default.fileExists(atPath: second.path))
+    }
+
     // MARK: - Helpers
     /// Sets a project up, with its takes in a folder of the test's choosing, and opens it.
     private func open(project: TestProject, takesFolder: URL?, app: AppViewModel) throws -> AdeptFile {
@@ -87,8 +120,8 @@ struct TakesTests {
     }
 
     /// Makes a take of a flow, as `adept take` leaves it, without its videos.
-    private func makeTake(file: AdeptFile, flow: URL) throws -> URL {
-        let folder = file.picking(flow: flow).takesFolderURL.appendingPathComponent("2026-12-17 10.00.00")
+    private func makeTake(file: AdeptFile, flow: URL, name: String = "2026-12-17 10.00.00") throws -> URL {
+        let folder = file.picking(flow: flow).takesFolderURL.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let record = """
             {

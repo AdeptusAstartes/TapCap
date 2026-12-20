@@ -66,7 +66,18 @@ enum AdeptApp {
             sheet.radioButtons[kind].click()
         }
 
-        sheet.buttons["Create"].click()
+        Self.create(sheet: sheet, app: app)
+    }
+
+    /// Clicks the setup sheet's Create… and saves the project file in the app's home, never beside the test
+    /// bed in the repository, where the Save panel starts.
+    static func create(sheet: XCUIElement, app: XCUIApplication) {
+        sheet.buttons["Create…"].click()
+        let create = app.buttons.matching(NSPredicate(format: "label == %@", "Create")).firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: 10), "The Save panel didn't show")
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.typeText(Self.home(app: app).path + "\n")
+        create.click()
     }
 
     /// Starts a project through File ▸ New Project… and returns the setup sheet.
@@ -79,7 +90,7 @@ enum AdeptApp {
     /// Opens an Adept file through File ▸ Open Project…, or starts a project of a single flow through
     /// File ▸ New Project….
     static func openFile(path: String, app: XCUIApplication) {
-        let item = path.hasSuffix(".adept.json") ? "Open Project…" : "New Project…"
+        let item = path.hasSuffix(".adept") ? "Open Project…" : "New Project…"
         Self.choose(path: path.hasPrefix("/") ? path : Self.repository.appendingPathComponent(path).path, menuItem: item, app: app)
     }
 
@@ -291,7 +302,7 @@ enum AdeptApp {
         let files = FileManager.default.enumerator(at: Self.home(app: app), includingPropertiesForKeys: nil)?.compactMap { item in
             return item as? URL
         }.filter { url in
-            return url.lastPathComponent.hasSuffix(".adept.json")
+            return url.lastPathComponent.hasSuffix(".adept")
         } ?? []
         XCTAssertEqual(files.count, 1)
         return try XCTUnwrap(files.first)

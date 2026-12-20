@@ -22,7 +22,7 @@ final class WiringTests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 10), "The setup sheet didn't show")
         XCTAssertEqual(sheet.radioButtons.count, 3, "TestBed has three kinds of test to choose from")
         sheet.radioButtons["Maestro flows"].click()
-        sheet.buttons["Create"].click()
+        AdeptApp.create(sheet: sheet, app: app)
 
         XCTAssertTrue(AdeptApp.waitForSidebar(row: "like.yaml", app: app, timeout: 10), "\(AdeptApp.sidebar(app: app))")
         AdeptApp.sidebarOutline(app: app).buttons["like.yaml"].click()
@@ -58,6 +58,7 @@ final class WiringTests: XCTestCase {
 
         app.typeKey(.escape, modifierFlags: [])
         XCTAssertEqual(try AdeptApp.adeptFile(app: app)["outputs"] as? [String], ["appStorePreview", "square"])
+        XCTAssertEqual(app.windows.firstMatch.buttons["Outputs"].value as? String, "Outputs: Original + 2 more")
 
         let record = app.windows.firstMatch.buttons["Record Take"]
         XCTAssertTrue(record.isEnabled, "Record Take is disabled. The window shows: \(AdeptApp.texts(in: app.windows.firstMatch))")

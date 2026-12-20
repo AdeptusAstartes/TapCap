@@ -180,7 +180,7 @@ struct TestBedListTests {
         let sheet = try #require(document.projectSettings)
 
         // Each test's settings file is its own.
-        sheet.choose(settingsFile: FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).adept.json"))
+        sheet.choose(settingsFile: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + AdeptFile.fileExtension))
 
         if let runner {
             sheet.runner = runner

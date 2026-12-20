@@ -181,7 +181,7 @@ struct OpeningTests {
         try project.addFlow(path: "login.yaml")
         try project.addFlow(path: "checkout.yaml")
         let document = try self.setUp(project: project, document: self.makeDocument())
-        let moved = project.folder.appendingPathComponent("Elsewhere/Settings.adept.json")
+        let moved = project.folder.appendingPathComponent("Elsewhere/Settings" + AdeptFile.fileExtension)
         try FileManager.default.createDirectory(at: moved.deletingLastPathComponent(), withIntermediateDirectories: true)
 
         document.changeProjectSettings()
@@ -207,7 +207,7 @@ struct OpeningTests {
         let sheet = try #require(document.projectSettings)
 
         sheet.choose(settingsFile: project.folder.appendingPathComponent("Mine"))
-        #expect(sheet.locations.settingsFile.lastPathComponent == "Mine.adept.json")
+        #expect(sheet.locations.settingsFile.lastPathComponent == "Mine" + AdeptFile.fileExtension)
     }
 
     /// Moving the takes folder asks whether the takes go too, and they do when the answer is yes.
