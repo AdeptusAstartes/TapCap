@@ -54,28 +54,6 @@
             ReferencedContainer = "container:Adept.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
-      <Testables>
-            <TestableReference
-               skipped = "NO">
-               <BuildableReference
-                  BuildableIdentifier = "primary"
-                  BlueprintIdentifier = "F289CB0030D495E100A3435F"
-                  BuildableName = "AdeptTests.xctest"
-                  BlueprintName = "AdeptTests"
-                  ReferencedContainer = "container:Adept.xcodeproj">
-               </BuildableReference>
-            </TestableReference>
-            <TestableReference
-               skipped = "NO">
-               <BuildableReference
-                  BuildableIdentifier = "primary"
-                  BlueprintIdentifier = "F29EFD2A30D495E2006A0A47"
-                  BuildableName = "AdeptUITests.xctest"
-                  BlueprintName = "AdeptUITests"
-                  ReferencedContainer = "container:Adept.xcodeproj">
-               </BuildableReference>
-            </TestableReference>
-      </Testables>
       <EnvironmentVariables>
          <EnvironmentVariable
             key = "CFFIXED_USER_HOME"
@@ -83,6 +61,28 @@
             isEnabled = "YES">
          </EnvironmentVariable>
       </EnvironmentVariables>
+      <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F289CB0030D495E100A3435F"
+               BuildableName = "AdeptTests.xctest"
+               BlueprintName = "AdeptTests"
+               ReferencedContainer = "container:Adept.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F29EFD2A30D495E2006A0A47"
+               BuildableName = "AdeptUITests.xctest"
+               BlueprintName = "AdeptUITests"
+               ReferencedContainer = "container:Adept.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
