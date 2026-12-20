@@ -8,7 +8,7 @@
 import AdeptCore
 import SwiftUI
 
-/// A take: when it was recorded, whether its test passed, its touches and its simulator.
+/// A take: when it was recorded, whether its test passed, how long it is, its touches and its device.
 struct TakeRow: View {
     let take: TakeSummary
 
@@ -20,7 +20,7 @@ struct TakeRow: View {
                 Image(systemName: self.resultSymbol)
                     .foregroundStyle(self.resultColor)
 
-                Text("\(self.take.touches) touches · \(self.take.device)")
+                Text(self.details)
 
                 if !self.take.isExported {
                     Text("· not rendered")
@@ -30,6 +30,21 @@ struct TakeRow: View {
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
+    }
+
+    /// "0:33 · 4 touches · iPhone 18 Pro". Takes from before durations were saved have none.
+    private var details: String {
+        let parts = [
+            self.take.duration.map { duration in
+                return Duration.seconds(duration).formatted(.time(pattern: .minuteSecond))
+            },
+            "\(self.take.touches) touches",
+            self.take.device
+        ]
+
+        return parts.compactMap { part in
+            return part
+        }.joined(separator: " · ")
     }
 
     private var resultSymbol: String {

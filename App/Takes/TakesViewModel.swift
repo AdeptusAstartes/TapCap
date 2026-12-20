@@ -173,11 +173,13 @@ final class TakesViewModel {
 
     /// The take something selected belongs to: itself, or the take whose video it is.
     private func takeID(of selected: String) -> String {
-        let isTake = self.takes.contains { take in
-            return take.id == selected
+        let take = self.takes.first { take in
+            return take.id == selected || TakeVideo.allCases.contains { video in
+                return Self.selectionID(take: take, video: video) == selected
+            }
         }
 
-        return isTake ? selected : URL(fileURLWithPath: selected).deletingLastPathComponent().path
+        return take?.id ?? selected
     }
 
     // MARK: - Rendering

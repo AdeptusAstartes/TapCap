@@ -13,6 +13,10 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     /// The take folder's path.
     public var folder: String
     public var recordingStart: Date
+
+    /// In seconds; nil for takes from before it was saved.
+    public var duration: Double?
+
     public var device: String
     public var passed: Bool?
     public var touches: Int
@@ -32,6 +36,7 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     public init(take: Take) {
         self.folder = take.folder.path
         self.recordingStart = take.record.recordingStart
+        self.duration = take.record.duration
         self.device = take.record.device.name
         self.passed = take.record.passed
         self.touches = take.record.touches.count

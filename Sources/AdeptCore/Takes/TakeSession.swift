@@ -163,7 +163,7 @@ public final class TakeSession: @unchecked Sendable {
 
         let record = TakeRecord(adeptFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
                                 test: self.file.settings.test.isEmpty ? nil : self.file.settings.test, device: TakeDevice(device: self.device), scale: scale,
-                                recordingStart: recordingStart, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
+                                recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
                                 runnerVersion: versions.runner.version, deviceToolVersion: versions.device.version, adeptVersion: AdeptVersion.current,
                                 settings: self.file.settings)
         let take = Take(folder: folder, record: record)

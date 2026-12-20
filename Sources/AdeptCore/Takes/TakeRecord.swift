@@ -33,6 +33,9 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     /// The wall-clock moment that is time 0 in `recording.mov`.
     public var recordingStart: Date
 
+    /// How long the recording is, in seconds. Nil in takes from before it was saved.
+    public var duration: Double? = nil
+
     /// Maestro's driver log, read again on export while it still exists (Maestro deletes its
     /// output after 14 days).
     public var driverLog: String?
