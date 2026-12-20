@@ -42,9 +42,8 @@ final class CenterLayoutViewModel {
         }
     }
 
-    /// Whether the style panel is showing, at the window's right. Settable, because the panel is an
-    /// inspector, which SwiftUI shows and hides through a binding.
-    var isStylePanelShown: Bool {
+    /// Whether the style panel is showing, at the window's right.
+    private(set) var isStylePanelShown: Bool {
         didSet {
             UserDefaults.standard.set(self.isStylePanelShown, forKey: Self.stylePanelShownKey)
         }

@@ -23,29 +23,40 @@ struct ContentView: View {
             SidebarView(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, takesViewModel: self.takes)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
-            CenterView(viewModel: self.viewModel)
-                .frame(minWidth: 380, maxWidth: .infinity)
-        }
-        // A full-height column beside the sidebar and the center, as Xcode's inspector is. A fixed width, wide
-        // enough for all of it.
-        .inspector(isPresented: self.$layout.isStylePanelShown) {
-            StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview, takesViewModel: self.takes)
-                .inspectorColumnWidth(420)
-                // A line along its leading edge, so the touch preview's black never runs into the player's.
-                .overlay(alignment: .leading) {
-                    Rectangle()
-                        .fill(.separator)
-                        .frame(width: 1)
-                        .ignoresSafeArea()
+            // The style panel beside the center: a plain view of a fixed width, shown and hidden from the toolbar,
+            // not an inspector. An inspector is a split view column, and on a window with no saved layout (a first
+            // launch) its split view and the navigation split view's couldn't agree on the columns' sizes: the
+            // layout looped until AppKit gave up and TapCap crashed.
+            HStack(spacing: 0) {
+                CenterView(viewModel: self.viewModel)
+                    .frame(minWidth: 380, maxWidth: .infinity)
+
+                if self.isShowingStylePanel {
+                    HStack(spacing: 0) {
+                        Divider()
+
+                        StyleEditorView(viewModel: self.viewModel.styleEditor, previewViewModel: self.viewModel.stylePreview,
+                                        takesViewModel: self.takes)
+                            .frame(width: 420)
+                    }
+                    // Slides in from the window's edge, and back out, when shown or hidden from the button or the View
+                    // menu (`Animation.stylePanel`). Opening a project just shows it.
+                    .transition(.move(edge: .trailing))
                 }
-                // Its button at the window's trailing edge, over the panel while it's open (see `toolbarItems`).
-                .toolbar {
+            }
+            .clipped()
+            // The panel's button at the window's trailing edge, pushed there by the spacer. Attached here, to the
+            // detail column, so the items go in its part of the toolbar, where the spacer can fill the space. With no
+            // project there's no panel, and no button.
+            .toolbar {
+                if self.document.canClose {
                     ToolbarSpacer(.flexible)
 
                     ToolbarItem {
                         self.stylePanelButton
                     }
                 }
+            }
         }
         .navigationTitle(self.document.title)
         // Drawn by the toolbar itself instead (see `toolbarItems`), so the take's controls can follow it. The
@@ -135,6 +146,12 @@ struct ContentView: View {
         )
     }
 
+    /// Whether the style panel is in the window: when it's wanted and a project is open. With no project there's no
+    /// style to edit, so it isn't part of the layout at all.
+    private var isShowingStylePanel: Bool {
+        return self.layout.isStylePanelShown && self.document.canClose
+    }
+
     private var isShowingMenuInstallMessage: Binding<Bool> {
         return Binding(
             get: {
@@ -170,19 +187,13 @@ struct ContentView: View {
             }
         }
 
-        // While the panel is open its button is in the panel's part of the toolbar, at the window's trailing edge.
-        if !self.layout.isStylePanelShown {
-            ToolbarSpacer(.flexible)
-
-            ToolbarItem(placement: .primaryAction) {
-                self.stylePanelButton
-            }
-        }
     }
 
     private var stylePanelButton: some View {
         Button {
-            self.layout.toggleStylePanel()
+            withAnimation(.stylePanel) {
+                self.layout.toggleStylePanel()
+            }
         } label: {
             Label(self.layout.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel", systemImage: "sidebar.trailing")
         }
@@ -197,4 +208,10 @@ struct ContentView: View {
         self.welcome = viewModel.welcome
         self.layout = viewModel.centerLayout
     }
+}
+
+extension Animation {
+
+    /// The style panel sliding in or out, when it's shown or hidden by hand.
+    static let stylePanel = Animation.easeOut(duration: 0.2)
 }

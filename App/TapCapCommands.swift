@@ -115,9 +115,12 @@ struct TapCapCommands: Commands {
             .keyboardShortcut("m", modifiers: [.command, .shift])
 
             Button(self.centerLayoutViewModel.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel") {
-                self.centerLayoutViewModel.toggleStylePanel()
+                withAnimation(.stylePanel) {
+                    self.centerLayoutViewModel.toggleStylePanel()
+                }
             }
             .keyboardShortcut("0", modifiers: [.command, .option])
+            .disabled(!self.documentViewModel.canClose)
 
             Divider()
         }
