@@ -39,9 +39,6 @@ final class RecordingViewModel {
     /// Warnings from the current or last take or render.
     private(set) var warnings: [String] = []
 
-    /// A tool the open flow needs that isn't installed (Maestro), so it can't be recorded yet.
-    private(set) var missingTool: MissingTool?
-
     /// An error to show in an alert.
     var errorMessage: String?
 
@@ -83,7 +80,7 @@ final class RecordingViewModel {
     }
 
     var canTake: Bool {
-        return self.document.file != nil && self.devices.selectedID != nil && self.missingTool == nil && !self.isBusy
+        return self.document.file != nil && self.devices.selectedID != nil && !self.isBusy
     }
 
     /// Whether Stop can still do anything: not once the take is stopping or rendering.
@@ -154,11 +151,6 @@ final class RecordingViewModel {
         self.settings = settings
     }
 
-    /// Looks again for the tool the open file needs: another flow or test may have been opened, or the
-    /// tool installed.
-    func checkTool() {
-        self.missingTool = self.document.file?.runner.missingTool()
-    }
 
     // MARK: - Taking
     /// Starts a take on the chosen simulator. Something already running there (a Maestro driver)

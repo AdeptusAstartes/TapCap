@@ -49,10 +49,6 @@ struct CenterView: View {
 
     private var openFlow: some View {
         VStack(spacing: 0) {
-            if let tool = self.viewModel.recording.missingTool {
-                MissingToolBanner(tool: tool)
-            }
-
             Divider()
 
             PanesView(viewModel: self.viewModel)

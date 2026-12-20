@@ -63,11 +63,10 @@ final class AppViewModel {
         }
     }
 
-    /// The app came to the front: picks up edits made to the TapCap file elsewhere, a tool installed
-    /// meanwhile, and devices started or shut down.
+    /// The app came to the front: picks up edits made to the TapCap file elsewhere, and devices started or
+    /// shut down.
     func becameActive() {
         self.document.reloadIfChanged()
-        self.recording.checkTool()
         self.welcome.becameActive()
 
         Task {
@@ -95,7 +94,6 @@ final class AppViewModel {
 
     private func connect() {
         self.document.fileOpened = { [weak self] in
-            self?.recording.checkTool()
             self?.updateStatusBar()
             self?.devices.offer(platforms: self?.document.file?.runner.platforms ?? DevicePlatform.allCases)
 
