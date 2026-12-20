@@ -78,13 +78,8 @@ final class StylePreviewViewModel: FrameSource {
         }
     }
 
-    /// The box's size in video pixels: room for the largest touch size (200 px) and the
-    /// pulses, rings and flames that reach beyond it. Drawn scaled down to fit the panel.
-    static let canvasSize = 500
-
-    /// The pause between one gesture finishing and the next starting, in seconds: long enough for each
-    /// to be seen on its own, rather than as one restless loop.
-    static let pause = 1.5
+    /// The box's size in video pixels, drawn scaled down to fit the panel.
+    static let canvasSize = PreviewGesture.canvasSize
 
     private let editor: StyleEditorViewModel
     @ObservationIgnored private var background: CVPixelBuffer?
@@ -121,7 +116,7 @@ final class StylePreviewViewModel: FrameSource {
         }
 
         let overlay = TouchOverlay(touches: [touch], style: self.editor.style)
-        let period = overlay.composer.endTime(of: touch) + Self.pause
+        let period = overlay.composer.endTime(of: touch) + PreviewGesture.pause
         let now = CACurrentMediaTime()
 
         if now - self.cycleStart > period {
@@ -131,27 +126,10 @@ final class StylePreviewViewModel: FrameSource {
         return overlay.frame(at: now - self.cycleStart)
     }
 
-    // The gesture as a touch starting at time 0, in the middle of the box.
+    // The gesture as a touch starting at time 0, in the middle of the box: the same gestures as the showcase
+    // clips (`PreviewGesture`).
     private var touch: Touch? {
-        let size = Double(Self.canvasSize)
-        let center = VideoPoint(x: size / 2, y: size / 2)
-
-        switch self.gesture {
-        case .off:
-            return nil
-
-        case .tap:
-            return Touch(kind: .tap, start: 0, from: center, to: center, move: 0)
-
-        case .longPress:
-            return Touch(kind: .longPress, start: 0, from: center, to: center, move: 1)
-
-        case .swipe:
-
-            // Straight up the middle at about the pace of a Maestro scroll.
-            return Touch(kind: .swipe, start: 0, from: VideoPoint(x: size / 2, y: size * 0.78),
-                         to: VideoPoint(x: size / 2, y: size * 0.22), move: 0.35)
-        }
+        return PreviewGesture(rawValue: self.gesture.rawValue)?.touch()
     }
 
     private func makeBackground() {

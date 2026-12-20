@@ -9,18 +9,18 @@ import CoreGraphics
 import CoreVideo
 import Foundation
 
-enum FrameError: Error, CustomStringConvertible {
+public enum FrameError: Error, CustomStringConvertible {
     case noBuffer
 
-    var description: String {
+    public var description: String {
         return "Couldn't make a frame to draw into."
     }
 }
 
-/// Makes Metal-compatible BGRA frames.
-enum FrameMaker {
+/// Makes Metal-compatible BGRA frames: for the app's live views, and the backgrounds of style previews.
+public enum FrameMaker {
 
-    static func makeFrame(width: Int, height: Int) throws -> CVPixelBuffer {
+    public static func makeFrame(width: Int, height: Int) throws -> CVPixelBuffer {
         var buffer: CVPixelBuffer?
         let attributes = [
             kCVPixelBufferMetalCompatibilityKey: true,
@@ -36,7 +36,7 @@ enum FrameMaker {
     }
 
     /// An image drawn into a new frame of its own size.
-    static func makeFrame(image: CGImage) throws -> CVPixelBuffer {
+    public static func makeFrame(image: CGImage) throws -> CVPixelBuffer {
         let frame = try self.makeFrame(width: image.width, height: image.height)
         self.draw(into: frame) { context in
             context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
@@ -46,7 +46,7 @@ enum FrameMaker {
     }
 
     /// A plain dark frame the size of an iPhone 18 Pro screen, for when no simulator is booted.
-    static func makeBlankFrame() throws -> CVPixelBuffer {
+    public static func makeBlankFrame() throws -> CVPixelBuffer {
         let frame = try self.makeFrame(width: 1206, height: 2622)
         self.draw(into: frame) { context in
             context.setFillColor(CGColor(gray: 0.16, alpha: 1))
@@ -57,7 +57,7 @@ enum FrameMaker {
     }
 
     /// A frame of one shade of gray (0 is black, 1 is white).
-    static func makeSolidFrame(width: Int, height: Int, gray: CGFloat) throws -> CVPixelBuffer {
+    public static func makeSolidFrame(width: Int, height: Int, gray: CGFloat) throws -> CVPixelBuffer {
         let frame = try self.makeFrame(width: width, height: height)
         self.draw(into: frame) { context in
             context.setFillColor(CGColor(gray: gray, alpha: 1))
@@ -70,7 +70,7 @@ enum FrameMaker {
     /// A stand-in app screen on a black or white background, for previewing effects that bend
     /// the app: a faint grid and rows of colored icons and text bars, so ripples and lenses
     /// have something to bend.
-    static func makePatternFrame(width: Int, height: Int, gray: CGFloat) throws -> CVPixelBuffer {
+    public static func makePatternFrame(width: Int, height: Int, gray: CGFloat) throws -> CVPixelBuffer {
         let frame = try self.makeFrame(width: width, height: height)
         let ink = gray > 0.5 ? 0.0 : 1.0
         let colors = [
