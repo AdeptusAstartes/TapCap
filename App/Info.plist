@@ -4,6 +4,13 @@
      so editors and Git treat it as text; TapCap opens it on a double-click. -->
 <plist version="1.0">
 <dict>
+	<!-- What macOS's privacy prompts say when TapCap first reads a project in one of these folders. -->
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>TapCap reads the projects you open, with their flows and tests, and saves your takes.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>TapCap reads the projects you open, with their flows and tests, and saves your takes.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>TapCap reads the projects you open, with their flows and tests, and saves your takes.</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
