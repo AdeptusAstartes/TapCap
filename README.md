@@ -5,6 +5,43 @@
 
 TapCap records scripted tests on iOS simulators and Android emulators, and draws the touches.
 
+## Styles
+
+Every touch is drawn in one style, with a preset for its look. Each clip shows a tap, then a swipe, and a long press
+where it looks different. They're on black here so they're easy to see; in a take they're drawn over your app, in the color you choose. They're only the presets as they come: every setting of every style and effect can be changed, under Advanced… in the style panel, or in the project file. Click one to play it on the [styles page](https://adeptusastartes.github.io/Adept/styles.html).
+
+### Ring
+
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ring-filled"><img src="docs/Media/Styles/ring-filled.png" width="200"></a><br>Filled</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ring-subtle"><img src="docs/Media/Styles/ring-subtle.png" width="200"></a><br>Subtle</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ring-bold"><img src="docs/Media/Styles/ring-bold.png" width="200"></a><br>Bold</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ring-outline"><img src="docs/Media/Styles/ring-outline.png" width="200"></a><br>Outline</td></tr></table>
+
+### Halo
+
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#halo-soft"><img src="docs/Media/Styles/halo-soft.png" width="200"></a><br>Soft</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#halo-spotlight"><img src="docs/Media/Styles/halo-spotlight.png" width="200"></a><br>Spotlight</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#halo-rim"><img src="docs/Media/Styles/halo-rim.png" width="200"></a><br>Rim</td></tr></table>
+
+### Sonar
+
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#sonar-ping"><img src="docs/Media/Styles/sonar-ping.png" width="200"></a><br>Ping</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#sonar-radar"><img src="docs/Media/Styles/sonar-radar.png" width="200"></a><br>Radar</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#sonar-echo"><img src="docs/Media/Styles/sonar-echo.png" width="200"></a><br>Echo</td></tr></table>
+
+### Ring Burst
+
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ring-burst-pop"><img src="docs/Media/Styles/ring-burst-pop.png" width="200"></a><br>Pop</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ring-burst-shockwave"><img src="docs/Media/Styles/ring-burst-shockwave.png" width="200"></a><br>Shockwave</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ring-burst-snap"><img src="docs/Media/Styles/ring-burst-snap.png" width="200"></a><br>Snap</td></tr></table>
+
+### Fire
+
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#fire-collide"><img src="docs/Media/Styles/fire-collide.png" width="200"></a><br>Collide</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#fire-trace"><img src="docs/Media/Styles/fire-trace.png" width="200"></a><br>Trace</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#fire-blaze"><img src="docs/Media/Styles/fire-blaze.png" width="200"></a><br>Blaze</td></tr></table>
+
+### Effects
+
+Effects add to a style, each on the styles it suits. Lighting effects add light, any number at a time:
+
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#neon-ring-filled"><img src="docs/Media/Effects/neon-ring-filled.png" width="200"></a><br>Neon (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#plasma-ring-filled"><img src="docs/Media/Effects/plasma-ring-filled.png" width="200"></a><br>Plasma (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#radiant-halo-soft"><img src="docs/Media/Effects/radiant-halo-soft.png" width="200"></a><br>Radiant (Halo, Soft)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#prism-ring-filled"><img src="docs/Media/Effects/prism-ring-filled.png" width="200"></a><br>Prism (Ring, Filled)</td></tr></table>
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#sparks-ring-filled"><img src="docs/Media/Effects/sparks-ring-filled.png" width="200"></a><br>Sparks (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#charge-ring-filled"><img src="docs/Media/Effects/charge-ring-filled.png" width="200"></a><br>Charge (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#glint-ring-filled"><img src="docs/Media/Effects/glint-ring-filled.png" width="200"></a><br>Glint (Ring, Filled)</td></tr></table>
+
+Distortion effects bend the app's own pixels under the touch, one at a time:
+
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#ripple-ring-filled"><img src="docs/Media/Effects/ripple-ring-filled.png" width="200"></a><br>Ripple (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#glass-ring-filled"><img src="docs/Media/Effects/glass-ring-filled.png" width="200"></a><br>Glass (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#dent-ring-filled"><img src="docs/Media/Effects/dent-ring-filled.png" width="200"></a><br>Dent (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#shockwave-ring-filled"><img src="docs/Media/Effects/shockwave-ring-filled.png" width="200"></a><br>Shockwave (Ring, Filled)</td></tr></table>
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#smear-ring-filled"><img src="docs/Media/Effects/smear-ring-filled.png" width="200"></a><br>Smear (Ring, Filled)</td><td align="center"><a href="https://adeptusastartes.github.io/Adept/styles.html#glitch-ring-filled"><img src="docs/Media/Effects/glitch-ring-filled.png" width="200"></a><br>Glitch (Ring, Filled)</td></tr></table>
+
 ## Making a project
 
 File ▸ New Project… and choose the folder your app is in. TapCap looks there, and in the folders directly inside it, for:

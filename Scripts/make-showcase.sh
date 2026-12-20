@@ -1,0 +1,187 @@
+#!/bin/bash
+#
+#  make-showcase.sh
+#  TapCap
+#
+#  Created on 12/20/26.
+#
+#  Renders the showcase clips, like the app's Touch Preview: every preset of every style, and each effect on
+#  the style and preset where it looks best. A tap, then a swipe, on a black stage; plus a long press where that
+#  looks different. Each clip is a video and a still, in docs/Media, and docs/styles.html plays them (on GitHub
+#  Pages: GitHub itself won't play a video in a README, which shows the stills and links to the page). Run it
+#  again after changing a style or a default.
+#
+#  Usage: Scripts/make-showcase.sh
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+# The effects, each with the style and preset it's shown on. Change these to wherever each looks best.
+LIGHTING=(
+    "neon ring Filled"
+    "plasma ring Filled"
+    "radiant halo Soft"
+    "prism ring Filled"
+    "sparks ring Filled"
+    "charge ring Filled"
+    "glint ring Filled"
+)
+DISTORTIONS=(
+    "ripple ring Filled"
+    "glass ring Filled"
+    "dent ring Filled"
+    "shockwave ring Filled"
+    "smear ring Filled"
+    "glitch ring Filled"
+)
+
+swift build --product tapcap > /dev/null
+TAPCAP=.build/debug/tapcap
+PAGE=docs/styles.html
+
+# A file name from its parts, such as ring-burst-pop from ringBurst and Pop.
+name() {
+    local IFS=-
+    echo "$*" | sed -E 's/([a-z])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]'
+}
+
+# A name to show, such as Ring Burst from ringBurst.
+title() {
+    echo "$1" | sed -E 's/([a-z])([A-Z])/\1 \2/g' | awk '{ for (i = 1; i <= NF; i++) { $i = toupper(substr($i, 1, 1)) substr($i, 2) } print }'
+}
+
+# The gestures a clip shows. A long press looks different from a tap only for these.
+gestures() {
+    case "$1" in
+        ringBurst|fire|charge|dent)
+            echo "--gesture tap --gesture longPress --gesture swipe"
+            ;;
+        smear)
+            # Swipes only: it smears what a finger drags across.
+            echo "--gesture swipe"
+            ;;
+        *)
+            echo "--gesture tap --gesture swipe"
+            ;;
+    esac
+}
+
+# What each style and effect does, shown under its name on the page.
+describe() {
+    case "$1" in
+        ring) echo "A filled circle with an outline: clear on any screen, and TapCap's default." ;;
+        halo) echo "A soft band of light with no hard edge, around a faint glow." ;;
+        sonar) echo "Rings sent out one after another from the finger." ;;
+        ringBurst) echo "A dot that bursts into a ring and thins to a hairline as the finger lifts." ;;
+        fire) echo "A ring of fire that lights around the finger, smolders while it's down, then burns out. Fire burns in its own colors." ;;
+        neon) echo "Tubes of light, white-hot in the middle, that flicker on like a neon sign." ;;
+        plasma) echo "Turbulent energy flowing around the ring." ;;
+        radiant) echo "A light source at the finger, with a slow shimmer." ;;
+        prism) echo "The color turns through the rainbow, around the touch and over time." ;;
+        sparks) echo "Sparks thrown out from the touch, slowing, dropping and fading." ;;
+        charge) echo "Light fills the touch while the finger is down, then flashes out: brighter the longer it was held." ;;
+        glint) echo "A star twinkles on the ring's edge, like light catching glass." ;;
+        ripple) echo "A water ripple spreads out through the app." ;;
+        glass) echo "A lens under the finger that magnifies the app and bends it near its rim." ;;
+        dent) echo "The screen sinks under the finger like a rubber sheet, then springs back." ;;
+        shockwave) echo "One sharp ring of distortion races out from the touch." ;;
+        smear) echo "The app is dragged along behind a swipe like wet paint, then settles back." ;;
+        glitch) echo "Slices of the screen jump sideways and its colors split, for a moment." ;;
+    esac
+}
+
+# Renders one clip and adds it to the page. Its id (the file name) is what the README's stills link to.
+clip() {
+    local file="$1" caption="$2"
+    shift 2
+    "$TAPCAP" preview "$@" --output "docs/$file.mp4" --still "docs/$file.png" > /dev/null
+    cat >> "$PAGE" <<EOF
+<figure class="clip" id="$(basename "$file")"><div class="stage"><video src="$file.mp4" poster="$file.png" loop muted playsinline preload="none"></video></div><figcaption>$caption</figcaption></figure>
+EOF
+}
+
+# Renders a list of effects as one grid of the page.
+effects() {
+    local entry effect style preset
+    echo '<div class="clips">' >> "$PAGE"
+
+    for entry in "$@"; do
+        read -r effect style preset <<< "$entry"
+        clip "Media/Effects/$(name "$effect" "$style" "$preset")" \
+            "$(title "$effect")<small>$(describe "$effect") Shown on $(title "$style"), $preset.</small>" \
+            --style "$style" --preset "$preset" --effect "$effect" $(gestures "$effect")
+    done
+
+    echo '</div>' >> "$PAGE"
+}
+
+mkdir -p docs/Media/Styles docs/Media/Effects
+STYLES=$("$TAPCAP" preview --list)
+
+cat > "$PAGE" <<'EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Styles and Effects · TapCap</title>
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+</head>
+<body>
+<header class="site-header"><nav><a class="name" href="styles.html">TapCap</a><a href="styles.html" aria-current="page">Styles</a><a href="https://github.com/AdeptusAstartes/Adept">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
+<main>
+<h1>Styles and effects</h1>
+<p class="lede">Every touch is drawn in one style, with a preset for its look, and effects on top. Each clip shows a tap, then a swipe, and a long press where it looks different. Click one to play it.</p>
+<p class="lede">They're on black here so they're easy to see; in a take they're drawn over your app, in the color you choose. They're only the presets as they come: every setting of every style and effect can be changed, under Advanced… in the style panel, or in the project file.</p>
+<div class="jump">
+EOF
+
+# Links to each section.
+for style in $(echo "$STYLES" | cut -f1 | uniq); do
+    echo "<a href=\"#$(name "$style")\">$(title "$style")</a>" >> "$PAGE"
+done
+
+echo '<a href="#effects">Effects</a></div>' >> "$PAGE"
+
+# Every preset of every style, a section per style. The first preset is the style's own look.
+last=""
+
+while IFS=$'\t' read -r style preset; do
+    badge=""
+
+    if [ "$style" != "$last" ]; then
+        if [ -n "$last" ]; then
+            echo '</div></section>' >> "$PAGE"
+        fi
+
+        echo "<section id=\"$(name "$style")\"><h2>$(title "$style")</h2><p>$(describe "$style")</p><div class=\"clips\">" >> "$PAGE"
+        last="$style"
+        badge='<span class="badge">Default</span>'
+    fi
+
+    clip "Media/Styles/$(name "$style" "$preset")" "$preset$badge" --style "$style" --preset "$preset" $(gestures "$style")
+done <<< "$STYLES"
+
+echo '</div></section>' >> "$PAGE"
+
+cat >> "$PAGE" <<'EOF'
+<section id="effects"><h2>Effects</h2><p>Effects add to a style, each on the styles it suits.</p>
+<h3>Lighting</h3><p>Light added to the touch. Any number at a time.</p>
+EOF
+effects "${LIGHTING[@]}"
+cat >> "$PAGE" <<'EOF'
+<h3>Distortion</h3><p>The app's own pixels bent under the touch. One at a time.</p>
+EOF
+effects "${DISTORTIONS[@]}"
+cat >> "$PAGE" <<'EOF'
+</section>
+</main>
+<footer class="site-footer">TapCap is open source, under the MIT license.</footer>
+<script src="site.js"></script>
+</body>
+</html>
+EOF
+
+echo "Wrote $PAGE and its clips in docs/Media."
