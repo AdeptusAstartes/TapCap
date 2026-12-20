@@ -19,9 +19,9 @@ enum CommandLineToolStatus: Equatable {
     /// It runs another copy of TapCap, at this path. Installing points it at this one.
     case elsewhere(String)
 
-    /// This copy of TapCap can't install it: it isn't in an Applications folder, so the link would break
-    /// once it moves (a build run from Xcode, or an app opened straight from the disk image).
-    case notInApplications
+    /// This copy of TapCap can't install it: it's running from its disk image, or from where macOS put it
+    /// to open it from there (App Translocation). Either way it disappears, and the link with it.
+    case cantInstallHere
 
     /// Something that isn't a link to TapCap is already at `/usr/local/bin/tapcap`; TapCap won't replace it.
     case blocked
@@ -51,8 +51,8 @@ final class CommandLineToolManager {
             }
         }
 
-        if !self.isInApplications {
-            return .notInApplications
+        if !self.canInstallHere {
+            return .cantInstallHere
         }
 
         if let ownLink {
@@ -124,13 +124,18 @@ final class CommandLineToolManager {
         return url.resolvingSymlinksInPath().path
     }
 
-    private var isInApplications: Bool {
-        let folders = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
-        let path = Bundle.main.bundleURL.resolvingSymlinksInPath().path
+    /// Whether this copy stays where it is: anywhere but a read-only volume (its disk image) or a translocated
+    /// copy. A copy anywhere else can be linked to; if it moves later, the link is found pointing elsewhere and
+    /// can be pointed at the new place.
+    private var canInstallHere: Bool {
+        let app = Bundle.main.bundleURL
 
-        return folders.contains { folder in
-            return path.hasPrefix(folder.resolvingSymlinksInPath().path + "/")
+        if app.path.contains("/AppTranslocation/") {
+            return false
         }
+
+        let readOnly = try? app.resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly
+        return readOnly != true
     }
 }
 
