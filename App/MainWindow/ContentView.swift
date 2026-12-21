@@ -28,6 +28,9 @@ struct ContentView: View {
             // launch) its split view and the navigation split view's couldn't agree on the columns' sizes: the
             // layout looped until AppKit gave up and TapCap crashed.
             HStack(spacing: 0) {
+                // The sidebar's edge, as the style panel has one.
+                Divider()
+
                 CenterView(viewModel: self.viewModel)
                     .frame(minWidth: 380, maxWidth: .infinity)
 
@@ -177,9 +180,13 @@ struct ContentView: View {
                 TakeSelector(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, recordingViewModel: self.recording)
             }
 
+            // Apart from the take's settings, on its own glass: it's the window's main action. (A ToolbarSpacer
+            // doesn't separate items at the leading end.)
             ToolbarItem(placement: .navigation) {
                 RecordTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
+                    .buttonStyle(.glass)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 

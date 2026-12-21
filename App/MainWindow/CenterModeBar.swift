@@ -21,6 +21,7 @@ struct CenterModeBar: View {
             ForEach(CenterLayoutViewModel.Mode.allCases, id: \.self) { mode in
                 Label(self.title(of: mode), systemImage: self.symbol(of: mode))
                     .labelStyle(.iconOnly)
+                    .font(.title3)
                     .help(self.explanation(of: mode))
                     .tag(mode)
             }
@@ -40,9 +41,6 @@ struct CenterModeBar: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .background(.bar)
-        .overlay(alignment: .bottom) {
-            Divider()
-        }
     }
 
     private var mode: Binding<CenterLayoutViewModel.Mode> {

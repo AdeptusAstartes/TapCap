@@ -47,7 +47,7 @@ struct LiveSimulatorView: View {
             }
 
             ZStack {
-                Color.black
+                StageBackground()
 
                 if let background = self.viewModel.background {
                     let aspect = CGFloat(CVPixelBufferGetWidth(background)) / CGFloat(CVPixelBufferGetHeight(background))

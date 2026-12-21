@@ -47,7 +47,7 @@ struct PlaybackView: View {
 
             switch self.viewModel.viewState {
             case .empty:
-                Color.black
+                StageBackground()
 
             case .notExported:
                 VStack(spacing: 12) {

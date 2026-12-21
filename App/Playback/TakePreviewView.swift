@@ -16,7 +16,9 @@ struct TakePreviewView: View {
         VStack(spacing: 0) {
             self.stage
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.black, ignoresSafeAreaEdges: [])
+                .background {
+                    StageBackground()
+                }
 
             HStack(spacing: 10) {
                 Button {

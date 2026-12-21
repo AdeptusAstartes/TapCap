@@ -113,11 +113,17 @@ struct CenterPaneView: View {
                                    description: Text("Select a take, then change the style in the style panel to see it on the take before rendering."))
                 // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background {
+                    StageBackground()
+                }
         } else if !self.takesViewModel.hasStyleChanges {
             ContentUnavailableView("No Style Changes", systemImage: "slider.horizontal.3",
                                    description: Text("This take is in the style it was rendered in, so it would look the same as Rendered. Change something in the style panel to see it here."))
                 // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background {
+                    StageBackground()
+                }
         } else {
             TakePreviewView(viewModel: self.viewModel.takePreview)
         }
@@ -144,6 +150,9 @@ struct CenterPaneView: View {
                                    description: Text("Select a take in the sidebar to play its rendered video."))
                 // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background {
+                    StageBackground()
+                }
         }
     }
 }

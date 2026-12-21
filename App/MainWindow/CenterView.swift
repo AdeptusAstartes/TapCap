@@ -50,8 +50,6 @@ struct CenterView: View {
 
     private var openFlow: some View {
         VStack(spacing: 0) {
-            Divider()
-
             // The app's main navigation: a bar of its own across the top of the center, above the header of
             // what it shows.
             CenterModeBar(layoutViewModel: self.layoutViewModel, devicesViewModel: self.viewModel.devices)
