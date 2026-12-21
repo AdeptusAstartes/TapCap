@@ -40,6 +40,7 @@ final class TakesViewModel {
 
     private let document: DocumentViewModel
     private let playback: PlaybackViewModel
+    private let stylePreview: StylePreviewViewModel
     private let recording: RecordingViewModel
     private let cliManager = CLIManager()
     private let finderManager = FinderManager()
@@ -103,9 +104,10 @@ final class TakesViewModel {
         }
     }
 
-    init(document: DocumentViewModel, playback: PlaybackViewModel, recording: RecordingViewModel) {
+    init(document: DocumentViewModel, playback: PlaybackViewModel, stylePreview: StylePreviewViewModel, recording: RecordingViewModel) {
         self.document = document
         self.playback = playback
+        self.stylePreview = stylePreview
         self.recording = recording
     }
 
@@ -165,6 +167,7 @@ final class TakesViewModel {
             self.playingID = nil
             self.playingVideo = .combined
             self.playback.load(folder: nil, video: .combined)
+            self.stylePreview.selectTake(folder: nil)
             self.recording.show(take: nil)
             return
         }
@@ -183,6 +186,7 @@ final class TakesViewModel {
         self.playingID = takeID
         self.playingVideo = video ?? .combined
         self.playback.load(folder: URL(fileURLWithPath: takeID), video: self.playingVideo)
+        self.stylePreview.selectTake(folder: URL(fileURLWithPath: takeID))
 
         // Another of the same take's videos keeps the drawer as it is.
         if isOtherTake {

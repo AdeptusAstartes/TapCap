@@ -45,7 +45,8 @@ final class AppViewModel {
         self.stylePreview = StylePreviewViewModel(editor: self.styleEditor)
         self.document = DocumentViewModel(editor: self.styleEditor)
         self.recording = RecordingViewModel(document: self.document, devices: self.devices, settings: self.settings)
-        self.takes = TakesViewModel(document: self.document, playback: self.playback, recording: self.recording)
+        self.takes = TakesViewModel(document: self.document, playback: self.playback, stylePreview: self.stylePreview,
+                                    recording: self.recording)
         self.liveSimulator = LiveSimulatorViewModel(editor: self.styleEditor, settings: self.settings)
         self.connect()
     }
