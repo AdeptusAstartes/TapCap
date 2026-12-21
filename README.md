@@ -1,5 +1,7 @@
 # TapCap
 
+[![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml)
+
 > [!NOTE]
 > Vibe-coded with ❤️ by Claude Code. Guided every step of the way by an expert software developer.
 
