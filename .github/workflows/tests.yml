@@ -1,0 +1,66 @@
+# Runs every test that doesn't need a running emulator, on every pull request and every push to master.
+# GitHub's Xcode 27 image has what the tests that skip elsewhere need: Java, the Android SDK and iOS
+# simulators. The take tests (Scripts/test-takes.sh) and the UI tests still need a person's Mac: Android
+# emulators don't run on these Apple-silicon machines.
+#
+# When the next Xcode's image comes out, change runs-on to its label (xcode-28).
+
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# A newer push to the same branch or pull request stops the run before it.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Package and command-line tests
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Use the newest released Xcode
+        run: |
+          # Released ones only: betas and release candidates are left out.
+          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
+            | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+          sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
+          xcodebuild -version
+
+      - name: swift test
+        run: swift test
+
+  app:
+    name: App tests
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Use the newest released Xcode
+        run: |
+          # Released ones only: betas and release candidates are left out.
+          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
+            | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+          sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
+          xcodebuild -version
+
+      # Listing the test bed's UI tests builds them for a booted simulator. Any iPhone on the newest iOS will do.
+      - name: Boot a simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries
+            | sort_by(.key | [scan("[0-9]+") | tonumber]) | .[] | select(.key | contains("iOS"))
+            | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcrun simctl bootstatus "$device" -b
+
+      - name: App tests
+        run: >
+          xcodebuild -project TapCap.xcodeproj -scheme TapCap
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          test -only-testing:TapCapTests
