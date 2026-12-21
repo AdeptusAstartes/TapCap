@@ -25,7 +25,10 @@ final class LiveSimulatorViewModel: FrameSource {
         // Showing the simulator's screen: live, or a screenshot if it can't be shown live.
         case ready(deviceName: String, live: Bool)
 
-        // No simulator booted (or the screenshot failed): showing a blank phone-sized screen.
+        // No simulator or emulator running or chosen: the view says how to get one.
+        case noDevice
+
+        // The device's screen couldn't be got at all: showing a blank phone-sized screen.
         case noSimulator(message: String)
 
         // Metal couldn't be set up, so nothing can be drawn.
@@ -142,6 +145,9 @@ final class LiveSimulatorViewModel: FrameSource {
             let instructions = "Click anywhere on the device in the preview area above to tap, drag to swipe, hold for a long press."
             return live ? instructions : "A still: \(self.liveError ?? "it can't be shown live"). \(instructions)"
 
+        case .noDevice:
+            return ""
+
         case .noSimulator(let message):
             return message
 
@@ -163,7 +169,8 @@ final class LiveSimulatorViewModel: FrameSource {
         self.viewState = .loading
 
         guard let device else {
-            try? self.showBlankBackground(message: "No simulator or emulator is running, so this is a blank screen. Click to tap, drag to swipe, hold for a long press.")
+            self.background = nil
+            self.viewState = .noDevice
             return
         }
 

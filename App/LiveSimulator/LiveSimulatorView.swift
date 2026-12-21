@@ -46,47 +46,63 @@ struct LiveSimulatorView: View {
                 .background(.orange.opacity(0.18))
             }
 
-            ZStack {
-                StageBackground()
-
-                if let background = self.viewModel.background {
-                    let aspect = CGFloat(CVPixelBufferGetWidth(background)) / CGFloat(CVPixelBufferGetHeight(background))
-
-                    GeometryReader { geometry in
-                        ZStack {
-                            MetalView(source: self.viewModel)
-
-                            // Takes the mouse, so the Metal view underneath can't swallow it.
-                            Color.clear
-                                .contentShape(Rectangle())
-                                .gesture(self.pressGesture(viewSize: geometry.size))
-                        }
+            if self.viewModel.viewState == .noDevice {
+                ContentUnavailableView("No Device Running", systemImage: "iphone.slash",
+                                       description: Text("Start an iOS simulator or Android emulator, then choose it from the device menu in the toolbar."))
+                    // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background {
+                        StageBackground()
                     }
-                    .aspectRatio(aspect, contentMode: .fit)
-                    .padding(16)
-                } else if self.viewModel.viewState == .loading {
-                    ProgressView()
-                }
+            } else {
+                self.stage
             }
-
-            HStack {
-                Text(self.viewModel.statusText)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-
-                Spacer()
-
-                if !self.viewModel.isLive {
-                    Button("Refresh") {
-                        Task {
-                            await self.viewModel.refreshBackground()
-                        }
-                    }
-                }
-            }
-            .padding(10)
         }
+    }
+
+    /// The screen with touches drawn over it, and a status line under it.
+    @ViewBuilder
+    private var stage: some View {
+        ZStack {
+            StageBackground()
+
+            if let background = self.viewModel.background {
+                let aspect = CGFloat(CVPixelBufferGetWidth(background)) / CGFloat(CVPixelBufferGetHeight(background))
+
+                GeometryReader { geometry in
+                    ZStack {
+                        MetalView(source: self.viewModel)
+
+                        // Takes the mouse, so the Metal view underneath can't swallow it.
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .gesture(self.pressGesture(viewSize: geometry.size))
+                    }
+                }
+                .aspectRatio(aspect, contentMode: .fit)
+                .padding(16)
+            } else if self.viewModel.viewState == .loading {
+                ProgressView()
+            }
+        }
+
+        HStack {
+            Text(self.viewModel.statusText)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+
+            Spacer()
+
+            if !self.viewModel.isLive {
+                Button("Refresh") {
+                    Task {
+                        await self.viewModel.refreshBackground()
+                    }
+                }
+            }
+        }
+        .padding(10)
     }
 
     /// Mouse down, drag and up, passed to the view model as touches.
