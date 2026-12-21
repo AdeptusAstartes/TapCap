@@ -70,16 +70,6 @@ jobs:
           echo "XCODE=$newest" >> "$GITHUB_ENV"
           xcodebuild -version
 
-      # Listing the test bed's UI tests builds them for a booted simulator. Any iPhone on the newest iOS will
-      # do. It boots while the app builds.
-      - name: Start a simulator
-        run: |
-          device=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries
-            | sort_by(.key | [scan("[0-9]+") | tonumber]) | .[] | select(.key | contains("iOS"))
-            | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
-          echo "SIMULATOR=$device" >> "$GITHUB_ENV"
-          xcrun simctl boot "$device"
-
       # The same as the package job's: building the app builds the tapcap command there too (embed-cli.sh).
       - name: Cache the package's build
         uses: actions/cache@v4
@@ -109,8 +99,14 @@ jobs:
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
           build-for-testing
 
-      - name: Wait for the simulator
-        run: xcrun simctl bootstatus "$SIMULATOR"
+      # Listing the test bed's UI tests builds them for a booted simulator. Any iPhone on the newest iOS will
+      # do. Booted after the build, not during it: on these small machines, booting slows everything else down.
+      - name: Boot a simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries
+            | sort_by(.key | [scan("[0-9]+") | tonumber]) | .[] | select(.key | contains("iOS"))
+            | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcrun simctl bootstatus "$device" -b
 
       - name: App tests
         run: >
