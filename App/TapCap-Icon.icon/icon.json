@@ -1,0 +1,288 @@
+{
+  "features" : [
+    "refractivity"
+  ],
+  "fill-specializations" : [
+    {
+      "value" : {
+        "linear-gradient" : [
+          "extended-srgb:0.27059,0.00784,0.19608,1.00000",
+          "extended-srgb:0.05490,0.00392,0.07059,1.00000"
+        ],
+        "orientation" : {
+          "start" : {
+            "x" : 0.1,
+            "y" : 0.05
+          },
+          "stop" : {
+            "x" : 0.9,
+            "y" : 0.95
+          }
+        }
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "extended-srgb:0.27059,0.00784,0.19608,1.00000",
+          "extended-srgb:0.05490,0.00392,0.07059,1.00000"
+        ],
+        "orientation" : {
+          "start" : {
+            "x" : 0.1,
+            "y" : 0.05
+          },
+          "stop" : {
+            "x" : 0.9,
+            "y" : 0.95
+          }
+        }
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "Outer-pulse.svg",
+          "name" : "Outer pulse",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Contact-outline.svg",
+          "name" : "Contact outline",
+          "opacity" : 1
+        },
+        {
+          "glass" : true,
+          "image-name" : "Contact-fill.svg",
+          "name" : "Contact fill",
+          "opacity" : 0.36
+        }
+      ],
+      "name" : "Ring Filled",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.45
+      },
+      "specular" : false,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "Light-catches.svg",
+          "name" : "Light catches",
+          "opacity" : 0.92
+        },
+        {
+          "glass" : false,
+          "image-name" : "Leading-edge.svg",
+          "name" : "Leading edge",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Lower-edge.svg",
+          "name" : "Lower edge",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Crown.svg",
+          "name" : "Crown",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Reflection.svg",
+          "name" : "Reflection",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Lens-Mulberry.svg",
+          "name" : "Lens mulberry",
+          "opacity" : 0.72
+        },
+        {
+          "glass" : false,
+          "image-name" : "Lens-Arc-glow.svg",
+          "name" : "Lens arc glow",
+          "opacity" : 0.72
+        },
+        {
+          "glass" : false,
+          "image-name" : "Lens-Scarlet.svg",
+          "name" : "Lens scarlet",
+          "opacity" : 0.72
+        },
+        {
+          "glass" : false,
+          "image-name" : "Lens-Band-glow.svg",
+          "name" : "Lens band glow",
+          "opacity" : 0.72
+        },
+        {
+          "glass" : false,
+          "image-name" : "Lens-Apricot.svg",
+          "name" : "Lens apricot",
+          "opacity" : 0.72
+        },
+        {
+          "glass" : false,
+          "hidden" : true,
+          "image-name" : "Lens-Sunset.svg",
+          "name" : "Lens sunset",
+          "opacity" : 0.72
+        }
+      ],
+      "name" : "Reflections",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0
+      },
+      "specular" : false,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "blur-material" : 0.39,
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "Liquid-glass.svg",
+          "name" : "Liquid glass",
+          "opacity" : 0.46
+        },
+        {
+          "glass" : false,
+          "image-name" : "Cut-crystal.svg",
+          "name" : "Cut crystal",
+          "opacity" : 1
+        }
+      ],
+      "name" : "Glass overlay",
+      "refractivity" : {
+        "depth" : 0.24,
+        "enabled" : true,
+        "strength" : 0.5
+      },
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.85
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.4
+      }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "Cast-shadow.png",
+          "name" : "Cast shadow",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Contact-shadow.png",
+          "name" : "Contact shadow",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Corner-rim.svg",
+          "name" : "Corner rim",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Screen-rim.svg",
+          "name" : "Screen rim",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Screen-glow.svg",
+          "name" : "Screen glow",
+          "opacity" : 0.3
+        },
+        {
+          "glass" : false,
+          "image-name" : "Mulberry.svg",
+          "name" : "Mulberry",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Arc-glow.svg",
+          "name" : "Arc glow",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Scarlet.svg",
+          "name" : "Scarlet",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Band-glow.svg",
+          "name" : "Band glow",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Apricot.svg",
+          "name" : "Apricot",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Sunset.svg",
+          "name" : "Sunset",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Wall-shade.svg",
+          "name" : "Wall shade",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "Garnet-edge.svg",
+          "name" : "Garnet edge",
+          "opacity" : 1
+        }
+      ],
+      "name" : "Recording",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.58
+      },
+      "specular" : false,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}
