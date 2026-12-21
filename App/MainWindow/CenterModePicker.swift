@@ -24,7 +24,7 @@ struct CenterModePicker: View {
                     // The selected icon in the accent color, lighter in dark mode, where the selected segment's grey
                     // would swallow it. Palette, because the control draws any other icon in its own color.
                     .symbolRenderingMode(mode == self.layoutViewModel.mode ? .palette : .monochrome)
-                    .foregroundStyle(mode == self.layoutViewModel.mode ? AnyShapeStyle(.switcherIcon) : AnyShapeStyle(.primary))
+                    .foregroundStyle(mode == self.layoutViewModel.mode ? AnyShapeStyle(.accentOnGlass) : AnyShapeStyle(.primary))
                     .font(.title3)
                     .help(self.explanation(of: mode))
                     .tag(mode)

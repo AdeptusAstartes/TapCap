@@ -29,8 +29,12 @@ struct TakeSelector: View {
         Button {
             self.isShowingOutputs.toggle()
         } label: {
-            Label(self.documentViewModel.outputsSummary, systemImage: "square.stack")
-                .labelStyle(.titleAndIcon)
+            Label {
+                Text(self.documentViewModel.outputsSummary)
+            } icon: {
+                self.icon(symbol: "square.stack", isEnabled: true)
+            }
+            .labelStyle(.titleAndIcon)
         }
         .help("What each take puts out besides its own videos")
         .accessibilityIdentifier("Outputs")
@@ -55,13 +59,27 @@ struct TakeSelector: View {
                 }
             }
         } label: {
-            Label(self.devicesViewModel.selected?.name ?? "No Device", systemImage: Self.symbol(platform: self.devicesViewModel.selected?.platform))
-                .labelStyle(.titleAndIcon)
+            Label {
+                Text(self.devicesViewModel.selected?.name ?? "No Device")
+            } icon: {
+                self.icon(symbol: Self.symbol(platform: self.devicesViewModel.selected?.platform), isEnabled: !self.recordingViewModel.isBusy)
+            }
+            .labelStyle(.titleAndIcon)
         }
         .fixedSize()
         .disabled(self.recordingViewModel.isBusy)
         .help("The simulator or emulator to record")
         .accessibilityIdentifier("Device")
+    }
+
+    /// An icon in the accent color, or grey while its control is disabled. Palette keeps the color, which a menu's
+    /// label otherwise drops; the symbol's inner parts (a phone's screen) are fainter, or it would be a solid block.
+    private func icon(symbol: String, isEnabled: Bool) -> some View {
+        let color = isEnabled ? Color.accentOnGlass : Color.secondary
+
+        return Image(systemName: symbol)
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(color, color.opacity(0.3), color.opacity(0.3))
     }
 
     private func isSelected(device: any Device) -> Binding<Bool> {
