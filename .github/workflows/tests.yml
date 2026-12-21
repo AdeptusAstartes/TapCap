@@ -18,8 +18,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Changes to the docs alone don't need the tests: GitHub Pages publishes docs/ by itself. The test jobs
+  # skip, rather than the workflow not running at all, so the Tests check still passes and a docs-only pull
+  # request can merge.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.check.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - id: check
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Anything that can't be compared (a first push, a force push) runs the tests.
+          if changed=$(git diff --name-only "$BASE" "$GITHUB_SHA" 2>/dev/null) \
+            && ! echo "$changed" | grep -qvE '^(docs/|README\.md$|CONTRIBUTING\.md$)'; then
+            echo "Only the docs changed, so the tests are skipped."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
   package:
     name: Package and command-line tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -56,6 +84,8 @@ jobs:
 
   app:
     name: App tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -113,3 +143,19 @@ jobs:
           xcodebuild -project TapCap.xcodeproj -scheme TapCap
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
           test-without-building -only-testing:TapCapTests
+
+  # The one check master's ruleset requires before a pull request can merge: it passes when the test jobs
+  # pass, or were skipped because only the docs changed.
+  tests:
+    name: Tests
+    needs: [changes, package, app]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ needs.changes.result }} ${{ needs.package.result }} ${{ needs.app.result }}
+        run: |
+          echo "What changed, package, app: $RESULTS"
+          if echo "$RESULTS" | grep -qE 'failure|cancelled'; then
+            exit 1
+          fi
