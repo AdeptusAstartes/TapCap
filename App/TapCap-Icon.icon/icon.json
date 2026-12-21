@@ -120,6 +120,7 @@
         },
         {
           "glass" : false,
+          "hidden" : false,
           "image-name" : "Lens-Scarlet.svg",
           "name" : "Lens scarlet",
           "opacity" : 0.72
@@ -132,16 +133,17 @@
         },
         {
           "glass" : false,
+          "hidden" : false,
           "image-name" : "Lens-Apricot.svg",
           "name" : "Lens apricot",
           "opacity" : 0.72
         },
         {
           "glass" : false,
-          "hidden" : true,
+          "hidden" : false,
           "image-name" : "Lens-Sunset.svg",
           "name" : "Lens sunset",
-          "opacity" : 0.72
+          "opacity" : 0.45
         }
       ],
       "name" : "Reflections",
@@ -193,13 +195,13 @@
           "glass" : false,
           "image-name" : "Cast-shadow.png",
           "name" : "Cast shadow",
-          "opacity" : 1
+          "opacity" : 0.5
         },
         {
           "glass" : false,
           "image-name" : "Contact-shadow.png",
           "name" : "Contact shadow",
-          "opacity" : 1
+          "opacity" : 0.5
         },
         {
           "glass" : false,
@@ -215,6 +217,7 @@
         },
         {
           "glass" : false,
+          "hidden" : true,
           "image-name" : "Screen-glow.svg",
           "name" : "Screen glow",
           "opacity" : 0.3
