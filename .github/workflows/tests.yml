@@ -31,7 +31,25 @@ jobs:
           newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
             | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
           sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
+          echo "XCODE=$newest" >> "$GITHUB_ENV"
           xcodebuild -version
+
+      # The package's dependencies, downloaded and built, for this Xcode: another one can't use what it built.
+      # Our own code is always rebuilt: checking out gives every file a new date.
+      - name: Cache the package's build
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-xcode-${{ env.XCODE }}-${{ hashFiles('Package.resolved') }}
+
+      # Gradle's own download and the test bed's dependencies, for listing Android tests.
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('TestBed/android/gradle/wrapper/gradle-wrapper.properties', 'TestBed/android/**/*.gradle.kts') }}
 
       - name: swift test
         run: swift test
@@ -49,18 +67,46 @@ jobs:
           newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
             | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
           sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
+          echo "XCODE=$newest" >> "$GITHUB_ENV"
           xcodebuild -version
 
-      # Listing the test bed's UI tests builds them for a booted simulator. Any iPhone on the newest iOS will do.
-      - name: Boot a simulator
+      # Listing the test bed's UI tests builds them for a booted simulator. Any iPhone on the newest iOS will
+      # do. It boots while the app builds.
+      - name: Start a simulator
         run: |
           device=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries
             | sort_by(.key | [scan("[0-9]+") | tonumber]) | .[] | select(.key | contains("iOS"))
             | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
-          xcrun simctl bootstatus "$device" -b
+          echo "SIMULATOR=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
+
+      # The packages Xcode downloads. Only them: a whole cached build could hide a change.
+      - name: Cache the app's packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/DerivedData/SourcePackages
+          key: xcode-packages-${{ hashFiles('TapCap.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      # Gradle's own download and the test bed's dependencies, for listing Android tests.
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('TestBed/android/gradle/wrapper/gradle-wrapper.properties', 'TestBed/android/**/*.gradle.kts') }}
+
+      - name: Build
+        run: >
+          xcodebuild -project TapCap.xcodeproj -scheme TapCap
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          build-for-testing
+
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus "$SIMULATOR"
 
       - name: App tests
         run: >
           xcodebuild -project TapCap.xcodeproj -scheme TapCap
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
-          test -only-testing:TapCapTests
+          test-without-building -only-testing:TapCapTests
