@@ -118,7 +118,7 @@ Each style and each effect is one file that holds everything about it: its setti
 - `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapUITests`: three tests that the window is wired up (menus, the Open panel, sheets, Record Take). About two minutes, and they take over the mouse and keyboard, so they need the Mac to themselves. Keep them few: whatever can be checked without the window goes in `TapCapTests`. In Xcode, ⌘U runs both.
 - **Changing a test bed means changing the tests that use it, in the same change:** the fast tests' expected lists, the take tests' touch counts, and the test bed's README.
 - Tests check that TapCap works, never how it looks: no tests of layout, sizes or design.
-- The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `TapCapApp.launch`), so they never see or change anyone's projects, settings or takes.
+- The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `TapCapApp.launch`), so they never see or change anyone's projects or takes. That doesn't move preferences, so the tests also run the Testing build configuration, whose bundle ID is its own (`com.nativitymobile.tapcap.tests`): they never see or change anyone's settings either. The Testing configuration is only for tests; build and run the app with Debug.
 
 ## Things to keep in mind
 
