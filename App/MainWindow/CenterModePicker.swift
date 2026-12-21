@@ -69,13 +69,13 @@ struct CenterModePicker: View {
     private func explanation(of mode: CenterLayoutViewModel.Mode) -> String {
         switch mode {
         case .device:
-            return "The \(self.devicesViewModel.selectedDeviceKind), live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+            return String(localized: "The \(self.devicesViewModel.selectedDeviceKind), live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own.")
 
         case .rendered:
-            return "The selected take's rendered video, exactly as it's saved: the recording with its touches drawn in the style it was rendered in."
+            return String(localized: "The selected take's rendered video, exactly as it's saved: the recording with its touches drawn in the style it was rendered in.")
 
         case .preview:
-            return "The selected take's recording with its touches drawn live in the current style, to see a change to the style on a real take before you render it again."
+            return String(localized: "The selected take's recording with its touches drawn live in the current style, to see a change to the style on a real take before you render it again.")
         }
     }
 
@@ -84,11 +84,8 @@ struct CenterModePicker: View {
         case .device:
             return self.devicesViewModel.selectedKind
 
-        case .rendered:
-            return "Rendered"
-
-        case .preview:
-            return "Preview"
+        case .rendered, .preview:
+            return String(localized: mode.title)
         }
     }
 }

@@ -94,6 +94,13 @@ struct TapCapCommands: Commands {
 
         // Replaces Show Toolbar and Customize Toolbar…: the toolbar has nothing to customize.
         CommandGroup(replacing: .toolbar) {
+            // What the center shows, as its switcher picks it, with a checkmark on the current one.
+            self.modeToggle(mode: .device, shortcut: "1")
+            self.modeToggle(mode: .rendered, shortcut: "2")
+            self.modeToggle(mode: .preview, shortcut: "3")
+
+            Divider()
+
             Button(self.centerLayoutViewModel.isOutputShown ? "Hide Output" : "Show Output") {
                 self.centerLayoutViewModel.toggleOutput()
             }
@@ -122,5 +129,25 @@ struct TapCapCommands: Commands {
                 Link("TapCap Help", destination: url)
             }
         }
+    }
+
+    private func modeToggle(mode: CenterLayoutViewModel.Mode, shortcut: KeyEquivalent) -> some View {
+        return Toggle(isOn: self.isShowing(mode: mode)) {
+            Text(mode.title)
+        }
+        .keyboardShortcut(shortcut)
+        .disabled(!self.documentViewModel.canClose)
+    }
+
+    /// Whether the center shows a mode. Picking the current one again leaves it showing.
+    private func isShowing(mode: CenterLayoutViewModel.Mode) -> Binding<Bool> {
+        return Binding(
+            get: {
+                return self.centerLayoutViewModel.mode == mode
+            },
+            set: { showing in
+                self.centerLayoutViewModel.show(mode: mode)
+            }
+        )
     }
 }

@@ -24,6 +24,20 @@ final class CenterLayoutViewModel {
         // The selected take's recording with its touches drawn live in the current style, to see a style
         // change on a real take before rendering it.
         case preview
+
+        /// Its name, in the View menu and the center's switcher.
+        var title: LocalizedStringResource {
+            switch self {
+            case .device:
+                return "Device"
+
+            case .rendered:
+                return "Rendered"
+
+            case .preview:
+                return "Preview"
+            }
+        }
     }
 
     private static let outputShownKey = "centerLayoutMaestroOutputShown"
