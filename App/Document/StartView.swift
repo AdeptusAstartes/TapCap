@@ -106,7 +106,7 @@ private struct StartChoice: View {
                 Text(self.button)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .mainButton()
             .controlSize(.large)
         }
         .padding(20)

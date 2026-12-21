@@ -2326,7 +2326,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How far behind the simulator the Live Simulator runs during a take. Recorded videos aren't affected."
+            "value" : "How far the live view runs behind the device during a take. Recorded videos aren't affected."
           }
         }
       }
@@ -2350,7 +2350,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start with no delay. If touches in the Live Simulator look late or cut short, set a delay and raise it until they don't. Recorded videos always draw every touch exactly when and where it happened, whatever this is set to."
+            "value" : "Start with no delay. If touches in the live view look late or cut short, set a delay and raise it until they don't. Recorded videos always draw every touch exactly when and where it happened, whatever this is set to."
           }
         }
       }
@@ -2386,7 +2386,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "During a take, the Live Simulator shows the simulator's screen with each touch drawn on it. Both reach TapCap a moment after they happen: how long depends on your Mac and how busy it is, and it differs from touch to touch. So the Live Simulator is never exactly in step with the Simulator window."
+            "value" : "During a take, the live view shows the device's screen with each touch drawn on it. Both reach TapCap a moment after they happen: how long depends on your Mac and how busy it is, and it differs from touch to touch. So the live view is never exactly in step with the device's own window."
           }
         }
       }
@@ -2411,6 +2411,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No delay"
+          }
+        }
+      }
+    },
+    "settings.general.title" : {
+      "comment" : "Tab in Settings, with settings for the whole app. Use macOS's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
           }
         }
       }
@@ -2446,7 +2458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With this on, TapCap hides the Simulator (as ⌘H would) when an automated take starts, leaving just the Live Simulator, and shows it again when the take ends. It never hides it during manual takes, which need it."
+            "value" : "With this on, TapCap hides the Simulator (as ⌘H would) when an automated take starts, leaving just the live view, and shows it again when the take ends. It never hides it during manual takes, which need it."
           }
         }
       }
@@ -2458,19 +2470,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "During a flow or UI test take, the Simulator window and the Live Simulator show the same screen. The Live Simulator also draws the touches, and with a live view delay it runs behind the Simulator window, which is distracting to watch side by side."
+            "value" : "During a flow or UI test take, the Simulator window and the live view show the same screen. The live view also draws the touches, and with a live view delay it runs behind the Simulator window, which is distracting to watch side by side."
           }
         }
       }
     },
     "settings.live.title" : {
-      "comment" : "Heading in Settings: the view of the device in the center of the window.",
+      "comment" : "Tab in Settings, with settings for the live view: the device's screen in the center of the window, with touches drawn on it.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Simulator"
+            "value" : "Live View"
+          }
+        }
+      }
+    },
+    "settings.recording.title" : {
+      "comment" : "Tab in Settings, with settings for what happens during a take.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        }
+      }
+    },
+    "settings.tabs" : {
+      "comment" : "Names, for VoiceOver, the row of tabs in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
           }
         }
       }

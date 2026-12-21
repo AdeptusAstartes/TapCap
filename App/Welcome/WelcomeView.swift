@@ -40,6 +40,7 @@ struct WelcomeView: View {
                     self.viewModel.dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
+                .mainButton()
                 .controlSize(.large)
             }
         }

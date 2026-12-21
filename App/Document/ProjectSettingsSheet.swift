@@ -80,6 +80,7 @@ struct ProjectSettingsSheet: View {
                     self.viewModel.confirm()
                 }
                 .keyboardShortcut(.defaultAction)
+                .mainButton()
                 .disabled(!self.viewModel.canSave)
             }
         }
