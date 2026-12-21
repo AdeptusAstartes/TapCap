@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording · TapCap</title>
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+</head>
+<body>
+<header class="site-header"><nav><a class="name" href="index.html">TapCap</a><a href="getting-started.html">Get Started</a><a href="projects.html">Projects</a><a href="recording.html" aria-current="page">Recording</a><a href="styles.html">Styles</a><a href="outputs.html">Outputs</a><a href="command-line.html">Command Line</a><a href="help.html">Help</a><a href="https://github.com/AdeptusAstartes/TapCap">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
+<main class="doc">
+<h1>Recording</h1>
+<p class="lede">Choosing a device, recording a take, watching it, and what you can do with it after.</p>
+<div class="jump">
+<a href="#window">The window</a>
+<a href="#drivers">What drives a take</a>
+<a href="#take">Recording a take</a>
+<a href="#by-hand">By hand</a>
+<a href="#center">The center</a>
+<a href="#takes">Your takes</a>
+<a href="#settings">Settings</a>
+</div>
+
+<section id="window">
+<h2>The window</h2>
+<ul>
+<li><strong>The sidebar</strong>, on the left, lists the project's flows or tests, and the takes of the one you pick.</li>
+<li><strong>The center</strong> shows the device live, a take's video, or a preview of the style on a take.</li>
+<li><strong>The style panel</strong>, on the right, is how touches look. See <a href="customizing.html">Customizing</a>. View ▸ Hide Style Panel (⌥⌘0) hides it.</li>
+<li><strong>The toolbar</strong> has the project's name, Outputs, the device to record, and Record Take.</li>
+</ul>
+<!-- Screenshot: the main window, with its parts labeled. -->
+</section>
+
+<section id="drivers">
+<h2>What drives a take</h2>
+<table>
+<tr><th></th><th>iOS simulator</th><th>Android emulator</th></tr>
+<tr><td>Maestro flows</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>The platform's own UI tests</td><td>XCUITest</td><td>Espresso and UI Automator</td></tr>
+<tr><td>You, by hand</td><td>Yes</td><td>Yes</td></tr>
+</table>
+<p>TapCap draws taps, swipes and long presses.</p>
+<p>Android UI tests need an emulator with a Google APIs system image, and Android only says what such a test touched once it's over, so their touches aren't drawn live: they're in the videos. See <a href="help.html#google-play">Help</a>.</p>
+</section>
+
+<section id="take">
+<h2>Recording a take</h2>
+<p>Start the simulator or emulator first: TapCap records one that's running. If more than one is, pick it with the device button in the toolbar. It can't change during a take.</p>
+<p>Pick a flow or test in the sidebar, then click Record Take (⌘R). In order:</p>
+<ol>
+<li>TapCap checks that nothing left on the device would make the take fail, such as a Maestro driver still running from Maestro Studio or an earlier run. If something is, it asks, and Stop It and Take stops it for you.</li>
+<li>UI tests are built, before recording starts, so the build isn't in the video.</li>
+<li>Recording starts. A Maestro flow or XCUITest is started first and recording waits until it begins, so the seconds its tool takes to start up aren't in the video either.</li>
+<li>When the test ends, recording stops, and TapCap renders the take's videos.</li>
+</ol>
+<p>Stop (⌘.) ends a take early and keeps what was recorded. The line under the toolbar says what's happening, and Output (View ▸ Show Output, ⇧⌘M) shows everything the test and its build print, live. If a take fails, its output says why.</p>
+</section>
+
+<section id="by-hand">
+<h2>Recording by hand</h2>
+<p>Choose File ▸ New Manual Recording…, give it a name, and save its file. Then click Record Take, and use the simulator or emulator <strong>in its own window</strong>: tap, swipe and hold as you like. TapCap records until you click Stop.</p>
+<p>TapCap's live view shows your touches a moment later, drawn in your style. Clicking in TapCap's own view doesn't touch the device: that's for trying a style (see below).</p>
+</section>
+
+<section id="center">
+<h2>The center</h2>
+<p>The center shows one thing at a time. Pick it from the bar across its top:</p>
+<table>
+<tr><th>Button</th><th>What it shows</th></tr>
+<tr><td><strong>Simulator</strong> (or <strong>Emulator</strong>)</td><td>The device, live, as a take will record it, with touches drawn in the current style. Outside a take, click to tap, drag to swipe and hold for a long press, to try the style on touches of your own.</td></tr>
+<tr><td><strong>Rendered</strong></td><td>The selected take's rendered video, exactly as it's saved.</td></tr>
+<tr><td><strong>Preview</strong></td><td>The selected take's recording with its touches drawn live in the current style. It's how you see a style change on a real take before you render it again. Until you change something, it says No Style Changes.</td></tr>
+</table>
+<p>It follows what you're doing: starting a take shows the device, and selecting a take or rendering one again shows Rendered.</p>
+<h3>Override Status Bar</h3>
+<p>Above the live device, Override Status Bar replaces the device's status bar with the kind you see in screenshots and app previews. On an iOS simulator that's 9:41, full battery and signal, and no carrier name. On an Android emulator it's 12:00 with full Wi-Fi, through Android's demo mode. Only what's drawn changes, and the real status bar comes back when you turn it off, close the project or quit TapCap. It's saved with the project, so <code>tapcap take</code> does the same.</p>
+</section>
+
+<section id="takes">
+<h2>Your takes</h2>
+<p>A test's takes are under Takes in the sidebar, newest first. Each says how it ended (Passed, Failed or Stopped), how long it is, how many touches it has and what it was recorded on. Open one to see its three videos.</p>
+<p>Right-click a take for:</p>
+<ul>
+<li><strong>Play</strong>.</li>
+<li><strong>Re-render</strong> (Take ▸ Re-render, ⇧⌘R): draws its touches again in the current style. The recording isn't touched: only the touch overlay and the combined video are made again, with every output.</li>
+<li><strong>Show in Finder</strong> and <strong>Copy Path</strong>.</li>
+<li><strong>Move to Trash</strong>, or press Delete. It can be put back from the Trash.</li>
+</ul>
+<p>Each of a take's videos has Play, Open in Default App, Show in Finder and Copy Path.</p>
+<p>A take TapCap can't read is listed with the reason, for example one made by a newer version of TapCap.</p>
+</section>
+
+<section id="settings">
+<h2>Settings</h2>
+<p>TapCap ▸ Settings… holds what's about your Mac rather than the project:</p>
+<ul>
+<li><strong>Appearance</strong>: Same as the Mac, Light or Dark.</li>
+<li><strong>Live view delay</strong>: how far behind the device the live view runs during a take. Touches reach TapCap a moment after they happen, so with no delay they're drawn a little late. With a delay, each touch that arrives within it is drawn exactly when it happened. Start with none, and raise it if touches in the live view look late or cut short. Your videos are never affected: they're rendered from the finished recording.</li>
+<li><strong>Hide the Simulator during automated takes</strong>: hides the Simulator app (as ⌘H would) while a flow or test runs, so you watch only TapCap's live view, and shows it again after. It never hides it during manual takes, which need it.</li>
+</ul>
+</section>
+</main>
+<footer class="site-footer">TapCap is open source, under the MIT license.</footer>
+<script src="site.js"></script>
+</body>
+</html>
