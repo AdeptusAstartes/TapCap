@@ -77,7 +77,7 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
 
-        // The tapcap command itself, run as a person runs it, on a home folder of its own.
+        // The TapCap CLI itself, run as a person runs it, on a home folder of its own.
         .testTarget(
             name: "CLITests",
             dependencies: ["TapCapCore", "tapcap"],

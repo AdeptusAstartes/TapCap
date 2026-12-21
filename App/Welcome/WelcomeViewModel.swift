@@ -65,7 +65,7 @@ final class WelcomeViewModel {
     func installCommandLineToolFromMenu() async {
         switch self.commandLineTools.status() {
         case .cantInstallHere:
-            self.menuInstallMessage = "To install the tapcap command, copy TapCap to your Applications folder first."
+            self.menuInstallMessage = "To install the TapCap CLI, copy TapCap to your Applications folder first."
             return
 
         case .blocked:
@@ -79,7 +79,7 @@ final class WelcomeViewModel {
         if let error = await self.install() {
             self.menuInstallMessage = error
         } else if self.commandLineTools.status() == .installed {
-            self.menuInstallMessage = "The tapcap command is installed. Type tapcap --help in Terminal."
+            self.menuInstallMessage = "The TapCap CLI is installed. Type tapcap --help in Terminal."
         }
 
         self.commandLineTool = self.commandLineTools.status()

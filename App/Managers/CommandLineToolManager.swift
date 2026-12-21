@@ -73,7 +73,7 @@ final class CommandLineToolManager {
         let script = [
             "on run arguments",
             "do shell script \"mkdir -p /usr/local/bin && ln -sfn \" & quoted form of (item 1 of arguments) & \" /usr/local/bin/tapcap\" "
-                + "with prompt \"TapCap wants to install the tapcap command in /usr/local/bin.\" with administrator privileges",
+                + "with prompt \"TapCap wants to install the TapCap CLI in /usr/local/bin.\" with administrator privileges",
             "end run"
         ]
         let arguments = script.flatMap { line in
@@ -145,7 +145,7 @@ enum CommandLineToolError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .installFailed(let message):
-            return "Couldn't install the tapcap command: \(message)"
+            return "Couldn't install the TapCap CLI: \(message)"
         }
     }
 }

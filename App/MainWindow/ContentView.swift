@@ -92,7 +92,7 @@ struct ContentView: View {
             ProjectSettingsSheet(viewModel: projectSettings)
                 .interactiveDismissDisabled()
         }
-        .alert("tapcap command", isPresented: self.isShowingMenuInstallMessage) {
+        .alert("TapCap CLI", isPresented: self.isShowingMenuInstallMessage) {
             Button("OK") {
                 self.welcome.menuInstallMessage = nil
             }

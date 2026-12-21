@@ -59,7 +59,7 @@ private struct CommandLineToolRow: View {
                 .frame(width: 20)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("tapcap command")
+                Text("TapCap CLI")
                     .font(.headline)
 
                 Text("Records and renders from Terminal or scripts, with the same features as the app.")

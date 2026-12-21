@@ -111,7 +111,7 @@ struct TapCapCommands: Commands {
         }
 
         CommandGroup(replacing: .help) {
-            // Also where the tapcap command is installed again.
+            // Also where the TapCap CLI is installed again.
             Button("Welcome to TapCap") {
                 self.welcomeViewModel.show()
             }
