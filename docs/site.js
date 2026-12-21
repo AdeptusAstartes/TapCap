@@ -42,3 +42,67 @@ system.addEventListener("change", () => {
         document.documentElement.dataset.theme = system.matches ? "dark" : "light";
     }
 });
+
+// The help pages' table of contents, in the sidebar: every page, with this page's sections under it. Built
+// here so the list of pages is kept in one place. On a narrow window it folds into a Contents menu.
+const toc = document.querySelector(".toc");
+
+if (toc) {
+    const pages = [
+        ["index.html", "Overview"],
+        ["getting-started.html", "Get Started"],
+        ["projects.html", "Projects"],
+        ["recording.html", "Recording"],
+        ["customizing.html", "Customizing"],
+        ["outputs.html", "Outputs"],
+        ["command-line.html", "TapCap CLI"],
+        ["help.html", "Help"],
+    ];
+    const here = location.pathname.split("/").pop() || "index.html";
+    const narrow = window.matchMedia("(max-width: 860px)");
+    const contents = document.createElement("details");
+    const summary = document.createElement("summary");
+    const list = document.createElement("ul");
+    summary.textContent = "Contents";
+    contents.append(summary, list);
+
+    pages.forEach(([file, title]) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = file;
+        link.textContent = title;
+        item.append(link);
+
+        // This page: marked, with a link to each of its sections.
+        if (file === here) {
+            link.setAttribute("aria-current", "page");
+            const sections = document.querySelectorAll("main section[id] > h2");
+
+            if (sections.length > 0) {
+                const sublist = document.createElement("ul");
+
+                sections.forEach((heading) => {
+                    const sectionItem = document.createElement("li");
+                    const sectionLink = document.createElement("a");
+                    sectionLink.href = "#" + heading.parentElement.id;
+                    sectionLink.textContent = heading.textContent;
+                    sectionItem.append(sectionLink);
+                    sublist.append(sectionItem);
+                });
+
+                item.append(sublist);
+            }
+        }
+
+        list.append(item);
+    });
+
+    toc.append(contents);
+
+    // Open beside the page; folded away above it on a narrow window, until it's opened.
+    contents.open = !narrow.matches;
+
+    narrow.addEventListener("change", () => {
+        contents.open = !narrow.matches;
+    });
+}

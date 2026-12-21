@@ -37,6 +37,19 @@ cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
 Put your team ID in the copy. Git ignores it, so your team stays on your Mac. **Never put a team in
 `TapCap.xcodeproj`.**
 
+## The app's text
+
+All the text people see in the Mac app is in `App/Localizable.xcstrings`, none of it in the Swift code.
+
+- **To change wording,** edit it in the catalog. The code doesn't change.
+- **To add text,** add it to the catalog by hand first, with a key by feature (`takes.empty`) and a comment
+  that tells a translator where it shows. Then use the symbol Xcode makes from the key: `Text(.takesEmpty)`.
+- **Write whole sentences,** not pieces put together in code, and give counts a singular and a plural.
+- **A new style, preset, effect or setting** in TapCapCore also needs its name in `App/CoreNames.xcstrings`.
+
+[App/README.md](App/README.md#the-apps-text) has the details. Translations aren't being taken yet, because
+the wording isn't final.
+
 ## Tests
 
 The Package and App suites run with just Xcode. Tests that need the Android SDK and a Java, or a booted iOS simulator,
@@ -44,7 +57,7 @@ skip themselves and say why when those are missing.
 
 | Suite | Command | What it covers |
 |---|---|---|
-| Package | `swift test` | TapCapCore, and the built `tapcap` command (`Tests/CLITests`), with no devices. Fast. |
+| Package | `swift test` | TapCapCore, and the built TapCap CLI (`Tests/CLITests`), with no devices. Fast. |
 | App | `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapTests` | The app's ViewModels, with no window, in seconds. |
 | UI | `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapUITests` | That the window is wired up: four tests, about three minutes. They take over the mouse and keyboard, so leave the Mac alone while they run. The one that records a take skips itself unless an Android emulator is running. |
 | Takes | `Scripts/test-takes.sh` | Real takes of `TestBed/`'s apps on a running simulator and emulator, checking every touch. |

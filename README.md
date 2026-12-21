@@ -29,7 +29,7 @@ its own window. TapCap records your touches until you stop the take.
 
 Every take gives you the recording, the touches alone on a transparent layer for your video editor, and the
 two combined. It can also make App Store previews, and square and 16:9 versions. Everything the app does,
-the `tapcap` command does too, from Terminal or a script.
+the TapCap CLI does too, from Terminal or a script.
 
 ## Install
 
@@ -47,7 +47,7 @@ the [Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Until t
 - [Recording](https://adeptusastartes.github.io/TapCap/recording.html): devices, taking, the live view and your takes
 - [Customizing](https://adeptusastartes.github.io/TapCap/customizing.html): color, presets, effects and Advanced
 - [Outputs](https://adeptusastartes.github.io/TapCap/outputs.html): the three videos, App Store previews, square and 16:9
-- [Command Line](https://adeptusastartes.github.io/TapCap/command-line.html): the `tapcap` command
+- [Command Line](https://adeptusastartes.github.io/TapCap/command-line.html): the TapCap CLI
 - [Help](https://adeptusastartes.github.io/TapCap/help.html): limits, and what to do when a take fails
 
 ## Build from source
@@ -62,7 +62,7 @@ Run the TapCap scheme. No Apple developer account is needed: builds are signed a
 asking again for TapCap's permissions after every build, copy `Config/Signing.local.xcconfig.example` to
 `Config/Signing.local.xcconfig` and put your team ID in it. Git ignores that copy.
 
-The command-line tool builds on its own with `swift build`, and runs with `swift run tapcap --help`.
+The TapCap CLI builds on its own with `swift build`, and runs with `swift run tapcap --help`.
 
 ## Contributing
 
