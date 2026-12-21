@@ -37,6 +37,7 @@ struct ProjectSettingsSheet: View {
                         }
                     }
                     .pickerStyle(.radioGroup)
+                    .tint(.raspberry)
                     .labelsHidden()
 
                     Text(.projectWhatToRecordExplanation)

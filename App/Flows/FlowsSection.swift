@@ -57,9 +57,8 @@ private struct FlowFolder<Content: View>: View {
             Label {
                 Text(self.name)
             } icon: {
-                // The accent as controls show it, as in `TestRow`.
                 Image(systemName: "folder")
-                    .foregroundStyle(.accentIcon)
+                    .foregroundStyle(.raspberry)
             }
         }
     }

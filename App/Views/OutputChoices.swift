@@ -30,6 +30,7 @@ struct OutputChoices: View {
                 .accessibilityIdentifier("Output \(output.rawValue)")
             }
         }
+        .tint(.raspberry)
     }
 
     private static func detail(output: VideoOutput) -> LocalizedStringResource {

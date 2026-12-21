@@ -11,7 +11,7 @@ import SwiftUI
 /// tab, whatever settings they hold.
 ///
 /// The tabs are a picker rather than a TabView: in a Settings window, macOS draws a TabView's selected tab in the
-/// app's accent color, which nothing in SwiftUI changes.
+/// accent color, which nothing in SwiftUI changes.
 struct SettingsView: View {
     let viewModel: SettingsViewModel
     @State private var tab = SettingsTab.general
@@ -34,13 +34,12 @@ struct SettingsView: View {
             }
         }
         .frame(width: 600)
-        // Grey controls: the accent color is for the main window.
+        // Grey controls: raspberry is for the main window.
         .tint(.gray)
     }
 
-    @ViewBuilder
     private var picker: some View {
-        let picker = Picker(.settingsTabs, selection: self.$tab) {
+        Picker(.settingsTabs, selection: self.$tab) {
             ForEach(SettingsTab.allCases, id: \.self) { tab in
                 Text(tab.title)
                     .tag(tab)
@@ -49,13 +48,7 @@ struct SettingsView: View {
         .labelsHidden()
         .controlSize(.large)
         .fixedSize()
-
-        // .tabs is the style for switching views, from macOS 27.
-        if #available(macOS 27, *) {
-            picker.pickerStyle(.tabs)
-        } else {
-            picker.pickerStyle(.segmented)
-        }
+        .switcherStyle()
     }
 
     private func settings(tab: SettingsTab) -> some View {

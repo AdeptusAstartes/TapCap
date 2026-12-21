@@ -20,10 +20,8 @@ struct TestRow: View {
             Label {
                 Text(self.name)
             } icon: {
-                // Not the accent color: macOS draws that much brighter on a sidebar's icons than on controls, and
-                // a little brighter on controls in dark mode. AccentIcon is the accent as the controls show it.
                 Image(systemName: self.isOpen ? "play.rectangle.fill" : "play.rectangle")
-                    .foregroundStyle(.accentIcon)
+                    .foregroundStyle(.raspberry)
             }
                 .fontWeight(self.isOpen ? .semibold : .regular)
                 .frame(maxWidth: .infinity, alignment: .leading)

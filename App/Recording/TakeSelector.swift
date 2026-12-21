@@ -72,10 +72,10 @@ struct TakeSelector: View {
         .accessibilityIdentifier("Device")
     }
 
-    /// An icon in the accent color, or grey while its control is disabled. Palette keeps the color, which a menu's
+    /// An icon in raspberry, or grey while its control is disabled. Palette keeps the color, which a menu's
     /// label otherwise drops; the symbol's inner parts (a phone's screen) are fainter, or it would be a solid block.
     private func icon(symbol: String, isEnabled: Bool) -> some View {
-        let color = isEnabled ? Color.accentOnGlass : Color.secondary
+        let color = isEnabled ? Color.raspberryOnGlass : Color.secondary
 
         return Image(systemName: symbol)
             .symbolRenderingMode(.palette)

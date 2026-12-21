@@ -61,6 +61,7 @@ struct AdvancedSettingsView: View {
                     self.viewModel.reset(setting: \.timing.spring)
                 }
             }
+            .tint(.raspberry)
 
             if self.viewModel.style.timing.spring {
                 self.slider(.advancedBounce, \.timing.springBounce, range: 0...0.9)
@@ -73,6 +74,7 @@ struct AdvancedSettingsView: View {
                     self.viewModel.reset(setting: \.pulse.enabled)
                 }
             }
+            .tint(.raspberry)
 
             if self.viewModel.style.pulse.enabled {
                 self.slider(.advancedDelay, \.pulse.delay, range: 0...0.5, unit: "s")

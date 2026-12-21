@@ -17,14 +17,14 @@ struct CenterModePicker: View {
     let devicesViewModel: DevicesViewModel
 
     var body: some View {
-        let picker = Picker(.centerShow, selection: self.mode) {
+        Picker(.centerShow, selection: self.mode) {
             ForEach(CenterLayoutViewModel.Mode.allCases, id: \.self) { mode in
                 Label(self.title(of: mode), systemImage: self.symbol(of: mode))
                     .labelStyle(.iconOnly)
-                    // The selected icon in the accent color, lighter in dark mode, where the selected segment's grey
+                    // The selected icon in raspberry, lighter in dark mode, where the selected segment's grey
                     // would swallow it. Palette, because the control draws any other icon in its own color.
                     .symbolRenderingMode(mode == self.layoutViewModel.mode ? .palette : .monochrome)
-                    .foregroundStyle(mode == self.layoutViewModel.mode ? AnyShapeStyle(.accentOnGlass) : AnyShapeStyle(.primary))
+                    .foregroundStyle(mode == self.layoutViewModel.mode ? AnyShapeStyle(.raspberryOnGlass) : AnyShapeStyle(.primary))
                     .font(.title3)
                     .help(self.explanation(of: mode))
                     .tag(mode)
@@ -33,13 +33,7 @@ struct CenterModePicker: View {
         .labelsHidden()
         .controlSize(.extraLarge)
         .fixedSize()
-
-        // .tabs is the style for switching views, from macOS 27.
-        if #available(macOS 27, *) {
-            picker.pickerStyle(.tabs)
-        } else {
-            picker.pickerStyle(.segmented)
-        }
+        .switcherStyle()
     }
 
     private var mode: Binding<CenterLayoutViewModel.Mode> {

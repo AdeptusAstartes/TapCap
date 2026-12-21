@@ -15,7 +15,12 @@ struct TakeVideoRow: View {
 
     var body: some View {
         HStack {
-            Label(.core(name: self.video.title), systemImage: self.symbol)
+            Label {
+                Text(.core(name: self.video.title))
+            } icon: {
+                Image(systemName: self.symbol)
+                    .foregroundStyle(self.exists ? Color.raspberry : Color.secondary)
+            }
 
             if !self.exists {
                 Text(self.video == .recording ? .takeMissing : .takeNotRendered)

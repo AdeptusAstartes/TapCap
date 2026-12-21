@@ -17,6 +17,7 @@ struct RenderProgressView: View {
                 .foregroundStyle(.secondary)
 
             ProgressView(value: self.viewModel.progress)
+                .tint(.raspberry)
                 .frame(maxWidth: 240)
         }
         .padding()

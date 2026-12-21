@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-/// The look of the main button in a sheet or on a card: filled, in grey. In the accent color, as macOS draws it
-/// otherwise, it looks like it deletes something.
+/// The look of the main button in a sheet or on a card: filled, in grey.
 private struct MainButton: ViewModifier {
     func body(content: Content) -> some View {
         content

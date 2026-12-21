@@ -35,7 +35,7 @@ struct StylePreviewStrip: View {
                             .tag(gesture)
                     }
                 }
-                .pickerStyle(.segmented)
+                .switcherStyle()
                 .controlSize(.small)
                 .labelsHidden()
                 .fixedSize()
@@ -83,7 +83,7 @@ private struct BackdropSwatch: View {
                 .frame(width: 16, height: 16)
                 .overlay {
                     Circle()
-                        .strokeBorder(self.isSelected ? Color.accentColor : Color.secondary.opacity(0.6), lineWidth: self.isSelected ? 2 : 1)
+                        .strokeBorder(self.isSelected ? Color.raspberry : Color.secondary.opacity(0.6), lineWidth: self.isSelected ? 2 : 1)
                 }
                 .padding(2)
         }

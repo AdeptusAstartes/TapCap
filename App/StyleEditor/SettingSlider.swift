@@ -23,6 +23,7 @@ struct SettingSlider: View {
         LabeledContent {
             HStack {
                 Slider(value: self.$value, in: self.range)
+                    .tint(.raspberry)
 
                 Text(self.formatted)
                     .monospacedDigit()

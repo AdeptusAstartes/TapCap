@@ -46,6 +46,7 @@ struct CenterPaneView: View {
                 HStack(spacing: 4) {
                     Toggle(.statusBarOverride, isOn: self.overridesStatusBar)
                         .toggleStyle(.checkbox)
+                        .tint(.raspberry)
                         .disabled(self.viewModel.document.file == nil || self.recordingViewModel.isBusy)
 
                     HelpButton(help: .statusBarOverrideHelp) {

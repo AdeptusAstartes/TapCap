@@ -32,6 +32,7 @@ struct TakePreviewView: View {
 
                 Slider(value: self.time, in: 0...max(self.viewModel.duration, 0.01))
                     .controlSize(.small)
+                    .tint(.raspberry)
 
                 Text(Self.format(seconds: self.viewModel.currentTime))
                     .font(.caption.monospacedDigit())

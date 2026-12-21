@@ -33,6 +33,7 @@ struct StatusLine: View {
 
                     if self.viewModel.isRendering {
                         ProgressView(value: self.viewModel.progress)
+                            .tint(.raspberry)
                             .frame(width: 120)
                     }
                 } else if self.viewModel.lastTakeFailed {
