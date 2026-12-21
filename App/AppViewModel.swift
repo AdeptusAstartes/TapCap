@@ -21,6 +21,7 @@ final class AppViewModel {
     let liveSimulator: LiveSimulatorViewModel
     let styleEditor: StyleEditorViewModel
     let stylePreview: StylePreviewViewModel
+    let takePreview: TakePreviewViewModel
     let centerLayout: CenterLayoutViewModel
     let settings: SettingsViewModel
     let welcome: WelcomeViewModel
@@ -43,9 +44,10 @@ final class AppViewModel {
         self.devices = DevicesViewModel()
         self.styleEditor = StyleEditorViewModel()
         self.stylePreview = StylePreviewViewModel(editor: self.styleEditor)
+        self.takePreview = TakePreviewViewModel(editor: self.styleEditor)
         self.document = DocumentViewModel(editor: self.styleEditor)
         self.recording = RecordingViewModel(document: self.document, devices: self.devices, settings: self.settings)
-        self.takes = TakesViewModel(document: self.document, playback: self.playback, stylePreview: self.stylePreview,
+        self.takes = TakesViewModel(document: self.document, playback: self.playback, takePreview: self.takePreview,
                                     recording: self.recording)
         self.liveSimulator = LiveSimulatorViewModel(editor: self.styleEditor, settings: self.settings)
         self.connect()
@@ -121,6 +123,12 @@ final class AppViewModel {
             return self?.takes.playingRenderedStyle
         }
 
+        // The center follows the take: selecting one shows it rendered (never a preview, which is chosen each
+        // time), and with none selected it shows the device. A take starting stops playing, so it shows the device.
+        self.takes.playingChanged = { [weak self] takeID in
+            self?.centerLayout.show(mode: takeID == nil ? .device : .rendered)
+        }
+
         self.recording.takeBegan = { [weak self] runner in
             self?.takes.stopPlaying()
             self?.liveSimulator.beginTake(runner: runner)
@@ -144,6 +152,11 @@ final class AppViewModel {
             Task {
                 await self?.takes.takeEnded(folder: folder)
             }
+        }
+
+        // A render shows its progress, then the video it made, in place of a preview.
+        self.recording.renderBegan = { [weak self] in
+            self?.centerLayout.show(mode: .rendered)
         }
 
         self.recording.renderEnded = { [weak self] in

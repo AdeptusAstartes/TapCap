@@ -10,9 +10,9 @@ import AVFoundation
 import CoreVideo
 import QuartzCore
 
-/// Backs the Touch Preview's Take: the selected take's recording, playing, with its own touches drawn live in
-/// the style being edited, so a change shows at once on the real scripted touches, with nothing rendered. It
-/// plays in the style panel, or in a window of its own (popped out), never both.
+/// Backs the center's Preview: the selected take's recording, playing, with its own touches drawn live in the
+/// style being edited, so a change shows at once on the take's real touches, with nothing rendered. It plays
+/// only while it's showing.
 @MainActor
 @Observable
 final class TakePreviewViewModel: FrameSource {
@@ -34,15 +34,8 @@ final class TakePreviewViewModel: FrameSource {
     /// The recording's size in pixels, so it can be shown at its own shape.
     private(set) var videoSize = CGSize(width: 1, height: 1)
 
-    /// Whether it's playing in its own window rather than the style panel.
-    private(set) var isInWindow = false
-
-    /// How many places show it: the style panel, its window, or for a moment both, while it moves between
-    /// them. It only plays while it's shown.
-    @ObservationIgnored private var shownCount = 0
-
-    /// The take playing, as "Dec 20, 2026 at 11:28:04 AM", for the window's title.
-    private(set) var takeTitle = ""
+    // Whether it's on screen: a take loaded while it is starts playing.
+    @ObservationIgnored private var isShown = false
 
     private let editor: StyleEditorViewModel
     @ObservationIgnored private var folder: URL?
@@ -64,7 +57,6 @@ final class TakePreviewViewModel: FrameSource {
 
     /// Loads the selected take, or nothing. The same take again keeps playing where it is.
     func load(folder: URL?) {
-
         if folder == self.folder {
             return
         }
@@ -92,7 +84,6 @@ final class TakePreviewViewModel: FrameSource {
                 self.touches = touches
                 self.videoSize = CGSize(width: info.width, height: info.height)
                 self.duration = info.duration
-                self.takeTitle = take.record.recordingStart.formatted(date: .abbreviated, time: .standard)
                 self.makePlayer(url: take.recordingURL)
                 self.viewState = .ready
             } catch {
@@ -124,34 +115,21 @@ final class TakePreviewViewModel: FrameSource {
 
     /// It came on screen: it plays, from where it was.
     func show() {
-        self.shownCount += 1
+        self.isShown = true
         self.player?.play()
         self.isPlaying = self.player != nil
     }
 
-    /// It went off screen: it pauses, once nothing shows it.
+    /// It went off screen: it pauses.
     func hide() {
-        self.shownCount = max(self.shownCount - 1, 0)
-
-        if self.shownCount == 0 {
-            self.pause()
-        }
+        self.isShown = false
+        self.pause()
     }
 
     /// Moves playback to a moment, exactly, so the touches drawn match the frame.
     func seek(to seconds: Double) {
         self.currentTime = seconds
         self.player?.seek(to: CMTime(seconds: seconds, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
-    }
-
-    /// Moves it into its own window; playback carries on there.
-    func popOut() {
-        self.isInWindow = true
-    }
-
-    /// Its window closed: it plays in the style panel again, when that shows it.
-    func windowClosed() {
-        self.isInWindow = false
     }
 
     // MARK: - FrameSource
@@ -167,7 +145,6 @@ final class TakePreviewViewModel: FrameSource {
             self.frame = buffer
             self.frameTime = time.seconds
         }
-
 
         return self.frame
     }
@@ -206,7 +183,7 @@ final class TakePreviewViewModel: FrameSource {
         self.player = player
         self.output = output
 
-        if self.shownCount > 0 {
+        if self.isShown {
             self.player?.play()
             self.isPlaying = true
         }

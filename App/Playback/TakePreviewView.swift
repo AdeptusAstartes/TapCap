@@ -7,13 +7,10 @@
 
 import SwiftUI
 
-/// The selected take playing with its touches drawn live in the current style, and its controls: play or
-/// pause, a scrubber, and, in the style panel, a button that pops it out into its own window.
+/// The selected take playing with its touches drawn live in the current style, scaled to fit, with play or
+/// pause and a scrubber under it.
 struct TakePreviewView: View {
     let viewModel: TakePreviewViewModel
-
-    /// Pops it out into its own window; nil where it already is in one.
-    var popOut: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,16 +34,6 @@ struct TakePreviewView: View {
                 Text(Self.format(seconds: self.viewModel.currentTime))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
-
-                if let popOut = self.popOut {
-                    Button {
-                        popOut()
-                    } label: {
-                        Image(systemName: "arrow.up.forward.square")
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Open in its own window")
-                }
             }
             .disabled(self.viewModel.viewState != .ready)
             .padding(.horizontal, 12)
@@ -102,18 +89,3 @@ struct TakePreviewView: View {
     }
 }
 
-/// The take preview in its own resizable window.
-struct TakePreviewWindow: View {
-    let viewModel: TakePreviewViewModel
-
-    static let windowID = "take-preview"
-
-    var body: some View {
-        TakePreviewView(viewModel: self.viewModel)
-            .frame(minWidth: 320, minHeight: 400)
-            .navigationTitle(self.viewModel.takeTitle.isEmpty ? "Take" : "Take from \(self.viewModel.takeTitle)")
-            .onDisappear {
-                self.viewModel.windowClosed()
-            }
-    }
-}

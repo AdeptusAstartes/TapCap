@@ -46,6 +46,21 @@ final class DevicesViewModel {
         }
     }
 
+    /// What the chosen device is, for the center's switcher and header: "Simulator" or "Emulator", or "Device"
+    /// with none chosen.
+    var selectedKind: String {
+        switch self.selected?.platform {
+        case .iOS:
+            return "Simulator"
+
+        case .android:
+            return "Emulator"
+
+        case nil:
+            return "Device"
+        }
+    }
+
     /// The simulator to build UI tests for, to list them: the chosen one, or any while an emulator
     /// is chosen.
     var testSimulator: (any Device)? {

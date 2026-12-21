@@ -126,11 +126,6 @@ struct ContentView: View {
         .onChange(of: self.undoManager) { oldManager, manager in
             self.viewModel.undoManager = manager
         }
-        .onChange(of: self.takes.selection) { oldSelection, selection in
-            if selection.count == 1 {
-                self.viewModel.centerLayout.showPlayer()
-            }
-        }
     }
 
     private var isShowingExistingProject: Binding<Bool> {
@@ -185,8 +180,12 @@ struct ContentView: View {
             ToolbarItem(placement: .navigation) {
                 RecordTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
             }
-        }
 
+            // What the center shows, in the middle of the toolbar, where a Mac app puts its view switcher.
+            ToolbarItem(placement: .principal) {
+                CenterModePicker(layoutViewModel: self.layout, devicesViewModel: self.viewModel.devices)
+            }
+        }
     }
 
     private var stylePanelButton: some View {

@@ -94,15 +94,6 @@ struct TapCapCommands: Commands {
 
         // Replaces Show Toolbar and Customize Toolbar…: the toolbar has nothing to customize.
         CommandGroup(replacing: .toolbar) {
-            Button(self.centerLayoutViewModel.isPlayerShown ? "Hide Player" : "Show Player") {
-                self.centerLayoutViewModel.togglePlayer()
-            }
-            .keyboardShortcut("p", modifiers: [.command, .option])
-
-            Button(self.centerLayoutViewModel.isStacked ? "Player Beside Live Simulator" : "Player Under Live Simulator") {
-                self.centerLayoutViewModel.toggleStacked()
-            }
-
             Button(self.centerLayoutViewModel.isOutputShown ? "Hide Output" : "Show Output") {
                 self.centerLayoutViewModel.toggleOutput()
             }

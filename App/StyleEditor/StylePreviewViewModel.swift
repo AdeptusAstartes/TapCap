@@ -6,14 +6,13 @@
 //
 
 import TapCapCore
-import Foundation
 import CoreGraphics
 import CoreVideo
 import QuartzCore
 
-/// Backs the style panel's preview box. Sample: one gesture, repeating, in the style being edited, on a
-/// black or white background. Take: the selected take playing with its own touches (`TakePreviewViewModel`).
-/// Every frame is drawn with the current style, so slider changes show at once.
+/// Backs the style panel's preview box: one gesture, repeating, in the style being edited, on a
+/// black or white background. Every frame is drawn with the current style, so slider changes
+/// show at once.
 @MainActor
 @Observable
 final class StylePreviewViewModel: FrameSource {
@@ -37,22 +36,6 @@ final class StylePreviewViewModel: FrameSource {
 
             case .swipe:
                 return "Swipe"
-            }
-        }
-    }
-
-    /// What the box shows.
-    enum Source: String, CaseIterable {
-        case sample
-        case take
-
-        var title: String {
-            switch self {
-            case .sample:
-                return "Sample"
-
-            case .take:
-                return "Take"
             }
         }
     }
@@ -82,10 +65,6 @@ final class StylePreviewViewModel: FrameSource {
         }
     }
 
-    /// Whether the box shows the sample gesture or the selected take. Take needs a take, and the take shows
-    /// in only one place: popped out into its own window, the box goes back to Sample.
-    private(set) var source: Source = .sample
-
     /// The gesture repeating in the box, or off.
     var gesture: Gesture = .tap {
         didSet {
@@ -102,7 +81,6 @@ final class StylePreviewViewModel: FrameSource {
     /// The box's size in video pixels, drawn scaled down to fit the panel.
     static let canvasSize = PreviewGesture.canvasSize
 
-    let takePreview: TakePreviewViewModel
     private let editor: StyleEditorViewModel
     @ObservationIgnored private var background: CVPixelBuffer?
 
@@ -115,36 +93,7 @@ final class StylePreviewViewModel: FrameSource {
 
     init(editor: StyleEditorViewModel) {
         self.editor = editor
-        self.takePreview = TakePreviewViewModel(editor: editor)
         self.makeBackground()
-    }
-
-    /// Whether Take can be picked: only with a take selected.
-    var canShowTake: Bool {
-        return self.takePreview.viewState != .noTake
-    }
-
-    func select(source: Source) {
-        if source == .take && !self.canShowTake {
-            return
-        }
-
-        self.source = source
-    }
-
-    /// Pops the take out into its own window; the box goes back to the sample.
-    func popOutTake() {
-        self.takePreview.popOut()
-        self.source = .sample
-    }
-
-    /// The selected take changed: with none, the box goes back to the sample.
-    func selectTake(folder: URL?) {
-        self.takePreview.load(folder: folder)
-
-        if folder == nil {
-            self.source = .sample
-        }
     }
 
     func select(backdrop: Backdrop) {

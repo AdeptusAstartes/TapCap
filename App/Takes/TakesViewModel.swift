@@ -38,9 +38,12 @@ final class TakesViewModel {
     /// An error to show in an alert.
     var errorMessage: String?
 
+    /// Called when another take starts playing, or none (with its ID, or nil).
+    @ObservationIgnored var playingChanged: ((String?) -> Void)?
+
     private let document: DocumentViewModel
     private let playback: PlaybackViewModel
-    private let stylePreview: StylePreviewViewModel
+    private let takePreview: TakePreviewViewModel
     private let recording: RecordingViewModel
     private let cliManager = CLIManager()
     private let finderManager = FinderManager()
@@ -57,12 +60,25 @@ final class TakesViewModel {
 
     /// What the player is playing, as "Dec 16, 2026 at 10:35:26 AM · Combined", or nil.
     var playingDescription: String? {
-        guard let take = self.playing else {
+        guard let when = self.playingWhen else {
             return nil
         }
 
-        let when = take.recordingStart.formatted(date: .abbreviated, time: .standard)
         return "\(when) · \(self.playingVideo.title)"
+    }
+
+    /// What the preview is playing, as "Dec 16, 2026 at 10:35:26 AM · In the current style", or nil.
+    var previewDescription: String? {
+        guard let when = self.playingWhen else {
+            return nil
+        }
+
+        return "\(when) · In the current style"
+    }
+
+    // When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM".
+    private var playingWhen: String? {
+        return self.playing?.recordingStart.formatted(date: .abbreviated, time: .standard)
     }
 
     /// The style the playing take's videos were rendered in, or nil if it hasn't been rendered.
@@ -79,6 +95,18 @@ final class TakesViewModel {
         guard let take = self.playing, take.isExported, let rendered = take.exportedSettings,
               let current = self.document.file?.settings else {
             return false
+        }
+
+        return !rendered.rendersSameAs(other: current)
+    }
+
+    /// Whether the current style differs from the one the playing take was rendered in, so a preview would
+    /// show something its rendered video doesn't. A take never rendered (or whose style wasn't saved) always
+    /// counts as different: there's nothing to compare.
+    var hasStyleChanges: Bool {
+        guard let take = self.playing, take.isExported, let rendered = take.exportedSettings,
+              let current = self.document.file?.settings else {
+            return true
         }
 
         return !rendered.rendersSameAs(other: current)
@@ -104,10 +132,10 @@ final class TakesViewModel {
         }
     }
 
-    init(document: DocumentViewModel, playback: PlaybackViewModel, stylePreview: StylePreviewViewModel, recording: RecordingViewModel) {
+    init(document: DocumentViewModel, playback: PlaybackViewModel, takePreview: TakePreviewViewModel, recording: RecordingViewModel) {
         self.document = document
         self.playback = playback
-        self.stylePreview = stylePreview
+        self.takePreview = takePreview
         self.recording = recording
     }
 
@@ -164,11 +192,17 @@ final class TakesViewModel {
     /// The sidebar's selection changed: work out the take and video, and play it.
     private func selectionChanged() {
         if self.selection.isEmpty {
+            let wasPlaying = self.playingID != nil
             self.playingID = nil
             self.playingVideo = .combined
             self.playback.load(folder: nil, video: .combined)
-            self.stylePreview.selectTake(folder: nil)
+            self.takePreview.load(folder: nil)
             self.recording.show(take: nil)
+
+            if wasPlaying {
+                self.playingChanged?(nil)
+            }
+
             return
         }
 
@@ -186,11 +220,12 @@ final class TakesViewModel {
         self.playingID = takeID
         self.playingVideo = video ?? .combined
         self.playback.load(folder: URL(fileURLWithPath: takeID), video: self.playingVideo)
-        self.stylePreview.selectTake(folder: URL(fileURLWithPath: takeID))
+        self.takePreview.load(folder: URL(fileURLWithPath: takeID))
 
-        // Another of the same take's videos keeps the drawer as it is.
+        // Another of the same take's videos keeps the drawer, and the center, as they are.
         if isOtherTake {
             self.recording.show(take: self.playing)
+            self.playingChanged?(takeID)
         }
     }
 

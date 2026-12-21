@@ -54,9 +54,9 @@ extension PaneHeader where Trailing == EmptyView {
 
 #Preview("Pane headers") {
     VStack(spacing: 0) {
-        PaneHeader(title: "Live Simulator", detail: "iPhone 18 Pro")
+        PaneHeader(title: "Simulator", detail: "iPhone 18 Pro")
 
-        PaneHeader(title: "Player", detail: "Dec 16, 2026 at 10:35:26 AM · Combined") {
+        PaneHeader(title: "Rendered", detail: "Dec 16, 2026 at 10:35:26 AM · Combined") {
             Button {
             } label: {
                 Label("Re-render", systemImage: "arrow.clockwise")

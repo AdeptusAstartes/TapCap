@@ -40,14 +40,6 @@ struct TapCapApp: App {
                           welcomeViewModel: self.viewModel.welcome)
         }
 
-        // The Touch Preview's take, popped out to play larger. Not listed in the Window menu or reopened at launch.
-        Window("Take", id: TakePreviewWindow.windowID) {
-            TakePreviewWindow(viewModel: self.viewModel.stylePreview.takePreview)
-        }
-        .defaultSize(width: 520, height: 900)
-        .restorationBehavior(.disabled)
-        .commandsRemoved()
-
         // TapCap ▸ About TapCap, which opens it; it isn't listed in the Window menu or reopened at launch.
         Window("About TapCap", id: AboutView.windowID) {
             AboutView()

@@ -8,7 +8,8 @@
 import TapCapCore
 import SwiftUI
 
-/// The middle of the window: what to open with nothing open, otherwise the panes and the output drawer.
+/// The middle of the window: what to open with nothing open, otherwise what the toolbar's switcher shows and
+/// the output drawer.
 /// Recording is in the toolbar (`TakeControls`).
 struct CenterView: View {
     let viewModel: AppViewModel
@@ -51,12 +52,12 @@ struct CenterView: View {
         VStack(spacing: 0) {
             Divider()
 
-            PanesView(viewModel: self.viewModel)
+            CenterPaneView(viewModel: self.viewModel)
                 .frame(minHeight: 240)
 
             self.statusLine
 
-            // A panel under the panes, as Xcode's debug area is, resized from its top edge. Not a split view: inside
+            // A panel under the center, as Xcode's debug area is, resized from its top edge. Not a split view: inside
             // the window's own split views (sidebar, center, style panel), one sent the layout into a loop that
             // crashed TapCap.
             if self.layoutViewModel.isOutputShown {
@@ -69,7 +70,7 @@ struct CenterView: View {
         }
     }
 
-    /// Always under the panes: it opens the output drawer, and shows a take's progress.
+    /// Always under the center: it opens the output drawer, and shows a take's progress.
     @ViewBuilder
     private var statusLine: some View {
         Divider()

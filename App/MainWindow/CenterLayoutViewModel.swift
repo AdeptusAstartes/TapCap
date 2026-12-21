@@ -7,13 +7,25 @@
 
 import Foundation
 
-/// How the window is laid out: the Live Simulator and the player side by side or stacked, whether the
-/// player and the output are showing, and whether the style panel is. Remembered between launches.
+/// How the window is laid out: what the center shows (`Mode`), whether the output drawer and the style panel
+/// are showing, and how tall the drawer is. All but the mode are remembered between launches.
 @MainActor
 @Observable
 final class CenterLayoutViewModel {
-    private static let stackedKey = "centerLayoutStacked"
-    private static let playerShownKey = "centerLayoutPlayerShown"
+
+    /// What the center shows, one at a time, picked in the middle of the toolbar.
+    enum Mode: Hashable, CaseIterable {
+        // The device, live: what a take records.
+        case device
+
+        // The selected take's rendered video, exactly as it's saved.
+        case rendered
+
+        // The selected take's recording with its touches drawn live in the current style, to see a style
+        // change on a real take before rendering it.
+        case preview
+    }
+
     private static let outputShownKey = "centerLayoutMaestroOutputShown"
     private static let stylePanelShownKey = "stylePanelShown"
     private static let outputHeightKey = "outputHeight"
@@ -21,21 +33,10 @@ final class CenterLayoutViewModel {
     /// How tall the output drawer can be made.
     static let outputHeights: ClosedRange<Double> = 100...600
 
-    /// The player under the Live Simulator instead of beside it (suits landscape videos).
-    private(set) var isStacked: Bool {
-        didSet {
-            UserDefaults.standard.set(self.isStacked, forKey: Self.stackedKey)
-        }
-    }
+    /// What the center shows. Selecting a take shows it rendered, and a take starting shows the device.
+    private(set) var mode = Mode.device
 
-    /// Whether the player is showing; hidden, the Live Simulator gets the whole center.
-    private(set) var isPlayerShown: Bool {
-        didSet {
-            UserDefaults.standard.set(self.isPlayerShown, forKey: Self.playerShownKey)
-        }
-    }
-
-    /// Whether the output drawer is open, under the panes. Closed by default.
+    /// Whether the output drawer is open, under the center. Closed by default.
     private(set) var isOutputShown: Bool {
         didSet {
             UserDefaults.standard.set(self.isOutputShown, forKey: Self.outputShownKey)
@@ -58,8 +59,6 @@ final class CenterLayoutViewModel {
 
     init() {
         let defaults = UserDefaults.standard
-        self.isStacked = defaults.bool(forKey: Self.stackedKey)
-        self.isPlayerShown = defaults.object(forKey: Self.playerShownKey) as? Bool ?? true
         self.isOutputShown = defaults.bool(forKey: Self.outputShownKey)
         self.isStylePanelShown = defaults.object(forKey: Self.stylePanelShownKey) as? Bool ?? true
         self.outputHeight = defaults.object(forKey: Self.outputHeightKey) as? Double ?? 200
@@ -73,21 +72,12 @@ final class CenterLayoutViewModel {
         self.isOutputShown.toggle()
     }
 
-    func toggleStacked() {
-        self.isStacked.toggle()
-    }
-
-    func togglePlayer() {
-        self.isPlayerShown.toggle()
+    func show(mode: Mode) {
+        self.mode = mode
     }
 
     /// Sets the drawer's height, kept within `outputHeights`.
     func resizeOutput(to height: Double) {
         self.outputHeight = min(max(height, Self.outputHeights.lowerBound), Self.outputHeights.upperBound)
-    }
-
-    /// Something was picked to play, so the player has to be showing.
-    func showPlayer() {
-        self.isPlayerShown = true
     }
 }

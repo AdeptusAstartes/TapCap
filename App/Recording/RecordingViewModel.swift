@@ -57,7 +57,8 @@ final class RecordingViewModel {
     @ObservationIgnored var touchArrived: ((Touch, Int) -> Void)?
     @ObservationIgnored var takeEnded: ((URL?) -> Void)?
 
-    /// Called when a render is over.
+    /// Called when a render starts, and when it's over.
+    @ObservationIgnored var renderBegan: (() -> Void)?
     @ObservationIgnored var renderEnded: (() -> Void)?
 
     // The touches read during the current take, by ID: a touch is sent again as more of it is read.
@@ -235,6 +236,8 @@ final class RecordingViewModel {
         }) else {
             return
         }
+
+        self.renderBegan?()
 
         Task {
             await self.follow(run: run)
