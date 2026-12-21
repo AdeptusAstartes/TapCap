@@ -10,7 +10,7 @@ import Foundation
 import Testing
 @testable import TapCapCore
 
-/// Runs the built `tapcap` as a person would, and checks what it prints, what it exits with and the files
+/// Runs the built TapCap CLI (`tapcap`) as a person would, and checks what it prints, what it exits with and the files
 /// it leaves. Each test gets a home folder of its own (`CFFIXED_USER_HOME`), with copies of the test beds in
 /// it, so nothing it does touches anyone's projects, takes or what TapCap remembers. Only Xcode is needed:
 /// the one test that needs Android's tools skips itself without them.

@@ -100,7 +100,7 @@ jobs:
           echo "XCODE=$newest" >> "$GITHUB_ENV"
           xcodebuild -version
 
-      # The same as the package job's: building the app builds the tapcap command there too (embed-cli.sh).
+      # The same as the package job's: building the app builds the TapCap CLI there too (embed-cli.sh).
       - name: Cache the package's build
         uses: actions/cache@v4
         with:
