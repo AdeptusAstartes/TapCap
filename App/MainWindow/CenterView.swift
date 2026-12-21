@@ -50,11 +50,12 @@ struct CenterView: View {
 
     private var openFlow: some View {
         VStack(spacing: 0) {
-            // The app's main navigation: a bar of its own across the top of the center, above the header of
-            // what it shows.
-            CenterModeBar(layoutViewModel: self.layoutViewModel, devicesViewModel: self.viewModel.devices)
-
             CenterPaneView(viewModel: self.viewModel)
+                // The app's main navigation, in the middle of the header, between what's showing and its controls.
+                .overlay(alignment: .top) {
+                    CenterModePicker(layoutViewModel: self.layoutViewModel, devicesViewModel: self.viewModel.devices)
+                        .frame(height: 46)
+                }
                 .frame(minHeight: 240)
 
             self.statusLine

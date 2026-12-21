@@ -1,5 +1,5 @@
 //
-//  CenterModeBar.swift
+//  CenterModePicker.swift
 //  TapCap
 //
 //  Created on 12/21/26.
@@ -7,12 +7,12 @@
 
 import SwiftUI
 
-/// The bar across the top of the center that picks what it shows: the device, live; the selected take's
+/// The switcher in the middle of the center's header that picks what it shows: the device, live; the selected take's
 /// rendered video; or that take previewed in the current style. It's the app's main navigation, so it's large.
 /// Each option is an icon (a segment can't show an icon and words together), named for VoiceOver, with a
 /// tooltip that explains it in full. Every option can always be picked: when there's nothing to show yet, the
 /// center says what to do.
-struct CenterModeBar: View {
+struct CenterModePicker: View {
     let layoutViewModel: CenterLayoutViewModel
     let devicesViewModel: DevicesViewModel
 
@@ -30,17 +30,12 @@ struct CenterModeBar: View {
         .controlSize(.extraLarge)
         .fixedSize()
 
-        HStack {
-            // .tabs is the style for switching views, from macOS 27.
-            if #available(macOS 27, *) {
-                picker.pickerStyle(.tabs)
-            } else {
-                picker.pickerStyle(.segmented)
-            }
+        // .tabs is the style for switching views, from macOS 27.
+        if #available(macOS 27, *) {
+            picker.pickerStyle(.tabs)
+        } else {
+            picker.pickerStyle(.segmented)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(.bar)
     }
 
     private var mode: Binding<CenterLayoutViewModel.Mode> {
