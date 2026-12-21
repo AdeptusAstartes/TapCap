@@ -14,6 +14,15 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
+                Picker("Appearance", selection: self.$viewModel.appearance) {
+                    ForEach(SettingsViewModel.Appearance.allCases, id: \.self) { appearance in
+                        Text(appearance.title)
+                            .tag(appearance)
+                    }
+                }
+            }
+
+            Section {
                 LabeledContent {
                     HStack {
                         Slider(value: self.$viewModel.liveViewDelay, in: SettingsViewModel.liveViewDelayRange, step: 0.05)
@@ -62,6 +71,23 @@ struct SettingsView: View {
         }
 
         return "\(self.viewModel.liveViewDelay.formatted(.number.precision(.fractionLength(2)))) s"
+    }
+}
+
+extension SettingsViewModel.Appearance {
+
+    /// The color scheme a window is drawn in, or nil to follow the Mac.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system:
+            return nil
+
+        case .light:
+            return .light
+
+        case .dark:
+            return .dark
+        }
     }
 }
 

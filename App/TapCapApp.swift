@@ -19,6 +19,7 @@ struct TapCapApp: App {
                 // Room for the sidebar, both panes and the fixed-width style panel; the window
                 // can't be made narrower (windowResizability below), so nothing is cut off.
                 .frame(minWidth: 1180, minHeight: 680)
+                .preferredColorScheme(self.viewModel.settings.appearance.colorScheme)
                 .task {
                     self.appDelegate.quitting = { [viewModel = self.viewModel] in
                         await viewModel.quitting()
@@ -43,6 +44,7 @@ struct TapCapApp: App {
         // TapCap ▸ About TapCap, which opens it; it isn't listed in the Window menu or reopened at launch.
         Window("About TapCap", id: AboutView.windowID) {
             AboutView()
+                .preferredColorScheme(self.viewModel.settings.appearance.colorScheme)
         }
         .windowResizability(.contentMinSize)
         .defaultPosition(.center)
@@ -52,6 +54,7 @@ struct TapCapApp: App {
         // TapCap ▸ Settings… (⌘,)
         Settings {
             SettingsView(viewModel: self.viewModel.settings)
+                .preferredColorScheme(self.viewModel.settings.appearance.colorScheme)
         }
     }
 }

@@ -13,6 +13,26 @@ import Foundation
 @Observable
 final class SettingsViewModel {
 
+    /// How TapCap looks: as the Mac is set, or always light or dark.
+    enum Appearance: String, CaseIterable {
+        case system
+        case light
+        case dark
+
+        var title: String {
+            switch self {
+            case .system:
+                return "Same as the Mac"
+
+            case .light:
+                return "Light"
+
+            case .dark:
+                return "Dark"
+            }
+        }
+    }
+
     /// The live view's delay can be set between these, in seconds. 0 shows the simulator as it
     /// is, with each touch drawn when it arrives (a little late), to compare.
     static let liveViewDelayRange = 0.0...3.0
@@ -23,6 +43,14 @@ final class SettingsViewModel {
 
     private static let liveViewDelayKey = "liveViewDelay"
     private static let hidesSimulatorKey = "hidesSimulatorDuringAutomatedTakes"
+    private static let appearanceKey = "appearance"
+
+    /// Light or dark, or as the Mac is set (the default).
+    var appearance: Appearance {
+        didSet {
+            UserDefaults.standard.set(self.appearance.rawValue, forKey: Self.appearanceKey)
+        }
+    }
 
     /// How far behind the simulator the live view runs during a take, in seconds, so each touch
     /// has arrived by the time its moment is shown.
@@ -44,5 +72,6 @@ final class SettingsViewModel {
         let saved = UserDefaults.standard.object(forKey: Self.liveViewDelayKey) as? Double
         self.liveViewDelay = saved ?? Self.defaultLiveViewDelay
         self.hidesSimulatorDuringAutomatedTakes = UserDefaults.standard.bool(forKey: Self.hidesSimulatorKey)
+        self.appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: Self.appearanceKey) ?? "") ?? .system
     }
 }
