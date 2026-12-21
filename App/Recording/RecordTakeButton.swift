@@ -21,7 +21,7 @@ struct RecordTakeButton: View {
                 self.recordingViewModel.stopTake()
             } label: {
                 Label {
-                    Text("Stop")
+                    Text(.recordStop)
                 } icon: {
                     Image(systemName: "stop.fill")
                         .foregroundStyle(self.recordingViewModel.canStop ? .red : .secondary)
@@ -29,18 +29,18 @@ struct RecordTakeButton: View {
                 .labelStyle(.titleAndIcon)
             }
             .disabled(!self.recordingViewModel.canStop)
-            .help("Stop the take and keep what was recorded")
+            .help(.recordStopHelp)
         } else {
             Button {
                 Task {
                     await self.recordingViewModel.startTake()
                 }
             } label: {
-                Label("Record Take", systemImage: "record.circle")
+                Label(.recordTake, systemImage: "record.circle")
                     .labelStyle(.titleAndIcon)
             }
             .disabled(!self.recordingViewModel.canTake)
-            .help(self.hasDevice ? "Record it and draw its touches" : "Start a simulator or emulator to record")
+            .help(self.hasDevice ? .recordTakeHelp : .recordTakeNoDevice)
         }
     }
 }

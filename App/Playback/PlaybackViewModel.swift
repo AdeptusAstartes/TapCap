@@ -50,7 +50,7 @@ final class PlaybackViewModel {
 
             guard take.has(video: video) else {
                 if video == .recording {
-                    self.viewState = .failed(message: "This take's recording (\(video.fileName)) is missing.")
+                    self.viewState = .failed(message: String(localized: .playbackRecordingMissing(file: video.fileName)))
                 } else {
                     self.viewState = .notExported
                 }

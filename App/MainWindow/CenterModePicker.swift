@@ -17,7 +17,7 @@ struct CenterModePicker: View {
     let devicesViewModel: DevicesViewModel
 
     var body: some View {
-        let picker = Picker("Show", selection: self.mode) {
+        let picker = Picker(.centerShow, selection: self.mode) {
             ForEach(CenterLayoutViewModel.Mode.allCases, id: \.self) { mode in
                 Label(self.title(of: mode), systemImage: self.symbol(of: mode))
                     .labelStyle(.iconOnly)
@@ -66,26 +66,26 @@ struct CenterModePicker: View {
         }
     }
 
-    private func explanation(of mode: CenterLayoutViewModel.Mode) -> String {
+    private func explanation(of mode: CenterLayoutViewModel.Mode) -> LocalizedStringResource {
         switch mode {
         case .device:
-            return String(localized: "The \(self.devicesViewModel.selectedDeviceKind), live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own.")
+            return self.devicesViewModel.liveViewExplanation
 
         case .rendered:
-            return String(localized: "The selected take's rendered video, exactly as it's saved: the recording with its touches drawn in the style it was rendered in.")
+            return .centerRenderedHelp
 
         case .preview:
-            return String(localized: "The selected take's recording with its touches drawn live in the current style, to see a change to the style on a real take before you render it again.")
+            return .centerPreviewHelp
         }
     }
 
-    private func title(of mode: CenterLayoutViewModel.Mode) -> String {
+    private func title(of mode: CenterLayoutViewModel.Mode) -> LocalizedStringResource {
         switch mode {
         case .device:
             return self.devicesViewModel.selectedKind
 
         case .rendered, .preview:
-            return String(localized: mode.title)
+            return mode.title
         }
     }
 }

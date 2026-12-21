@@ -28,24 +28,22 @@ struct CenterView: View {
             StartView(documentViewModel: self.documentViewModel)
 
         case .choosingFlow:
-            self.message(title: self.documentViewModel.runner == .maestro ? "Pick a flow" : "Pick a test", text: self.choosingText, showsOpen: false)
+            self.message(title: self.documentViewModel.runner == .maestro ? .choosingFlowTitle : .choosingTestTitle, text: String(localized: self.choosingText), showsOpen: false)
 
         case .failed(let message):
-            self.message(title: "Couldn't open that", text: message, showsOpen: true)
+            self.message(title: .openFailedTitle, text: message, showsOpen: true)
 
         case .open:
             self.openFlow
         }
     }
 
-    private var choosingText: String {
-        let text = "Choose what to record from the list on the left."
-
+    private var choosingText: LocalizedStringResource {
         if self.documentViewModel.runner == .xcuitest {
-            return text + " UI tests appear there once they're built, which can take a few minutes the first time."
+            return .choosingMessageBuilding
         }
 
-        return text
+        return .choosingMessage
     }
 
     private var openFlow: some View {
@@ -81,7 +79,7 @@ struct CenterView: View {
         StatusLine(viewModel: self.viewModel.recording, layoutViewModel: self.layoutViewModel)
     }
 
-    private func message(title: String, text: String, showsOpen: Bool) -> some View {
+    private func message(title: LocalizedStringResource, text: String, showsOpen: Bool) -> some View {
         VStack(spacing: 14) {
             Text(title)
                 .font(.title2.weight(.semibold))
@@ -93,11 +91,11 @@ struct CenterView: View {
 
             if showsOpen {
                 HStack {
-                    Button("New Project…") {
+                    Button(.commonNewProject) {
                         self.documentViewModel.chooseNewProject()
                     }
 
-                    Button("Open Project…") {
+                    Button(.commonOpenProject) {
                         self.documentViewModel.chooseExistingProject()
                     }
                 }

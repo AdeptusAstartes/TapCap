@@ -26,8 +26,8 @@ private struct ErrorAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert("TapCap", isPresented: self.isShowing) {
-                Button("OK") {
+            .alert(.appName, isPresented: self.isShowing) {
+                Button(.commonOk) {
                     self.message = nil
                 }
             } message: {

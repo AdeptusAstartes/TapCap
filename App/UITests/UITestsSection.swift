@@ -19,7 +19,7 @@ struct UITestsSection: View {
     let device: (any Device)?
 
     var body: some View {
-        Section("UI Tests in \(self.project.name)") {
+        Section(.uiTestsTitle(name: self.project.name)) {
             switch self.project.viewState {
             case .loadingSchemes:
                 ProgressView()
@@ -36,7 +36,7 @@ struct UITestsSection: View {
 
             case .ready, .listing:
                 if self.project.showsSchemes {
-                    Picker("Scheme", selection: self.schemeBinding) {
+                    Picker(.uiTestsScheme, selection: self.schemeBinding) {
                         ForEach(self.project.schemes, id: \.self) { scheme in
                             Text(scheme)
                                 .tag(Optional(scheme))
@@ -47,7 +47,7 @@ struct UITestsSection: View {
 
                 if let choices = self.project.choices, let scheme = self.project.scheme {
                     if choices.isEmpty {
-                        Text("\(scheme) has no tests.")
+                        Text(.uiTestsNone(scheme: scheme))
                             .foregroundStyle(.secondary)
                     }
 
@@ -77,7 +77,7 @@ struct UITestsSection: View {
                 ProgressView()
                     .controlSize(.small)
 
-                Text("Building tests for \(self.device?.name ?? "the simulator")…")
+                Text(.uiTestsBuilding(device: self.device?.name ?? String(localized: .commonTheSimulator)))
 
                 if let started = self.project.listingStarted {
                     TimelineView(.periodic(from: started, by: 1)) { context in
@@ -97,7 +97,7 @@ struct UITestsSection: View {
             }
 
             if self.project.tests == nil {
-                Text("The tests are built so they can be listed. The first time takes as long as a build in Xcode; after that it's quicker.")
+                Text(.uiTestsBuildingExplanation)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -111,11 +111,11 @@ struct UITestsSection: View {
                 await self.documentViewModel.uiTests.listTests(project: self.project.url, refresh: true)
             }
         } label: {
-            Label(self.project.tests == nil ? "List Tests" : "Refresh Tests", systemImage: "arrow.clockwise")
+            Label(self.project.tests == nil ? .uiTestsList : .testsRefresh, systemImage: "arrow.clockwise")
         }
         .buttonStyle(.link)
         .disabled(self.project.viewState == .listing || self.project.scheme == nil)
-        .help(self.device == nil ? "Boot a simulator: listing tests builds them for it" : "Build the scheme's tests for the simulator and list them")
+        .help(self.device == nil ? .uiTestsRefreshNoSimulator : .uiTestsRefreshHelp)
     }
 
     private var schemeBinding: Binding<String?> {

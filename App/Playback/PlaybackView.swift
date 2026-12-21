@@ -25,21 +25,21 @@ struct PlaybackView: View {
         VStack(spacing: 0) {
             if self.takesViewModel.isPlayingOutOfDate && self.viewModel.video != .recording {
                 HStack {
-                    Label("This video was rendered in a different style.", systemImage: "exclamationmark.triangle")
+                    Label(.playbackOutOfDate, systemImage: "exclamationmark.triangle")
                         .font(.callout)
 
                     Spacer()
 
-                    Button("Reset Style") {
+                    Button(.styleReset) {
                         self.takesViewModel.usePlayingStyle()
                     }
-                    .help("Put every setting back to the style this video was rendered in.")
+                    .help(.playbackResetStyleHelp)
 
-                    Button("Re-render") {
+                    Button(.takeRerender) {
                         self.takesViewModel.render()
                     }
                     .disabled(!self.takesViewModel.canRender)
-                    .help("Render this take again in the current style.")
+                    .help(.playbackRerenderHelp)
                 }
                 .padding(10)
                 .background(.yellow.opacity(0.18))
@@ -51,10 +51,10 @@ struct PlaybackView: View {
 
             case .notExported:
                 VStack(spacing: 12) {
-                    Text("This take's \(self.viewModel.video.title.lowercased()) hasn't been rendered yet.")
+                    Text(self.viewModel.video == .touchOverlay ? .playbackNotRenderedOverlay : .playbackNotRenderedCombined)
                         .foregroundStyle(.secondary)
 
-                    Button("Render") {
+                    Button(.takeRender) {
                         self.takesViewModel.render()
                     }
                     .disabled(!self.takesViewModel.canRender)

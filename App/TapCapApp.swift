@@ -14,7 +14,7 @@ struct TapCapApp: App {
 
     var body: some Scene {
         // One window: TapCap has no documents to open side by side, and no tabs.
-        Window("TapCap", id: "main") {
+        Window(Text(.appName), id: "main") {
             ContentView(viewModel: self.viewModel)
                 // Room for the sidebar, both panes and the fixed-width style panel; the window
                 // can't be made narrower (windowResizability below), so nothing is cut off.
@@ -41,7 +41,7 @@ struct TapCapApp: App {
         }
 
         // TapCap ▸ About TapCap, which opens it; it isn't listed in the Window menu or reopened at launch.
-        Window("About TapCap", id: AboutView.windowID) {
+        Window(Text(.menuAbout), id: AboutView.windowID) {
             AboutView()
         }
         .windowResizability(.contentMinSize)

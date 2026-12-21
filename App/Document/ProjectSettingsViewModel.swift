@@ -55,21 +55,21 @@ final class ProjectSettingsViewModel: Identifiable {
     private var hasChosenFile = false
     private var hasChosenFolder = false
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self.purpose {
         case .newProject(let project, _):
-            return "Set Up \(project.lastPathComponent)"
+            return .projectSetUp(name: project.lastPathComponent)
 
         case .newManualRecording:
-            return "New Manual Recording"
+            return .projectNewManualRecording
 
         case .change:
-            return "Project Settings"
+            return .projectSettings
         }
     }
 
-    var saveTitle: String {
-        return self.isNew ? "Create…" : "Save"
+    var saveTitle: LocalizedStringResource {
+        return self.isNew ? .projectCreate : .projectSave
     }
 
     /// Whether this makes a file, rather than changing one. A new file's place is chosen last, in a Save
@@ -126,17 +126,17 @@ final class ProjectSettingsViewModel: Identifiable {
     }
 
     /// What a manual recording is called until it's given a name.
-    static let placeholderName = "Manual Recording"
+    static let placeholderName = String(localized: .projectNameDefault)
 
     // MARK: - Choosing
     func chooseSettingsFile() {
-        if let url = self.finderManager.chooseFile(startingAt: self.locations.settingsFile, message: "Choose where to save the settings file.") {
+        if let url = self.finderManager.chooseFile(startingAt: self.locations.settingsFile, message: .projectChooseSettingsFile) {
             self.choose(settingsFile: url)
         }
     }
 
     func chooseTakesFolder() {
-        if let url = self.finderManager.chooseFolder(startingAt: self.locations.takesFolder, message: "Choose the folder for the takes.") {
+        if let url = self.finderManager.chooseFolder(startingAt: self.locations.takesFolder, message: .projectChooseTakesFolder) {
             self.choose(takesFolder: url)
         }
     }
@@ -154,7 +154,7 @@ final class ProjectSettingsViewModel: Identifiable {
 
             // The panel asked about replacing the name typed, not this one.
             if FileManager.default.fileExists(atPath: url.path) {
-                self.errorMessage = "There's already a file named \(url.lastPathComponent) there. Choose another name."
+                self.errorMessage = String(localized: .projectErrorFileExists(name: url.lastPathComponent))
                 return false
             }
         }
@@ -202,8 +202,8 @@ final class ProjectSettingsViewModel: Identifiable {
         }
 
         guard self.canSave, let url = self.finderManager.chooseFile(startingAt: self.locations.settingsFile,
-                                                                     message: "Choose where to save the project file. Keep it with your app to share it with your team.",
-                                                                     prompt: "Create") else {
+                                                                     message: .projectChooseNewFile,
+                                                                     prompt: .projectCreateFile) else {
             return
         }
 
@@ -261,7 +261,7 @@ final class ProjectSettingsViewModel: Identifiable {
         do {
             self.finished(try work())
         } catch {
-            self.errorMessage = "Couldn't save it: \(error.localizedDescription)"
+            self.errorMessage = String(localized: .projectErrorSave(reason: error.localizedDescription))
         }
     }
 }

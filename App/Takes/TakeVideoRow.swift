@@ -15,10 +15,10 @@ struct TakeVideoRow: View {
 
     var body: some View {
         HStack {
-            Label(self.video.title, systemImage: self.symbol)
+            Label(.core(name: self.video.title), systemImage: self.symbol)
 
             if !self.exists {
-                Text(self.video == .recording ? "missing" : "not rendered")
+                Text(self.video == .recording ? .takeMissing : .takeNotRendered)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -53,14 +53,14 @@ struct TakeVideoMenu: View {
         Button {
             self.viewModel.play(take: self.take, video: self.video)
         } label: {
-            Label("Play", systemImage: "play")
+            Label(.takePlay, systemImage: "play")
         }
         .disabled(!exists)
 
         Button {
             self.viewModel.open(url: url)
         } label: {
-            Label("Open in Default App", systemImage: "arrow.up.forward.app")
+            Label(.takeOpenInDefaultApp, systemImage: "arrow.up.forward.app")
         }
         .disabled(!exists)
 
@@ -69,14 +69,14 @@ struct TakeVideoMenu: View {
         Button {
             self.viewModel.showInFinder(url: url)
         } label: {
-            Label("Show in Finder", systemImage: "folder")
+            Label(.takeShowInFinder, systemImage: "folder")
         }
         .disabled(!exists)
 
         Button {
             self.viewModel.copyPath(of: url)
         } label: {
-            Label("Copy Path", systemImage: "doc.on.doc")
+            Label(.takeCopyPath, systemImage: "doc.on.doc")
         }
     }
 }

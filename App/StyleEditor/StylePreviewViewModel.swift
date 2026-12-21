@@ -23,19 +23,19 @@ final class StylePreviewViewModel: FrameSource {
         case longPress
         case swipe
 
-        var title: String {
+        var title: LocalizedStringResource {
             switch self {
             case .off:
-                return "Off"
+                return .touchPreviewOff
 
             case .tap:
-                return "Tap"
+                return .touchPreviewTap
 
             case .longPress:
-                return "Long press"
+                return .touchPreviewLongPress
 
             case .swipe:
-                return "Swipe"
+                return .touchPreviewSwipe
             }
         }
     }
@@ -44,13 +44,13 @@ final class StylePreviewViewModel: FrameSource {
         case black
         case white
 
-        var title: String {
+        var title: LocalizedStringResource {
             switch self {
             case .black:
-                return "Black"
+                return .touchPreviewBlackBackground
 
             case .white:
-                return "White"
+                return .touchPreviewWhiteBackground
             }
         }
 

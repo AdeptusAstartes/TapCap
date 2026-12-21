@@ -49,7 +49,7 @@ struct OutputView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     if self.viewModel.output.isEmpty {
-                        Text("What the test prints shows here, live during a take, and for the take selected.")
+                        Text(.outputEmpty)
                             .foregroundStyle(.secondary)
                     }
 

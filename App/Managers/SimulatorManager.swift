@@ -15,7 +15,7 @@ enum ScreenshotError: Error, CustomStringConvertible {
     case unreadable
 
     var description: String {
-        return "The screenshot couldn't be read."
+        return String(localized: .errorScreenshot)
     }
 }
 

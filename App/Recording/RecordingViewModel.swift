@@ -111,23 +111,23 @@ final class RecordingViewModel {
             return ""
 
         case .taking(.building):
-            return "Building the tests…"
+            return String(localized: .recordStatusBuilding)
 
         case .taking(.recording):
-            return "Starting the recording…"
+            return String(localized: .recordStatusStarting)
 
         case .taking(.running):
             if self.isManual {
-                return "Recording. Use \(self.devices.selected?.name ?? "the device"), then click Stop."
+                return String(localized: .recordStatusRecordingByHand(device: self.devices.selected?.name ?? String(localized: .commonTheDevice)))
             }
 
-            return "Running \(self.document.file?.targetName ?? "the test")…"
+            return String(localized: .recordStatusRunning(test: self.document.file?.targetName ?? String(localized: .commonTheTest)))
 
         case .taking(.stopping):
-            return "Stopping the recording…"
+            return String(localized: .recordStatusStopping)
 
         case .taking(.rendering), .taking(.done), .rendering:
-            return "Rendering the touch overlay and combined video…"
+            return String(localized: .recordStatusRendering)
         }
     }
 
@@ -135,7 +135,7 @@ final class RecordingViewModel {
     /// them in full.
     var warningSummary: String? {
         if self.warnings.count > 1 {
-            return "\(self.warnings.count) warnings. Show the output to read them."
+            return String(localized: .recordStatusWarnings(count: self.warnings.count))
         }
 
         return self.warnings.first

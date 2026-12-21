@@ -36,7 +36,7 @@ struct TakeSelector: View {
             }
             .labelStyle(.titleAndIcon)
         }
-        .help("What each take puts out besides its own videos")
+        .help(.outputsHelp)
         .accessibilityIdentifier("Outputs")
         // macOS keeps a toolbar item's label from when it was made, so VoiceOver hears what's chosen now as its
         // value.
@@ -50,7 +50,7 @@ struct TakeSelector: View {
     private var deviceMenu: some View {
         Menu {
             if self.devicesViewModel.devices.isEmpty {
-                Text("No \(DevicePlatform.deviceKinds(of: self.devicesViewModel.platforms)) running")
+                Text(self.devicesViewModel.noneRunningText)
             }
 
             ForEach(self.devicesViewModel.devices, id: \.id) { device in
@@ -60,7 +60,7 @@ struct TakeSelector: View {
             }
         } label: {
             Label {
-                Text(self.devicesViewModel.selected?.name ?? "No Device")
+                Text(self.devicesViewModel.selected?.name ?? String(localized: .deviceNone))
             } icon: {
                 self.icon(symbol: Self.symbol(platform: self.devicesViewModel.selected?.platform), isEnabled: !self.recordingViewModel.isBusy)
             }
@@ -68,7 +68,7 @@ struct TakeSelector: View {
         }
         .fixedSize()
         .disabled(self.recordingViewModel.isBusy)
-        .help("The simulator or emulator to record")
+        .help(.deviceHelp)
         .accessibilityIdentifier("Device")
     }
 

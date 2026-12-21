@@ -27,7 +27,7 @@ struct ColorRow: View {
             .pickerSize(.constant(CGSize(width: 200, height: 360)))
             .environment(\.swatchColors, Self.swatches)
         } label: {
-            MarkedTitle(title: "Color", isMarked: self.viewModel.differences.colorDiffers) {
+            MarkedTitle(title: .styleColor, isMarked: self.viewModel.differences.colorDiffers) {
                 self.viewModel.reset(setting: \.color)
             }
         }
@@ -49,10 +49,10 @@ private struct HexField: View {
 
     var body: some View {
         HStack {
-            Text("Hex")
+            Text(.styleColorHex)
                 .foregroundStyle(.secondary)
 
-            TextField("Hex", text: self.$typed, prompt: Text("#RRGGBBAA"))
+            TextField(.styleColorHex, text: self.$typed, prompt: Text(.styleColorHexFormat))
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .font(.body.monospaced())
@@ -64,7 +64,7 @@ private struct HexField: View {
             Text(self.viewModel.opacityText)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
-                .help("Opacity: set it with the slider above, or as the last two hex digits.")
+                .help(.styleColorOpacityHelp)
         }
         .onAppear {
             self.typed = self.viewModel.hexColor

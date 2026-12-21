@@ -19,10 +19,10 @@ struct WelcomeView: View {
                     .frame(width: 64, height: 64)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Welcome to TapCap")
+                    Text(.menuWelcome)
                         .font(.title.weight(.semibold))
 
-                    Text("Record your app in a simulator or emulator, with every touch drawn on it.")
+                    Text(.welcomeSubtitle)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -30,13 +30,13 @@ struct WelcomeView: View {
             CommandLineToolRow(viewModel: self.viewModel)
 
             HStack {
-                Text("Open this again from Help ▸ Welcome to TapCap.")
+                Text(.welcomeOpenAgain)
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
                 Spacer()
 
-                Button("Get Started") {
+                Button(.welcomeGetStarted) {
                     self.viewModel.dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -59,10 +59,10 @@ private struct CommandLineToolRow: View {
                 .frame(width: 20)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("TapCap CLI")
+                Text(.appCliName)
                     .font(.headline)
 
-                Text("Records and renders from Terminal or scripts, with the same features as the app.")
+                Text(.welcomeCliDescription)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(self.status)
@@ -83,33 +83,33 @@ private struct CommandLineToolRow: View {
         }
     }
 
-    private var status: String {
+    private var status: LocalizedStringResource {
         switch self.viewModel.commandLineTool {
         case .installed:
-            return "Installed. Type tapcap --help in Terminal."
+            return .welcomeCliInstalled
 
         case .notInstalled:
-            return "Not installed."
+            return .welcomeCliNotInstalled
 
         case .elsewhere(let path):
-            return "Runs another copy of TapCap (\(path))."
+            return .welcomeCliElsewhere(path: path)
 
         case .cantInstallHere:
-            return "To install it, copy TapCap to your Applications folder first."
+            return .welcomeCliCantInstallHere
 
         case .blocked:
-            return "Something else is already at /usr/local/bin/tapcap. Remove it to install TapCap's."
+            return .welcomeCliBlocked
         }
     }
 
     /// The install button's title, or nil when there's nothing to install.
-    private var buttonTitle: String? {
+    private var buttonTitle: LocalizedStringResource? {
         switch self.viewModel.commandLineTool {
         case .notInstalled:
-            return "Install…"
+            return .welcomeCliInstall
 
         case .elsewhere:
-            return "Use This Copy…"
+            return .welcomeCliUseThisCopy
 
         case .installed, .cantInstallHere, .blocked:
             return nil

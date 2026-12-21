@@ -26,10 +26,10 @@ final class FinderManager {
     /// Asks where to save a file, starting from `url`. Nil if the person cancels.
     ///
     /// - Parameter prompt: the panel's button.
-    func chooseFile(startingAt url: URL, message: String, prompt: String = "Choose") -> URL? {
+    func chooseFile(startingAt url: URL, message: LocalizedStringResource, prompt: LocalizedStringResource = .commonChoose) -> URL? {
         let panel = NSSavePanel()
-        panel.message = message
-        panel.prompt = prompt
+        panel.message = String(localized: message)
+        panel.prompt = String(localized: prompt)
         panel.nameFieldStringValue = url.lastPathComponent
         panel.directoryURL = Self.nearestFolder(to: url)
         panel.isExtensionHidden = false
@@ -37,10 +37,10 @@ final class FinderManager {
     }
 
     /// Asks for a folder, which can be made in the panel. Nil if the person cancels.
-    func chooseFolder(startingAt url: URL, message: String) -> URL? {
+    func chooseFolder(startingAt url: URL, message: LocalizedStringResource) -> URL? {
         let panel = NSOpenPanel()
-        panel.message = message
-        panel.prompt = "Choose"
+        panel.message = String(localized: message)
+        panel.prompt = String(localized: .commonChoose)
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true

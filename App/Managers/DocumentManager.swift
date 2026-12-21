@@ -16,13 +16,13 @@ enum DocumentError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .nothingToRecord(let folder):
-            return "There's nothing to record in \(folder.lastPathComponent). TapCap looks in it, and in the folders directly inside it, for Maestro flows, Xcode projects with UI tests, and Android projects."
+            return String(localized: .errorNothingToRecord(folder: folder.lastPathComponent))
 
         case .missingProject(let file, let project):
-            return "\(file.lastPathComponent) is for \(project.path), which doesn't exist. If the project was moved, change \"workspace\" in the file to where it is now."
+            return String(localized: .errorMissingProject(file: file.lastPathComponent, project: project.path))
 
         case .cantSave(let url, let error):
-            return "Couldn't save \(url.path): \(error.localizedDescription)"
+            return String(localized: .errorCantSave(path: url.path, reason: error.localizedDescription))
         }
     }
 }

@@ -27,7 +27,7 @@ struct StatusLine: View {
                         .fontWeight(.medium)
 
                     if case .taking = self.viewModel.viewState, self.viewModel.countsLiveTouches {
-                        Text("\(self.viewModel.liveTouches) touches")
+                        Text(.takeTouches(count: self.viewModel.liveTouches))
                             .foregroundStyle(.secondary)
                     }
 
@@ -36,7 +36,7 @@ struct StatusLine: View {
                             .frame(width: 120)
                     }
                 } else if self.viewModel.lastTakeFailed {
-                    Label("It failed. Show the output to see why.", systemImage: "xmark.octagon.fill")
+                    Label(.recordStatusFailed, systemImage: "xmark.octagon.fill")
                         .foregroundStyle(.red)
                 } else if let warning = self.viewModel.warningSummary {
                     Label(warning, systemImage: "exclamationmark.triangle.fill")
@@ -44,7 +44,7 @@ struct StatusLine: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                 } else {
-                    Label("Output", systemImage: "terminal")
+                    Label(.outputTitle, systemImage: "terminal")
                         .foregroundStyle(.secondary)
                 }
 
@@ -67,6 +67,6 @@ struct StatusLine: View {
         }
         .buttonStyle(.plain)
         .background(.bar)
-        .help(self.layoutViewModel.isOutputShown ? "Hide the output" : "Show the output")
+        .help(self.layoutViewModel.isOutputShown ? .outputHide : .outputShow)
     }
 }

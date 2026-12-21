@@ -10,7 +10,7 @@ import SwiftUI
 /// A setting's title. When the setting differs from the selected take's style (see `StyleDifferences`), a dot
 /// follows it, and a button that puts it back to the take's.
 struct MarkedTitle: View {
-    let title: String
+    let title: LocalizedStringResource
     let isMarked: Bool
     var reset: (() -> Void)? = nil
 
@@ -22,8 +22,8 @@ struct MarkedTitle: View {
                 Circle()
                     .fill(.orange)
                     .frame(width: 6, height: 6)
-                    .help("Different from the selected take's style")
-                    .accessibilityLabel("Changed")
+                    .help(.styleChangedHelp)
+                    .accessibilityLabel(.styleChanged)
 
                 if let reset = self.reset {
                     Button {
@@ -33,8 +33,8 @@ struct MarkedTitle: View {
                     }
                     .buttonStyle(.borderless)
                     .controlSize(.small)
-                    .help("Reset to the selected take's style")
-                    .accessibilityLabel("Reset \(self.title)")
+                    .help(.styleResetSettingHelp)
+                    .accessibilityLabel(.styleResetSetting(setting: String(localized: self.title)))
                 }
             }
         }

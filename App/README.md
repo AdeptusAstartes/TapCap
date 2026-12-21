@@ -35,6 +35,15 @@ than in either of them.
 | `Managers/` | The work. |
 | `Views/` | Views more than one feature uses. |
 
+## The app's text
+
+All of it is in `Localizable.xcstrings`; there's none in the code. Each string has a key by feature (`takes.empty`) and a comment that tells a translator where it shows, and Xcode makes a Swift name for it from the key: `Text(.takesEmpty)`, or `String(localized: .takesEmpty)` where a `String` is needed. Values go in by name (`%(count)lld touches` is `.takeTouches(count: 3)`), and counts have a singular and a plural.
+
+- **To change wording,** edit it in the catalog. The code doesn't change.
+- **To add text,** add it to the catalog by hand first, with a comment. Write whole sentences: ones put together from pieces can't be translated.
+- **Names from TapCapCore** (styles, presets, effects, their settings, a take's videos) are shared with the CLI, so they're in English there and looked up in `CoreNames.xcstrings` with `.core(name:)`. A new one needs an entry there.
+- What the CLI reports (errors, warnings, build steps) is shown as it comes, in English.
+
 ## What's open
 
 A project is a folder of flows and tests, an Xcode project, or a single flow, made with File ▸ New Project….

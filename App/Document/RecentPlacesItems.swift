@@ -21,7 +21,7 @@ struct RecentPlacesItems: View {
 
             Divider()
 
-            Button("Clear Recents") {
+            Button(.menuClearRecents) {
                 self.documentViewModel.clearRecentPlaces()
             }
         }

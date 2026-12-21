@@ -1,0 +1,1218 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "16:9" : {
+      "comment" : "An output: widescreen videos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16:9"
+          }
+        }
+      }
+    },
+    "Amount" : {
+      "comment" : "A setting of the Prism effect. A setting of the Smear effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        }
+      }
+    },
+    "App Store" : {
+      "comment" : "\"App Store Preview\", shortened for the toolbar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store"
+          }
+        }
+      }
+    },
+    "App Store Preview" : {
+      "comment" : "An output: videos at the size of an App Store app preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store Preview"
+          }
+        }
+      }
+    },
+    "Band width" : {
+      "comment" : "A setting of the Halo style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Band width"
+          }
+        }
+      }
+    },
+    "Blaze" : {
+      "comment" : "The name of a preset of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blaze"
+          }
+        }
+      }
+    },
+    "Bloom" : {
+      "comment" : "A setting of the Neon effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloom"
+          }
+        }
+      }
+    },
+    "Bloom (without Neon)" : {
+      "comment" : "A setting of the Plasma effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloom (without Neon)"
+          }
+        }
+      }
+    },
+    "Bloom opacity" : {
+      "comment" : "A setting of the Neon effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloom opacity"
+          }
+        }
+      }
+    },
+    "Bold" : {
+      "comment" : "The name of a preset of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bold"
+          }
+        }
+      }
+    },
+    "Burnout" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burnout"
+          }
+        }
+      }
+    },
+    "Burns after lift" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burns after lift"
+          }
+        }
+      }
+    },
+    "Charge" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge"
+          }
+        }
+      }
+    },
+    "Collide" : {
+      "comment" : "The name of a preset of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collide"
+          }
+        }
+      }
+    },
+    "Color fringe" : {
+      "comment" : "A setting of the Glass effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color fringe"
+          }
+        }
+      }
+    },
+    "Color split" : {
+      "comment" : "A setting of the Glitch effect. A setting of the Shockwave effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color split"
+          }
+        }
+      }
+    },
+    "Combined" : {
+      "comment" : "One of a take's videos: the recording with the touches drawn in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combined"
+          }
+        }
+      }
+    },
+    "Comet" : {
+      "comment" : "What a swipe leaves behind it, in the Trail menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comet"
+          }
+        }
+      }
+    },
+    "Core heat" : {
+      "comment" : "A setting of the Neon effect. A setting of the Radiant effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Core heat"
+          }
+        }
+      }
+    },
+    "Core heat (without Neon)" : {
+      "comment" : "A setting of the Plasma effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Core heat (without Neon)"
+          }
+        }
+      }
+    },
+    "Count" : {
+      "comment" : "A setting of the Sparks effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count"
+          }
+        }
+      }
+    },
+    "Dent" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dent"
+          }
+        }
+      }
+    },
+    "Depth" : {
+      "comment" : "A setting of the Dent effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depth"
+          }
+        }
+      }
+    },
+    "Dots" : {
+      "comment" : "What a swipe leaves behind it, in the Trail menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dots"
+          }
+        }
+      }
+    },
+    "Echo" : {
+      "comment" : "The name of a preset of the Sonar style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echo"
+          }
+        }
+      }
+    },
+    "End size" : {
+      "comment" : "A setting of the Ring Burst style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End size"
+          }
+        }
+      }
+    },
+    "Falloff" : {
+      "comment" : "A setting of the Radiant effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falloff"
+          }
+        }
+      }
+    },
+    "Filled" : {
+      "comment" : "The name of a preset of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filled"
+          }
+        }
+      }
+    },
+    "Fire" : {
+      "comment" : "The name of a style: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fire"
+          }
+        }
+      }
+    },
+    "Flame reach" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flame reach"
+          }
+        }
+      }
+    },
+    "Flash length" : {
+      "comment" : "A setting of the Charge effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flash length"
+          }
+        }
+      }
+    },
+    "Flash size" : {
+      "comment" : "A setting of the Charge effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flash size"
+          }
+        }
+      }
+    },
+    "Flicker" : {
+      "comment" : "A setting of the Neon effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flicker"
+          }
+        }
+      }
+    },
+    "Ghosts" : {
+      "comment" : "What a swipe leaves behind it, in the Trail menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghosts"
+          }
+        }
+      }
+    },
+    "Glass" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass"
+          }
+        }
+      }
+    },
+    "Glint" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glint"
+          }
+        }
+      }
+    },
+    "Glitch" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glitch"
+          }
+        }
+      }
+    },
+    "Growth" : {
+      "comment" : "A setting of the Sonar style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growth"
+          }
+        }
+      }
+    },
+    "Halo" : {
+      "comment" : "The name of a style: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halo"
+          }
+        }
+      }
+    },
+    "Hole speed" : {
+      "comment" : "A setting of the Ring Burst style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hole speed"
+          }
+        }
+      }
+    },
+    "Interval" : {
+      "comment" : "A setting of the Sonar style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interval"
+          }
+        }
+      }
+    },
+    "Length" : {
+      "comment" : "A setting of the Ring Burst style. A setting of the Sonar style. A setting of the Glitch effect. A setting of the Ripple effect. A setting of the Shockwave effect. A setting of the Smear effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length"
+          }
+        }
+      }
+    },
+    "Life" : {
+      "comment" : "A setting of the Glint effect. A setting of the Sparks effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Life"
+          }
+        }
+      }
+    },
+    "Light and shade" : {
+      "comment" : "A setting of the Ripple effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light and shade"
+          }
+        }
+      }
+    },
+    "Lighting time" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lighting time"
+          }
+        }
+      }
+    },
+    "Line" : {
+      "comment" : "What a swipe leaves behind it, in the Trail menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        }
+      }
+    },
+    "Long press full after" : {
+      "comment" : "A setting of the Charge effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long press full after"
+          }
+        }
+      }
+    },
+    "Magnify" : {
+      "comment" : "A setting of the Glass effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magnify"
+          }
+        }
+      }
+    },
+    "Motes" : {
+      "comment" : "A setting of the Charge effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motes"
+          }
+        }
+      }
+    },
+    "Neon" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neon"
+          }
+        }
+      }
+    },
+    "None" : {
+      "comment" : "What a swipe leaves behind it, in the Trail menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "Opacity" : {
+      "comment" : "A setting of the Radiant effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opacity"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "comment" : "The videos every take makes, at the size they were recorded. Their folder has this name, in English.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original"
+          }
+        }
+      }
+    },
+    "Outline" : {
+      "comment" : "The name of a preset of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outline"
+          }
+        }
+      }
+    },
+    "Ping" : {
+      "comment" : "The name of a preset of the Sonar style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ping"
+          }
+        }
+      }
+    },
+    "Plasma" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plasma"
+          }
+        }
+      }
+    },
+    "Pop" : {
+      "comment" : "The name of a preset of the Ring Burst style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pop"
+          }
+        }
+      }
+    },
+    "Prism" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prism"
+          }
+        }
+      }
+    },
+    "Radar" : {
+      "comment" : "The name of a preset of the Sonar style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar"
+          }
+        }
+      }
+    },
+    "Radiant" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radiant"
+          }
+        }
+      }
+    },
+    "Rainbows" : {
+      "comment" : "A setting of the Prism effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rainbows"
+          }
+        }
+      }
+    },
+    "Reach" : {
+      "comment" : "A setting of the Radiant effect. A setting of the Ripple effect. A setting of the Shockwave effect. A setting of the Sparks effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reach"
+          }
+        }
+      }
+    },
+    "Recording" : {
+      "comment" : "One of a take's videos: the screen, without touches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        }
+      }
+    },
+    "Rim" : {
+      "comment" : "The name of a preset of the Halo style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rim"
+          }
+        }
+      }
+    },
+    "Rim bend" : {
+      "comment" : "A setting of the Glass effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rim bend"
+          }
+        }
+      }
+    },
+    "Rim light" : {
+      "comment" : "A setting of the Glass effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rim light"
+          }
+        }
+      }
+    },
+    "Ring" : {
+      "comment" : "The name of a style: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring"
+          }
+        }
+      }
+    },
+    "Ring Burst" : {
+      "comment" : "The name of a style: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring Burst"
+          }
+        }
+      }
+    },
+    "Rings" : {
+      "comment" : "A setting of the Sonar style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rings"
+          }
+        }
+      }
+    },
+    "Ripple" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripple"
+          }
+        }
+      }
+    },
+    "Settle" : {
+      "comment" : "A setting of the Smear effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settle"
+          }
+        }
+      }
+    },
+    "Shade" : {
+      "comment" : "A setting of the Dent effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shade"
+          }
+        }
+      }
+    },
+    "Shimmer" : {
+      "comment" : "A setting of the Radiant effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shimmer"
+          }
+        }
+      }
+    },
+    "Shockwave" : {
+      "comment" : "The name of a preset of the Ring Burst style. The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shockwave"
+          }
+        }
+      }
+    },
+    "Shortest swipe" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortest swipe"
+          }
+        }
+      }
+    },
+    "Size" : {
+      "comment" : "A setting of the Dent effect. A setting of the Glass effect. A setting of the Glint effect. A setting of the Glitch effect. A setting of the Sparks effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "Slice jump" : {
+      "comment" : "A setting of the Glitch effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slice jump"
+          }
+        }
+      }
+    },
+    "Smear" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smear"
+          }
+        }
+      }
+    },
+    "Snap" : {
+      "comment" : "The name of a preset of the Ring Burst style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snap"
+          }
+        }
+      }
+    },
+    "Soft" : {
+      "comment" : "The name of a preset of the Halo style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soft"
+          }
+        }
+      }
+    },
+    "Softness" : {
+      "comment" : "A setting of the Halo style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Softness"
+          }
+        }
+      }
+    },
+    "Sonar" : {
+      "comment" : "The name of a style: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonar"
+          }
+        }
+      }
+    },
+    "Sparks" : {
+      "comment" : "The name of an effect: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparks"
+          }
+        }
+      }
+    },
+    "Speed" : {
+      "comment" : "A setting of the Plasma effect. A setting of the Prism effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed"
+          }
+        }
+      }
+    },
+    "Spin" : {
+      "comment" : "A setting of the Glint effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spin"
+          }
+        }
+      }
+    },
+    "Spotlight" : {
+      "comment" : "The name of a preset of the Halo style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        }
+      }
+    },
+    "Square" : {
+      "comment" : "An output: square videos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Square"
+          }
+        }
+      }
+    },
+    "Start size" : {
+      "comment" : "A setting of the Ring Burst style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start size"
+          }
+        }
+      }
+    },
+    "Strength" : {
+      "comment" : "A setting of the Ripple effect. A setting of the Shockwave effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        }
+      }
+    },
+    "Subtle" : {
+      "comment" : "The name of a preset of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtle"
+          }
+        }
+      }
+    },
+    "Swipe trail" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe trail"
+          }
+        }
+      }
+    },
+    "Tap hold" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap hold"
+          }
+        }
+      }
+    },
+    "Touch Overlay" : {
+      "comment" : "One of a take's videos: only the touches, on transparency.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Overlay"
+          }
+        }
+      }
+    },
+    "Trace" : {
+      "comment" : "The name of a preset of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trace"
+          }
+        }
+      }
+    },
+    "Turbulence" : {
+      "comment" : "A setting of the Plasma effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbulence"
+          }
+        }
+      }
+    },
+    "Wake" : {
+      "comment" : "A setting of the Neon effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wake"
+          }
+        }
+      }
+    },
+    "Wavelength" : {
+      "comment" : "A setting of the Ripple effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wavelength"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "comment" : "A setting of the Shockwave effect. A setting of the Smear effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width"
+          }
+        }
+      }
+    },
+    "Wobble" : {
+      "comment" : "A setting of the Dent effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wobble"
+          }
+        }
+      }
+    },
+    "swipes and drags only" : {
+      "comment" : "When the Smear effect applies. Goes in parentheses after its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "swipes and drags only"
+          }
+        }
+      }
+    },
+    "taps and long presses only" : {
+      "comment" : "When the Charge effect applies. Goes in parentheses after its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "taps and long presses only"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

@@ -102,7 +102,7 @@ final class DocumentViewModel {
     var title: String {
         switch self.viewState {
         case .none:
-            return "TapCap"
+            return String(localized: .appName)
 
         case .choosingFlow(let workspace):
             return workspace
@@ -111,7 +111,7 @@ final class DocumentViewModel {
             return name
 
         case .failed:
-            return "TapCap"
+            return String(localized: .appName)
         }
     }
 
@@ -500,7 +500,7 @@ final class DocumentViewModel {
     }
 
     func set(overridesStatusBar: Bool) {
-        self.change(action: overridesStatusBar ? "Turn On Override Status Bar" : "Turn Off Override Status Bar") { settings in
+        self.change(action: overridesStatusBar ? .undoStatusBarOn : .undoStatusBarOff) { settings in
             settings.overrideStatusBar = overridesStatusBar
         }
 
@@ -515,13 +515,15 @@ final class DocumentViewModel {
     /// What the toolbar's Outputs button says: what each take makes, starting with the original videos, which are
     /// always made. "Outputs: Original, App Store", "Outputs: Original + 2 more".
     var outputsSummary: String {
-        let names = [Take.originalFolderName] + self.outputs.map(\.shortTitle)
-
-        if names.count > 2 {
-            return "Outputs: \(names[0]) + \(names.count - 1) more"
+        let names = ([Take.originalFolderName] + self.outputs.map(\.shortTitle)).map { name in
+            return String(localized: .core(name: name))
         }
 
-        return "Outputs: " + names.joined(separator: ", ")
+        if names.count > 2 {
+            return String(localized: .outputsSummaryMore(name: names[0], count: names.count - 1))
+        }
+
+        return String(localized: .outputsSummary(names: names.joined(separator: ", ")))
     }
 
     func set(output: VideoOutput, included: Bool) {
@@ -533,7 +535,7 @@ final class DocumentViewModel {
             outputs.remove(output)
         }
 
-        self.change(action: "Change Outputs") { settings in
+        self.change(action: .undoOutputs) { settings in
             settings.outputs = VideoOutput.sorted(outputs: outputs)
         }
     }
@@ -546,14 +548,14 @@ final class DocumentViewModel {
     }
 
     func set(letterboxColor: RGBColor) {
-        self.change(action: "Change Letterbox Color") { settings in
+        self.change(action: .undoLetterboxColor) { settings in
             settings.letterboxColor = letterboxColor.hex
         }
     }
 
     /// Changes a setting and writes the file now, after any style change still waiting to be, so each can be
     /// undone on its own.
-    private func change(action: String, settings change: (inout TapCapSettings) -> Void) {
+    private func change(action: LocalizedStringResource, settings change: (inout TapCapSettings) -> Void) {
         self.saveNow()
 
         guard var file = self.openFile else {
@@ -672,7 +674,7 @@ final class DocumentViewModel {
     // MARK: - Undo
     /// Makes the next change undoable, back to the settings as last saved. Named as it's registered: macOS
     /// names a step only while it's being made, and a name set later starts an empty step of its own.
-    private func registerUndo(action: String?) {
+    private func registerUndo(action: LocalizedStringResource?) {
         guard let saved = self.saved, let undoManager = self.undoManager else {
             return
         }
@@ -681,7 +683,9 @@ final class DocumentViewModel {
             target.restore(settings: saved)
         }
 
-        undoManager.setActionName(action ?? "")
+        undoManager.setActionName(action.map { name in
+            return String(localized: name)
+        } ?? "")
     }
 
     /// Puts settings back, for Undo or Redo, making the change they replace undoable in turn.
@@ -731,35 +735,35 @@ private struct UndoableSettings: Equatable {
     }
 
     /// What the change from these settings to others is called in Edit ▸ Undo: "Change Color".
-    func change(to other: UndoableSettings) -> String {
+    func change(to other: UndoableSettings) -> LocalizedStringResource {
         if self.outputs != other.outputs {
-            return "Change Outputs"
+            return .undoOutputs
         }
 
         if self.letterboxColor != other.letterboxColor {
-            return "Change Letterbox Color"
+            return .undoLetterboxColor
         }
 
         if self.overrideStatusBar != other.overrideStatusBar {
-            return other.overrideStatusBar ? "Turn On Override Status Bar" : "Turn Off Override Status Bar"
+            return other.overrideStatusBar ? .undoStatusBarOn : .undoStatusBarOff
         }
 
         if self.style.indicator != other.style.indicator {
-            return "Change Style"
+            return .undoStyle
         }
 
         if self.style.color != other.style.color {
-            return "Change Color"
+            return .undoColor
         }
 
         if self.style.touchSize != other.style.touchSize {
-            return "Change Touch Size"
+            return .undoTouchSize
         }
 
         if self.style.effects != other.style.effects {
-            return "Change Effects"
+            return .undoEffects
         }
 
-        return "Change Style Settings"
+        return .undoStyleSettings
     }
 }

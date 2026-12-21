@@ -130,7 +130,7 @@ final class CLIManager: Sendable {
         }
 
         guard let result else {
-            throw CLIError(description: "tapcap finished without a result.")
+            throw CLIError(description: String(localized: .errorCliNoResult))
         }
 
         return result
@@ -197,7 +197,7 @@ final class CLIManager: Sendable {
 
             if process.terminationStatus != 0 && !sawError {
                 let message = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-                continuation.yield(.error(message.isEmpty ? "tapcap exited with status \(process.terminationStatus)." : message))
+                continuation.yield(.error(message.isEmpty ? String(localized: .errorCliExited(status: Int(process.terminationStatus))) : message))
             }
 
             continuation.finish()
@@ -206,7 +206,7 @@ final class CLIManager: Sendable {
         do {
             try process.run()
         } catch {
-            throw CLIError(description: "Couldn't run \(self.executable.path): \(error.localizedDescription)")
+            throw CLIError(description: String(localized: .errorCliCantRun(path: self.executable.path, reason: error.localizedDescription)))
         }
 
         return CLIRun(events: events, process: process)

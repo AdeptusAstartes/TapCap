@@ -78,22 +78,22 @@ struct ContentView: View {
             self.document.dropped(url: url)
             return true
         }
-        .alert("“\(self.document.existingProject?.lastPathComponent ?? "")” is already a project", isPresented: self.isShowingExistingProject) {
-            Button("Open It") {
+        .alert(.existingProjectTitle(name: self.document.existingProject?.lastPathComponent ?? ""), isPresented: self.isShowingExistingProject) {
+            Button(.existingProjectOpen) {
                 self.document.openExistingProject()
             }
 
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
             }
         } message: {
-            Text("TapCap already has its settings and takes. Open it instead of making another?")
+            Text(.existingProjectMessage)
         }
         .sheet(item: self.$document.projectSettings) { projectSettings in
             ProjectSettingsSheet(viewModel: projectSettings)
                 .interactiveDismissDisabled()
         }
-        .alert("TapCap CLI", isPresented: self.isShowingMenuInstallMessage) {
-            Button("OK") {
+        .alert(.appCliName, isPresented: self.isShowingMenuInstallMessage) {
+            Button(.commonOk) {
                 self.welcome.menuInstallMessage = nil
             }
         } message: {
@@ -110,12 +110,12 @@ struct ContentView: View {
         }
         .errorAlert(message: self.$recording.errorMessage)
         .errorAlert(message: self.$takes.errorMessage)
-        .alert("Something is already running on this device", isPresented: self.$recording.isAskingToStopLeftover) {
-            Button("Stop It and Take") {
+        .alert(.recordLeftoverTitle, isPresented: self.$recording.isAskingToStopLeftover) {
+            Button(.recordLeftoverStop) {
                 self.recording.startTakeStoppingLeftover()
             }
 
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
             }
         } message: {
             Text(self.recording.leftoverProblem)
@@ -196,9 +196,9 @@ struct ContentView: View {
                 self.layout.toggleStylePanel()
             }
         } label: {
-            Label(self.layout.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel", systemImage: "sidebar.trailing")
+            Label(self.layout.isStylePanelShown ? .menuHideStylePanel : .menuShowStylePanel, systemImage: "sidebar.trailing")
         }
-        .help(self.layout.isStylePanelShown ? "Hide the style panel" : "Show the style panel")
+        .help(self.layout.isStylePanelShown ? .stylePanelHide : .stylePanelShow)
     }
 
     init(viewModel: AppViewModel) {

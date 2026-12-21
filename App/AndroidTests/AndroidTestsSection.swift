@@ -19,10 +19,10 @@ struct AndroidTestsSection: View {
     }
 
     var body: some View {
-        Section("Android Tests in \(self.project.name)") {
+        Section(.androidTestsTitle(name: self.project.name)) {
             if let modules = self.project.modules {
                 if self.project.showsModules {
-                    Picker("Module", selection: self.moduleBinding) {
+                    Picker(.androidTestsModule, selection: self.moduleBinding) {
                         ForEach(modules, id: \.path) { module in
                             Text(module.path)
                                 .tag(Optional(module.path))
@@ -37,7 +37,7 @@ struct AndroidTestsSection: View {
                         self.row(choice: choice, module: module)
                     }
                 } else {
-                    Text("It has no UI tests.")
+                    Text(.androidTestsNone)
                         .foregroundStyle(.secondary)
                 }
 
@@ -46,11 +46,11 @@ struct AndroidTestsSection: View {
                         await self.viewModel.listTests(project: self.project.url, refresh: true)
                     }
                 } label: {
-                    Label("Refresh Tests", systemImage: "arrow.clockwise")
+                    Label(.testsRefresh, systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(.link)
                 .disabled(self.project.moduleVariants == .loading)
-                .help("Read the project's modules, variants and tests again")
+                .help(.androidTestsRefreshHelp)
             } else {
                 ProgressView()
                     .controlSize(.small)
@@ -68,12 +68,12 @@ struct AndroidTestsSection: View {
                 ProgressView()
                     .controlSize(.small)
 
-                Text("Asking Gradle for the build variants…")
+                Text(.androidTestsLoadingVariants)
             }
 
         case .ready(let variants):
             if self.project.showsVariants {
-                Picker("Variant", selection: self.variantBinding) {
+                Picker(.androidTestsVariant, selection: self.variantBinding) {
                     ForEach(variants, id: \.self) { variant in
                         Text(variant)
                             .tag(Optional(variant))

@@ -44,26 +44,12 @@ struct CenterPaneView: View {
         VStack(spacing: 0) {
             PaneHeader(title: self.viewModel.liveSimulator.deviceName) {
                 HStack(spacing: 4) {
-                    Toggle("Override Status Bar", isOn: self.overridesStatusBar)
+                    Toggle(.statusBarOverride, isOn: self.overridesStatusBar)
                         .toggleStyle(.checkbox)
                         .disabled(self.viewModel.document.file == nil || self.recordingViewModel.isBusy)
 
-                    HelpButton(help: "What overriding the status bar does") {
-                        Text("""
-                        Replaces the device's real status bar with the kind you see in screenshots and app \
-                        previews: a fixed time, full battery and full signal. On an iOS simulator that's 9:41, \
-                        the time in Apple's own screenshots, with no carrier name. On an Android emulator it's \
-                        12:00 with full Wi-Fi, through Android's demo mode.
-
-                        It changes the simulator or emulator itself, right away, so TapCap shows it live \
-                        and your takes record it. Only what's drawn changes: the device's real time, battery and \
-                        network are untouched, and so is your app.
-
-                        The real status bar comes back when you turn this off, close the project or quit TapCap. \
-                        On a simulator whose status bar you've overridden yourself, TapCap leaves yours as it is.
-
-                        It's saved with the project, so tapcap take in Terminal does the same.
-                        """)
+                    HelpButton(help: .statusBarOverrideHelp) {
+                        Text(.statusBarOverrideExplanation)
                         .padding()
                         .frame(width: 340)
                         .fixedSize(horizontal: false, vertical: true)
@@ -109,16 +95,16 @@ struct CenterPaneView: View {
     @ViewBuilder
     private var preview: some View {
         if self.takesViewModel.playingID == nil {
-            ContentUnavailableView("No Take Selected", systemImage: "film",
-                                   description: Text("Select a take, then change the style in the style panel to see it on the take before rendering."))
+            ContentUnavailableView(.centerNoTakeTitle, systemImage: "film",
+                                   description: Text(.centerNoTakePreview))
                 // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
                     StageBackground()
                 }
         } else if !self.takesViewModel.hasStyleChanges {
-            ContentUnavailableView("No Style Changes", systemImage: "slider.horizontal.3",
-                                   description: Text("This take is in the style it was rendered in, so it would look the same as Rendered. Change something in the style panel to see it here."))
+            ContentUnavailableView(.centerNoChangesTitle, systemImage: "slider.horizontal.3",
+                                   description: Text(.centerNoChangesMessage))
                 // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
@@ -133,10 +119,10 @@ struct CenterPaneView: View {
         Button {
             self.takesViewModel.render()
         } label: {
-            Label("Re-render", systemImage: "arrow.clockwise")
+            Label(.takeRerender, systemImage: "arrow.clockwise")
         }
         .disabled(!self.takesViewModel.canRender)
-        .help("Render this take's touch overlay and combined video again, in the current style")
+        .help(.takeRerenderHelp)
     }
 
     @ViewBuilder
@@ -146,8 +132,8 @@ struct CenterPaneView: View {
         } else if self.takesViewModel.playingID != nil {
             PlaybackView(viewModel: self.viewModel.playback, takesViewModel: self.takesViewModel)
         } else {
-            ContentUnavailableView("No Take Selected", systemImage: "film",
-                                   description: Text("Select a take in the sidebar to play its rendered video."))
+            ContentUnavailableView(.centerNoTakeTitle, systemImage: "film",
+                                   description: Text(.centerNoTakeRendered))
                 // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {

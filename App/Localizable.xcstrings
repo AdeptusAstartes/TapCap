@@ -1,0 +1,3801 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "about.copyright" : {
+      "comment" : "In the About window. The company's name isn't translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copyright © %(year)@ Nativity Mobile, LLC"
+          }
+        }
+      }
+    },
+    "about.description" : {
+      "comment" : "In the About window: what TapCap is, in one line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch indicators for iOS Simulator and Android emulator recordings."
+          }
+        }
+      }
+    },
+    "about.github" : {
+      "comment" : "Link in the About window to the project's page on GitHub.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap on GitHub"
+          }
+        }
+      }
+    },
+    "about.version" : {
+      "comment" : "In the About window, under the app's name: \"Version 1.0.0\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %(version)@"
+          }
+        }
+      }
+    },
+    "advanced.appearance" : {
+      "comment" : "Heading in the advanced settings, above how a touch's shape is drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "advanced.bounce" : {
+      "comment" : "Slider in the style panel's advanced settings. How much the spring bounces.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bounce"
+          }
+        }
+      }
+    },
+    "advanced.count" : {
+      "comment" : "A number in the advanced settings: how many marks the trail is made of.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count"
+          }
+        }
+      }
+    },
+    "advanced.delay" : {
+      "comment" : "Slider in the style panel's advanced settings. How long after a touch its pulse starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delay"
+          }
+        }
+      }
+    },
+    "advanced.fadeOut" : {
+      "comment" : "Slider in the style panel's advanced settings. How long a touch takes to fade away.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fade-out"
+          }
+        }
+      }
+    },
+    "advanced.fillOpacity" : {
+      "comment" : "Slider in the style panel's advanced settings. How solid the inside of a touch is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill opacity"
+          }
+        }
+      }
+    },
+    "advanced.glowOpacity" : {
+      "comment" : "Slider in the style panel's advanced settings. How strong the light around a touch is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glow opacity"
+          }
+        }
+      }
+    },
+    "advanced.glowSize" : {
+      "comment" : "Slider in the style panel's advanced settings. How far the light around a touch reaches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glow size"
+          }
+        }
+      }
+    },
+    "advanced.growth" : {
+      "comment" : "Slider in the style panel's advanced settings. How much the pulse grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growth"
+          }
+        }
+      }
+    },
+    "advanced.length" : {
+      "comment" : "Slider in the style panel's advanced settings. How long the pulse or the trail lasts: a time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length"
+          }
+        }
+      }
+    },
+    "advanced.motion" : {
+      "comment" : "Heading in the advanced settings, above how a touch appears and goes away.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion"
+          }
+        }
+      }
+    },
+    "advanced.opacity" : {
+      "comment" : "Slider in the style panel's advanced settings. How solid the pulse or the trail is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opacity"
+          }
+        }
+      }
+    },
+    "advanced.outlineOpacity" : {
+      "comment" : "Slider in the style panel's advanced settings. How solid a touch's outline is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outline opacity"
+          }
+        }
+      }
+    },
+    "advanced.outlineWidth" : {
+      "comment" : "Slider in the style panel's advanced settings. How thick a touch's outline is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outline width"
+          }
+        }
+      }
+    },
+    "advanced.popIn" : {
+      "comment" : "Slider in the style panel's advanced settings. How long a touch takes to appear.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pop-in"
+          }
+        }
+      }
+    },
+    "advanced.pulse" : {
+      "comment" : "Checkbox in the advanced settings. A ring spreads from each touch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse"
+          }
+        }
+      }
+    },
+    "advanced.pulse.title" : {
+      "comment" : "Heading in the advanced settings, above the ring that spreads from a touch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse (taps and long presses)"
+          }
+        }
+      }
+    },
+    "advanced.shortestSwipe" : {
+      "comment" : "Slider in the style panel's advanced settings. The least time a swipe is drawn over, however quick it was.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortest swipe"
+          }
+        }
+      }
+    },
+    "advanced.sparkle" : {
+      "comment" : "Slider in the style panel's advanced settings. How much a comet trail sparkles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparkle"
+          }
+        }
+      }
+    },
+    "advanced.spring" : {
+      "comment" : "Checkbox in the advanced settings. A touch bounces as it appears, like a spring.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spring"
+          }
+        }
+      }
+    },
+    "advanced.startingSize" : {
+      "comment" : "Slider in the style panel's advanced settings. How big a touch is as it starts to appear.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting size"
+          }
+        }
+      }
+    },
+    "advanced.swell" : {
+      "comment" : "Slider in the style panel's advanced settings. How much a touch grows as it fades.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swell while fading"
+          }
+        }
+      }
+    },
+    "advanced.tapHold" : {
+      "comment" : "Slider in the style panel's advanced settings. How long a tap stays before it fades.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap hold"
+          }
+        }
+      }
+    },
+    "advanced.taper" : {
+      "comment" : "Slider in the style panel's advanced settings. How much the trail narrows toward its end.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taper"
+          }
+        }
+      }
+    },
+    "advanced.trail" : {
+      "comment" : "Label of the menu that picks what a swipe leaves behind it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trail"
+          }
+        }
+      }
+    },
+    "advanced.trail.title" : {
+      "comment" : "Heading in the advanced settings, above what a swipe leaves behind it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trail (swipes)"
+          }
+        }
+      }
+    },
+    "advanced.width" : {
+      "comment" : "Slider in the style panel's advanced settings. How thick the pulse or the trail is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width"
+          }
+        }
+      }
+    },
+    "androidTests.loadingVariants" : {
+      "comment" : "In the sidebar, while the build variants are looked up. Gradle is a product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking Gradle for the build variants…"
+          }
+        }
+      }
+    },
+    "androidTests.module" : {
+      "comment" : "Label of the menu that picks an Android project's module. Use Android Studio's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Module"
+          }
+        }
+      }
+    },
+    "androidTests.none" : {
+      "comment" : "In the sidebar, when an Android project has no UI tests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has no UI tests."
+          }
+        }
+      }
+    },
+    "androidTests.refresh.help" : {
+      "comment" : "Tooltip of Refresh Tests for an Android project.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the project's modules, variants and tests again"
+          }
+        }
+      }
+    },
+    "androidTests.title" : {
+      "comment" : "Heading in the sidebar above an Android project's tests, with the project's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Tests in %(name)@"
+          }
+        }
+      }
+    },
+    "androidTests.variant" : {
+      "comment" : "Label of the menu that picks an Android build variant. Use Android Studio's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variant"
+          }
+        }
+      }
+    },
+    "app.cliName" : {
+      "comment" : "The name of TapCap's command-line version, the tapcap command. Not translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap CLI"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "app.name" : {
+      "comment" : "The app's name: window titles and alert titles. Not translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "center.device" : {
+      "comment" : "View menu item, and the center's first view: the simulator or emulator, live.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        }
+      }
+    },
+    "center.device.help.android" : {
+      "comment" : "Tooltip of the center's first view, when an Android emulator is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Android emulator, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+          }
+        }
+      }
+    },
+    "center.device.help.iOS" : {
+      "comment" : "Tooltip of the center's first view, when an iOS simulator is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iOS simulator, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+          }
+        }
+      }
+    },
+    "center.device.help.none" : {
+      "comment" : "Tooltip of the center's first view, when no device is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+          }
+        }
+      }
+    },
+    "center.noChanges.message" : {
+      "comment" : "Under \"No Style Changes\". \"Rendered\" has to match center.rendered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This take is in the style it was rendered in, so it would look the same as Rendered. Change something in the style panel to see it here."
+          }
+        }
+      }
+    },
+    "center.noChanges.title" : {
+      "comment" : "Heading in the Preview view when the style is the one the take was rendered in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Style Changes"
+          }
+        }
+      }
+    },
+    "center.noTake.preview" : {
+      "comment" : "Under \"No Take Selected\" in the Preview view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a take, then change the style in the style panel to see it on the take before rendering."
+          }
+        }
+      }
+    },
+    "center.noTake.rendered" : {
+      "comment" : "Under \"No Take Selected\" in the Rendered view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a take in the sidebar to play its rendered video."
+          }
+        }
+      }
+    },
+    "center.noTake.title" : {
+      "comment" : "Heading in the empty center, when it needs a take picked in the sidebar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Take Selected"
+          }
+        }
+      }
+    },
+    "center.preview" : {
+      "comment" : "View menu item, and the center's third view: the selected take with its touches in the style set now, before rendering. A noun.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
+    "center.preview.help" : {
+      "comment" : "Tooltip of the center's third view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected take's recording with its touches drawn live in the current style, to see a change to the style on a real take before you render it again."
+          }
+        }
+      }
+    },
+    "center.rendered" : {
+      "comment" : "View menu item, and the center's second view: the selected take's finished video.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendered"
+          }
+        }
+      }
+    },
+    "center.rendered.help" : {
+      "comment" : "Tooltip of the center's second view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected take's rendered video, exactly as it's saved: the recording with its touches drawn in the style it was rendered in."
+          }
+        }
+      }
+    },
+    "center.show" : {
+      "comment" : "Names, for VoiceOver, the switcher that picks what the center of the window shows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "choosing.flow.title" : {
+      "comment" : "In the center of the window, with a project open and nothing picked in the sidebar yet. A flow is a Maestro test script.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a flow"
+          }
+        }
+      }
+    },
+    "choosing.message" : {
+      "comment" : "Under \"Pick a flow\" or \"Pick a test\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose what to record from the list on the left."
+          }
+        }
+      }
+    },
+    "choosing.message.building" : {
+      "comment" : "Under \"Pick a test\", for an Xcode project.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose what to record from the list on the left. UI tests appear there once they're built, which can take a few minutes the first time."
+          }
+        }
+      }
+    },
+    "choosing.test.title" : {
+      "comment" : "In the center of the window, with a project open and nothing picked in the sidebar yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a test"
+          }
+        }
+      }
+    },
+    "common.cancel" : {
+      "comment" : "Button. Closes a sheet or alert without doing anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "common.choose" : {
+      "comment" : "Button in the system's Open and Save panels, which picks the file or folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        }
+      }
+    },
+    "common.newManualRecording" : {
+      "comment" : "Button and File menu item. Starts a project for touches made by hand rather than by a test.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Manual Recording…"
+          }
+        }
+      }
+    },
+    "common.newProject" : {
+      "comment" : "Button and File menu item. Opens a panel to choose the folder, Xcode project or flow to record.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Project…"
+          }
+        }
+      }
+    },
+    "common.ok" : {
+      "comment" : "Button. Closes an alert that only tells the person something.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "common.openProject" : {
+      "comment" : "Button and File menu item. Opens a panel to choose an existing TapCap project file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Project…"
+          }
+        }
+      }
+    },
+    "common.pixels" : {
+      "comment" : "A size in pixels: \"120 px\". The number is already formatted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(number)@ px"
+          }
+        }
+      }
+    },
+    "common.seconds" : {
+      "comment" : "A length of time in seconds, as short as possible: \"0.25 s\". The number is already formatted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(number)@ s"
+          }
+        }
+      }
+    },
+    "common.settings" : {
+      "comment" : "Button beside a warning. Opens the app's settings. Use macOS's own wording for the Settings menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        }
+      }
+    },
+    "common.theDevice" : {
+      "comment" : "Stands in for a device's name when it isn't known, inside record.status.recordingByHand and live.following.manual.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the device"
+          }
+        }
+      }
+    },
+    "common.theSimulator" : {
+      "comment" : "Stands in for a simulator's name when it isn't known, inside uiTests.building.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the simulator"
+          }
+        }
+      }
+    },
+    "common.theTest" : {
+      "comment" : "Stands in for a test's name when it isn't known, inside record.status.running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the test"
+          }
+        }
+      }
+    },
+    "device.emulator" : {
+      "comment" : "Names the center's first view, for VoiceOver, when an Android emulator is chosen. Use Android Studio's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulator"
+          }
+        }
+      }
+    },
+    "device.help" : {
+      "comment" : "Tooltip of the toolbar's device menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The simulator or emulator to record"
+          }
+        }
+      }
+    },
+    "device.none" : {
+      "comment" : "The toolbar's device menu when nothing is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Device"
+          }
+        }
+      }
+    },
+    "device.noneRunning.android" : {
+      "comment" : "In the toolbar's empty device menu, when only emulators can be used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Android emulator running"
+          }
+        }
+      }
+    },
+    "device.noneRunning.any" : {
+      "comment" : "In the toolbar's empty device menu, when either can be used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iOS simulator or Android emulator running"
+          }
+        }
+      }
+    },
+    "device.noneRunning.iOS" : {
+      "comment" : "In the toolbar's empty device menu, when only simulators can be used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iOS simulator running"
+          }
+        }
+      }
+    },
+    "device.simulator" : {
+      "comment" : "Names the center's first view, for VoiceOver, when an iOS simulator is chosen. Use Apple's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simulator"
+          }
+        }
+      }
+    },
+    "error.cantSave" : {
+      "comment" : "Error, with the file's path. The reason is a sentence from macOS.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save %(path)@: %(reason)@"
+          }
+        }
+      }
+    },
+    "error.cli.cantRun" : {
+      "comment" : "Error when the tapcap command can't start, with its path. The reason is a sentence from macOS.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't run %(path)@: %(reason)@"
+          }
+        }
+      }
+    },
+    "error.cli.exited" : {
+      "comment" : "Error from running the tapcap command, with its exit status, a number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tapcap exited with status %(status)lld."
+          }
+        }
+      }
+    },
+    "error.cli.noResult" : {
+      "comment" : "Error from running the tapcap command, which does the app's work. \"tapcap\" stays as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tapcap finished without a result."
+          }
+        }
+      }
+    },
+    "error.installCLI" : {
+      "comment" : "Error. The reason comes from macOS.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't install the TapCap CLI: %(reason)@"
+          }
+        }
+      }
+    },
+    "error.missingProject" : {
+      "comment" : "Error after opening a project's file (its name first) when the project (its path second) is gone. \"workspace\" is a setting's name in the file and stays as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(file)@ is for %(project)@, which doesn't exist. If the project was moved, change \"workspace\" in the file to where it is now."
+          }
+        }
+      }
+    },
+    "error.nothingToRecord" : {
+      "comment" : "Error after opening a folder, with its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's nothing to record in %(folder)@. TapCap looks in it, and in the folders directly inside it, for Maestro flows, Xcode projects with UI tests, and Android projects."
+          }
+        }
+      }
+    },
+    "error.screenshot" : {
+      "comment" : "Error when the device can't be shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The screenshot couldn't be read."
+          }
+        }
+      }
+    },
+    "existingProject.message" : {
+      "comment" : "Alert text, when a new project is made from a folder that already has one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap already has its settings and takes. Open it instead of making another?"
+          }
+        }
+      }
+    },
+    "existingProject.open" : {
+      "comment" : "Button in that alert. Opens the project that already exists.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open It"
+          }
+        }
+      }
+    },
+    "existingProject.title" : {
+      "comment" : "Alert title, when a new project is made from a folder that already has one. The folder's name goes in the quotation marks: use your language's own.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%(name)@” is already a project"
+          }
+        }
+      }
+    },
+    "flows.title" : {
+      "comment" : "Heading in the sidebar above a folder's Maestro flows, with the folder's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flows in %(name)@"
+          }
+        }
+      }
+    },
+    "live.dismiss" : {
+      "comment" : "Tooltip of the button that closes a warning.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        }
+      }
+    },
+    "live.error.screen" : {
+      "comment" : "Under the empty device view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get the screen: %(reason)@"
+          }
+        }
+      }
+    },
+    "live.following.delay" : {
+      "comment" : "Above the device's screen during a take. The delay is a time: \"0.25 s\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This view runs %(delay)@ behind the device, so every touch shows exactly when it happened."
+          }
+        }
+      }
+    },
+    "live.following.instrumented" : {
+      "comment" : "Above the device's screen while an Android test is recorded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android only says what a test touched once it's over, so no touches are drawn here. They'll be in the videos."
+          }
+        }
+      }
+    },
+    "live.following.manual" : {
+      "comment" : "Above the device's screen while touches made by hand are recorded. The device's name (or common.theDevice), and the delay: \"0.25 s\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make your touches in %(device)@'s own window. This view shows them %(delay)@ later, drawn in your style."
+          }
+        }
+      }
+    },
+    "live.following.noDelay" : {
+      "comment" : "Above the device's screen during a take, with the live view delay set to none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No live view delay: the screen shows as it is, and each touch is drawn when it reaches TapCap, a little after it happened."
+          }
+        }
+      }
+    },
+    "live.lateTouches" : {
+      "comment" : "Warning above the device's screen after a take. The delay is a time: \"0.25 s\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld touch reached TapCap later than the live view delay (%(delay)@), so it was drawn late here. Your videos aren't affected. You can raise the delay in Settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld touches reached TapCap later than the live view delay (%(delay)@), so they were drawn late here. Your videos aren't affected. You can raise the delay in Settings."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "live.noDevice.message" : {
+      "comment" : "Under \"No Device Running\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start an iOS simulator or Android emulator, then choose it from the device menu in the toolbar."
+          }
+        }
+      }
+    },
+    "live.noDevice.title" : {
+      "comment" : "Heading in the empty center when no simulator or emulator is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Device Running"
+          }
+        }
+      }
+    },
+    "live.refresh" : {
+      "comment" : "Button under a screenshot of the device. Takes a new one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        }
+      }
+    },
+    "live.status.instructions" : {
+      "comment" : "Under the device's screen: how to try the style with the mouse.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click anywhere on the device in the preview area above to tap, drag to swipe, hold for a long press."
+          }
+        }
+      }
+    },
+    "live.status.loading" : {
+      "comment" : "Under the empty device view while it connects.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting the screen…"
+          }
+        }
+      }
+    },
+    "live.status.notLive" : {
+      "comment" : "The reason in live.status.still when no other is known.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "it can't be shown live"
+          }
+        }
+      }
+    },
+    "live.status.still" : {
+      "comment" : "Under a screenshot of the device. Why it isn't live, then live.status.instructions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A still: %(reason)@. %(instructions)@"
+          }
+        }
+      }
+    },
+    "live.still" : {
+      "comment" : "Title above the device's screen when only a screenshot can be shown, with the device's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(device)@ (still)"
+          }
+        }
+      }
+    },
+    "menu.about" : {
+      "comment" : "App menu item, and the title of the window it opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About TapCap"
+          }
+        }
+      }
+    },
+    "menu.clearRecents" : {
+      "comment" : "Last item of the Open Recent submenu. Empties the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Recents"
+          }
+        }
+      }
+    },
+    "menu.closeProject" : {
+      "comment" : "File menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Project"
+          }
+        }
+      }
+    },
+    "menu.help" : {
+      "comment" : "Help menu item. Opens the online help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap Help"
+          }
+        }
+      }
+    },
+    "menu.hideOutput" : {
+      "comment" : "View menu item. Closes the panel at the bottom that shows what the test prints.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Output"
+          }
+        }
+      }
+    },
+    "menu.hideStylePanel" : {
+      "comment" : "View menu item and toolbar button. Hides the panel at the right with the touches' style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Style Panel"
+          }
+        }
+      }
+    },
+    "menu.installCLI" : {
+      "comment" : "App menu item. Installs the tapcap command, for use in Terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Command Line Tool…"
+          }
+        }
+      }
+    },
+    "menu.openRecent" : {
+      "comment" : "File menu item with a submenu of recent projects. Use macOS's own wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Recent"
+          }
+        }
+      }
+    },
+    "menu.projectSettings" : {
+      "comment" : "File menu item. Opens the open project's settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Settings…"
+          }
+        }
+      }
+    },
+    "menu.showOutput" : {
+      "comment" : "View menu item. Opens the panel at the bottom that shows what the test prints.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Output"
+          }
+        }
+      }
+    },
+    "menu.showStylePanel" : {
+      "comment" : "View menu item and toolbar button. Shows the panel at the right with the touches' style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Style Panel"
+          }
+        }
+      }
+    },
+    "menu.take" : {
+      "comment" : "Title of the menu with Record Take, Stop and Re-render. A noun: a take is one recording of a test or of touches made by hand, as in film.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take"
+          }
+        }
+      }
+    },
+    "menu.welcome" : {
+      "comment" : "Help menu item, and the title of the welcome sheet it opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to TapCap"
+          }
+        }
+      }
+    },
+    "openFailed.title" : {
+      "comment" : "In the center of the window, above why a file or project couldn't be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open that"
+          }
+        }
+      }
+    },
+    "output.empty" : {
+      "comment" : "In the empty output panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the test prints shows here, live during a take, and for the take selected."
+          }
+        }
+      }
+    },
+    "output.hide" : {
+      "comment" : "Tooltip of the status bar while the output is showing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the output"
+          }
+        }
+      }
+    },
+    "output.show" : {
+      "comment" : "Tooltip of the status bar while the output is hidden.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the output"
+          }
+        }
+      }
+    },
+    "output.title" : {
+      "comment" : "In the status bar with nothing happening. Clicking it opens the panel with what the test prints.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Output"
+          }
+        }
+      }
+    },
+    "outputs.appStore.detail" : {
+      "comment" : "Under \"App Store Preview\" in the list of outputs. \"The same three\" are the videos listed under \"Original\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same three at the size App Store Connect takes: 886×1920 from an iPhone, 1200×1600 from an iPad. Filled like iMovie does. iOS only."
+          }
+        }
+      }
+    },
+    "outputs.help" : {
+      "comment" : "Tooltip of the toolbar's Outputs button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What each take puts out besides its own videos"
+          }
+        }
+      }
+    },
+    "outputs.letterboxColor" : {
+      "comment" : "Label of the color of the bars around the screen in an output whose shape it doesn't fill.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letterbox Color"
+          }
+        }
+      }
+    },
+    "outputs.letterboxColor.explanation" : {
+      "comment" : "Under \"Letterbox Color\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Around the screen, where its shape doesn't fill the frame."
+          }
+        }
+      }
+    },
+    "outputs.original.detail" : {
+      "comment" : "Under \"Original\" in the list of outputs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recording, the touch layer and the two combined, at the size they were recorded. Always made."
+          }
+        }
+      }
+    },
+    "outputs.square.detail" : {
+      "comment" : "Under \"Square\" in the list of outputs. Letterboxed: the whole screen shows, with bars around it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same three at 1080×1080, letterboxed."
+          }
+        }
+      }
+    },
+    "outputs.subtitle" : {
+      "comment" : "Under \"Outputs\": each output's videos are saved in their own folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each in a folder of its own in the take."
+          }
+        }
+      }
+    },
+    "outputs.summary" : {
+      "comment" : "The toolbar's Outputs button, with the names of one or two outputs: \"Outputs: Original, Square\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outputs: %(names)@"
+          }
+        }
+      }
+    },
+    "outputs.summary.more" : {
+      "comment" : "The toolbar's Outputs button with three outputs or more: the first one's name and how many others.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outputs: %(name)@ + %(count)lld more"
+          }
+        }
+      }
+    },
+    "outputs.title" : {
+      "comment" : "Title of the popover that picks which videos each take makes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outputs"
+          }
+        }
+      }
+    },
+    "outputs.widescreen.detail" : {
+      "comment" : "Under \"16:9\" in the list of outputs. Letterboxed: the whole screen shows, with bars around it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same three at 1920×1080, letterboxed."
+          }
+        }
+      }
+    },
+    "playback.notRendered.combined" : {
+      "comment" : "In place of a take's combined video: the recording with the touches drawn in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This take's combined video hasn't been rendered yet."
+          }
+        }
+      }
+    },
+    "playback.notRendered.overlay" : {
+      "comment" : "In place of a take's touch overlay: the video with only the touches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This take's touch overlay hasn't been rendered yet."
+          }
+        }
+      }
+    },
+    "playback.outOfDate" : {
+      "comment" : "Above a video whose style isn't the one set now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This video was rendered in a different style."
+          }
+        }
+      }
+    },
+    "playback.recordingMissing" : {
+      "comment" : "In place of a take's recording when its file is gone, with the file's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This take's recording (%(file)@) is missing."
+          }
+        }
+      }
+    },
+    "playback.rerender.help" : {
+      "comment" : "Tooltip of Re-render, above the video.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Render this take again in the current style."
+          }
+        }
+      }
+    },
+    "playback.resetStyle.help" : {
+      "comment" : "Tooltip of Reset Style, above the video.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put every setting back to the style this video was rendered in."
+          }
+        }
+      }
+    },
+    "preview.noTake" : {
+      "comment" : "In the Preview view with no take selected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a take to play it here."
+          }
+        }
+      }
+    },
+    "project.change" : {
+      "comment" : "Button beside a file's or folder's place. Opens a panel to choose another.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change…"
+          }
+        }
+      }
+    },
+    "project.chooseNewFile" : {
+      "comment" : "At the top of the Save panel for a new project's file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose where to save the project file. Keep it with your app to share it with your team."
+          }
+        }
+      }
+    },
+    "project.chooseSettingsFile" : {
+      "comment" : "At the top of the Save panel that moves the project's file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose where to save the settings file."
+          }
+        }
+      }
+    },
+    "project.chooseTakesFolder" : {
+      "comment" : "At the top of the Open panel that picks the takes folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder for the takes."
+          }
+        }
+      }
+    },
+    "project.create" : {
+      "comment" : "Button in the sheet that sets up a new project. Goes on to a Save panel, hence the ellipsis.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create…"
+          }
+        }
+      }
+    },
+    "project.createFile" : {
+      "comment" : "Button in the Save panel for a new project's file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        }
+      }
+    },
+    "project.error.fileExists" : {
+      "comment" : "Error after choosing a name for the project's file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's already a file named %(name)@ there. Choose another name."
+          }
+        }
+      }
+    },
+    "project.error.save" : {
+      "comment" : "Error when the project's file couldn't be saved. The reason is a sentence from macOS.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save it: %(reason)@"
+          }
+        }
+      }
+    },
+    "project.file" : {
+      "comment" : "Heading above where the project's file is saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project File"
+          }
+        }
+      }
+    },
+    "project.file.explanation" : {
+      "comment" : "Under where the project's file is saved: what's in it. A repository is a Git repository.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How touches look, and what's recorded. To share it with your team, keep it in your repository."
+          }
+        }
+      }
+    },
+    "project.moveTakes.leave" : {
+      "comment" : "Button. Leaves the takes in the old folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave Them"
+          }
+        }
+      }
+    },
+    "project.moveTakes.message" : {
+      "comment" : "Under that question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes left in the old folder aren't deleted, but TapCap won't list them anymore."
+          }
+        }
+      }
+    },
+    "project.moveTakes.move" : {
+      "comment" : "Button. Moves the takes to the new folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move"
+          }
+        }
+      }
+    },
+    "project.moveTakes.title" : {
+      "comment" : "Question after the takes folder was changed, about the takes already in the old one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move the take there too?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move the %(count)lld takes there too?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "project.name" : {
+      "comment" : "Field in the sheet for a new manual recording: what to call it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "project.name.default" : {
+      "comment" : "The name a manual recording's file gets when the person doesn't give one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual Recording"
+          }
+        }
+      }
+    },
+    "project.name.example" : {
+      "comment" : "Example shown in the empty Name field of a new manual recording. Any natural name for a recording works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store preview"
+          }
+        }
+      }
+    },
+    "project.newManualRecording" : {
+      "comment" : "Title of the sheet that sets up a project for touches made by hand.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Manual Recording"
+          }
+        }
+      }
+    },
+    "project.outputs" : {
+      "comment" : "Heading above the list of videos each take makes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Each Take Makes"
+          }
+        }
+      }
+    },
+    "project.outputs.explanation" : {
+      "comment" : "Under the list of videos each take makes. \"Outputs\" has to match outputs.title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this anytime from Outputs in the toolbar."
+          }
+        }
+      }
+    },
+    "project.runner.instrumented" : {
+      "comment" : "One of the kinds of test to choose from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android UI tests"
+          }
+        }
+      }
+    },
+    "project.runner.maestro" : {
+      "comment" : "One of the kinds of test to choose from. Maestro is a product name; a flow is one of its test scripts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maestro flows"
+          }
+        }
+      }
+    },
+    "project.runner.manual" : {
+      "comment" : "One of the kinds of recording: touches the person makes, with no test.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By hand"
+          }
+        }
+      }
+    },
+    "project.runner.xcuitest" : {
+      "comment" : "One of the kinds of test to choose from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS UI tests"
+          }
+        }
+      }
+    },
+    "project.save" : {
+      "comment" : "Button in the Project Settings sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "project.setUp" : {
+      "comment" : "Title of the sheet that sets up a new project, with the project's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Up %(name)@"
+          }
+        }
+      }
+    },
+    "project.settings" : {
+      "comment" : "Title of the sheet that changes the open project's settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Settings"
+          }
+        }
+      }
+    },
+    "project.takesFolder" : {
+      "comment" : "Heading above the folder recordings are saved in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes Folder"
+          }
+        }
+      }
+    },
+    "project.takesFolder.explanation" : {
+      "comment" : "Under the takes folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where recordings and their videos go."
+          }
+        }
+      }
+    },
+    "project.whatToRecord" : {
+      "comment" : "Heading above the choice between the kinds of test found in a project.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to Record"
+          }
+        }
+      }
+    },
+    "project.whatToRecord.explanation" : {
+      "comment" : "Under the choice between the kinds of test.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project has more than one kind of test. Only the kind you choose is listed."
+          }
+        }
+      }
+    },
+    "record.leftover.stop" : {
+      "comment" : "Button in that alert. Stops what's running, then records.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop It and Take"
+          }
+        }
+      }
+    },
+    "record.leftover.title" : {
+      "comment" : "Alert title when another test is running on the device. The text under it says what.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something is already running on this device"
+          }
+        }
+      }
+    },
+    "record.status.building" : {
+      "comment" : "In the status bar, before recording starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Building the tests…"
+          }
+        }
+      }
+    },
+    "record.status.failed" : {
+      "comment" : "In the status bar after a take whose test failed. Clicking it opens the output.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It failed. Show the output to see why."
+          }
+        }
+      }
+    },
+    "record.status.recordingByHand" : {
+      "comment" : "In the status bar while touches made by hand are recorded. The device's name, or common.theDevice. \"Stop\" has to match record.stop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording. Use %(device)@, then click Stop."
+          }
+        }
+      }
+    },
+    "record.status.rendering" : {
+      "comment" : "In the status bar, and over the video, while a take's videos are made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendering the touch overlay and combined video…"
+          }
+        }
+      }
+    },
+    "record.status.running" : {
+      "comment" : "In the status bar while the test runs. The test's name, or common.theTest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running %(test)@…"
+          }
+        }
+      }
+    },
+    "record.status.starting" : {
+      "comment" : "In the status bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting the recording…"
+          }
+        }
+      }
+    },
+    "record.status.stopping" : {
+      "comment" : "In the status bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping the recording…"
+          }
+        }
+      }
+    },
+    "record.status.warnings" : {
+      "comment" : "In the status bar after a take with several warnings. Clicking it opens the output.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld warning. Show the output to read it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld warnings. Show the output to read them."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "record.stop" : {
+      "comment" : "Button and Take menu item. Stops recording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "record.stop.help" : {
+      "comment" : "Tooltip of Stop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the take and keep what was recorded"
+          }
+        }
+      }
+    },
+    "record.take" : {
+      "comment" : "The window's main button, and an item in the Take menu. Starts recording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Take"
+          }
+        }
+      }
+    },
+    "record.take.help" : {
+      "comment" : "Tooltip of Record Take. \"It\" is the test picked in the sidebar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record it and draw its touches"
+          }
+        }
+      }
+    },
+    "record.take.noDevice" : {
+      "comment" : "Tooltip of Record Take while it's disabled, because no device is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a simulator or emulator to record"
+          }
+        }
+      }
+    },
+    "settings.appearance" : {
+      "comment" : "Label in Settings: whether TapCap is light or dark. Use macOS's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "settings.appearance.dark" : {
+      "comment" : "Choice of appearance. Use macOS's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        }
+      }
+    },
+    "settings.appearance.light" : {
+      "comment" : "Choice of appearance. Use macOS's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
+    "settings.appearance.system" : {
+      "comment" : "Choice of appearance: light or dark, whichever the Mac is set to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as the Mac"
+          }
+        }
+      }
+    },
+    "settings.delay" : {
+      "comment" : "Label in Settings, and heading of its ? popover: how far the live view runs behind the device during a take.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live view delay"
+          }
+        }
+      }
+    },
+    "settings.delay.explanation" : {
+      "comment" : "Under the live view delay in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How far behind the simulator the Live Simulator runs during a take. Recorded videos aren't affected."
+          }
+        }
+      }
+    },
+    "settings.delay.help" : {
+      "comment" : "Tooltip of the ? button beside the live view delay.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How the live view delay works"
+          }
+        }
+      }
+    },
+    "settings.delay.help.advice" : {
+      "comment" : "The live view delay's ? popover, last paragraph.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start with no delay. If touches in the Live Simulator look late or cut short, set a delay and raise it until they don't. Recorded videos always draw every touch exactly when and where it happened, whatever this is set to."
+          }
+        }
+      }
+    },
+    "settings.delay.help.delay" : {
+      "comment" : "The live view delay's ? popover, under \"A delay\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap keeps the last moments of the screen and shows them that far behind, which gives each touch time to arrive. Every touch that arrives within the delay is drawn exactly when and where it happened; one that takes longer is drawn late. A longer delay keeps more of the screen in memory, and what you watch is further behind."
+          }
+        }
+      }
+    },
+    "settings.delay.help.delay.title" : {
+      "comment" : "Heading in the live view delay's ? popover, after \"No delay\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A delay"
+          }
+        }
+      }
+    },
+    "settings.delay.help.intro" : {
+      "comment" : "The live view delay's ? popover, first paragraph.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During a take, the Live Simulator shows the simulator's screen with each touch drawn on it. Both reach TapCap a moment after they happen: how long depends on your Mac and how busy it is, and it differs from touch to touch. So the Live Simulator is never exactly in step with the Simulator window."
+          }
+        }
+      }
+    },
+    "settings.delay.help.noDelay" : {
+      "comment" : "The live view delay's ? popover, under \"No delay\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The screen shows as soon as it arrives, and each touch is drawn as soon as TapCap learns of it, so it lands slightly after it really happened. Usually that's too little to notice. On a slow or busy Mac, touches can visibly lag what's on screen, and short taps can be cut off."
+          }
+        }
+      }
+    },
+    "settings.delay.none" : {
+      "comment" : "The live view delay when it's 0, and a heading in its ? popover.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No delay"
+          }
+        }
+      }
+    },
+    "settings.hideSimulator" : {
+      "comment" : "Checkbox in Settings, and heading of its ? popover. \"The Simulator\" is Apple's app. An automated take records a test, not touches made by hand.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the Simulator during automated takes"
+          }
+        }
+      }
+    },
+    "settings.hideSimulator.help" : {
+      "comment" : "Tooltip of the ? button beside that checkbox.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why hide the Simulator"
+          }
+        }
+      }
+    },
+    "settings.hideSimulator.help.what" : {
+      "comment" : "Its ? popover, second paragraph.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this on, TapCap hides the Simulator (as ⌘H would) when an automated take starts, leaving just the Live Simulator, and shows it again when the take ends. It never hides it during manual takes, which need it."
+          }
+        }
+      }
+    },
+    "settings.hideSimulator.help.why" : {
+      "comment" : "Its ? popover, first paragraph.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During a flow or UI test take, the Simulator window and the Live Simulator show the same screen. The Live Simulator also draws the touches, and with a live view delay it runs behind the Simulator window, which is distracting to watch side by side."
+          }
+        }
+      }
+    },
+    "settings.live.title" : {
+      "comment" : "Heading in Settings: the view of the device in the center of the window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Simulator"
+          }
+        }
+      }
+    },
+    "start.dropHint" : {
+      "comment" : "On the start screen: files can be dragged onto the window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also drop a project's TapCap file onto this window, or a folder, Xcode project or flow to make a new one."
+          }
+        }
+      }
+    },
+    "start.manual.description" : {
+      "comment" : "On the start screen, under \"Record by Hand\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the simulator or emulator yourself while TapCap records your touches."
+          }
+        }
+      }
+    },
+    "start.manual.title" : {
+      "comment" : "Heading of the start screen's second choice: recording touches the person makes, with no test.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record by Hand"
+          }
+        }
+      }
+    },
+    "start.openExisting" : {
+      "comment" : "Link on the start screen. Opens a panel to choose a TapCap project file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open an Existing Project…"
+          }
+        }
+      }
+    },
+    "start.recentProjects" : {
+      "comment" : "Heading of the start screen's list of projects opened before.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Projects"
+          }
+        }
+      }
+    },
+    "start.test.description" : {
+      "comment" : "On the start screen, under \"Record a Flow or Test\". Maestro, Maestro Studio, Xcode and Android are product names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder with your Maestro flows (the one Maestro Studio opens), a single flow, or your Xcode or Android project."
+          }
+        }
+      }
+    },
+    "start.test.title" : {
+      "comment" : "Heading of the start screen's first choice. A flow is a Maestro test script.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record a Flow or Test"
+          }
+        }
+      }
+    },
+    "start.title" : {
+      "comment" : "Heading of the start screen, shown with no project open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record touches in a simulator or emulator"
+          }
+        }
+      }
+    },
+    "statusBar.override" : {
+      "comment" : "Checkbox above the device's screen. Shows the device's status bar with a fixed time, full battery and full signal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override Status Bar"
+          }
+        }
+      }
+    },
+    "statusBar.override.explanation" : {
+      "comment" : "The ? popover beside Override Status Bar. \"tapcap take\" is a command and stays as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces the device's real status bar with the kind you see in screenshots and app previews: a fixed time, full battery and full signal. On an iOS simulator that's 9:41, the time in Apple's own screenshots, with no carrier name. On an Android emulator it's 12:00 with full Wi-Fi, through Android's demo mode.\n\nIt changes the simulator or emulator itself, right away, so TapCap shows it live and your takes record it. Only what's drawn changes: the device's real time, battery and network are untouched, and so is your app.\n\nThe real status bar comes back when you turn this off, close the project or quit TapCap. On a simulator whose status bar you've overridden yourself, TapCap leaves yours as it is.\n\nIt's saved with the project, so tapcap take in Terminal does the same."
+          }
+        }
+      }
+    },
+    "statusBar.override.help" : {
+      "comment" : "Tooltip of the ? button beside Override Status Bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What overriding the status bar does"
+          }
+        }
+      }
+    },
+    "style.advanced.hide" : {
+      "comment" : "Button in the style panel. Hides the advanced settings again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Advanced"
+          }
+        }
+      }
+    },
+    "style.advanced.reset" : {
+      "comment" : "Button under the advanced settings. Puts a style's settings back to its original ones: \"Reset Ring\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset %(style)@"
+          }
+        }
+      }
+    },
+    "style.advanced.show" : {
+      "comment" : "Button in the style panel. Shows every other setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced…"
+          }
+        }
+      }
+    },
+    "style.changed" : {
+      "comment" : "Read by VoiceOver for the dot beside a setting that differs from the selected take's style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed"
+          }
+        }
+      }
+    },
+    "style.changed.help" : {
+      "comment" : "Tooltip of the dot beside a setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Different from the selected take's style"
+          }
+        }
+      }
+    },
+    "style.color" : {
+      "comment" : "Label of the touches' color.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        }
+      }
+    },
+    "style.color.hex" : {
+      "comment" : "Label of the field for a color's hexadecimal value.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hex"
+          }
+        }
+      }
+    },
+    "style.color.hex.format" : {
+      "comment" : "Shown in the empty hex field: red, green, blue and alpha digits. Not translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#RRGGBBAA"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "style.color.opacity.help" : {
+      "comment" : "Tooltip of the color's opacity, a percentage beside its hex value.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opacity: set it with the slider above, or as the last two hex digits."
+          }
+        }
+      }
+    },
+    "style.count" : {
+      "comment" : "A setting that's a whole number, with its value: \"Rings: 3\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(setting)@: %(count)lld"
+          }
+        }
+      }
+    },
+    "style.different" : {
+      "comment" : "In the style panel's heading, when the style isn't the one the selected take was rendered in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Different from the take"
+          }
+        }
+      }
+    },
+    "style.distortion" : {
+      "comment" : "Label of the menu of distortion effects.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distortion"
+          }
+        }
+      }
+    },
+    "style.distortion.note" : {
+      "comment" : "Under the distortion effects. \"touch-overlay.mov\" is a file's name. \"Your editor\" is a video editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One at a time. A distortion redraws the app's own pixels, so touch-overlay.mov carries a copy of them under each touch: in your editor, grade or color-correct the recording and the overlay together, or the copy won't match."
+          }
+        }
+      }
+    },
+    "style.distortion.title" : {
+      "comment" : "Heading in the style panel, above effects that bend the app's picture: Ripple, Glass…",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distortion Effects"
+          }
+        }
+      }
+    },
+    "style.effect.settings" : {
+      "comment" : "Heading above an effect's settings: \"Neon Effect\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(effect)@ Effect"
+          }
+        }
+      }
+    },
+    "style.effect.settingsWithNote" : {
+      "comment" : "Heading above an effect's settings, with when it applies: \"Smear Effect (swipes and drags only)\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(effect)@ Effect (%(note)@)"
+          }
+        }
+      }
+    },
+    "style.effect.withNote" : {
+      "comment" : "An effect in a menu, with when it applies: \"Smear (swipes and drags only)\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(effect)@ (%(note)@)"
+          }
+        }
+      }
+    },
+    "style.effects.none" : {
+      "comment" : "No effect: in the lighting and distortion menus.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "style.lighting" : {
+      "comment" : "Label of the menu of lighting effects.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lighting"
+          }
+        }
+      }
+    },
+    "style.lighting.title" : {
+      "comment" : "Heading in the style panel, above effects that add light: Neon, Sparks…",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lighting Effects"
+          }
+        }
+      }
+    },
+    "style.preset" : {
+      "comment" : "Label of the menu that picks one of a style's ready-made versions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preset"
+          }
+        }
+      }
+    },
+    "style.preset.custom" : {
+      "comment" : "In the Preset menu, when the settings match no preset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        }
+      }
+    },
+    "style.preset.customFrom" : {
+      "comment" : "In the Preset menu, when the settings were changed from a preset: \"Bold (Custom)\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(preset)@ (Custom)"
+          }
+        }
+      }
+    },
+    "style.reset" : {
+      "comment" : "Button. Puts every style setting back to the ones a take was rendered in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Style"
+          }
+        }
+      }
+    },
+    "style.reset.help" : {
+      "comment" : "Tooltip of Reset Style in the style panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put every setting back to the style the selected take was rendered in."
+          }
+        }
+      }
+    },
+    "style.resetSetting" : {
+      "comment" : "Read by VoiceOver for that button, with the setting's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset %(setting)@"
+          }
+        }
+      }
+    },
+    "style.resetSetting.help" : {
+      "comment" : "Tooltip of the button beside a setting that differs. Resets only that setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to the selected take's style"
+          }
+        }
+      }
+    },
+    "style.title" : {
+      "comment" : "Heading in the style panel, and the label of the menu that picks how touches look: Ring, Halo, Sonar…",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style"
+          }
+        }
+      }
+    },
+    "style.touchSize" : {
+      "comment" : "Label of the slider for how big a touch is drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Size"
+          }
+        }
+      }
+    },
+    "stylePanel.hide" : {
+      "comment" : "Tooltip of the toolbar button that hides the style panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the style panel"
+          }
+        }
+      }
+    },
+    "stylePanel.show" : {
+      "comment" : "Tooltip of the toolbar button that shows the style panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the style panel"
+          }
+        }
+      }
+    },
+    "take.copyPath" : {
+      "comment" : "Menu item. Copies a file's or folder's path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Path"
+          }
+        }
+      }
+    },
+    "take.error.putBack" : {
+      "comment" : "Error when undoing Move to Trash. The reason is a sentence from macOS.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't put it back: %(reason)@"
+          }
+        }
+      }
+    },
+    "take.failed" : {
+      "comment" : "In a take's row: its test failed. As short as possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        }
+      }
+    },
+    "take.failed.accessibility" : {
+      "comment" : "Read by VoiceOver for a take's red cross.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The test failed"
+          }
+        }
+      }
+    },
+    "take.inCurrentStyle" : {
+      "comment" : "In the preview's title, after when the take was recorded: its touches are drawn in the style set now, not the one it was rendered in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the current style"
+          }
+        }
+      }
+    },
+    "take.missing" : {
+      "comment" : "Beside a take's recording when its file is gone. Lowercase: it follows other text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missing"
+          }
+        }
+      }
+    },
+    "take.moveToTrash" : {
+      "comment" : "Menu item for one take, and its name in Edit ▸ Undo. Use macOS's own wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        }
+      }
+    },
+    "take.notRendered" : {
+      "comment" : "Beside a take, or one of its videos, that hasn't been rendered yet. Lowercase: it follows other text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not rendered"
+          }
+        }
+      }
+    },
+    "take.openInDefaultApp" : {
+      "comment" : "Menu item for one of a take's videos. Opens it in the Mac's usual video app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Default App"
+          }
+        }
+      }
+    },
+    "take.passed" : {
+      "comment" : "In a take's row: its test passed. As short as possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passed"
+          }
+        }
+      }
+    },
+    "take.passed.accessibility" : {
+      "comment" : "Read by VoiceOver for a take's green checkmark.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The test passed"
+          }
+        }
+      }
+    },
+    "take.pause" : {
+      "comment" : "Tooltip of the preview's pause button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "take.play" : {
+      "comment" : "Menu item for a take or one of its videos, and the tooltip of the preview's play button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        }
+      }
+    },
+    "take.render" : {
+      "comment" : "Button and menu item. Makes a take's videos, for the first time. A verb.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Render"
+          }
+        }
+      }
+    },
+    "take.rerender" : {
+      "comment" : "Button and menu item. Makes a take's videos again, in the current style. A verb.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Re-render"
+          }
+        }
+      }
+    },
+    "take.rerender.help" : {
+      "comment" : "Tooltip of the Re-render button above the video.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Render this take's touch overlay and combined video again, in the current style"
+          }
+        }
+      }
+    },
+    "take.showInFinder" : {
+      "comment" : "Menu item. Use macOS's own wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "take.stopped" : {
+      "comment" : "In a take's row: it was stopped before its test ended. As short as possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped"
+          }
+        }
+      }
+    },
+    "take.stopped.accessibility" : {
+      "comment" : "Read by VoiceOver for a take's orange stop mark.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped before the test finished"
+          }
+        }
+      }
+    },
+    "take.touches" : {
+      "comment" : "How many touches a take has, in its row in the sidebar and in the status bar while it records.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld touch"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld touches"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "take.unreadable" : {
+      "comment" : "Under a take whose folder can't be read. The reason is a whole sentence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't read this take. %(reason)@"
+          }
+        }
+      }
+    },
+    "takes.empty" : {
+      "comment" : "In the sidebar, when nothing has been recorded. \"Record Take\" has to match record.take.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No takes yet. Click Record Take."
+          }
+        }
+      }
+    },
+    "takes.moveToTrash" : {
+      "comment" : "Menu item for several takes, and its name in Edit ▸ Undo. One take uses take.moveToTrash instead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %(count)lld Take to Trash"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %(count)lld Takes to Trash"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "takes.title" : {
+      "comment" : "Heading in the sidebar above the recordings made. A take is one recording, as in film.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes"
+          }
+        }
+      }
+    },
+    "tests.refresh" : {
+      "comment" : "Button in the sidebar. Looks for the project's tests again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh Tests"
+          }
+        }
+      }
+    },
+    "touchPreview.blackBackground" : {
+      "comment" : "Tooltip of the button that puts black behind the touch preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black background"
+          }
+        }
+      }
+    },
+    "touchPreview.gesture" : {
+      "comment" : "Names, for VoiceOver, the choice of gesture in the touch preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesture"
+          }
+        }
+      }
+    },
+    "touchPreview.gesture.help" : {
+      "comment" : "Tooltip of the choice of gesture.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat a gesture here in the current style, to see your changes as you make them"
+          }
+        }
+      }
+    },
+    "touchPreview.longPress" : {
+      "comment" : "A gesture in the touch preview. As short as possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long press"
+          }
+        }
+      }
+    },
+    "touchPreview.off" : {
+      "comment" : "No gesture in the touch preview. In a row with Tap, Long press and Swipe: as short as possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "touchPreview.swipe" : {
+      "comment" : "A gesture in the touch preview. As short as possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe"
+          }
+        }
+      }
+    },
+    "touchPreview.tap" : {
+      "comment" : "A gesture in the touch preview. As short as possible.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap"
+          }
+        }
+      }
+    },
+    "touchPreview.title" : {
+      "comment" : "Heading of the box at the top of the style panel, where a gesture repeats in the current style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Preview"
+          }
+        }
+      }
+    },
+    "touchPreview.whiteBackground" : {
+      "comment" : "Tooltip of the button that puts white behind the touch preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "White background"
+          }
+        }
+      }
+    },
+    "uiTests.building" : {
+      "comment" : "In the sidebar, while the tests are built for the simulator named, so they can be listed. The time it has taken follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Building tests for %(device)@…"
+          }
+        }
+      }
+    },
+    "uiTests.building.explanation" : {
+      "comment" : "In the sidebar, while tests are built for the first time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tests are built so they can be listed. The first time takes as long as a build in Xcode; after that it's quicker."
+          }
+        }
+      }
+    },
+    "uiTests.list" : {
+      "comment" : "Button in the sidebar. Builds the tests and lists them, the first time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List Tests"
+          }
+        }
+      }
+    },
+    "uiTests.none" : {
+      "comment" : "In the sidebar, when the Xcode scheme picked has no UI tests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(scheme)@ has no tests."
+          }
+        }
+      }
+    },
+    "uiTests.refresh.help" : {
+      "comment" : "Tooltip of List Tests and Refresh Tests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build the scheme's tests for the simulator and list them"
+          }
+        }
+      }
+    },
+    "uiTests.refresh.noSimulator" : {
+      "comment" : "Tooltip of List Tests and Refresh Tests when no simulator is running, which it needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boot a simulator: listing tests builds them for it"
+          }
+        }
+      }
+    },
+    "uiTests.scheme" : {
+      "comment" : "Label of the menu that picks an Xcode scheme. Use Xcode's own word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheme"
+          }
+        }
+      }
+    },
+    "uiTests.title" : {
+      "comment" : "Heading in the sidebar above an Xcode project's UI tests, with the project's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI Tests in %(name)@"
+          }
+        }
+      }
+    },
+    "undo.color" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Change Color\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Color"
+          }
+        }
+      }
+    },
+    "undo.effects" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Change Effects\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Effects"
+          }
+        }
+      }
+    },
+    "undo.letterboxColor" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Change Letterbox Color\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Letterbox Color"
+          }
+        }
+      }
+    },
+    "undo.outputs" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Change Outputs\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Outputs"
+          }
+        }
+      }
+    },
+    "undo.statusBarOff" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Turn Off Override Status Bar\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Override Status Bar"
+          }
+        }
+      }
+    },
+    "undo.statusBarOn" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Turn On Override Status Bar\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Override Status Bar"
+          }
+        }
+      }
+    },
+    "undo.style" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Change Style\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Style"
+          }
+        }
+      }
+    },
+    "undo.styleSettings" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Change Style Settings\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Style Settings"
+          }
+        }
+      }
+    },
+    "undo.touchSize" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Change Touch Size\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Touch Size"
+          }
+        }
+      }
+    },
+    "welcome.cli.blocked" : {
+      "comment" : "In the welcome sheet: another program is where the command would go.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something else is already at /usr/local/bin/tapcap. Remove it to install TapCap's."
+          }
+        }
+      }
+    },
+    "welcome.cli.cantInstallHere" : {
+      "comment" : "In the welcome sheet: the app is running from its disk image, so the command-line version can't be installed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To install it, copy TapCap to your Applications folder first."
+          }
+        }
+      }
+    },
+    "welcome.cli.description" : {
+      "comment" : "In the welcome sheet, under \"TapCap CLI\": what the command-line version is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records and renders from Terminal or scripts, with the same features as the app."
+          }
+        }
+      }
+    },
+    "welcome.cli.elsewhere" : {
+      "comment" : "In the welcome sheet: the tapcap command runs a different copy of the app, at this path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs another copy of TapCap (%(path)@)."
+          }
+        }
+      }
+    },
+    "welcome.cli.install" : {
+      "comment" : "Button in the welcome sheet that installs the command-line version. macOS then asks for a password.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install…"
+          }
+        }
+      }
+    },
+    "welcome.cli.installed" : {
+      "comment" : "In the welcome sheet: the command-line version is installed. \"tapcap --help\" is a command and stays as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed. Type tapcap --help in Terminal."
+          }
+        }
+      }
+    },
+    "welcome.cli.notInstalled" : {
+      "comment" : "In the welcome sheet: the command-line version isn't installed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not installed."
+          }
+        }
+      }
+    },
+    "welcome.cli.passwordPrompt" : {
+      "comment" : "In macOS's password prompt while the command-line version is installed: why the password is needed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap wants to install the TapCap CLI in /usr/local/bin."
+          }
+        }
+      }
+    },
+    "welcome.cli.useThisCopy" : {
+      "comment" : "Button in the welcome sheet. Makes the tapcap command run this copy of the app instead of the other one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use This Copy…"
+          }
+        }
+      }
+    },
+    "welcome.getStarted" : {
+      "comment" : "Button that closes the welcome sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "welcome.menu.blocked" : {
+      "comment" : "Alert after choosing Install Command Line Tool… when another program is where the command would go.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something else is already at /usr/local/bin/tapcap. Remove it, then install again."
+          }
+        }
+      }
+    },
+    "welcome.menu.cantInstallHere" : {
+      "comment" : "Alert after choosing Install Command Line Tool… while the app runs from its disk image.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To install the TapCap CLI, copy TapCap to your Applications folder first."
+          }
+        }
+      }
+    },
+    "welcome.menu.installed" : {
+      "comment" : "Alert after Install Command Line Tool… worked. \"tapcap --help\" is a command and stays as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The TapCap CLI is installed. Type tapcap --help in Terminal."
+          }
+        }
+      }
+    },
+    "welcome.openAgain" : {
+      "comment" : "At the bottom of the welcome sheet. \"Help ▸ Welcome to TapCap\" has to match the Help menu and menu.welcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open this again from Help ▸ Welcome to TapCap."
+          }
+        }
+      }
+    },
+    "welcome.subtitle" : {
+      "comment" : "Under the title of the welcome sheet: what TapCap does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record your app in a simulator or emulator, with every touch drawn on it."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

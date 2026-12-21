@@ -9,7 +9,7 @@ import SwiftUI
 
 /// A question mark beside a setting's label, which explains the setting in a popover.
 struct HelpButton<Explanation: View>: View {
-    let help: String
+    let help: LocalizedStringResource
     @ViewBuilder let explanation: Explanation
     @State private var isShowing = false
 
@@ -26,7 +26,7 @@ struct HelpButton<Explanation: View>: View {
         }
     }
 
-    init(help: String, @ViewBuilder explanation: () -> Explanation) {
+    init(help: LocalizedStringResource, @ViewBuilder explanation: () -> Explanation) {
         self.help = help
         self.explanation = explanation()
     }

@@ -17,10 +17,10 @@ struct OutputsPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Outputs")
+                Text(.outputsTitle)
                     .font(.headline)
 
-                Text("Each in a folder of its own in the take.")
+                Text(.outputsSubtitle)
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -31,9 +31,9 @@ struct OutputsPopover: View {
 
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Letterbox Color")
+                    Text(.outputsLetterboxColor)
 
-                    Text("Around the screen, where its shape doesn't fill the frame.")
+                    Text(.outputsLetterboxColorExplanation)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

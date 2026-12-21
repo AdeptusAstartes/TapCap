@@ -17,7 +17,7 @@ struct UnreadableTakeRow: View {
             Label(self.take.name, systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.secondary)
 
-            Text("Can't read this take. \(self.take.reason)")
+            Text(.takeUnreadable(reason: self.take.reason))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(3)
@@ -35,7 +35,7 @@ struct UnreadableTakeMenu: View {
         Button {
             self.viewModel.showInFinder(url: self.take.folder)
         } label: {
-            Label("Show in Finder", systemImage: "folder")
+            Label(.takeShowInFinder, systemImage: "folder")
         }
 
         Divider()
@@ -45,7 +45,7 @@ struct UnreadableTakeMenu: View {
                 await self.viewModel.delete(unreadable: self.take)
             }
         } label: {
-            Label("Move to Trash", systemImage: "trash")
+            Label(.takeMoveToTrash, systemImage: "trash")
         }
         .disabled(!self.viewModel.canChangeTakes)
     }

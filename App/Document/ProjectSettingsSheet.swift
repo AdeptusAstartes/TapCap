@@ -20,7 +20,7 @@ struct ProjectSettingsSheet: View {
                 .font(.title3.weight(.semibold))
 
             if self.viewModel.asksForName {
-                TextField("Name", text: self.$viewModel.name, prompt: Text("App Store preview"))
+                TextField(.projectName, text: self.$viewModel.name, prompt: Text(.projectNameExample))
                     .onSubmit {
                         self.viewModel.confirm()
                     }
@@ -28,10 +28,10 @@ struct ProjectSettingsSheet: View {
 
             if self.viewModel.runners.count > 1 {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("What to Record")
+                    Text(.projectWhatToRecord)
                         .font(.headline)
 
-                    Picker("What to Record", selection: self.$viewModel.runner) {
+                    Picker(.projectWhatToRecord, selection: self.$viewModel.runner) {
                         ForEach(self.viewModel.runners, id: \.self) { runner in
                             Text(Self.title(runner: runner))
                         }
@@ -39,39 +39,39 @@ struct ProjectSettingsSheet: View {
                     .pickerStyle(.radioGroup)
                     .labelsHidden()
 
-                    Text("This project has more than one kind of test. Only the kind you choose is listed.")
+                    Text(.projectWhatToRecordExplanation)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("What Each Take Makes")
+                Text(.projectOutputs)
                     .font(.headline)
 
                 OutputChoices(chosen: self.$viewModel.outputs)
 
-                Text("You can change this anytime from Outputs in the toolbar.")
+                Text(.projectOutputsExplanation)
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
 
             if !self.viewModel.isNew {
-                LocationRow(title: "Project File", url: self.viewModel.locations.settingsFile,
-                            explanation: "How touches look, and what's recorded. To share it with your team, keep it in your repository.") {
+                LocationRow(title: .projectFile, url: self.viewModel.locations.settingsFile,
+                            explanation: .projectFileExplanation) {
                     self.viewModel.chooseSettingsFile()
                 }
             }
 
-            LocationRow(title: "Takes Folder", url: self.viewModel.locations.takesFolder,
-                        explanation: "Where recordings and their videos go.") {
+            LocationRow(title: .projectTakesFolder, url: self.viewModel.locations.takesFolder,
+                        explanation: .projectTakesFolderExplanation) {
                 self.viewModel.chooseTakesFolder()
             }
 
             HStack {
                 Spacer()
 
-                Button("Cancel", role: .cancel) {
+                Button(.commonCancel, role: .cancel) {
                     self.viewModel.cancel()
                 }
                 .keyboardShortcut(.cancelAction)
@@ -85,46 +85,46 @@ struct ProjectSettingsSheet: View {
         }
         .padding(24)
         .frame(width: 520)
-        .confirmationDialog(self.viewModel.takeCount == 1 ? "Move the take there too?" : "Move the \(self.viewModel.takeCount) takes there too?",
+        .confirmationDialog(.projectMoveTakesTitle(count: self.viewModel.takeCount),
                             isPresented: self.$viewModel.isAskingToMoveTakes) {
-            Button("Move") {
+            Button(.projectMoveTakesMove) {
                 self.viewModel.change(movingTakes: true)
             }
 
-            Button("Leave Them") {
+            Button(.projectMoveTakesLeave) {
                 self.viewModel.change(movingTakes: false)
             }
 
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
             }
         } message: {
-            Text("Takes left in the old folder aren't deleted, but TapCap won't list them anymore.")
+            Text(.projectMoveTakesMessage)
         }
         .errorAlert(message: self.$viewModel.errorMessage)
     }
 
-    private static func title(runner: RunnerKind) -> String {
+    private static func title(runner: RunnerKind) -> LocalizedStringResource {
         switch runner {
         case .maestro:
-            return "Maestro flows"
+            return .projectRunnerMaestro
 
         case .xcuitest:
-            return "iOS UI tests"
+            return .projectRunnerXcuitest
 
         case .instrumented:
-            return "Android UI tests"
+            return .projectRunnerInstrumented
 
         case .manual:
-            return "By hand"
+            return .projectRunnerManual
         }
     }
 }
 
 /// Where something goes, with a button to change it.
 private struct LocationRow: View {
-    let title: String
+    let title: LocalizedStringResource
     let url: URL
-    let explanation: String
+    let explanation: LocalizedStringResource
     let choose: () -> Void
 
     private var path: String {
@@ -145,7 +145,7 @@ private struct LocationRow: View {
 
                 Spacer()
 
-                Button("Change…") {
+                Button(.projectChange) {
                     self.choose()
                 }
             }

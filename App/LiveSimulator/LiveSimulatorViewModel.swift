@@ -100,29 +100,29 @@ final class LiveSimulatorViewModel: FrameSource {
             return nil
         }
 
-        return live ? name : "\(name) (still)"
+        return live ? name : String(localized: .liveStill(device: name))
     }
 
     /// The delay, for showing: "0.25 s".
     var delayText: String {
-        return "\(self.delay.formatted(.number.precision(.fractionLength(0...2)))) s"
+        return String(localized: .commonSeconds(number: self.delay.formatted(.number.precision(.fractionLength(0...2)))))
     }
 
     /// How the view relates to the simulator during a take.
     var followingText: String {
         if self.takeRunner == .instrumented {
-            return "Android only says what a test touched once it's over, so no touches are drawn here. They'll be in the videos."
+            return String(localized: .liveFollowingInstrumented)
         }
 
         if self.delay == 0 {
-            return "No live view delay: the screen shows as it is, and each touch is drawn when it reaches TapCap, a little after it happened."
+            return String(localized: .liveFollowingNoDelay)
         }
 
         if self.takeRunner == .manual {
-            return "Make your touches in \(self.device?.name ?? "the device")'s own window. This view shows them \(self.delayText) later, drawn in your style."
+            return String(localized: .liveFollowingManual(device: self.device?.name ?? String(localized: .commonTheDevice), delay: self.delayText))
         }
 
-        return "This view runs \(self.delayText) behind the device, so every touch shows exactly when it happened."
+        return String(localized: .liveFollowingDelay(delay: self.delayText))
     }
 
     /// What happened to touches that arrived after the delay, or nil if none did.
@@ -131,19 +131,22 @@ final class LiveSimulatorViewModel: FrameSource {
             return nil
         }
 
-        let touches = self.lateTouches == 1 ? "1 touch" : "\(self.lateTouches) touches"
-        let drawn = self.lateTouches == 1 ? "it was" : "they were"
-        return "\(touches) reached TapCap later than the live view delay (\(self.delayText)), so \(drawn) drawn late here. Your videos aren't affected. You can raise the delay in Settings."
+        return String(localized: .liveLateTouches(count: self.lateTouches, delay: self.delayText))
     }
 
     var statusText: String {
         switch self.viewState {
         case .loading:
-            return "Getting the screen…"
+            return String(localized: .liveStatusLoading)
 
         case .ready(_, let live):
-            let instructions = "Click anywhere on the device in the preview area above to tap, drag to swipe, hold for a long press."
-            return live ? instructions : "A still: \(self.liveError ?? "it can't be shown live"). \(instructions)"
+            let instructions = String(localized: .liveStatusInstructions)
+
+            if live {
+                return instructions
+            }
+
+            return String(localized: .liveStatusStill(reason: self.liveError ?? String(localized: .liveStatusNotLive), instructions: instructions))
 
         case .noDevice:
             return ""
@@ -194,7 +197,7 @@ final class LiveSimulatorViewModel: FrameSource {
             self.setBackground(frame: try await self.simulatorManager.screenshot(of: device))
             self.viewState = .ready(deviceName: device.name, live: false)
         } catch {
-            try? self.showBlankBackground(message: "Couldn't get the screen: \(error)")
+            try? self.showBlankBackground(message: String(localized: .liveErrorScreen(reason: String(describing: error))))
         }
     }
 

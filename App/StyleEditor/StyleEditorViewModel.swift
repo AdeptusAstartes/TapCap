@@ -115,10 +115,10 @@ final class StyleEditorViewModel {
     /// not known which preset it came from.
     var customPresetTitle: String {
         guard let base = self.style.basePreset else {
-            return "Custom"
+            return String(localized: .stylePresetCustom)
         }
 
-        return "\(base.name) (Custom)"
+        return String(localized: .stylePresetCustomFrom(preset: String(localized: .core(name: base.name))))
     }
 
     /// The preset the style matches (ignoring color and size), or `Self.customPresetID`.
@@ -170,19 +170,19 @@ final class StyleEditorViewModel {
     /// "Smear (swipes and drags only)".
     func menuTitle(effect: Effect) -> String {
         guard let note = effect.type.note else {
-            return effect.title
+            return effect.localizedTitle
         }
 
-        return "\(effect.title) (\(note))"
+        return String(localized: .styleEffectWithNote(effect: effect.localizedTitle, note: String(localized: .core(name: note))))
     }
 
     /// An effect's section title in Advanced: "Neon Effect", "Smear Effect (swipes and drags only)".
     func settingsTitle(effect: Effect) -> String {
         guard let note = effect.type.note else {
-            return "\(effect.title) Effect"
+            return String(localized: .styleEffectSettings(effect: effect.localizedTitle))
         }
 
-        return "\(effect.title) Effect (\(note))"
+        return String(localized: .styleEffectSettingsWithNote(effect: effect.localizedTitle, note: String(localized: .core(name: note))))
     }
 
     /// The style's lighting effects (any number can be on) and distortion effects (one at a time).
@@ -205,11 +205,11 @@ final class StyleEditorViewModel {
         }
 
         if on.isEmpty {
-            return "None"
+            return String(localized: .styleEffectsNone)
         }
 
         return on.map { effect in
-            return effect.title
+            return effect.localizedTitle
         }.joined(separator: ", ")
     }
 

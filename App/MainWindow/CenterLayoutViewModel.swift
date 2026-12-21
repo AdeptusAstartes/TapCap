@@ -29,13 +29,13 @@ final class CenterLayoutViewModel {
         var title: LocalizedStringResource {
             switch self {
             case .device:
-                return "Device"
+                return .centerDevice
 
             case .rendered:
-                return "Rendered"
+                return .centerRendered
 
             case .preview:
-                return "Preview"
+                return .centerPreview
             }
         }
     }

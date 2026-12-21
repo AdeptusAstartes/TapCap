@@ -16,7 +16,7 @@ struct StylePreviewStrip: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: "Touch Preview")
+            PaneHeader(title: String(localized: .touchPreviewTitle))
 
             if self.viewModel.gesture != .off {
                 MetalView(source: self.viewModel)
@@ -29,7 +29,7 @@ struct StylePreviewStrip: View {
             }
 
             HStack {
-                Picker("Gesture", selection: self.$viewModel.gesture) {
+                Picker(.touchPreviewGesture, selection: self.$viewModel.gesture) {
                     ForEach(StylePreviewViewModel.Gesture.allCases, id: \.self) { gesture in
                         Text(gesture.title)
                             .tag(gesture)
@@ -39,7 +39,7 @@ struct StylePreviewStrip: View {
                 .controlSize(.small)
                 .labelsHidden()
                 .fixedSize()
-                .help("Repeat a gesture here in the current style, to see your changes as you make them")
+                .help(.touchPreviewGestureHelp)
 
                 Spacer()
 
@@ -88,8 +88,8 @@ private struct BackdropSwatch: View {
                 .padding(2)
         }
         .buttonStyle(.plain)
-        .help("\(self.backdrop.title) background")
-        .accessibilityLabel("\(self.backdrop.title) background")
+        .help(self.backdrop.title)
+        .accessibilityLabel(self.backdrop.title)
         .accessibilityAddTraits(self.isSelected ? .isSelected : [])
     }
 }

@@ -16,15 +16,15 @@ struct OutputChoices: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle(isOn: .constant(true)) {
-                OutputChoiceLabel(title: Take.originalFolderName,
-                                  detail: "The recording, the touch layer and the two combined, at the size they were recorded. Always made.")
+                OutputChoiceLabel(title: .core(name: Take.originalFolderName),
+                                  detail: .outputsOriginalDetail)
             }
             .toggleStyle(.checkbox)
             .disabled(true)
 
             ForEach(VideoOutput.allCases, id: \.self) { output in
                 Toggle(isOn: self.isChosen(output: output)) {
-                    OutputChoiceLabel(title: output.title, detail: Self.detail(output: output))
+                    OutputChoiceLabel(title: .core(name: output.title), detail: Self.detail(output: output))
                 }
                 .toggleStyle(.checkbox)
                 .accessibilityIdentifier("Output \(output.rawValue)")
@@ -32,16 +32,16 @@ struct OutputChoices: View {
         }
     }
 
-    private static func detail(output: VideoOutput) -> String {
+    private static func detail(output: VideoOutput) -> LocalizedStringResource {
         switch output {
         case .appStorePreview:
-            return "The same three at the size App Store Connect takes: 886×1920 from an iPhone, 1200×1600 from an iPad. Filled like iMovie does. iOS only."
+            return .outputsAppStoreDetail
 
         case .square:
-            return "The same three at 1080×1080, letterboxed."
+            return .outputsSquareDetail
 
         case .widescreen:
-            return "The same three at 1920×1080, letterboxed."
+            return .outputsWidescreenDetail
         }
     }
 
@@ -63,8 +63,8 @@ struct OutputChoices: View {
 
 /// An output's name, with its size or what it is under it.
 private struct OutputChoiceLabel: View {
-    let title: String
-    let detail: String
+    let title: LocalizedStringResource
+    let detail: LocalizedStringResource
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {

@@ -65,11 +65,11 @@ final class WelcomeViewModel {
     func installCommandLineToolFromMenu() async {
         switch self.commandLineTools.status() {
         case .cantInstallHere:
-            self.menuInstallMessage = "To install the TapCap CLI, copy TapCap to your Applications folder first."
+            self.menuInstallMessage = String(localized: .welcomeMenuCantInstallHere)
             return
 
         case .blocked:
-            self.menuInstallMessage = "Something else is already at /usr/local/bin/tapcap. Remove it, then install again."
+            self.menuInstallMessage = String(localized: .welcomeMenuBlocked)
             return
 
         case .installed, .notInstalled, .elsewhere:
@@ -79,7 +79,7 @@ final class WelcomeViewModel {
         if let error = await self.install() {
             self.menuInstallMessage = error
         } else if self.commandLineTools.status() == .installed {
-            self.menuInstallMessage = "The TapCap CLI is installed. Type tapcap --help in Terminal."
+            self.menuInstallMessage = String(localized: .welcomeMenuInstalled)
         }
 
         self.commandLineTool = self.commandLineTools.status()

@@ -64,7 +64,7 @@ final class TakesViewModel {
             return nil
         }
 
-        return "\(when) · \(self.playingVideo.title)"
+        return "\(when) · \(String(localized: .core(name: self.playingVideo.title)))"
     }
 
     /// What the preview is playing, as "Dec 16, 2026 at 10:35:26 AM · In the current style", or nil.
@@ -73,7 +73,7 @@ final class TakesViewModel {
             return nil
         }
 
-        return "\(when) · In the current style"
+        return "\(when) · \(String(localized: .takeInCurrentStyle))"
     }
 
     // When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM".
@@ -339,7 +339,7 @@ final class TakesViewModel {
                 target.putBack(takes: trashed)
             }
 
-            self.undoManager?.setActionName(trashed.count == 1 ? "Move to Trash" : "Move \(trashed.count) Takes to Trash")
+            self.undoManager?.setActionName(String(localized: trashed.count == 1 ? .takeMoveToTrash : .takesMoveToTrash(count: trashed.count)))
         } catch {
             self.errorMessage = String(describing: error)
         }
@@ -354,7 +354,7 @@ final class TakesViewModel {
                 try self.finderManager.putBack(from: URL(fileURLWithPath: take.trashed), to: URL(fileURLWithPath: take.folder))
             }
         } catch {
-            self.errorMessage = "Couldn't put it back: \(error.localizedDescription)"
+            self.errorMessage = String(localized: .takeErrorPutBack(reason: error.localizedDescription))
         }
 
         self.undoManager?.registerUndo(withTarget: self) { target in
@@ -363,7 +363,7 @@ final class TakesViewModel {
             }
         }
 
-        self.undoManager?.setActionName(trashed.count == 1 ? "Move to Trash" : "Move \(trashed.count) Takes to Trash")
+        self.undoManager?.setActionName(String(localized: trashed.count == 1 ? .takeMoveToTrash : .takesMoveToTrash(count: trashed.count)))
 
         Task {
             await self.refresh()

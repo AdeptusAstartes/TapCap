@@ -15,7 +15,7 @@ struct FlowsSection: View {
     let documentViewModel: DocumentViewModel
 
     var body: some View {
-        Section("Flows in \(self.workspace.name)") {
+        Section(.flowsTitle(name: self.workspace.name)) {
             ForEach(self.workspace.flows, id: \.self) { flow in
                 self.row(flow: flow, name: self.workspace.relativePath(of: flow))
             }

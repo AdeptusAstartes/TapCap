@@ -30,18 +30,18 @@ struct StyleEditorView: View {
             Section {
                 Picker(selection: self.styleSelection) {
                     ForEach(IndicatorKind.allCases, id: \.self) { kind in
-                        Text(kind.title)
+                        Text(kind.localizedTitle)
                             .tag(kind)
                     }
                 } label: {
-                    MarkedTitle(title: "Style", isMarked: self.viewModel.differences.styleDiffers) {
+                    MarkedTitle(title: .styleTitle, isMarked: self.viewModel.differences.styleDiffers) {
                         self.viewModel.resetStyle()
                     }
                 }
 
                 Picker(selection: self.$viewModel.presetID) {
                     ForEach(self.viewModel.presets) { preset in
-                        Text(preset.name)
+                        Text(.core(name: preset.name))
                             .tag(preset.id)
                     }
 
@@ -51,7 +51,7 @@ struct StyleEditorView: View {
                             .tag(StyleEditorViewModel.customPresetID)
                     }
                 } label: {
-                    MarkedTitle(title: "Preset", isMarked: self.viewModel.differences.presetDiffers) {
+                    MarkedTitle(title: .stylePreset, isMarked: self.viewModel.differences.presetDiffers) {
                         self.viewModel.resetPreset()
                     }
                 }
@@ -61,7 +61,7 @@ struct StyleEditorView: View {
                     ColorRow(viewModel: self.viewModel)
                 }
 
-                SettingSlider(title: "Touch Size", value: self.$viewModel.style.touchSize, range: 30...200, unit: "px",
+                SettingSlider(title: .styleTouchSize, value: self.$viewModel.style.touchSize, range: 30...200, unit: "px",
                               isMarked: self.viewModel.differences.sizeDiffers) {
                     self.viewModel.reset(setting: \.touchSize)
                 }
@@ -70,7 +70,7 @@ struct StyleEditorView: View {
             }
 
             if !self.viewModel.lightingEffects.isEmpty {
-                Section("Lighting Effects") {
+                Section(.styleLightingTitle) {
 
                     // A drop-down of checkmarked items: any number can be on.
                     LabeledContent {
@@ -81,7 +81,7 @@ struct StyleEditorView: View {
                         }
                         .fixedSize()
                     } label: {
-                        MarkedTitle(title: "Lighting", isMarked: self.viewModel.differences.differs(effects: self.viewModel.lightingEffects)) {
+                        MarkedTitle(title: .styleLighting, isMarked: self.viewModel.differences.differs(effects: self.viewModel.lightingEffects)) {
                             self.viewModel.reset(effects: self.viewModel.lightingEffects)
                         }
                     }
@@ -91,7 +91,7 @@ struct StyleEditorView: View {
             if !self.viewModel.distortionEffects.isEmpty {
                 Section {
                     Picker(selection: self.$viewModel.distortion) {
-                        Text("None")
+                        Text(.styleEffectsNone)
                             .tag(nil as Effect?)
 
                         ForEach(self.viewModel.distortionEffects, id: \.self) { effect in
@@ -99,20 +99,20 @@ struct StyleEditorView: View {
                                 .tag(effect as Effect?)
                         }
                     } label: {
-                        MarkedTitle(title: "Distortion", isMarked: self.viewModel.differences.differs(effects: self.viewModel.distortionEffects)) {
+                        MarkedTitle(title: .styleDistortion, isMarked: self.viewModel.differences.differs(effects: self.viewModel.distortionEffects)) {
                             self.viewModel.reset(effects: self.viewModel.distortionEffects)
                         }
                     }
                     .pickerStyle(.menu)
                 } header: {
-                    Text("Distortion Effects")
+                    Text(.styleDistortionTitle)
                 } footer: {
                     DistortionNote()
                 }
             }
 
             Section {
-                Button(self.viewModel.showsAdvanced ? "Hide Advanced" : "Advanced…") {
+                Button(self.viewModel.showsAdvanced ? .styleAdvancedHide : .styleAdvancedShow) {
                     self.viewModel.showsAdvanced.toggle()
                 }
             }
@@ -154,19 +154,19 @@ private struct StyleSectionHeader: View {
 
     var body: some View {
         HStack {
-            Text("Style")
+            Text(.styleTitle)
 
             Spacer()
 
             if self.viewModel.differences.isDifferent {
-                Text("Different from the take")
+                Text(.styleDifferent)
                     .foregroundStyle(.orange)
 
-                Button("Reset Style") {
+                Button(.styleReset) {
                     self.viewModel.resetStyle()
                 }
                 .buttonStyle(.link)
-                .help("Put every setting back to the style the selected take was rendered in.")
+                .help(.styleResetHelp)
             }
         }
     }
@@ -175,7 +175,7 @@ private struct StyleSectionHeader: View {
 /// Explains what a distortion effect means for the overlay video.
 private struct DistortionNote: View {
     var body: some View {
-        Text("One at a time. A distortion redraws the app's own pixels, so touch-overlay.mov carries a copy of them under each touch: in your editor, grade or color-correct the recording and the overlay together, or the copy won't match.")
+        Text(.styleDistortionNote)
             .font(.caption)
             .foregroundStyle(.secondary)
     }

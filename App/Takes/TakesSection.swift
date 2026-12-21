@@ -14,9 +14,9 @@ struct TakesSection: View {
     let viewModel: TakesViewModel
 
     var body: some View {
-        Section("Takes") {
+        Section(.takesTitle) {
             if self.viewModel.takes.isEmpty && self.viewModel.unreadableTakes.isEmpty {
-                Text("No takes yet. Click Record Take.")
+                Text(.takesEmpty)
                     .foregroundStyle(.secondary)
             }
 

@@ -19,16 +19,16 @@ final class SettingsViewModel {
         case light
         case dark
 
-        var title: String {
+        var title: LocalizedStringResource {
             switch self {
             case .system:
-                return "Same as the Mac"
+                return .settingsAppearanceSystem
 
             case .light:
-                return "Light"
+                return .settingsAppearanceLight
 
             case .dark:
-                return "Dark"
+                return .settingsAppearanceDark
             }
         }
 

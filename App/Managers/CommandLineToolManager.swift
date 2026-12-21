@@ -69,16 +69,16 @@ final class CommandLineToolManager {
     /// Makes the link, asking for an administrator's password: `/usr/local/bin` belongs to the system.
     /// Throws `CancellationError` if the person cancels the password prompt.
     func install() async throws {
-        // The path goes in as an argument, so no quoting in it can change the command.
+        // The path and the prompt go in as arguments, so no quoting in them can change the command.
         let script = [
             "on run arguments",
             "do shell script \"mkdir -p /usr/local/bin && ln -sfn \" & quoted form of (item 1 of arguments) & \" /usr/local/bin/tapcap\" "
-                + "with prompt \"TapCap wants to install the TapCap CLI in /usr/local/bin.\" with administrator privileges",
+                + "with prompt (item 2 of arguments) with administrator privileges",
             "end run"
         ]
         let arguments = script.flatMap { line in
             return ["-e", line]
-        } + [self.helper.path]
+        } + [self.helper.path, String(localized: .welcomeCliPasswordPrompt)]
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
@@ -145,7 +145,7 @@ enum CommandLineToolError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .installFailed(let message):
-            return "Couldn't install the TapCap CLI: \(message)"
+            return String(localized: .errorInstallCLI(reason: message))
         }
     }
 }

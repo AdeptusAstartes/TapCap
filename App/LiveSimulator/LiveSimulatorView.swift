@@ -31,7 +31,7 @@ struct LiveSimulatorView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     SettingsLink {
-                        Text("Settings…")
+                        Text(.commonSettings)
                     }
 
                     Button {
@@ -40,15 +40,15 @@ struct LiveSimulatorView: View {
                         Image(systemName: "xmark")
                     }
                     .buttonStyle(.borderless)
-                    .help("Dismiss")
+                    .help(.liveDismiss)
                 }
                 .padding(10)
                 .background(.orange.opacity(0.18))
             }
 
             if self.viewModel.viewState == .noDevice {
-                ContentUnavailableView("No Device Running", systemImage: "iphone.slash",
-                                       description: Text("Start an iOS simulator or Android emulator, then choose it from the device menu in the toolbar."))
+                ContentUnavailableView(.liveNoDeviceTitle, systemImage: "iphone.slash",
+                                       description: Text(.liveNoDeviceMessage))
                     // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background {
@@ -95,7 +95,7 @@ struct LiveSimulatorView: View {
             Spacer()
 
             if !self.viewModel.isLive {
-                Button("Refresh") {
+                Button(.liveRefresh) {
                     Task {
                         await self.viewModel.refreshBackground()
                     }

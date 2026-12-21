@@ -64,6 +64,14 @@ Or open `TapCap.xcodeproj` in Xcode and run the TapCap scheme.
   - Under `App/`: select it in Xcode and turn off its target membership. Otherwise it's copied into the app's resources, and a second README would collide with the first.
 - The app's folder is synchronized with the Xcode project: new files are picked up automatically, so never add them to the project by hand.
 
+## The app's text
+
+- Never write text people see in the app's Swift code. It goes in `App/Localizable.xcstrings`, added by hand, with a key by feature (`takes.empty`) and a comment that tells a translator where it shows. Xcode makes a symbol from the key: `Text(.takesEmpty)`, or `String(localized: .takesEmpty)` where a `String` is needed.
+- Write whole sentences, never ones put together from pieces, and give counts a singular and a plural.
+- Names from TapCapCore that the app shows (styles, presets, effects, their settings) stay in English there, and each needs an entry in `App/CoreNames.xcstrings`.
+- The CLI's text stays in its code, in English.
+- `App/README.md` has the details.
+
 ## Styles and effects
 
 Each style and each effect is one file that holds everything about it: its settings, presets or per-preset tuning, its controls in the editor's Advanced panel, when it happens, how it draws, and (for effects) its Metal code.

@@ -16,9 +16,9 @@ struct AboutView: View {
     private static let projectURL = URL(string: "https://github.com/AdeptusAstartes/TapCap")
 
     /// Always this year's, whenever the app was built.
-    private var copyright: String {
+    private var copyright: LocalizedStringResource {
         let year = Calendar(identifier: .gregorian).component(.year, from: .now)
-        return "Copyright © \(year) Nativity Mobile, LLC"
+        return .aboutCopyright(year: "\(year)")
     }
 
     var body: some View {
@@ -29,17 +29,17 @@ struct AboutView: View {
                     .frame(width: 112, height: 112)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("TapCap")
+                    Text(.appName)
                         .font(.largeTitle.weight(.semibold))
 
-                    Text("Version \(TapCapVersion.current)")
+                    Text(.aboutVersion(version: TapCapVersion.current))
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
 
-                    Text("Touch indicators for iOS Simulator and Android emulator recordings.")
+                    Text(.aboutDescription)
 
                     if let url = Self.projectURL {
-                        Link("TapCap on GitHub", destination: url)
+                        Link(.aboutGithub, destination: url)
                     }
 
                     Text(self.copyright)
@@ -87,7 +87,7 @@ struct AboutButton: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("About TapCap") {
+        Button(.menuAbout) {
             self.openWindow(id: AboutView.windowID)
         }
     }

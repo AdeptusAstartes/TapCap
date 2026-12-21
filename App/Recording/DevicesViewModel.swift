@@ -46,24 +46,47 @@ final class DevicesViewModel {
         }
     }
 
-    /// What the chosen device is, for the center's switcher and header: "Simulator" or "Emulator", or "Device"
-    /// with none chosen.
-    var selectedKind: String {
+    /// What the chosen device is, for the center's switcher: "Simulator" or "Emulator", or "Device" with none
+    /// chosen.
+    var selectedKind: LocalizedStringResource {
         switch self.selected?.platform {
         case .iOS:
-            return "Simulator"
+            return .deviceSimulator
 
         case .android:
-            return "Emulator"
+            return .deviceEmulator
 
         case nil:
-            return "Device"
+            return .centerDevice
         }
     }
 
-    /// What the chosen device is, in a sentence: "iOS simulator", "Android emulator", or "device" with none.
-    var selectedDeviceKind: String {
-        return self.selected?.platform.deviceKind ?? "device"
+    /// What the live view shows and how to use it, for its tooltip.
+    var liveViewExplanation: LocalizedStringResource {
+        switch self.selected?.platform {
+        case .iOS:
+            return .centerDeviceHelpIOS
+
+        case .android:
+            return .centerDeviceHelpAndroid
+
+        case nil:
+            return .centerDeviceHelpNone
+        }
+    }
+
+    /// What the device menu says when it's empty: which kinds of device aren't running.
+    var noneRunningText: LocalizedStringResource {
+        switch self.platforms {
+        case [.iOS]:
+            return .deviceNoneRunningIOS
+
+        case [.android]:
+            return .deviceNoneRunningAndroid
+
+        default:
+            return .deviceNoneRunningAny
+        }
     }
 
     /// The chosen device's symbol: an iPhone for a simulator, a plain phone otherwise.

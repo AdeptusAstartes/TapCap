@@ -28,7 +28,7 @@ struct TakePreviewView: View {
                         .frame(width: 14)
                 }
                 .buttonStyle(.borderless)
-                .help(self.viewModel.isPlaying ? "Pause" : "Play")
+                .help(self.viewModel.isPlaying ? .takePause : .takePlay)
 
                 Slider(value: self.time, in: 0...max(self.viewModel.duration, 0.01))
                     .controlSize(.small)
@@ -54,7 +54,7 @@ struct TakePreviewView: View {
     private var stage: some View {
         switch self.viewModel.viewState {
         case .noTake:
-            Text("Select a take to play it here.")
+            Text(.previewNoTake)
                 .foregroundStyle(.secondary)
 
         case .loading:

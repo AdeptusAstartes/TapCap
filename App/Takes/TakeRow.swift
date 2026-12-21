@@ -26,7 +26,7 @@ struct TakeRow: View {
                 Text(self.details)
 
                 if !self.take.isExported {
-                    Text("· not rendered")
+                    Text(verbatim: "· \(String(localized: .takeNotRendered))")
                 }
             }
             .font(.caption)
@@ -42,7 +42,7 @@ struct TakeRow: View {
             self.take.duration.map { duration in
                 return Duration.seconds(duration).formatted(.time(pattern: .minuteSecond))
             },
-            self.take.touches == 1 ? "1 touch" : "\(self.take.touches) touches",
+            String(localized: .takeTouches(count: self.take.touches)),
             self.take.device
         ]
 
@@ -55,26 +55,26 @@ struct TakeRow: View {
     private var resultTitle: String {
         switch self.take.passed {
         case .some(true):
-            return "Passed"
+            return String(localized: .takePassed)
 
         case .some(false):
-            return "Failed"
+            return String(localized: .takeFailed)
 
         case .none:
-            return "Stopped"
+            return String(localized: .takeStopped)
         }
     }
 
-    private var resultHelp: String {
+    private var resultHelp: LocalizedStringResource {
         switch self.take.passed {
         case .some(true):
-            return "The test passed"
+            return .takePassedAccessibility
 
         case .some(false):
-            return "The test failed"
+            return .takeFailedAccessibility
 
         case .none:
-            return "Stopped before the test finished"
+            return .takeStoppedAccessibility
         }
     }
 
@@ -114,13 +114,13 @@ struct TakeMenu: View {
         Button {
             self.viewModel.play(take: self.take)
         } label: {
-            Label("Play", systemImage: "play")
+            Label(.takePlay, systemImage: "play")
         }
 
         Button {
             self.viewModel.render(take: self.take)
         } label: {
-            Label(self.take.isExported ? "Re-render" : "Render", systemImage: "arrow.clockwise")
+            Label(self.take.isExported ? .takeRerender : .takeRender, systemImage: "arrow.clockwise")
         }
         .disabled(!self.viewModel.canChangeTakes)
 
@@ -129,13 +129,13 @@ struct TakeMenu: View {
         Button {
             self.viewModel.showInFinder(url: self.take.folderURL)
         } label: {
-            Label("Show in Finder", systemImage: "folder")
+            Label(.takeShowInFinder, systemImage: "folder")
         }
 
         Button {
             self.viewModel.copyPath(of: self.take.folderURL)
         } label: {
-            Label("Copy Path", systemImage: "doc.on.doc")
+            Label(.takeCopyPath, systemImage: "doc.on.doc")
         }
 
         Divider()
@@ -147,7 +147,7 @@ struct TakeMenu: View {
                 await self.viewModel.delete(takes: takes)
             }
         } label: {
-            Label(takes.count > 1 ? "Move \(takes.count) Takes to Trash" : "Move to Trash", systemImage: "trash")
+            Label(takes.count > 1 ? .takesMoveToTrash(count: takes.count) : .takeMoveToTrash, systemImage: "trash")
         }
         .disabled(!self.viewModel.canChangeTakes)
     }

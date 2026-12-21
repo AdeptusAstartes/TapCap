@@ -26,7 +26,7 @@ struct TapCapCommands: Commands {
         CommandGroup(after: .appInfo) {
             Divider()
 
-            Button("Install Command Line Tool…") {
+            Button(.menuInstallCLI) {
                 Task {
                     await self.welcomeViewModel.installCommandLineToolFromMenu()
                 }
@@ -35,41 +35,41 @@ struct TapCapCommands: Commands {
         }
 
         CommandGroup(replacing: .newItem) {
-            Button("New Project…") {
+            Button(.commonNewProject) {
                 self.documentViewModel.chooseNewProject()
             }
             .keyboardShortcut("n")
 
-            Button("New Manual Recording…") {
+            Button(.commonNewManualRecording) {
                 self.documentViewModel.newManualRecording()
             }
             .keyboardShortcut("n", modifiers: [.command, .shift])
 
-            Button("Open Project…") {
+            Button(.commonOpenProject) {
                 self.documentViewModel.chooseExistingProject()
             }
             .keyboardShortcut("o")
 
-            Menu("Open Recent") {
+            Menu(.menuOpenRecent) {
                 RecentPlacesItems(documentViewModel: self.documentViewModel)
             }
             .disabled(self.documentViewModel.recentPlaces.isEmpty)
 
             Divider()
 
-            Button("Project Settings…") {
+            Button(.menuProjectSettings) {
                 self.documentViewModel.changeProjectSettings()
             }
             .disabled(!self.documentViewModel.canChangeProjectSettings || self.recordingViewModel.isBusy)
 
-            Button("Close Project") {
+            Button(.menuCloseProject) {
                 self.documentViewModel.close()
             }
             .disabled(!self.documentViewModel.canClose || self.recordingViewModel.isBusy)
         }
 
-        CommandMenu("Take") {
-            Button("Record Take") {
+        CommandMenu(Text(.menuTake)) {
+            Button(.recordTake) {
                 Task {
                     await self.recordingViewModel.startTake()
                 }
@@ -77,7 +77,7 @@ struct TapCapCommands: Commands {
             .keyboardShortcut("r")
             .disabled(!self.recordingViewModel.canTake)
 
-            Button("Stop") {
+            Button(.recordStop) {
                 self.recordingViewModel.stopTake()
             }
             .keyboardShortcut(".")
@@ -85,7 +85,7 @@ struct TapCapCommands: Commands {
 
             Divider()
 
-            Button("Re-render") {
+            Button(.takeRerender) {
                 self.takesViewModel.render()
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
@@ -101,12 +101,12 @@ struct TapCapCommands: Commands {
 
             Divider()
 
-            Button(self.centerLayoutViewModel.isOutputShown ? "Hide Output" : "Show Output") {
+            Button(self.centerLayoutViewModel.isOutputShown ? .menuHideOutput : .menuShowOutput) {
                 self.centerLayoutViewModel.toggleOutput()
             }
             .keyboardShortcut("m", modifiers: [.command, .shift])
 
-            Button(self.centerLayoutViewModel.isStylePanelShown ? "Hide Style Panel" : "Show Style Panel") {
+            Button(self.centerLayoutViewModel.isStylePanelShown ? .menuHideStylePanel : .menuShowStylePanel) {
                 withAnimation(.stylePanel) {
                     self.centerLayoutViewModel.toggleStylePanel()
                 }
@@ -119,14 +119,14 @@ struct TapCapCommands: Commands {
 
         CommandGroup(replacing: .help) {
             // Also where the TapCap CLI is installed again.
-            Button("Welcome to TapCap") {
+            Button(.menuWelcome) {
                 self.welcomeViewModel.show()
             }
 
             Divider()
 
             if let url = Self.helpURL {
-                Link("TapCap Help", destination: url)
+                Link(.menuHelp, destination: url)
             }
         }
     }

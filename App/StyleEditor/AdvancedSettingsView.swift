@@ -23,7 +23,7 @@ struct AdvancedSettingsView: View {
         self.effectSettings
 
         Section {
-            Button("Reset \(self.viewModel.kind.title)") {
+            Button(.styleAdvancedReset(style: self.viewModel.kind.localizedTitle)) {
                 self.viewModel.reset()
             }
         }
@@ -40,86 +40,86 @@ struct AdvancedSettingsView: View {
 
     /// The settings for every style but Fire, which draws its own way.
     @ViewBuilder private var shapeSettings: some View {
-        Section("Appearance") {
-            self.slider("Fill opacity", \.fillOpacity, range: 0...1)
-            self.slider("Outline opacity", \.outlineOpacity, range: 0...1)
-            self.slider("Outline width", \.outlineWidth, range: 0...0.25)
-            self.slider("Glow opacity", \.glowOpacity, range: 0...1)
-            self.slider("Glow size", \.glowSize, range: 1...3)
+        Section(.advancedAppearance) {
+            self.slider(.advancedFillOpacity, \.fillOpacity, range: 0...1)
+            self.slider(.advancedOutlineOpacity, \.outlineOpacity, range: 0...1)
+            self.slider(.advancedOutlineWidth, \.outlineWidth, range: 0...0.25)
+            self.slider(.advancedGlowOpacity, \.glowOpacity, range: 0...1)
+            self.slider(.advancedGlowSize, \.glowSize, range: 1...3)
         }
 
         self.indicatorSettings
 
-        Section("Motion") {
-            self.slider("Pop-in", \.timing.popIn, range: 0.01...0.4, unit: "s")
-            self.slider("Starting size", \.timing.startScale, range: 0...1)
-            self.slider("Tap hold", \.timing.hold, range: 0...1, unit: "s")
-            self.slider("Fade-out", \.timing.fadeOut, range: 0.02...1, unit: "s")
-            self.slider("Swell while fading", \.timing.swell, range: 0...1)
+        Section(.advancedMotion) {
+            self.slider(.advancedPopIn, \.timing.popIn, range: 0.01...0.4, unit: "s")
+            self.slider(.advancedStartingSize, \.timing.startScale, range: 0...1)
+            self.slider(.advancedTapHold, \.timing.hold, range: 0...1, unit: "s")
+            self.slider(.advancedFadeOut, \.timing.fadeOut, range: 0.02...1, unit: "s")
+            self.slider(.advancedSwell, \.timing.swell, range: 0...1)
             Toggle(isOn: self.$viewModel.style.timing.spring) {
-                MarkedTitle(title: "Spring", isMarked: self.differs(\.timing.spring)) {
+                MarkedTitle(title: .advancedSpring, isMarked: self.differs(\.timing.spring)) {
                     self.viewModel.reset(setting: \.timing.spring)
                 }
             }
 
             if self.viewModel.style.timing.spring {
-                self.slider("Bounce", \.timing.springBounce, range: 0...0.9)
+                self.slider(.advancedBounce, \.timing.springBounce, range: 0...0.9)
             }
         }
 
-        Section("Pulse (taps and long presses)") {
+        Section(.advancedPulseTitle) {
             Toggle(isOn: self.$viewModel.style.pulse.enabled) {
-                MarkedTitle(title: "Pulse", isMarked: self.differs(\.pulse.enabled)) {
+                MarkedTitle(title: .advancedPulse, isMarked: self.differs(\.pulse.enabled)) {
                     self.viewModel.reset(setting: \.pulse.enabled)
                 }
             }
 
             if self.viewModel.style.pulse.enabled {
-                self.slider("Delay", \.pulse.delay, range: 0...0.5, unit: "s")
-                self.slider("Length", \.pulse.length, range: 0.05...1.5, unit: "s")
-                self.slider("Growth", \.pulse.growth, range: 1...4, unit: "×")
-                self.slider("Opacity", \.pulse.opacity, range: 0...1)
-                self.slider("Width", \.pulse.width, range: 0.005...0.2)
+                self.slider(.advancedDelay, \.pulse.delay, range: 0...0.5, unit: "s")
+                self.slider(.advancedLength, \.pulse.length, range: 0.05...1.5, unit: "s")
+                self.slider(.advancedGrowth, \.pulse.growth, range: 1...4, unit: "×")
+                self.slider(.advancedOpacity, \.pulse.opacity, range: 0...1)
+                self.slider(.advancedWidth, \.pulse.width, range: 0.005...0.2)
             }
         }
 
-        Section("Trail (swipes)") {
+        Section(.advancedTrailTitle) {
             Picker(selection: self.$viewModel.style.trail.kind) {
                 ForEach(TrailKind.allCases, id: \.self) { kind in
-                    Text(kind.title)
+                    Text(.core(name: kind.title))
                         .tag(kind)
                 }
             } label: {
-                MarkedTitle(title: "Trail", isMarked: self.differs(\.trail.kind)) {
+                MarkedTitle(title: .advancedTrail, isMarked: self.differs(\.trail.kind)) {
                     self.viewModel.reset(setting: \.trail.kind)
                 }
             }
 
             if self.viewModel.style.trail.kind != .none {
-                self.slider("Length", \.trail.length, range: 0.02...0.6, unit: "s")
-                self.slider("Opacity", \.trail.opacity, range: 0...1)
-                self.slider("Width", \.trail.width, range: 0.05...1.2)
-                self.slider("Taper", \.trail.taper, range: 0...1)
+                self.slider(.advancedLength, \.trail.length, range: 0.02...0.6, unit: "s")
+                self.slider(.advancedOpacity, \.trail.opacity, range: 0...1)
+                self.slider(.advancedWidth, \.trail.width, range: 0.05...1.2)
+                self.slider(.advancedTaper, \.trail.taper, range: 0...1)
 
                 if self.viewModel.style.trail.kind == .comet {
-                    self.slider("Sparkle", \.trail.sparkle, range: 0...1)
+                    self.slider(.advancedSparkle, \.trail.sparkle, range: 0...1)
                 }
 
                 Stepper(value: self.$viewModel.style.trail.count, in: 1...20) {
-                    MarkedTitle(title: "Count: \(self.viewModel.style.trail.count)", isMarked: self.differs(\.trail.count)) {
+                    MarkedTitle(title: .styleCount(setting: String(localized: .advancedCount), count: self.viewModel.style.trail.count), isMarked: self.differs(\.trail.count)) {
                         self.viewModel.reset(setting: \.trail.count)
                     }
                 }
             }
 
-            self.slider("Shortest swipe", \.minimumSwipe, range: 0...0.5, unit: "s")
+            self.slider(.advancedShortestSwipe, \.minimumSwipe, range: 0...0.5, unit: "s")
         }
     }
 
     /// Settings that belong to the chosen style, as the style lists them.
     @ViewBuilder private var indicatorSettings: some View {
         if !self.viewModel.styleControls.isEmpty {
-            Section(self.viewModel.kind.title) {
+            Section(self.viewModel.kind.localizedTitle) {
                 self.rows(controls: self.viewModel.styleControls)
             }
         }
@@ -130,11 +130,12 @@ struct AdvancedSettingsView: View {
         ForEach(Array(controls.enumerated()), id: \.offset) { index, control in
             switch control.value {
             case .number(let keyPath, let range, let unit):
-                self.slider(control.title, keyPath, range: range, unit: unit ?? "")
+                self.slider(.core(name: control.title), keyPath, range: range, unit: unit ?? "")
 
             case .count(let keyPath, let range):
                 Stepper(value: self.$viewModel.style[dynamicMember: keyPath], in: range) {
-                    MarkedTitle(title: "\(control.title): \(self.viewModel.style[keyPath: keyPath])", isMarked: self.differs(keyPath)) {
+                    MarkedTitle(title: .styleCount(setting: String(localized: .core(name: control.title)), count: self.viewModel.style[keyPath: keyPath]),
+                                isMarked: self.differs(keyPath)) {
                         self.viewModel.reset(setting: keyPath)
                     }
                 }
@@ -143,7 +144,7 @@ struct AdvancedSettingsView: View {
     }
 
     /// A slider for one of the style's settings, marked when it differs from the take's.
-    private func slider(_ title: String, _ keyPath: WritableKeyPath<TouchStyle, Double>, range: ClosedRange<Double>, unit: String = "") -> some View {
+    private func slider(_ title: LocalizedStringResource, _ keyPath: WritableKeyPath<TouchStyle, Double>, range: ClosedRange<Double>, unit: String = "") -> some View {
         return SettingSlider(title: title, value: self.$viewModel.style[dynamicMember: keyPath], range: range, unit: unit,
                              isMarked: self.differs(keyPath)) {
             self.viewModel.reset(setting: keyPath)
