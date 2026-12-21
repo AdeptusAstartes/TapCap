@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Merged with the keys Xcode generates. A project file (.tapcap) is a type of TapCap's own, declared as JSON
-     so editors and Git treat it as text; TapCap opens it on a double-click. -->
+<!-- Merged with the keys Xcode generates. A project file (.tapcap) is a type of TapCap's own, which it opens on a
+     double-click. It's JSON inside, but not declared as JSON: the Finder would show its text in place of its icon. -->
 <plist version="1.0">
 <dict>
 	<!-- What macOS's privacy prompts say when TapCap first reads a project in one of these folders. -->
@@ -15,13 +15,20 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>$(PRODUCT_BUNDLE_IDENTIFIER).project</string>
+			<string>com.nativitymobile.tapcap.project</string>
 			<key>UTTypeDescription</key>
 			<string>TapCap Project</string>
 			<key>UTTypeConformsTo</key>
 			<array>
-				<string>public.json</string>
+				<string>public.data</string>
+				<string>public.content</string>
 			</array>
+			<!-- A page with TapCap's icon on it, drawn by macOS. -->
+			<key>UTTypeIcons</key>
+			<dict>
+				<key>UTTypeIconBadgeName</key>
+				<string>TapCap-Icon</string>
+			</dict>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -42,7 +49,7 @@
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>$(PRODUCT_BUNDLE_IDENTIFIER).project</string>
+				<string>com.nativitymobile.tapcap.project</string>
 			</array>
 		</dict>
 	</array>
