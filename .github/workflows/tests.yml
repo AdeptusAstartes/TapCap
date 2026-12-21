@@ -80,6 +80,13 @@ jobs:
           echo "SIMULATOR=$device" >> "$GITHUB_ENV"
           xcrun simctl boot "$device"
 
+      # The same as the package job's: building the app builds the tapcap command there too (embed-cli.sh).
+      - name: Cache the package's build
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-xcode-${{ env.XCODE }}-${{ hashFiles('Package.resolved') }}
+
       # The packages Xcode downloads. Only them: a whole cached build could hide a change.
       - name: Cache the app's packages
         uses: actions/cache@v4
