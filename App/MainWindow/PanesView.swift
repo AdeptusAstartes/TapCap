@@ -7,9 +7,12 @@
 
 import SwiftUI
 
-/// The Live Simulator and the player in panes of their own, side by side or stacked, each
-/// scaling its video to fit. They start at the same size each time the player opens. While a take is rendered
-/// again, the player's pane shows its progress.
+/// The Live Simulator and the player in panes of their own, side by side or stacked, in equal halves, each
+/// scaling its video to fit. While a take is rendered again, the player's pane shows its progress.
+///
+/// Plain SwiftUI stacks, not split views: the window has one split view, the sidebar's. AppKit split views
+/// inside it (`HSplitView`, `VSplitView`) were laid out under the sidebar on macOS 26, and fought the window's
+/// own sizing.
 struct PanesView: View {
     let viewModel: AppViewModel
 
@@ -35,26 +38,24 @@ struct PanesView: View {
             if !self.showsPlayer {
                 self.liveSimulatorPane
             } else if self.layoutViewModel.isStacked {
-                VSplitView {
+                VStack(spacing: 0) {
                     self.liveSimulatorPane
-                        .frame(minHeight: 200)
-                        .evenSplit(requests: self.layoutViewModel.evenSplits) {
-                            self.layoutViewModel.splitEvenly()
-                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    Divider()
 
                     self.playerPane
-                        .frame(minHeight: 200)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else {
-                HSplitView {
+                HStack(spacing: 0) {
                     self.liveSimulatorPane
-                        .frame(minWidth: 190)
-                        .evenSplit(requests: self.layoutViewModel.evenSplits) {
-                            self.layoutViewModel.splitEvenly()
-                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    Divider()
 
                     self.playerPane
-                        .frame(minWidth: 190)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }
