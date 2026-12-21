@@ -90,13 +90,29 @@ struct Gradle: Sendable {
             variables.append("ANDROID_HOME=\(sdk)")
         }
 
-        let installed = try? await Shell.run(executable: "/usr/libexec/java_home", arguments: [])
-
-        if environment["JAVA_HOME"] == nil && installed == nil, let java = Self.androidStudioJava() {
+        if environment["JAVA_HOME"] == nil, await Self.installedJava() == nil, let java = Self.androidStudioJava() {
             variables.append("JAVA_HOME=\(java)")
         }
 
         return variables
+    }
+
+    /// Whether there's a Java for Gradle: one named by JAVA_HOME, the Mac's own, or Android Studio's.
+    static func hasJava() async -> Bool {
+        if ProcessInfo.processInfo.environment["JAVA_HOME"] != nil {
+            return true
+        }
+
+        if await Self.installedJava() != nil {
+            return true
+        }
+
+        return Self.androidStudioJava() != nil
+    }
+
+    /// The Java installed on the Mac, as `java_home` finds it; nil without one.
+    private static func installedJava() async -> String? {
+        return try? await Shell.run(executable: "/usr/libexec/java_home", arguments: [])
     }
 
     private static func androidStudioJava() -> String? {

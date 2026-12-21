@@ -21,9 +21,14 @@ public enum AndroidSDKError: Error, CustomStringConvertible {
 /// The Android SDK's command-line tools.
 public enum AndroidSDK {
 
-    /// Whether this Mac has the Android SDK: where the environment or Android Studio puts it, or `adb` on the PATH.
-    public static var isInstalled: Bool {
-        return (try? Self.adb()) != nil
+    /// Whether this Mac can work with Android projects: it has the Android SDK, and a Java for Gradle to run on.
+    /// Tests that need them skip themselves without them.
+    public static func isInstalled() async -> Bool {
+        guard Self.folder() != nil else {
+            return false
+        }
+
+        return await Gradle.hasJava()
     }
 
     /// `adb`, which talks to emulators.

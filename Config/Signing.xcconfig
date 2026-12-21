@@ -1,0 +1,17 @@
+//
+//  Signing.xcconfig
+//  TapCap
+//
+//  Created on 12/21/26.
+//
+
+// How every target is signed. By default, to run on this Mac only (ad hoc), which needs no Apple developer
+// account: that's how contributors and CI build.
+//
+// To sign your builds as yourself, copy Signing.local.xcconfig.example to Signing.local.xcconfig (which git
+// ignores) and put your team in it. A signed build keeps the same identity from one build to the next, so
+// macOS remembers the permissions you've given TapCap instead of asking again after each build.
+
+CODE_SIGN_IDENTITY = -
+
+#include? "Signing.local.xcconfig"

@@ -12,7 +12,8 @@ import Testing
 
 /// The test beds, opened every way a person can, with exactly what the app should find in them, in the form
 /// the left panel shows it (its sections show what these ViewModels decide). No window: the UI tests only
-/// check the window is wired up. Listing iOS tests builds them for a booted simulator the first time.
+/// check the window is wired up. Listing iOS tests builds them for a booted simulator the first time, and listing
+/// Android tests asks Gradle: without those, those tests skip themselves (see `Requirements`).
 @MainActor
 @Suite(.serialized)
 struct TestBedListTests {
@@ -21,7 +22,7 @@ struct TestBedListTests {
     static let repository = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Repository")
 
     init() {
-        Self.useRealAndroidTools()
+        Requirements.useRealAndroidTools()
     }
 
     // MARK: - TestBed
@@ -39,12 +40,12 @@ struct TestBedListTests {
 
     /// TestBed/ios has a workspace beside its project, as CocoaPods makes, so the workspace is listed; and
     /// two schemes, the second skipping the journey. Listing builds the tests the first time.
-    @Test func testBedsIOSTests() async throws {
+    @Test(.needsSimulator) func testBedsIOSTests() async throws {
         let document = try self.open(project: "TestBed", runner: .xcuitest)
         try await self.checkIOSTests(document: document, heading: "UI Tests in Gestures.xcworkspace")
     }
 
-    @Test func testBedsAndroidTests() async throws {
+    @Test(.needsAndroidTools) func testBedsAndroidTests() async throws {
         let document = try self.open(project: "TestBed", runner: .instrumented)
         try await self.listAndroidTests(document: document)
         #expect(Self.lines(document: document) == [
@@ -61,18 +62,18 @@ struct TestBedListTests {
         ])
     }
 
-    @Test func theIOSFolderAlone() async throws {
+    @Test(.needsSimulator) func theIOSFolderAlone() async throws {
         #expect(self.startOpening(project: "TestBed/ios")?.runners == [.xcuitest])
         let document = try self.open(project: "TestBed/ios", runner: nil)
         try await self.checkIOSTests(document: document, heading: "UI Tests in Gestures.xcworkspace")
     }
 
-    @Test func anXcodeProjectOpenedDirectly() async throws {
+    @Test(.needsSimulator) func anXcodeProjectOpenedDirectly() async throws {
         let document = try self.open(project: "TestBed/ios/Gestures.xcodeproj", runner: nil)
         try await self.checkIOSTests(document: document, heading: "UI Tests in Gestures.xcodeproj")
     }
 
-    @Test func theAndroidFolderAlone() async throws {
+    @Test(.needsAndroidTools) func theAndroidFolderAlone() async throws {
         #expect(self.startOpening(project: "TestBed/android")?.runners == [.instrumented])
         let document = try self.open(project: "TestBed/android", runner: nil)
         try await self.listAndroidTests(document: document)
@@ -89,7 +90,7 @@ struct TestBedListTests {
     }
 
     // MARK: - android-variants
-    @Test func androidVariants() async throws {
+    @Test(.needsAndroidTools) func androidVariants() async throws {
         let document = try self.open(project: "TestProjects/android-variants", runner: nil)
         try await self.listAndroidTests(document: document)
         let project = try #require(document.androidTests.projects.first)
@@ -119,7 +120,7 @@ struct TestBedListTests {
     }
 
     /// The kind chosen is the one loaded, and only it.
-    @Test func flowsAndAndroidTestsLoadOnlyTheOneChosen() async throws {
+    @Test(.needsAndroidTools) func flowsAndAndroidTestsLoadOnlyTheOneChosen() async throws {
         let project = try self.combine(parts: ["maestro", "android"])
         let document = try self.open(project: project.path, runner: .instrumented)
         try await self.listAndroidTests(document: document)
@@ -213,13 +214,12 @@ struct TestBedListTests {
         return project
     }
 
-    /// Both schemes' tests. Listing builds them for a booted simulator; with none, the test says so.
+    /// Both schemes' tests. Listing builds them for a booted simulator.
     private func checkIOSTests(document: DocumentViewModel, heading: String) async throws {
         let simulator = try await DeviceManager().runningDevices().first { device in
             return device.platform == .iOS
         }
-        try #require(simulator != nil, "Boot a simulator: listing iOS tests builds them for one")
-        document.uiTests.deviceChanged(udid: simulator?.id)
+        document.uiTests.deviceChanged(udid: try #require(simulator).id)
 
         try await self.waitForIOSTests(document: document)
         #expect(Self.lines(document: document) == [
@@ -321,21 +321,5 @@ struct TestBedListTests {
         }
 
         return lines
-    }
-
-    /// The app looks for the Android SDK and Gradle's downloads in its home folder, which for these tests
-    /// is one of their own: they're pointed at the real ones, as the UI tests do.
-    private static func useRealAndroidTools() {
-        guard let home = getpwuid(getuid()).map({ record in
-            return String(cString: record.pointee.pw_dir)
-        }) else {
-            return
-        }
-
-        if ProcessInfo.processInfo.environment["ANDROID_HOME"] == nil {
-            setenv("ANDROID_HOME", home + "/Library/Android/sdk", 1)
-        }
-
-        setenv("GRADLE_USER_HOME", home + "/.gradle", 1)
     }
 }

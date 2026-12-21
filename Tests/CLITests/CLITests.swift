@@ -1,0 +1,351 @@
+//
+//  CLITests.swift
+//  TapCap
+//
+//  Created on 12/20/26.
+//
+
+import AVFoundation
+import Foundation
+import Testing
+@testable import TapCapCore
+
+/// Runs the built `tapcap` as a person would, and checks what it prints, what it exits with and the files
+/// it leaves. Each test gets a home folder of its own (`CFFIXED_USER_HOME`), with copies of the test beds in
+/// it, so nothing it does touches anyone's projects, takes or what TapCap remembers. Only Xcode is needed:
+/// the one test that needs Android's tools skips itself without them.
+struct CLITests {
+
+    /// What a run printed and how it ended.
+    struct Run {
+        var status: Int32
+        var output: String
+        var errors: String
+    }
+
+    /// The commands `tapcap --help` lists. `preview` is hidden: it only makes the docs' clips.
+    static let commands = ["take", "tests", "overlay", "list", "delete", "edit", "show"]
+
+    let home: URL
+    let repository: URL
+
+    init() throws {
+        self.home = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-cli-tests-\(UUID().uuidString)")
+        self.repository = self.home.appendingPathComponent("Repository")
+        try FileManager.default.createDirectory(at: self.repository, withIntermediateDirectories: true)
+
+        // The repository's test beds, without what their builds leave.
+        let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let copy = Process()
+        copy.executableURL = URL(fileURLWithPath: "/usr/bin/rsync")
+        // Without local.properties too, which only exists on machines that have opened it in Android Studio.
+        copy.arguments = ["-a", "--exclude", "build", "--exclude", ".gradle", "--exclude", ".kotlin", "--exclude", "local.properties",
+                          source.appendingPathComponent("TestBed").path, self.repository.path]
+        try copy.run()
+        copy.waitUntilExit()
+    }
+
+    // MARK: - Help and usage
+
+    @Test func helpListsEveryCommand() async throws {
+        let help = try await self.tapcap(arguments: ["--help"])
+        #expect(help.status == 0)
+
+        for command in Self.commands {
+            #expect(help.output.contains("  \(command) "), "\(command) is missing from --help")
+
+            let own = try await self.tapcap(arguments: [command, "--help"])
+            #expect(own.status == 0, "\(command) --help failed: \(own.errors)")
+        }
+
+        let version = try await self.tapcap(arguments: ["--version"])
+        #expect(version.status == 0)
+        #expect(version.output.trimmingCharacters(in: .whitespacesAndNewlines) == TapCapVersion.current)
+    }
+
+    @Test func badUsageSaysWhatsWrong() async throws {
+        let command = try await self.tapcap(arguments: ["record"])
+        #expect(command.status == 64)
+        #expect(command.errors.contains("record"))
+
+        let option = try await self.tapcap(arguments: ["list", "--colour"])
+        #expect(option.status == 64)
+        #expect(option.errors.contains("--colour"))
+    }
+
+    // MARK: - TapCap files
+
+    // `edit` makes the flow's TapCap file and remembers it, so the bare commands after it work on it.
+    @Test func editMakesTheFileTheOtherCommandsUse() async throws {
+        let flow = self.repository.appendingPathComponent("TestBed/maestro/like.yaml")
+        let edit = try await self.tapcap(arguments: ["edit", flow.path], environment: ["EDITOR": "true"])
+        #expect(edit.status == 0, "\(edit.errors)")
+
+        let file = try self.rememberedFile()
+        #expect(FileManager.default.fileExists(atPath: file.url.path))
+        #expect(file.flowURL.standardizedFileURL == flow.standardizedFileURL)
+
+        let show = try await self.tapcap(arguments: ["show"])
+        #expect(show.status == 0, "\(show.errors)")
+        #expect(show.output.contains("# \(file.url.path)"))
+        #expect(show.output.contains("# Flow: \(flow.path)"))
+
+        let takes = try await self.takesFolder()
+        let list = try await self.tapcap(arguments: ["list"])
+        #expect(list.status == 0, "\(list.errors)")
+        #expect(list.output.contains("No takes yet in \(takes.path)."))
+    }
+
+    @Test func nothingToShowIsAnError() async throws {
+        let unused = try await self.tapcap(arguments: ["show"])
+        #expect(unused.status == 1)
+        #expect(unused.errors.contains("No TapCap file has been used yet."))
+
+        let missing = self.repository.appendingPathComponent("Missing.tapcap")
+        let named = try await self.tapcap(arguments: ["show", missing.path])
+        #expect(named.status == 1)
+        #expect(named.errors.hasPrefix("Error: "))
+    }
+
+    // MARK: - Takes
+
+    @Test func listShowsTakesNewestFirst() async throws {
+        let file = try await self.makeFile()
+        let folder = try await self.takesFolder()
+        try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 2, passed: true)
+        try await self.makeTake(file: file, name: "2026-12-20 10.00.00", touches: 1, passed: false)
+        let broken = folder.appendingPathComponent("2026-12-20 08.00.00")
+        try FileManager.default.createDirectory(at: broken, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: broken.appendingPathComponent(Take.recordFileName))
+
+        let list = try await self.tapcap(arguments: ["list"])
+        #expect(list.status == 0, "\(list.errors)")
+        let lines = list.output.split(separator: "\n").map(String.init)
+        try #require(lines.count == 4, "list printed \(list.output)")
+        #expect(lines[0] == folder.path)
+        #expect(lines[1].hasPrefix("  2026-12-20 10.00.00"))
+        #expect(lines[1].contains("failed  1 touches"))
+        #expect(lines[2].hasPrefix("  2026-12-20 09.00.00"))
+        #expect(lines[2].contains("passed  2 touches"))
+        #expect(lines[3].hasPrefix("  2026-12-20 08.00.00  can't be read"))
+
+        // What the app reads.
+        let json = try await self.tapcap(arguments: ["list", "--json"])
+        let events = json.output.split(separator: "\n").compactMap { line in
+            return CommandEvent.decode(line: String(line))
+        }
+
+        guard case .takes(let takes, let unreadable) = try #require(events.first) else {
+            Issue.record("list --json printed \(json.output)")
+            return
+        }
+
+        #expect(takes.map(\.folderURL.lastPathComponent) == ["2026-12-20 10.00.00", "2026-12-20 09.00.00"])
+        #expect(takes.map(\.touches) == [1, 2])
+        #expect(takes.map(\.passed) == [false, true])
+        #expect(unreadable.map(\.name) == ["2026-12-20 08.00.00"])
+    }
+
+    // `overlay` draws a take's touches again: the touch overlay and the combined video, at the recording's size.
+    @Test func overlayRendersATake() async throws {
+        let file = try await self.makeFile()
+        let take = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 2, passed: true)
+        try await self.makeRecording(url: take.recordingURL, width: 320, height: 640)
+
+        let overlay = try await self.tapcap(arguments: ["overlay", take.folder.path])
+        #expect(overlay.status == 0, "\(overlay.errors)")
+
+        for url in [take.touchOverlayURL, take.combinedURL] {
+            #expect(FileManager.default.fileExists(atPath: url.path), "\(url.lastPathComponent) wasn't written")
+            #expect(try await self.size(of: url) == CGSize(width: 320, height: 640))
+        }
+    }
+
+    @Test func deleteMovesTakesToTheTrash() async throws {
+        let file = try await self.makeFile()
+        let first = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 0, passed: true)
+        let second = try await self.makeTake(file: file, name: "2026-12-20 10.00.00", touches: 0, passed: true)
+
+        let delete = try await self.tapcap(arguments: ["delete", first.folder.path, second.folder.path, "--json"])
+        #expect(delete.status == 0, "\(delete.errors)")
+        #expect(!FileManager.default.fileExists(atPath: first.folder.path))
+        #expect(!FileManager.default.fileExists(atPath: second.folder.path))
+
+        let events = delete.output.split(separator: "\n").compactMap { line in
+            return CommandEvent.decode(line: String(line))
+        }
+
+        guard case .deleted(let trashed) = try #require(events.first) else {
+            Issue.record("delete --json printed \(delete.output)")
+            return
+        }
+
+        #expect(trashed.count == 2)
+
+        for take in trashed {
+            #expect(FileManager.default.fileExists(atPath: take.trashed))
+        }
+    }
+
+    // MARK: - Projects
+
+    // An Android project's tests are found in its code; Gradle only names the build variants.
+    @Test(.enabled("Needs the Android SDK and a Java: listing Android tests asks the project's Gradle.") {
+        return await AndroidSDK.isInstalled()
+    })
+    func testsListsAnAndroidProjectsTests() async throws {
+        let project = self.repository.appendingPathComponent("TestBed/android")
+
+        // Found from this process, whose home is the real one; tapcap's is the test's.
+        let sdk = try #require(AndroidSDK.folder())
+        let tests = try await self.tapcap(arguments: ["tests", project.path], environment: ["ANDROID_HOME": sdk])
+        #expect(tests.status == 0, "\(tests.errors)")
+
+        let listed = tests.output.split(separator: "\n").map { line in
+            return line.trimmingCharacters(in: .whitespaces)
+        }
+
+        #expect(listed == [
+            ":app debug",
+            "com.example.gestures.ComposeJourneyTest#journey",
+            "com.example.gestures.EspressoTest#gestures",
+            "com.example.gestures.FailingTest#likesThree",
+            "com.example.gestures.JourneyTest#journey"
+        ])
+    }
+
+    // MARK: - Helpers
+
+    /// Runs `tapcap` on this test's home folder.
+    private func tapcap(arguments: [String], environment: [String: String] = [:]) async throws -> Run {
+        let process = Process()
+        process.executableURL = Self.executable
+        process.arguments = arguments
+        process.currentDirectoryURL = self.repository
+        var variables = ProcessInfo.processInfo.environment
+
+        for (name, value) in environment {
+            variables[name] = value
+        }
+
+        variables["CFFIXED_USER_HOME"] = self.home.path
+        process.environment = variables
+
+        let output = Pipe()
+        let errors = Pipe()
+        process.standardOutput = output
+        process.standardError = errors
+        process.standardInput = FileHandle.nullDevice
+
+        // Waits through a termination handler, which async code can't miss.
+        let exited = AsyncStream<Void>.makeStream()
+        process.terminationHandler = { finished in
+            exited.continuation.finish()
+        }
+
+        try process.run()
+
+        // Read before waiting, so a full pipe can't stop it.
+        let printed = output.fileHandleForReading.readDataToEndOfFile()
+        let failed = errors.fileHandleForReading.readDataToEndOfFile()
+
+        for await _ in exited.stream {
+        }
+
+        return Run(status: process.terminationStatus, output: String(decoding: printed, as: UTF8.self), errors: String(decoding: failed, as: UTF8.self))
+    }
+
+    /// The built `tapcap`, beside this test bundle.
+    private static var executable: URL {
+        return Bundle(for: BundleMarker.self).bundleURL.deletingLastPathComponent().appendingPathComponent("tapcap")
+    }
+
+    /// The TapCap file `tapcap` remembers, from this test's home folder only.
+    private func rememberedFile() throws -> TapCapFile {
+        let state = self.home.appendingPathComponent("Library/Application Support/TapCap/state.json")
+        let last = try #require(TapCapState.load(from: state).lastFile, "tapcap remembered nothing in the test's home folder")
+        return try TapCapFile.load(url: URL(fileURLWithPath: last))
+    }
+
+    /// The remembered file's takes folder, as `tapcap show` gives it. Not from the file here: its "~" would
+    /// be this process's home, not the test's.
+    private func takesFolder() async throws -> URL {
+        let show = try await self.tapcap(arguments: ["show"])
+        let line = try #require(show.output.split(separator: "\n").first { line in
+            return line.hasPrefix("# Takes: ")
+        }, "show printed \(show.output)")
+        let folder = URL(fileURLWithPath: String(line.dropFirst("# Takes: ".count)))
+
+        // Never anywhere but the test's own home.
+        try #require(folder.path.hasPrefix(self.home.path), "The takes folder \(folder.path) isn't in the test's home folder")
+        return folder
+    }
+
+    /// A TapCap file for the like flow, made by `tapcap edit`.
+    private func makeFile() async throws -> TapCapFile {
+        let flow = self.repository.appendingPathComponent("TestBed/maestro/like.yaml")
+        let edit = try await self.tapcap(arguments: ["edit", flow.path], environment: ["EDITOR": "true"])
+        try #require(edit.status == 0, "\(edit.errors)")
+        return try self.rememberedFile()
+    }
+
+    /// A take as `tapcap take` leaves it, without its videos.
+    @discardableResult
+    private func makeTake(file: TapCapFile, name: String, touches: Int, passed: Bool) async throws -> Take {
+        let folder = try await self.takesFolder().appendingPathComponent(name)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let taps = (0..<touches).map { index in
+            let point = VideoPoint(x: 160, y: 200 + Double(index) * 100)
+            return Touch(kind: .tap, start: 0.2 + Double(index) * 0.3, from: point, to: point, move: 0)
+        }
+        let record = TakeRecord(tapCapFile: file.url.path, flow: file.flowURL.path,
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 2,
+                                recordingStart: Date(), driverLog: nil, touches: taps, passed: passed,
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", tapCapVersion: TapCapVersion.current, settings: file.settings)
+        let take = Take(folder: folder, record: record)
+        try take.save()
+        return take
+    }
+
+    /// A one-second recording of a plain gray screen.
+    private func makeRecording(url: URL, width: Int, height: Int) async throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height
+        ])
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height
+        ])
+        writer.add(input)
+        writer.startWriting()
+        writer.startSession(atSourceTime: .zero)
+
+        for frame in 0..<30 {
+            while !input.isReadyForMoreMediaData {
+                try await Task.sleep(for: .milliseconds(5))
+            }
+
+            var buffer: CVPixelBuffer?
+            CVPixelBufferCreate(nil, width, height, kCVPixelFormatType_32BGRA, nil, &buffer)
+            let pixels = try #require(buffer)
+            CVPixelBufferLockBaseAddress(pixels, [])
+            memset(CVPixelBufferGetBaseAddress(pixels), 0x80, CVPixelBufferGetDataSize(pixels))
+            CVPixelBufferUnlockBaseAddress(pixels, [])
+            adaptor.append(pixels, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: 30))
+        }
+
+        input.markAsFinished()
+        await writer.finishWriting()
+        try #require(writer.status == .completed, "\(String(describing: writer.error))")
+    }
+
+    private func size(of url: URL) async throws -> CGSize? {
+        let track = try await AVURLAsset(url: url).loadTracks(withMediaType: .video).first
+        return try await track?.load(.naturalSize)
+    }
+}
+
+/// Finds the test bundle, which the built `tapcap` sits beside.
+private final class BundleMarker {
+}
