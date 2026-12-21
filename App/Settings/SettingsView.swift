@@ -74,23 +74,6 @@ struct SettingsView: View {
     }
 }
 
-extension SettingsViewModel.Appearance {
-
-    /// The color scheme a window is drawn in, or nil to follow the Mac.
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .system:
-            return nil
-
-        case .light:
-            return .light
-
-        case .dark:
-            return .dark
-        }
-    }
-}
-
 /// Hiding the Simulator explained.
 private struct HideSimulatorHelp: View {
     var body: some View {

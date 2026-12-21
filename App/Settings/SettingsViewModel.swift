@@ -5,7 +5,7 @@
 //  Created on 12/17/26.
 //
 
-import Foundation
+import AppKit
 
 /// The app's own settings (TapCap ▸ Settings…), kept in the app's preferences. They change how
 /// the app behaves on this Mac, not how touches are drawn, so they aren't in TapCap files.
@@ -31,6 +31,20 @@ final class SettingsViewModel {
                 return "Dark"
             }
         }
+
+        /// What the app is drawn in, or nil to follow the Mac.
+        var nsAppearance: NSAppearance? {
+            switch self {
+            case .system:
+                return nil
+
+            case .light:
+                return NSAppearance(named: .aqua)
+
+            case .dark:
+                return NSAppearance(named: .darkAqua)
+            }
+        }
     }
 
     /// The live view's delay can be set between these, in seconds. 0 shows the simulator as it
@@ -45,10 +59,13 @@ final class SettingsViewModel {
     private static let hidesSimulatorKey = "hidesSimulatorDuringAutomatedTakes"
     private static let appearanceKey = "appearance"
 
-    /// Light or dark, or as the Mac is set (the default).
+    /// Light or dark, or as the Mac is set (the default). Set on the app itself, so every window follows it at
+    /// once. SwiftUI's preferredColorScheme can force light or dark, but nil doesn't undo it: a window stays as
+    /// it was forced instead of following the Mac again.
     var appearance: Appearance {
         didSet {
             UserDefaults.standard.set(self.appearance.rawValue, forKey: Self.appearanceKey)
+            NSApplication.shared.appearance = self.appearance.nsAppearance
         }
     }
 
@@ -73,5 +90,6 @@ final class SettingsViewModel {
         self.liveViewDelay = saved ?? Self.defaultLiveViewDelay
         self.hidesSimulatorDuringAutomatedTakes = UserDefaults.standard.bool(forKey: Self.hidesSimulatorKey)
         self.appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: Self.appearanceKey) ?? "") ?? .system
+        NSApplication.shared.appearance = self.appearance.nsAppearance
     }
 }
