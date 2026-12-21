@@ -54,7 +54,13 @@ private struct FlowFolder<Content: View>: View {
         DisclosureGroup(isExpanded: self.$isOpen) {
             self.content
         } label: {
-            Label(self.name, systemImage: "folder")
+            Label {
+                Text(self.name)
+            } icon: {
+                // The accent as controls show it, as in `TestRow`.
+                Image(systemName: "folder")
+                    .foregroundStyle(.accentIcon)
+            }
         }
     }
 
