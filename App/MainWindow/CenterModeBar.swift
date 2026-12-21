@@ -1,0 +1,97 @@
+//
+//  CenterModeBar.swift
+//  TapCap
+//
+//  Created on 12/21/26.
+//
+
+import SwiftUI
+
+/// The bar across the top of the center that picks what it shows: the device, live; the selected take's
+/// rendered video; or that take previewed in the current style. It's the app's main navigation, so it's large.
+/// Each option is an icon (a segment can't show an icon and words together), named for VoiceOver, with a
+/// tooltip that explains it in full. Every option can always be picked: when there's nothing to show yet, the
+/// center says what to do.
+struct CenterModeBar: View {
+    let layoutViewModel: CenterLayoutViewModel
+    let devicesViewModel: DevicesViewModel
+
+    var body: some View {
+        let picker = Picker("Show", selection: self.mode) {
+            ForEach(CenterLayoutViewModel.Mode.allCases, id: \.self) { mode in
+                Label(self.title(of: mode), systemImage: self.symbol(of: mode))
+                    .labelStyle(.iconOnly)
+                    .help(self.explanation(of: mode))
+                    .tag(mode)
+            }
+        }
+        .labelsHidden()
+        .controlSize(.extraLarge)
+        .fixedSize()
+
+        HStack {
+            // .tabs is the style for switching views, from macOS 27.
+            if #available(macOS 27, *) {
+                picker.pickerStyle(.tabs)
+            } else {
+                picker.pickerStyle(.segmented)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(.bar)
+        .overlay(alignment: .bottom) {
+            Divider()
+        }
+    }
+
+    private var mode: Binding<CenterLayoutViewModel.Mode> {
+        return Binding(
+            get: {
+                return self.layoutViewModel.mode
+            },
+            set: { mode in
+                self.layoutViewModel.show(mode: mode)
+            }
+        )
+    }
+
+    private func symbol(of mode: CenterLayoutViewModel.Mode) -> String {
+        switch mode {
+        case .device:
+            return self.devicesViewModel.selectedSymbol
+
+        case .rendered:
+            return "film"
+
+        case .preview:
+            return "paintbrush"
+        }
+    }
+
+    private func explanation(of mode: CenterLayoutViewModel.Mode) -> String {
+        switch mode {
+        case .device:
+            return "The \(self.devicesViewModel.selectedDeviceKind), live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+
+        case .rendered:
+            return "The selected take's rendered video, exactly as it's saved: the recording with its touches drawn in the style it was rendered in."
+
+        case .preview:
+            return "The selected take's recording with its touches drawn live in the current style, to see a change to the style on a real take before you render it again."
+        }
+    }
+
+    private func title(of mode: CenterLayoutViewModel.Mode) -> String {
+        switch mode {
+        case .device:
+            return self.devicesViewModel.selectedKind
+
+        case .rendered:
+            return "Rendered"
+
+        case .preview:
+            return "Preview"
+        }
+    }
+}

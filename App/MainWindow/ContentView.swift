@@ -180,11 +180,6 @@ struct ContentView: View {
             ToolbarItem(placement: .navigation) {
                 RecordTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
             }
-
-            // What the center shows, in the middle of the toolbar, where a Mac app puts its view switcher.
-            ToolbarItem(placement: .principal) {
-                CenterModePicker(layoutViewModel: self.layout, devicesViewModel: self.viewModel.devices)
-            }
         }
     }
 

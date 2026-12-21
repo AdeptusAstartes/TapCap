@@ -61,6 +61,20 @@ final class DevicesViewModel {
         }
     }
 
+    /// What the chosen device is, in a sentence: "iOS simulator", "Android emulator", or "device" with none.
+    var selectedDeviceKind: String {
+        return self.selected?.platform.deviceKind ?? "device"
+    }
+
+    /// The chosen device's symbol: an iPhone for a simulator, a plain phone otherwise.
+    var selectedSymbol: String {
+        if self.selected?.platform == .iOS {
+            return "iphone"
+        }
+
+        return "smartphone"
+    }
+
     /// The simulator to build UI tests for, to list them: the chosen one, or any while an emulator
     /// is chosen.
     var testSimulator: (any Device)? {

@@ -16,7 +16,7 @@ struct StylePreviewStrip: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: "Touch Preview", detail: nil)
+            PaneHeader(title: "Touch Preview")
 
             if self.viewModel.gesture != .off {
                 MetalView(source: self.viewModel)

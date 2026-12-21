@@ -7,21 +7,17 @@
 
 import SwiftUI
 
-/// A pane's name, what it's showing, and its own controls at the trailing end, along its top.
+/// A pane's title (what it's showing, or nothing yet) and its own controls at the trailing end, along its
+/// top.
 struct PaneHeader<Trailing: View>: View {
-    let title: String
-    let detail: String?
+    let title: String?
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(self.title)
-                .font(.title3.weight(.semibold))
-
-            if let detail = self.detail {
-                Text(detail)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
+            if let title = self.title {
+                Text(title)
+                    .font(.title3.weight(.semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -45,8 +41,8 @@ struct PaneHeader<Trailing: View>: View {
 }
 
 extension PaneHeader where Trailing == EmptyView {
-    init(title: String, detail: String?) {
-        self.init(title: title, detail: detail) {
+    init(title: String?) {
+        self.init(title: title) {
             EmptyView()
         }
     }
@@ -54,24 +50,12 @@ extension PaneHeader where Trailing == EmptyView {
 
 #Preview("Pane headers") {
     VStack(spacing: 0) {
-        PaneHeader(title: "Simulator", detail: "iPhone 18 Pro")
+        PaneHeader(title: "iPhone 18 Pro")
 
-        PaneHeader(title: "Rendered", detail: "Dec 16, 2026 at 10:35:26 AM · Combined") {
+        PaneHeader(title: "Dec 16, 2026 at 10:35:26 AM · Combined") {
             Button {
             } label: {
                 Label("Re-render", systemImage: "arrow.clockwise")
-            }
-
-            Button {
-            } label: {
-                Label("Stacked", systemImage: "rectangle.split.1x2")
-                    .labelStyle(.iconOnly)
-            }
-
-            Button {
-            } label: {
-                Label("Hide Player", systemImage: "xmark")
-                    .labelStyle(.iconOnly)
             }
         }
     }

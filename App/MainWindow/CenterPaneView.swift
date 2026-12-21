@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-/// What the center shows, picked in the toolbar (`CenterModePicker`), one at a time with its own header: the
+/// What the center shows, picked in the bar above it (`CenterModeBar`), one at a time under a header that says
+/// what it's showing (the bar already says which it is) with its own controls: the
 /// device, live; the selected take's rendered video, in a plain video player; or the take previewed in the
 /// current style. While a take is rendered again, its progress shows in place of the video. Any of them can be
 /// picked at any time: when there's nothing to show yet, it says what to do.
@@ -41,7 +42,7 @@ struct CenterPaneView: View {
 
     private var devicePane: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: self.viewModel.devices.selectedKind, detail: self.viewModel.liveSimulator.deviceName) {
+            PaneHeader(title: self.viewModel.liveSimulator.deviceName) {
                 HStack(spacing: 4) {
                     Toggle("Override Status Bar", isOn: self.overridesStatusBar)
                         .toggleStyle(.checkbox)
@@ -87,7 +88,7 @@ struct CenterPaneView: View {
 
     private var renderedPane: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: "Rendered", detail: self.takesViewModel.playingDescription) {
+            PaneHeader(title: self.takesViewModel.playingDescription) {
                 self.renderButton
             }
 
@@ -97,7 +98,7 @@ struct CenterPaneView: View {
 
     private var previewPane: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: "Preview", detail: self.takesViewModel.previewDescription) {
+            PaneHeader(title: self.takesViewModel.previewDescription) {
                 self.renderButton
             }
 
