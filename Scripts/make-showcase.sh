@@ -11,11 +11,28 @@
 #  Pages: GitHub itself won't play a video in a README, which shows the stills and links to the page). Run it
 #  again after changing a style or a default.
 #
-#  Usage: Scripts/make-showcase.sh
+#  Usage: Scripts/make-showcase.sh [--page-only]
+#
+#  --page-only writes docs/styles.html again from the clips already in docs/Media, without rendering any: for
+#  changes to the page itself, such as its header or wording.
 
 set -eu
 
 cd "$(dirname "$0")/.."
+
+PAGE_ONLY=false
+
+case "${1:-}" in
+    "")
+        ;;
+    --page-only)
+        PAGE_ONLY=true
+        ;;
+    *)
+        echo "Usage: Scripts/make-showcase.sh [--page-only]" >&2
+        exit 1
+        ;;
+esac
 
 # The effects, each with the style and preset it's shown on. Change these to wherever each looks best.
 LIGHTING=(
@@ -91,11 +108,23 @@ describe() {
     esac
 }
 
-# Renders one clip and adds it to the page. Its id (the file name) is what the README's stills link to.
+# Renders one clip and adds it to the page. Its id (the file name) is what the README's stills link to. With
+# --page-only the clip must already be there, so the page never links to a video or still that's missing.
 clip() {
-    local file="$1" caption="$2"
+    local file="$1" caption="$2" media
     shift 2
-    "$TAPCAP" preview "$@" --output "docs/$file.mp4" --still "docs/$file.png" > /dev/null
+
+    if [ "$PAGE_ONLY" = true ]; then
+        for media in "docs/$file.mp4" "docs/$file.png"; do
+            if [ ! -f "$media" ]; then
+                echo "Missing $media: run Scripts/make-showcase.sh without --page-only to render it." >&2
+                exit 1
+            fi
+        done
+    else
+        "$TAPCAP" preview "$@" --output "docs/$file.mp4" --still "docs/$file.png" > /dev/null
+    fi
+
     cat >> "$PAGE" <<EOF
 <figure class="clip" id="$(basename "$file")"><div class="stage"><video src="$file.mp4" poster="$file.png" loop muted playsinline preload="none"></video></div><figcaption>$caption</figcaption></figure>
 EOF
@@ -130,7 +159,7 @@ cat > "$PAGE" <<'EOF'
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 </head>
 <body>
-<header class="site-header"><nav><a class="name" href="styles.html">TapCap</a><a href="styles.html" aria-current="page">Styles</a><a href="https://github.com/AdeptusAstartes/TapCap">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
+<header class="site-header"><nav><a class="name" href="index.html">TapCap</a><a href="getting-started.html">Get Started</a><a href="projects.html">Projects</a><a href="recording.html">Recording</a><a href="styles.html" aria-current="page">Styles</a><a href="outputs.html">Outputs</a><a href="command-line.html">Command Line</a><a href="help.html">Help</a><a href="https://github.com/AdeptusAstartes/TapCap">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
 <main>
 <h1>Styles and effects</h1>
 <p class="lede">Every touch is drawn in one style, with a preset for its look, and effects on top. Each clip shows a tap, then a swipe, and a long press where it looks different. Click one to play it.</p>
@@ -184,4 +213,8 @@ cat >> "$PAGE" <<'EOF'
 </html>
 EOF
 
-echo "Wrote $PAGE and its clips in docs/Media."
+if [ "$PAGE_ONLY" = true ]; then
+    echo "Wrote $PAGE from the clips in docs/Media."
+else
+    echo "Wrote $PAGE and its clips in docs/Media."
+fi
