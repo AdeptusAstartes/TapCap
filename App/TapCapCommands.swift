@@ -9,7 +9,7 @@ import SwiftUI
 
 /// The menu bar: About, opening and closing in File, a Take menu, the window's layout in View, and Help.
 struct TapCapCommands: Commands {
-    private static let helpURL = URL(string: "https://github.com/AdeptusAstartes/TapCap#readme")
+    private static let helpURL = URL(string: "https://adeptusastartes.github.io/TapCap/")
 
     let documentViewModel: DocumentViewModel
     let recordingViewModel: RecordingViewModel
