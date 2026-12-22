@@ -37,9 +37,9 @@ extension Prism {
 
     public static var controls: [SettingControl] {
         return [
-            .number(id: "prism.amount", title: "Rainbow strength", \.effects.prism.amount, range: 0...1),
-            .number(id: "prism.speed", title: "Color speed", \.effects.prism.speed, range: 0...2),
-            .number(id: "prism.bands", title: "Rainbows", \.effects.prism.bands, range: 0...4)
+            .slider(id: "prism.amount", title: "Rainbow strength", \.effects.prism.amount, range: 0...1),
+            .slider(id: "prism.speed", title: "Color speed", \.effects.prism.speed, range: 0...2),
+            .slider(id: "prism.bands", title: "Rainbows", \.effects.prism.bands, range: 0...4)
         ]
     }
 

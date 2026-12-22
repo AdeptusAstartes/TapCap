@@ -26,7 +26,8 @@ exported video the same, and makes the drawing testable.
 ## Where things go
 
 - **`Styles/`**: what a touch looks like. `TouchStyle` is every setting, as saved in a TapCap file. Each
-  style is one file with its settings, presets, editor controls and drawing.
+  style is a folder: `Ring.swift` has its settings and drawing, and each preset
+  has a file beside it (`RingPopPreset.swift`), with its look and the controls the editor shows for it.
 - **`Effects/`**: what can be added to a style. Each effect is one file, with its Metal code.
 - **`Drawing/`**: the timing every touch shares, and the parts styles share (trails, pulses, glows).
 - **`Rendering/`**: the GPU. It knows about shapes, not about touches.

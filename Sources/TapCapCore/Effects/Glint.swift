@@ -37,9 +37,9 @@ extension Glint {
 
     public static var controls: [SettingControl] {
         return [
-            .number(id: "glint.size", title: "Star size", \.effects.glint.size, range: 0.2...2, unit: "×"),
-            .number(id: "glint.life", title: "Duration", \.effects.glint.life, range: 0.1...1, unit: "s"),
-            .number(id: "glint.spin", title: "Spin", \.effects.glint.spin, range: 0...180, unit: "°")
+            .slider(id: "glint.size", title: "Star size", \.effects.glint.size, range: 0.2...2, unit: "×"),
+            .slider(id: "glint.life", title: "Duration", \.effects.glint.life, range: 0.1...1, unit: "s"),
+            .slider(id: "glint.spin", title: "Spin", \.effects.glint.spin, range: 0...180, unit: "°")
         ]
     }
 

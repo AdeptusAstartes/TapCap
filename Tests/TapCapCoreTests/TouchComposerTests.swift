@@ -481,7 +481,7 @@ struct StylePresetTests {
 }
 
 /// One of Ring's presets.
-private func ringPreset(name: String) throws -> StylePreset {
+private func ringPreset(name: String) throws -> any StylePreset {
     return try #require(TouchStyle.presets(kind: .ring).first { preset in
         return preset.name == name
     })

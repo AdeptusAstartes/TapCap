@@ -56,10 +56,10 @@ extension Glitch {
 
     public static var controls: [SettingControl] {
         return [
-            .number(id: "glitch.size", title: "Area width", \.effects.glitch.size, range: 0.5...4, unit: "×"),
-            .number(id: "glitch.length", title: "Duration", \.effects.glitch.length, range: 0.1...1.5, unit: "s"),
-            .number(id: "glitch.shift", title: "Slice jump", \.effects.glitch.shift, range: 0...0.6),
-            .number(id: "glitch.split", title: "Color split", \.effects.glitch.split, range: 0...0.2)
+            .slider(id: "glitch.size", title: "Area width", \.effects.glitch.size, range: 0.5...4, unit: "×"),
+            .slider(id: "glitch.length", title: "Duration", \.effects.glitch.length, range: 0.1...1.5, unit: "s"),
+            .slider(id: "glitch.shift", title: "Slice jump", \.effects.glitch.shift, range: 0...0.6),
+            .slider(id: "glitch.split", title: "Color split", \.effects.glitch.split, range: 0...0.2)
         ]
     }
 

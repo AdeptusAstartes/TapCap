@@ -128,8 +128,8 @@ struct StyleEditorView: View {
     }
 
     /// The Preset menu's items for some presets.
-    private func items(presets: [StylePreset]) -> some View {
-        ForEach(presets) { preset in
+    private func items(presets: [any StylePreset]) -> some View {
+        ForEach(presets, id: \.id) { preset in
             Text(.core(name: preset.name))
                 .tag(preset.id)
         }

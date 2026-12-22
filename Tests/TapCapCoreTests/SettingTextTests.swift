@@ -26,12 +26,14 @@ struct SettingTextTests {
             return TouchStyle.presets(kind: kind)
         }
 
-        // A style's settings can depend on its preset.
-        let styleControls = presets.flatMap { preset in
-            return preset.style.indicator.indicator.controls(style: preset.style)
-        }
+        let sections = presets.flatMap(\.settings)
+        let styleControls = sections.flatMap(\.controls)
         let effectControls = Effect.allCases.flatMap { effect in
             return effect.type.controls
+        }
+
+        for section in sections {
+            #expect(names.contains(section.title), "\(section.title) isn't in CoreNames.xcstrings")
         }
 
         for control in styleControls + effectControls {

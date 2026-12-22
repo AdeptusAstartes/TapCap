@@ -55,10 +55,10 @@ extension Dent {
 
     public static var controls: [SettingControl] {
         return [
-            .number(id: "dent.size", title: "Dent size", \.effects.dent.size, range: 0.5...3, unit: "×"),
-            .number(id: "dent.depth", title: "Depth", \.effects.dent.depth, range: 0...1),
-            .number(id: "dent.wobble", title: "Wobble", \.effects.dent.wobble, range: 0...0.9),
-            .number(id: "dent.shade", title: "Shading", \.effects.dent.shade, range: 0...1)
+            .slider(id: "dent.size", title: "Dent size", \.effects.dent.size, range: 0.5...3, unit: "×"),
+            .slider(id: "dent.depth", title: "Depth", \.effects.dent.depth, range: 0...1),
+            .slider(id: "dent.wobble", title: "Wobble", \.effects.dent.wobble, range: 0...0.9),
+            .slider(id: "dent.shade", title: "Shading", \.effects.dent.shade, range: 0...1)
         ]
     }
 

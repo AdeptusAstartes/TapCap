@@ -59,7 +59,7 @@ final class StyleEditorViewModel {
     }
 
     /// The presets for the style showing.
-    var presets: [StylePreset] {
+    var presets: [any StylePreset] {
         return TouchStyle.presets(kind: self.kind)
     }
 
@@ -159,19 +159,16 @@ final class StyleEditorViewModel {
         }
     }
 
-    /// Whether the style has the settings every style shares (Fire draws all of itself).
-    var hasSharedSettings: Bool {
-        return self.kind.indicator.drawsSharedParts
-    }
+    /// The preset's settings, as it lists them, leaving out those that do nothing right now (Bounce with Spring off).
+    var settings: [SettingSection] {
+        return self.style.settings.map { section in
+            var shown = section
+            shown.controls = section.controls.filter { control in
+                return control.applies(to: self.style)
+            }
 
-    /// Whether the style has an outline, and settings for it.
-    var hasOutline: Bool {
-        return self.kind.indicator.hasOutline
-    }
-
-    /// The style's own settings.
-    var styleControls: [SettingControl] {
-        return self.kind.indicator.controls(style: self.style)
+            return shown
+        }
     }
 
     /// An effect's settings for the style showing.

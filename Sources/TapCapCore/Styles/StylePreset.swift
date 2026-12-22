@@ -9,22 +9,25 @@ import Foundation
 
 /// A named look within a style: every setting except color, size and effects, which stay as the
 /// person set them when a preset is picked. A preset also tunes each effect for its look, used
-/// when that effect is on.
-public struct StylePreset: Equatable, Identifiable, Sendable {
-    public var name: String
-    public var style: TouchStyle
+/// when that effect is on. Each preset is one type, in its own file beside its style's, and named after both (`RingPopPreset`).
+public protocol StylePreset: Sendable {
+    var name: String { get }
+    var style: TouchStyle { get }
+
+    /// Every setting the Advanced panel shows for it, in order. Only what's listed is shown.
+    var settings: [SettingSection] { get }
 
     /// Each effect, tuned for this preset (whether each is on is ignored).
-    public var effects: EffectSettings
+    var effects: EffectSettings { get }
+}
 
+extension StylePreset {
     public var id: String {
         return "\(self.style.indicator.rawValue).\(self.name)"
     }
 
-    public init(name: String, style: TouchStyle, effects: EffectSettings = EffectSettings()) {
-        self.name = name
-        self.style = style
-        self.effects = effects
+    public var effects: EffectSettings {
+        return EffectSettings()
     }
 
     /// The preset's look, keeping another style's color, size and effects. Effects that are on
@@ -60,7 +63,7 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
 /// Presets listed together in the editor's menu, under a title if they have one.
 public struct StylePresetGroup: Sendable {
     public var title: String?
-    public var presets: [StylePreset]
+    public var presets: [any StylePreset]
 }
 
 extension TouchStyle {
@@ -71,12 +74,12 @@ extension TouchStyle {
     }
 
     /// A style's presets. One is the style's own look (`tuned(kind:)`).
-    public static func presets(kind: IndicatorKind) -> [StylePreset] {
+    public static func presets(kind: IndicatorKind) -> [any StylePreset] {
         return kind.indicator.presets
     }
 
     /// The preset this style is (ignoring color, size and effects), or nil if it's been customized.
-    public var preset: StylePreset? {
+    public var preset: (any StylePreset)? {
         return Self.presets(kind: self.indicator).first { preset in
             return preset.matches(style: self)
         }
@@ -84,11 +87,17 @@ extension TouchStyle {
 
     /// The preset the style comes from: the one last picked, even if its settings have been changed since, or
     /// for a style saved before that was kept, the one it matches. Nil if neither is known.
-    public var basePreset: StylePreset? {
+    public var basePreset: (any StylePreset)? {
         let picked = Self.presets(kind: self.indicator).first { preset in
             return preset.name == self.presetName
         }
 
         return picked ?? self.preset
+    }
+
+    /// The settings the Advanced panel shows: those of the preset the style comes from. A style whose preset isn't
+    /// known shows those of its kind's own look.
+    public var settings: [SettingSection] {
+        return (self.basePreset ?? Self.tuned(kind: self.indicator).preset)?.settings ?? []
     }
 }

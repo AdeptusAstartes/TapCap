@@ -57,11 +57,11 @@ extension WaterRipple {
 
     public static var controls: [SettingControl] {
         return [
-            .number(id: "ripple.strength", title: "Wave height", \.effects.ripple.strength, range: 0...0.4),
-            .number(id: "ripple.wavelength", title: "Wave spacing", \.effects.ripple.wavelength, range: 0.05...0.6),
-            .number(id: "ripple.reach", title: "Distance", \.effects.ripple.reach, range: 0.5...5, unit: "×"),
-            .number(id: "ripple.length", title: "Duration", \.effects.ripple.length, range: 0.2...2, unit: "s"),
-            .number(id: "ripple.highlight", title: "Light and shade", \.effects.ripple.highlight, range: 0...1)
+            .slider(id: "ripple.strength", title: "Wave height", \.effects.ripple.strength, range: 0...0.4),
+            .slider(id: "ripple.wavelength", title: "Wave spacing", \.effects.ripple.wavelength, range: 0.05...0.6),
+            .slider(id: "ripple.reach", title: "Distance", \.effects.ripple.reach, range: 0.5...5, unit: "×"),
+            .slider(id: "ripple.length", title: "Duration", \.effects.ripple.length, range: 0.2...2, unit: "s"),
+            .slider(id: "ripple.highlight", title: "Light and shade", \.effects.ripple.highlight, range: 0...1)
         ]
     }
 

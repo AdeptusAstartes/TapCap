@@ -53,11 +53,11 @@ extension Shockwave {
 
     public static var controls: [SettingControl] {
         return [
-            .number(id: "shockwave.strength", title: "Strength", \.effects.shockwave.strength, range: 0...0.4),
-            .number(id: "shockwave.width", title: "Wave thickness", \.effects.shockwave.width, range: 0.03...0.5),
-            .number(id: "shockwave.reach", title: "Distance", \.effects.shockwave.reach, range: 0.5...6, unit: "×"),
-            .number(id: "shockwave.length", title: "Duration", \.effects.shockwave.length, range: 0.15...1.5, unit: "s"),
-            .number(id: "shockwave.split", title: "Color split", \.effects.shockwave.split, range: 0...1)
+            .slider(id: "shockwave.strength", title: "Strength", \.effects.shockwave.strength, range: 0...0.4),
+            .slider(id: "shockwave.width", title: "Wave thickness", \.effects.shockwave.width, range: 0.03...0.5),
+            .slider(id: "shockwave.reach", title: "Distance", \.effects.shockwave.reach, range: 0.5...6, unit: "×"),
+            .slider(id: "shockwave.length", title: "Duration", \.effects.shockwave.length, range: 0.15...1.5, unit: "s"),
+            .slider(id: "shockwave.split", title: "Color split", \.effects.shockwave.split, range: 0...1)
         ]
     }
 

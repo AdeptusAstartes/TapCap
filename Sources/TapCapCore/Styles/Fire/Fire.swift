@@ -43,57 +43,16 @@ public enum Fire: Indicator {
     /// Once the fronts have met and the whole ring is burning.
     public static let pictureTime = 0.42
 
-    /// A ring of fire, in its own colors; nothing else is drawn.
+    // MARK: - Presets
     public static var tuned: TouchStyle {
-        var style = TouchStyle()
-        style.indicator = .fire
-        style.touchSize = 120
-        style.glowOpacity = 0
-        style.pulse.enabled = false
-        style.trail.kind = .none
-        return style
+        return FireCollidePreset().style
     }
 
-    public static var presets: [StylePreset] {
-        let base = self.tuned
-
-        // One front of low flames runs slowly around the ring.
-        var trace = base
-        trace.fire.mode = .trace
-        trace.fire.travel = 0.9
-        trace.fire.reach = 0.3
-        trace.fire.dwell = 0.05
-
-        // The whole ring catches at once, with tall flames that burn longer.
-        var blaze = base
-        blaze.fire.mode = .blaze
-        blaze.fire.reach = 1.1
-        blaze.fire.dwell = 0.5
-        blaze.fire.burnout = 0.9
-
-        return [
-            StylePreset(name: "Collide", style: base),
-            StylePreset(name: "Trace", style: trace),
-            StylePreset(name: "Blaze", style: blaze)
-        ]
+    public static var presets: [any StylePreset] {
+        return [FireCollidePreset(), FireTracePreset(), FireBlazePreset()]
     }
 
-    /// How the ring lights is the preset's choice, so it isn't repeated here. Fire has none of the
-    /// shared settings, so the two timings it uses are here too.
-    public static func controls(style: TouchStyle) -> [SettingControl] {
-        return [
-            // Blaze catches all at once, so for it this is only how fast the first flames die down.
-            .number(id: style.fire.mode == .blaze ? "fire.flare" : "fire.travel", title: style.fire.mode == .blaze ? "First flare" : "Spread time",
-                    \.fire.travel, range: 0.05...1.5, unit: "s"),
-            .number(id: "fire.reach", title: "Flame height", \.fire.reach, range: 0.1...1.5, unit: "×"),
-            .number(id: "fire.trail", title: "Swipe trail", \.fire.trail, range: 0...1, unit: "s"),
-            .number(id: "fire.dwell", title: "Keeps burning", \.fire.dwell, range: 0...1.5, unit: "s"),
-            .number(id: "fire.burnout", title: "Burnout", \.fire.burnout, range: 0.1...2, unit: "s"),
-            .number(id: "fire.hold", title: "Tap hold", \.timing.hold, range: 0...1, unit: "s"),
-            .number(id: "fire.minimumSwipe", title: "Shortest swipe", \.minimumSwipe, range: 0...0.5, unit: "s")
-        ]
-    }
-
+    // MARK: - Drawing
     public static func endTime(of touch: Touch, standard: Double, in composer: TouchComposer) -> Double {
         return self.burnStart(lift: composer.liftTime(of: touch), style: composer.style) + composer.style.fire.burnout
     }

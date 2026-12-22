@@ -37,10 +37,10 @@ extension Sparks {
 
     public static var controls: [SettingControl] {
         return [
-            .count(id: "sparks.count", title: "Number of sparks", \.effects.sparks.count, range: 1...40),
-            .number(id: "sparks.reach", title: "Distance", \.effects.sparks.reach, range: 0.2...3, unit: "×"),
-            .number(id: "sparks.life", title: "Duration", \.effects.sparks.life, range: 0.1...1.5, unit: "s"),
-            .number(id: "sparks.size", title: "Spark thickness", \.effects.sparks.size, range: 0.01...0.1)
+            .stepper(id: "sparks.count", title: "Number of sparks", \.effects.sparks.count, range: 1...40),
+            .slider(id: "sparks.reach", title: "Distance", \.effects.sparks.reach, range: 0.2...3, unit: "×"),
+            .slider(id: "sparks.life", title: "Duration", \.effects.sparks.life, range: 0.1...1.5, unit: "s"),
+            .slider(id: "sparks.size", title: "Spark thickness", \.effects.sparks.size, range: 0.01...0.1)
         ]
     }
 

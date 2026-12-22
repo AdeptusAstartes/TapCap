@@ -6,11 +6,11 @@
 //
 
 /// A style: the shape drawn for a touch and how it moves. Each style is one type, in its own
-/// file, holding everything about it: its tuned values and presets, its controls in the editor,
-/// and how it draws. A style's own settings (if it has any) are a type in the same file, saved
+/// folder with its presets. It defines its settings and how it draws; each preset is a type
+/// in its own file, with its look and the controls the editor shows for it. A style's own settings (if it has any) are a type in the same file, saved
 /// in the TapCap file under the style's name.
 ///
-/// Adding a style: write its file, add a case for it to `IndicatorKind` (with its type in
+/// Adding a style: write its file and its presets', add a case for it to `IndicatorKind` (with its type in
 /// `IndicatorKind.indicator`), and a property for its settings to `TouchStyle` if it has any.
 public protocol Indicator {
     static var kind: IndicatorKind { get }
@@ -20,7 +20,7 @@ public protocol Indicator {
     /// The style's own look: picking the style loads these values. One of its presets.
     static var tuned: TouchStyle { get }
 
-    static var presets: [StylePreset] { get }
+    static var presets: [any StylePreset] { get }
 
     /// The presets as the editor's menu lists them: in named groups, for a style with many.
     static var presetGroups: [StylePresetGroup] { get }
@@ -28,15 +28,9 @@ public protocol Indicator {
     /// Seconds into a tap when the style looks most like itself: the moment its picture in the editor shows.
     static var pictureTime: Double { get }
 
-    /// The style's own settings in the editor's Advanced panel.
-    static func controls(style: TouchStyle) -> [SettingControl]
-
     /// Whether the trail, pulse, glow and effects every style shares are drawn (Fire draws all
     /// of itself).
     static var drawsSharedParts: Bool { get }
-
-    /// Whether it has an outline (Disc doesn't).
-    static var hasOutline: Bool { get }
 
     /// Whether the soft glow is drawn behind it.
     static func hasGlow(style: TouchStyle) -> Bool
@@ -74,15 +68,7 @@ extension Indicator {
         return 0.2
     }
 
-    public static func controls(style: TouchStyle) -> [SettingControl] {
-        return []
-    }
-
     public static var drawsSharedParts: Bool {
-        return true
-    }
-
-    public static var hasOutline: Bool {
         return true
     }
 

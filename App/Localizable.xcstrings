@@ -49,654 +49,6 @@
         }
       }
     },
-    "advanced.appearance" : {
-      "comment" : "Heading in the advanced settings, above how a touch's shape is drawn.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appearance"
-          }
-        }
-      }
-    },
-    "advanced.bounce" : {
-      "comment" : "Slider in the style panel's advanced settings. How much the spring bounces.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bounce"
-          }
-        }
-      }
-    },
-    "advanced.bounce.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How far past full size it pops."
-          }
-        }
-      }
-    },
-    "advanced.count" : {
-      "comment" : "A number in the advanced settings: how many marks the trail is made of.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Count"
-          }
-        }
-      }
-    },
-    "advanced.count.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How many copies or dots make up the trail."
-          }
-        }
-      }
-    },
-    "advanced.delay" : {
-      "comment" : "Slider in the style panel's advanced settings. How long after a touch its pulse starts.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delay"
-          }
-        }
-      }
-    },
-    "advanced.delay.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How long after the touch lands the ring starts."
-          }
-        }
-      }
-    },
-    "advanced.fadeOut" : {
-      "comment" : "Slider in the style panel's advanced settings. How long a touch takes to fade away.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fade-out"
-          }
-        }
-      }
-    },
-    "advanced.fadeOut.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How long the touch takes to fade away."
-          }
-        }
-      }
-    },
-    "advanced.fillOpacity" : {
-      "comment" : "Slider in the style panel's advanced settings. How solid the inside of a touch is.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fill opacity"
-          }
-        }
-      }
-    },
-    "advanced.fillOpacity.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How solid the inside of the touch is. 0 is clear."
-          }
-        }
-      }
-    },
-    "advanced.glowOpacity" : {
-      "comment" : "Slider in the style panel's advanced settings. How strong the light around a touch is.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glow opacity"
-          }
-        }
-      }
-    },
-    "advanced.glowOpacity.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How strong the soft light around the touch is. It helps touches show up on light screens."
-          }
-        }
-      }
-    },
-    "advanced.glowSize" : {
-      "comment" : "Slider in the style panel's advanced settings. How far the light around a touch reaches.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glow size"
-          }
-        }
-      }
-    },
-    "advanced.glowSize.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How far the soft light spreads."
-          }
-        }
-      }
-    },
-    "advanced.growth" : {
-      "comment" : "Slider in the style panel's advanced settings. How much the pulse grows.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Growth"
-          }
-        }
-      }
-    },
-    "advanced.growth.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How big the ring gets."
-          }
-        }
-      }
-    },
-    "advanced.length" : {
-      "comment" : "Slider in the style panel's advanced settings. How long the pulse lasts.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duration"
-          }
-        }
-      }
-    },
-    "advanced.motion" : {
-      "comment" : "Heading in the advanced settings, above how a touch appears and goes away.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motion"
-          }
-        }
-      }
-    },
-    "advanced.opacity" : {
-      "comment" : "Slider in the style panel's advanced settings. How solid the pulse or the trail is.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opacity"
-          }
-        }
-      }
-    },
-    "advanced.outlineOpacity" : {
-      "comment" : "Slider in the style panel's advanced settings. How solid a touch's outline is.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Outline opacity"
-          }
-        }
-      }
-    },
-    "advanced.outlineOpacity.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How solid the outline is."
-          }
-        }
-      }
-    },
-    "advanced.outlineWidth" : {
-      "comment" : "Slider in the style panel's advanced settings. How thick a touch's outline is.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Outline width"
-          }
-        }
-      }
-    },
-    "advanced.outlineWidth.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How thick the outline is."
-          }
-        }
-      }
-    },
-    "advanced.popIn" : {
-      "comment" : "Slider in the style panel's advanced settings. How long a touch takes to appear.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pop-in"
-          }
-        }
-      }
-    },
-    "advanced.popIn.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How long the touch takes to reach full size."
-          }
-        }
-      }
-    },
-    "advanced.pulse" : {
-      "comment" : "Checkbox in the advanced settings. A ring spreads from each touch.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse"
-          }
-        }
-      }
-    },
-    "advanced.pulse.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A ring that spreads out from the touch."
-          }
-        }
-      }
-    },
-    "advanced.pulse.length.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How long the ring lasts."
-          }
-        }
-      }
-    },
-    "advanced.pulse.opacity.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How solid the ring is."
-          }
-        }
-      }
-    },
-    "advanced.pulse.title" : {
-      "comment" : "Heading in the advanced settings, above the ring that spreads from a touch.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse (taps and long presses)"
-          }
-        }
-      }
-    },
-    "advanced.pulse.width.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How thick the ring is."
-          }
-        }
-      }
-    },
-    "advanced.shortestSwipe" : {
-      "comment" : "Slider in the style panel's advanced settings. The least time a swipe is drawn over, however quick it was.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shortest swipe"
-          }
-        }
-      }
-    },
-    "advanced.shortestSwipe.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The least time a swipe is drawn over, so a very quick one can be seen. Swipes recorded with their full path keep their own timing."
-          }
-        }
-      }
-    },
-    "advanced.sparkle" : {
-      "comment" : "Slider in the style panel's advanced settings. How much a comet trail sparkles.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sparkle"
-          }
-        }
-      }
-    },
-    "advanced.sparkle.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How many sparkles the comet sheds."
-          }
-        }
-      }
-    },
-    "advanced.spring" : {
-      "comment" : "Checkbox in the advanced settings. A touch bounces as it appears, like a spring.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spring"
-          }
-        }
-      }
-    },
-    "advanced.spring.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The touch pops past full size, then settles."
-          }
-        }
-      }
-    },
-    "advanced.startingSize" : {
-      "comment" : "Slider in the style panel's advanced settings. How big a touch is as it starts to appear.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starting size"
-          }
-        }
-      }
-    },
-    "advanced.startingSize.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How big the touch is when it first appears. 1 is full size."
-          }
-        }
-      }
-    },
-    "advanced.swell" : {
-      "comment" : "Slider in the style panel's advanced settings. How much a touch grows as it fades.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Swell while fading"
-          }
-        }
-      }
-    },
-    "advanced.swell.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How much the touch grows as it fades. 0.5 is half again as big."
-          }
-        }
-      }
-    },
-    "advanced.taper" : {
-      "comment" : "Slider in the style panel's advanced settings. How much the trail narrows toward its end.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taper"
-          }
-        }
-      }
-    },
-    "advanced.taper.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How much the trail narrows toward its end."
-          }
-        }
-      }
-    },
-    "advanced.tapHold" : {
-      "comment" : "Slider in the style panel's advanced settings. How long a tap stays before it fades.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap hold"
-          }
-        }
-      }
-    },
-    "advanced.tapHold.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How long a tap stays before it fades."
-          }
-        }
-      }
-    },
-    "advanced.trail" : {
-      "comment" : "Label of the menu that picks what a swipe leaves behind it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trail"
-          }
-        }
-      }
-    },
-    "advanced.trail.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What a moving finger leaves behind it."
-          }
-        }
-      }
-    },
-    "advanced.trail.length.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How much of the finger's path the trail covers, in seconds."
-          }
-        }
-      }
-    },
-    "advanced.trail.opacity.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How solid the trail is."
-          }
-        }
-      }
-    },
-    "advanced.trail.title" : {
-      "comment" : "Heading in the advanced settings, above what a swipe leaves behind it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trail (swipes)"
-          }
-        }
-      }
-    },
-    "advanced.trail.width.help" : {
-      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How wide the trail is at the finger."
-          }
-        }
-      }
-    },
-    "advanced.trailLength" : {
-      "comment" : "Slider in the style panel's advanced settings. How long the trail behind a swipe is, as a time.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Length"
-          }
-        }
-      }
-    },
-    "advanced.width" : {
-      "comment" : "Slider in the style panel's advanced settings. How thick the pulse or the trail is.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Width"
-          }
-        }
-      }
-    },
     "androidTests.loadingVariants" : {
       "comment" : "In the sidebar, while the build variants are looked up. Gradle is a product name.",
       "extractionState" : "manual",
@@ -2331,18 +1683,6 @@
         }
       }
     },
-    "project.settings" : {
-      "comment" : "Title of the sheet that changes the open project's settings.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project Settings"
-          }
-        }
-      }
-    },
     "project.setUp" : {
       "comment" : "Title of the sheet that sets up a new project, with the project's name.",
       "extractionState" : "manual",
@@ -2351,6 +1691,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set Up %(name)@"
+          }
+        }
+      }
+    },
+    "project.settings" : {
+      "comment" : "Title of the sheet that changes the open project's settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Settings"
           }
         }
       }
@@ -2703,6 +2055,18 @@
         }
       }
     },
+    "setting.fillOpacity.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How solid the inside of the touch is. 0 is clear."
+          }
+        }
+      }
+    },
     "setting.fire.burnout.help" : {
       "comment" : "In the advanced settings, shown by the ? button beside \"Burnout\" of the Fire style: explains what it does.",
       "extractionState" : "manual",
@@ -2943,6 +2307,42 @@
         }
       }
     },
+    "setting.glowOpacity.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How strong the soft light around the touch is. It helps touches show up on light screens."
+          }
+        }
+      }
+    },
+    "setting.glowSize.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How far the soft light spreads."
+          }
+        }
+      }
+    },
+    "setting.minimumSwipe.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The least time a swipe is drawn over, so a very quick one can be seen. Swipes recorded with their full path keep their own timing."
+          }
+        }
+      }
+    },
     "setting.neon.bloom.help" : {
       "comment" : "In the advanced settings, shown by the ? button beside \"Glow size\" of the Neon effect: explains what it does.",
       "extractionState" : "manual",
@@ -2974,7 +2374,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How white the middle of the line is. 0 keeps your color."
+            "value" : "How white the middle of the line is. 0 keeps your color. A white touch is already white, so it changes only touches of another color."
           }
         }
       }
@@ -3003,6 +2403,30 @@
         }
       }
     },
+    "setting.outlineOpacity.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How solid the outline is."
+          }
+        }
+      }
+    },
+    "setting.outlineWidth.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How thick the outline is."
+          }
+        }
+      }
+    },
     "setting.plasma.bloom.help" : {
       "comment" : "In the advanced settings, shown by the ? button beside \"Glow size\" of the Plasma effect: explains what it does.",
       "extractionState" : "manual",
@@ -3022,7 +2446,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How white the middle of the line is. When Neon is on, Neon's setting is used instead."
+            "value" : "How white the middle of the line is. When Neon is on, Neon's setting is used instead. A white touch is already white, so it changes only touches of another color."
           }
         }
       }
@@ -3087,6 +2511,78 @@
         }
       }
     },
+    "setting.pulse.delay.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long after the touch lands the ring starts."
+          }
+        }
+      }
+    },
+    "setting.pulse.enabled.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ring that spreads out from the touch."
+          }
+        }
+      }
+    },
+    "setting.pulse.growth.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How big the ring gets."
+          }
+        }
+      }
+    },
+    "setting.pulse.length.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long the ring lasts."
+          }
+        }
+      }
+    },
+    "setting.pulse.opacity.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How solid the ring is."
+          }
+        }
+      }
+    },
+    "setting.pulse.width.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How thick the ring is."
+          }
+        }
+      }
+    },
     "setting.radiant.core.help" : {
       "comment" : "In the advanced settings, shown by the ? button beside \"White-hot center\" of the Radiant effect: explains what it does.",
       "extractionState" : "manual",
@@ -3094,7 +2590,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How white the middle of the light is. 0 keeps your color."
+            "value" : "How white the middle of the light is. 0 keeps your color. A white touch is already white, so it changes only touches of another color."
           }
         }
       }
@@ -3467,6 +2963,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How thick each spark is."
+          }
+        }
+      }
+    },
+    "setting.timing.fadeOut.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long the touch takes to fade away."
+          }
+        }
+      }
+    },
+    "setting.timing.hold.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long a tap stays before it fades."
+          }
+        }
+      }
+    },
+    "setting.timing.popIn.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long the touch takes to reach full size."
+          }
+        }
+      }
+    },
+    "setting.timing.spring.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The touch pops past full size, then settles."
+          }
+        }
+      }
+    },
+    "setting.timing.springBounce.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How far past full size it pops."
+          }
+        }
+      }
+    },
+    "setting.timing.startScale.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How big the touch is when it first appears. 1 is full size."
+          }
+        }
+      }
+    },
+    "setting.timing.swell.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much the touch grows as it fades. 0.5 is half again as big."
+          }
+        }
+      }
+    },
+    "setting.trail.count.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many copies or dots make up the trail."
+          }
+        }
+      }
+    },
+    "setting.trail.fadeOut.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long the trail takes to fade once the finger lifts."
+          }
+        }
+      }
+    },
+    "setting.trail.kind.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a moving finger leaves behind it."
+          }
+        }
+      }
+    },
+    "setting.trail.length.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much of the finger's path the trail covers, in seconds."
+          }
+        }
+      }
+    },
+    "setting.trail.opacity.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How solid the trail is."
+          }
+        }
+      }
+    },
+    "setting.trail.sparkle.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many sparkles the comet sheds."
+          }
+        }
+      }
+    },
+    "setting.trail.taper.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much the trail narrows toward its end."
+          }
+        }
+      }
+    },
+    "setting.trail.width.help" : {
+      "comment" : "In the advanced settings, shown by the ? button beside a setting: explains what it does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How wide the trail is at the finger."
           }
         }
       }
@@ -3972,18 +3648,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opacity: set it with the slider above, or as the last two hex digits."
-          }
-        }
-      }
-    },
-    "style.count" : {
-      "comment" : "A setting that's a whole number, with its value: \"Rings: 3\".",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%(setting)@: %(count)lld"
           }
         }
       }

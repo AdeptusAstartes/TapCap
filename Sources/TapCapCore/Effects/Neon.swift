@@ -41,11 +41,11 @@ extension Neon {
 
     public static var controls: [SettingControl] {
         return [
-            .number(id: "neon.core", title: "White-hot center", \.effects.neon.core, range: 0...1),
-            .number(id: "neon.bloom", title: "Glow size", \.effects.neon.bloom, range: 0.05...0.8),
-            .number(id: "neon.bloomOpacity", title: "Glow strength", \.effects.neon.bloomOpacity, range: 0...1),
-            .number(id: "neon.flicker", title: "Flicker", \.effects.neon.flicker, range: 0...1),
-            .number(id: "neon.wake", title: "Inner glow", \.effects.neon.wake, range: 0...0.8, when: { style in
+            .slider(id: "neon.core", title: "White-hot center", \.effects.neon.core, range: 0...1),
+            .slider(id: "neon.bloom", title: "Glow size", \.effects.neon.bloom, range: 0.05...0.8),
+            .slider(id: "neon.bloomOpacity", title: "Glow strength", \.effects.neon.bloomOpacity, range: 0...1),
+            .slider(id: "neon.flicker", title: "Flicker", \.effects.neon.flicker, range: 0...1),
+            .slider(id: "neon.wake", title: "Inner glow", \.effects.neon.wake, range: 0...0.8, when: { style in
                 return style.ring.motion == .echoes
             })
         ]
