@@ -63,8 +63,8 @@ its range:
 - The `id` finds the explanation behind the setting's **?** button: `setting.<id>.help` in
   `App/Localizable.xcstrings`. The `title` needs an entry in `App/CoreNames.xcstrings`.
 - `when` is for a setting that only matters sometimes: Bounce shows only while Spring is on.
-- A changed preset ("Pop (Custom)") still shows Pop's settings. The style remembers which preset it came from
-  in `presetName`, so renaming a preset needs a step in `Upgrades.swift`.
+- Changing a preset's settings doesn't change which settings show. The style remembers which preset it came
+  from in `presetName`, so renaming a preset needs a step in `Upgrades.swift`.
 
 Tests keep this honest. `SettingEffectTests` moves every setting each preset shows and fails if nothing
 drawn changes, naming the preset and the setting. `SettingTextTests` fails if a setting has no name or

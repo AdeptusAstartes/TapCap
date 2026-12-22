@@ -8,8 +8,7 @@
 import TapCapCore
 import SwiftUI
 
-/// Every other style setting, behind the Advanced button, each with a ? button that says what it does. Changing
-/// any of them makes the preset Custom.
+/// Every other style setting, behind the Advanced button, each with a ? button that says what it does.
 struct AdvancedSettingsView: View {
     @Bindable var viewModel: StyleEditorViewModel
 

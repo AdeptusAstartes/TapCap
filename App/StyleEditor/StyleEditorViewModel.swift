@@ -31,9 +31,6 @@ final class StyleEditorViewModel {
         return nil
     }
 
-    /// Stands for a style that's been changed from every preset.
-    static let customPresetID = "custom"
-
     /// One-click colors: pure, full-strength colors, plus white and black.
     static let swatches: [(name: String, hex: String)] = [
         ("White", "#FFFFFF"),
@@ -128,20 +125,11 @@ final class StyleEditorViewModel {
         self.style = style
     }
 
-    /// The preset menu's item for a style changed from every preset: "Trace (Custom)", or "Custom" when it's
-    /// not known which preset it came from.
-    var customPresetTitle: String {
-        guard let base = self.style.basePreset else {
-            return String(localized: .stylePresetCustom)
-        }
-
-        return String(localized: .stylePresetCustomFrom(preset: String(localized: .core(name: base.name))))
-    }
-
-    /// The preset the style matches (ignoring color and size), or `Self.customPresetID`.
-    var presetID: String {
+    /// The preset the style is a version of, which stays the same however much its settings are changed. Picking one
+    /// loads it.
+    var presetID: String? {
         get {
-            return self.style.preset?.id ?? Self.customPresetID
+            return self.style.startingPreset?.id
         }
         set {
             guard let preset = self.presets.first(where: { preset in

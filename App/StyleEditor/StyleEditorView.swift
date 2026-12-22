@@ -116,12 +116,6 @@ struct StyleEditorView: View {
                     self.items(presets: group.presets)
                 }
             }
-
-            // Shown only once the style has been changed from every preset: "Trace (Custom)".
-            if self.viewModel.presetID == StyleEditorViewModel.customPresetID {
-                Text(self.viewModel.customPresetTitle)
-                    .tag(StyleEditorViewModel.customPresetID)
-            }
         }
         .labelsHidden()
         .fixedSize()
@@ -146,7 +140,7 @@ struct StyleEditorView: View {
     private func items(presets: [any StylePreset]) -> some View {
         ForEach(presets, id: \.id) { preset in
             Text(.core(name: preset.name))
-                .tag(preset.id)
+                .tag(preset.id as String?)
         }
     }
 }

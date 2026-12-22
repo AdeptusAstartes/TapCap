@@ -165,16 +165,14 @@ struct StyleDifferencesTests {
     }
 
     // MARK: - The preset menu
-    @Test func aTweakedPresetIsCalledCustomWithItsName() {
+    @Test func aChangedPresetKeepsItsNameInTheMenu() {
         let editor = StyleEditorViewModel()
-        var style = Self.preset(kind: .fire, name: "Trace")
-        style.fillOpacity = 0.123
-        editor.style = style
-        #expect(editor.customPresetTitle == "Trace (Custom)")
+        editor.style = Self.preset(kind: .fire, name: "Trace")
+        let trace = editor.presetID
+        #expect(trace != nil)
 
-        style.presetName = ""
-        editor.style = style
-        #expect(editor.customPresetTitle == "Custom")
+        editor.style.fillOpacity = 0.123
+        #expect(editor.presetID == trace)
     }
 
     /// The panel compares with whatever take is playing.

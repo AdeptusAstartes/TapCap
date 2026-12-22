@@ -88,8 +88,8 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var indicator: IndicatorKind = .ring
 
     /// The preset the style was last set from, by name ("Trace"), kept when its settings are changed so the
-    /// editor can say "Trace (Custom)". Empty if none was picked (files from before it was saved). It changes
-    /// nothing drawn.
+    /// editor knows what they were changed from. Empty if none was picked (files from before it was saved). It
+    /// changes nothing drawn.
     public var presetName: String = ""
 
     /// The touch's own size: the diameter of the area the finger covers, in video pixels.

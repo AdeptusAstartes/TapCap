@@ -40,6 +40,21 @@ struct TouchComposerTests {
     }
 
     // MARK: - Filled matches the Python prototype
+    /// Each preset has its own tuning of each effect, and changing one of its settings doesn't lose it.
+    @Test func aChangedPresetKeepsItsTuningOfEffects() throws {
+        let preset = try #require(TouchStyle.presets(kind: .ring).first { preset in
+            return preset.effects.neon != Neon()
+        })
+
+        var style = preset.applied(keeping: TouchStyle())
+        style.fillOpacity = 0.123
+        #expect(style.preset == nil)
+
+        var tuned = preset.effects.neon
+        tuned.enabled = true
+        #expect(style.turning(effect: .neon, on: true).effects.neon == tuned)
+    }
+
     @Test func shapeLayoutMatchesTheShader() {
         #expect(MemoryLayout<ShapeDraw>.stride == 128)
         #expect(MemoryLayout<ShapeDraw>.offset(of: \.fill) == 32)

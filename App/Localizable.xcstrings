@@ -3772,30 +3772,6 @@
         }
       }
     },
-    "style.preset.custom" : {
-      "comment" : "In the Preset menu, when the settings match no preset.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom"
-          }
-        }
-      }
-    },
-    "style.preset.customFrom" : {
-      "comment" : "In the Preset menu, when the settings were changed from a preset: \"Bold (Custom)\".",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%(preset)@ (Custom)"
-          }
-        }
-      }
-    },
     "style.reset" : {
       "comment" : "Button. Puts every style setting back to the ones a take was rendered in.",
       "extractionState" : "manual",
