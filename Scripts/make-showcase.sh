@@ -38,7 +38,7 @@ esac
 LIGHTING=(
     "neon ring Filled Burst"
     "plasma ring Filled Burst"
-    "radiant halo Soft"
+    "radiant disc Soft"
     "prism ring Filled Burst"
     "sparks ring Filled Burst"
     "charge ring Filled Burst"
@@ -88,9 +88,8 @@ gestures() {
 # What each style and effect does, shown under its name on the page.
 describe() {
     case "$1" in
-        ring) echo "A filled circle with an outline: clear on any screen, and TapCap's default." ;;
-        halo) echo "A soft band of light with no hard edge, around a faint glow." ;;
-        sonar) echo "Rings sent out one after another from the finger." ;;
+        ring) echo "A circle with an outline, filled or not. It's clear on any screen, and it's TapCap's default." ;;
+        disc) echo "A solid shape with no outline, from a crisp disc to a soft glow." ;;
         fire) echo "A ring of fire that lights around the finger, smolders while it's down, then burns out. Fire burns in its own colors." ;;
         neon) echo "Tubes of light, white-hot in the middle, that flicker on like a neon sign." ;;
         plasma) echo "Turbulent energy flowing around the ring." ;;
@@ -105,6 +104,24 @@ describe() {
         shockwave) echo "One sharp ring of distortion races out from the touch." ;;
         smear) echo "The app is dragged along behind a swipe like wet paint, then settles back." ;;
         glitch) echo "Slices of the screen jump sideways and its colors split, for a moment." ;;
+    esac
+}
+
+# The preset each style starts with, which gets a badge on the page: the one its code calls "tuned".
+default_preset() {
+    case "$1" in
+        ring) echo "Filled Burst" ;;
+        disc) echo "Subtle" ;;
+        fire) echo "Collide" ;;
+    esac
+}
+
+# The group a preset is in, as the app's Preset menu has them. Only Ring has groups.
+group() {
+    case "$1 $2" in
+        "ring Filled"|"ring Outline"|"ring Bold"|"ring Halo") echo "Swell" ;;
+        "ring Filled Burst"|"ring Outline Burst"|"ring Pop"|"ring Snap") echo "Burst" ;;
+        "ring Shockwave"|"ring Ping"|"ring Radar"|"ring Echo") echo "Expansive" ;;
     esac
 }
 
@@ -162,33 +179,42 @@ cat > "$PAGE" <<'EOF'
 </head>
 <body>
 <header class="site-header"><nav><a class="name" href="index.html"><img class="for-light" src="Media/Logo/header-light.png" srcset="Media/Logo/header-light@2x.png 2x" width="110" height="32" alt="TapCap"><img class="for-dark" src="Media/Logo/header-dark.png" srcset="Media/Logo/header-dark@2x.png 2x" width="110" height="32" alt="TapCap"></a><a href="getting-started.html">Docs</a><a href="styles.html" aria-current="page">Styles</a><a href="https://github.com/AdeptusAstartes/TapCap">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
+<div class="guide">
+<aside class="toc" aria-label="Contents"></aside>
 <main>
 <h1>Styles and effects</h1>
-<p class="lede">Every touch is drawn in one style, with a preset for its look, and effects on top. Each clip shows a tap, then a swipe, and a long press where it looks different. Click one to play it.</p>
-<p class="lede">They're on black here so they're easy to see; in a take they're drawn over your app, in the color you choose. They're only the presets as they come: every setting of every style and effect can be changed, under Advanced… in the style panel, or in the project file.</p>
-<div class="jump">
+<p class="lede">A style is the kind of touch: a ring, a disc or fire. A preset is a finished look within a style, and effects go on top. Each clip shows a tap, then a swipe, and a long press where it looks different. Click one to play it.</p>
+<p class="lede">They're on black here so they're easy to see. In a take they're drawn over your app, in the color you choose. These are the presets as they come. You can change their settings in the Style Editor, then save the result as <a href="customizing.html#your-presets">a preset of your own</a>.</p>
 EOF
 
-# Links to each section.
-for style in $(echo "$STYLES" | cut -f1 | uniq); do
-    echo "<a href=\"#$(name "$style")\">$(title "$style")</a>" >> "$PAGE"
-done
-
-echo '<a href="#effects">Effects</a></div>' >> "$PAGE"
-
-# Every preset of every style, a section per style. The first preset is the style's own look.
+# Every preset of every style, a section per style, with a heading for each group of presets.
 last=""
+last_group=""
 
 while IFS=$'\t' read -r style preset; do
     badge=""
+    group="$(group "$style" "$preset")"
 
     if [ "$style" != "$last" ]; then
         if [ -n "$last" ]; then
             echo '</div></section>' >> "$PAGE"
         fi
 
-        echo "<section id=\"$(name "$style")\"><h2>$(title "$style")</h2><p>$(describe "$style")</p><div class=\"clips\">" >> "$PAGE"
-        last="$style"
+        echo "<section id=\"$(name "$style")\"><h2>$(title "$style")</h2><p>$(describe "$style")</p>" >> "$PAGE"
+
+        if [ -n "$group" ]; then
+            echo "<h3>$group</h3>" >> "$PAGE"
+        fi
+
+        echo '<div class="clips">' >> "$PAGE"
+    elif [ "$group" != "$last_group" ]; then
+        echo "</div><h3>$group</h3><div class=\"clips\">" >> "$PAGE"
+    fi
+
+    last="$style"
+    last_group="$group"
+
+    if [ "$preset" = "$(default_preset "$style")" ]; then
         badge='<span class="badge">Default</span>'
     fi
 
@@ -209,6 +235,7 @@ effects "${DISTORTIONS[@]}"
 cat >> "$PAGE" <<'EOF'
 </section>
 </main>
+</div>
 <footer class="site-footer">TapCap is open source, under the MIT license.</footer>
 <script src="site.js"></script>
 </body>
