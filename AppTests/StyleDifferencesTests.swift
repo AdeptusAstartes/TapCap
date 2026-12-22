@@ -206,6 +206,33 @@ struct StyleDifferencesTests {
         #expect(!editor.differences.presetDiffers)
     }
 
+    /// Reset Preset goes back to the preset that's picked, not the style's default or the selected take. A built-in
+    /// preset leaves the color, size and effects.
+    @Test func reloadingAPresetPutsBackItsSettings() {
+        let preset = Self.preset(kind: .ring, name: "Pop")
+        #expect(TouchStyle.tuned(kind: .ring).startingPreset?.name != "Pop", "This needs a preset that isn't the default")
+        var changed = preset
+        changed.color = "#FF0000"
+        changed.touchSize = 150
+        changed = changed.turning(effect: .neon, on: true)
+        let expected = changed
+        changed.ring.opening.holeSpeed = 7
+        changed.fillOpacity = 0.123
+        let take = changed
+
+        for reference in [nil, take] {
+            let editor = StyleEditorViewModel()
+            editor.style = changed
+            editor.takeStyle = {
+                return reference
+            }
+
+            editor.reloadPreset()
+            #expect(editor.style == expected)
+            #expect(editor.style.startingPreset?.name == "Pop")
+        }
+    }
+
     // MARK: - The person's own presets
     /// Their presets hold the color, size and effects too, so with no take those are compared as well.
     @Test func withNoTakeACustomPresetIsComparedWithInFull() throws {
@@ -234,6 +261,28 @@ struct StyleDifferencesTests {
         editor.resetPreset()
         #expect(!editor.differences.presetDiffers)
         #expect(!editor.isOn(effect: .sparks))
+    }
+
+    /// Their own preset holds the color, size and effects, so those go back too, whatever the selected take has.
+    @Test func reloadingACustomPresetPutsBackEverything() throws {
+        let (editor, folder) = Self.editorWithOwnPreset()
+        defer {
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        let preset = try #require(editor.customPreset)
+        editor.style.color = "#00FF00"
+        editor.style.touchSize = 90
+        editor.style.fillOpacity = 0.123
+        editor.set(effect: .sparks, on: true)
+        let take = editor.style
+        editor.takeStyle = {
+            return take
+        }
+
+        editor.reloadPreset()
+        #expect(editor.style == preset.style)
+        #expect(editor.customPreset == preset)
     }
 
     /// There's something to save once anything a preset holds is changed, the color, size and effects included.

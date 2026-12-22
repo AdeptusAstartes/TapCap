@@ -3616,13 +3616,13 @@
       }
     },
     "style.advanced.reset" : {
-      "comment" : "Button under the advanced settings. Puts a style's settings back to its original ones: \"Reset Ring\".",
+      "comment" : "Button under the advanced settings. Puts the settings back to the picked preset's own.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reset %(style)@"
+            "value" : "Reset Preset"
           }
         }
       }
@@ -4012,6 +4012,30 @@
         }
       }
     },
+    "style.preset.saveChanges" : {
+      "comment" : "The same button as style.preset.saveChangesNamed, when the preset's name is too long to fit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Changes"
+          }
+        }
+      }
+    },
+    "style.preset.saveChangesNamed" : {
+      "comment" : "Button at the bottom of the style panel. Saves the changes to the person's own preset, by its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Changes to “%(preset)@”"
+          }
+        }
+      }
+    },
     "style.preset.saveNew" : {
       "comment" : "Button at the bottom of the style panel, once something has changed. Asks for a name, then saves the style as a preset.",
       "extractionState" : "manual",
@@ -4020,30 +4044,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save as New Preset…"
-          }
-        }
-      }
-    },
-    "style.preset.update" : {
-      "comment" : "The same button as style.preset.updateNamed, when the preset's name is too long to fit.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Update Preset"
-          }
-        }
-      }
-    },
-    "style.preset.updateNamed" : {
-      "comment" : "Button at the bottom of the style panel. Saves the changes to the person's own preset, by its name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Update “%(preset)@”"
           }
         }
       }

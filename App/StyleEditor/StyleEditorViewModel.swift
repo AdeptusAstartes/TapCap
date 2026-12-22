@@ -341,10 +341,11 @@ final class StyleEditorViewModel {
         self.style = self.style.turning(effect: effect, on: on, tuning: self.customPreset?.effects)
     }
 
-    /// Puts the current style back to its tuned values.
-    func reset() {
-        self.style = TouchStyle.tuned(kind: self.kind)
-        self.tweaks[self.kind] = nil
+    /// Puts the settings back to the preset's own, whatever the selected take has, just as picking it again would: a
+    /// built-in preset leaves color, size and which effects are on.
+    func reloadPreset() {
+        let id = self.presetID
+        self.presetID = id
     }
 
     private func changed() {

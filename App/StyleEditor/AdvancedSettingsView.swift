@@ -23,8 +23,8 @@ struct AdvancedSettingsView: View {
         self.effectSettings
 
         Section {
-            Button(.styleAdvancedReset(style: self.viewModel.kind.localizedTitle)) {
-                self.viewModel.reset()
+            Button(.styleAdvancedReset) {
+                self.viewModel.reloadPreset()
             }
         }
     }

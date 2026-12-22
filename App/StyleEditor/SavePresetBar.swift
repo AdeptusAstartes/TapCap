@@ -21,7 +21,7 @@ struct SavePresetBar: View {
 
             // Built-in presets can't be changed.
             if let preset = self.viewModel.customPreset {
-                self.updateButton(preset: preset)
+                self.saveChangesButton(preset: preset)
             }
 
             Button(.stylePresetSaveNew) {
@@ -37,13 +37,13 @@ struct SavePresetBar: View {
     }
 
     /// Names the preset it changes, if there's room.
-    private func updateButton(preset: CustomPreset) -> some View {
+    private func saveChangesButton(preset: CustomPreset) -> some View {
         ViewThatFits(in: .horizontal) {
-            Button(.stylePresetUpdateNamed(preset: preset.name)) {
+            Button(.stylePresetSaveChangesNamed(preset: preset.name)) {
                 self.viewModel.updatePreset()
             }
 
-            Button(.stylePresetUpdate) {
+            Button(.stylePresetSaveChanges) {
                 self.viewModel.updatePreset()
             }
         }
