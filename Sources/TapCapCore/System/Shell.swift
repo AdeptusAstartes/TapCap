@@ -85,6 +85,11 @@ enum Shell {
         }
 
         environment["PATH"] = path.joined(separator: ":")
+
+        // The first adb command starts adb's server, which searches the local network for phones on Wi-Fi unless
+        // it's told not to. macOS then asks whether TapCap may find devices on the network, and TapCap only uses
+        // emulators on this Mac.
+        environment["ADB_MDNS"] = "0"
         return environment
     }
 
