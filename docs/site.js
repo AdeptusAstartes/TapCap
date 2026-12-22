@@ -107,3 +107,43 @@ if (toc) {
         contents.open = !narrow.matches;
     });
 }
+
+// A copy button on every code block, like GitHub's. A listing, such as a folder's contents, isn't something to
+// copy, so it doesn't get one. The button shows a check mark for a moment once it's copied.
+const copyIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const copiedIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>`;
+
+document.querySelectorAll("pre:not(.listing)").forEach((block) => {
+    const text = block.textContent;
+    const frame = document.createElement("div");
+    const button = document.createElement("button");
+    let reset;
+
+    function show(icon, label) {
+        button.innerHTML = icon;
+        button.title = label;
+        button.setAttribute("aria-label", label);
+    }
+
+    frame.className = "code";
+    button.className = "copy";
+    button.type = "button";
+    show(copyIcon, "Copy");
+    block.replaceWith(frame);
+    frame.append(block, button);
+
+    button.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(text);
+            show(copiedIcon, "Copied");
+        } catch {
+            show(copyIcon, "Couldn't copy");
+        }
+
+        clearTimeout(reset);
+
+        reset = setTimeout(() => {
+            show(copyIcon, "Copy");
+        }, 2000);
+    });
+});

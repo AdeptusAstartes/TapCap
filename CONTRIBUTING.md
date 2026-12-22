@@ -3,6 +3,10 @@
 Thanks for helping. If there's a feature you want in TapCap, add it and send a pull request. It can be anything,
 not only a new style or effect.
 
+TapCap is a well-thought-out piece of software, and contributions should be too. Use any AI tools you like, since
+TapCap was built with one. But think your change through: how it fits with the rest of the app, what happens when
+something goes wrong, and the small details that make it nice to use.
+
 This covers building TapCap, adding a preset, style or effect, running the tests, and what a pull request needs.
 How the code is organized, and the rules for writing it, are in [AGENTS.md](AGENTS.md): it's written for
 coding agents and for people alike, so read it before changing code. Claude Code, Codex, Cursor and most other agents

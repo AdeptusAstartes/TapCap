@@ -21,20 +21,16 @@
 <section id="take">
 <h2>tapcap take</h2>
 <p>Records a flow or test on the running simulator or emulator and draws its touches. It makes <code>recording.mov</code>, <code>touch-overlay.mov</code> and <code>combined.mp4</code> in a new take folder, plus the project's <a href="outputs.html#sizes">outputs</a>. Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.</p>
-<pre><code># A Maestro flow
-tapcap take path/to/flow.yaml
-
-# An XCUITest: a test, a class or a whole target
-tapcap take App.xcodeproj --scheme App --test AppUITests/PreviewTests/testPreview
-
-# An Android UI test: a test or a class
-tapcap take path/to/android-project --module :app --variant debug --test com.example.app.JourneyTest#journey
-
-# A project file: runs the test picked last
-tapcap take MyApp.tapcap
-
-# The last one used, again
-tapcap take</code></pre>
+<p class="caption">A Maestro flow:</p>
+<pre><code>tapcap take path/to/flow.yaml</code></pre>
+<p class="caption">An XCUITest: a test, a class or a whole target:</p>
+<pre><code>tapcap take App.xcodeproj --scheme App --test AppUITests/PreviewTests/testPreview</code></pre>
+<p class="caption">An Android UI test: a test or a class:</p>
+<pre><code>tapcap take path/to/android-project --module :app --variant debug --test com.example.app.JourneyTest#journey</code></pre>
+<p class="caption">A project file: runs the test picked last:</p>
+<pre><code>tapcap take MyApp.tapcap</code></pre>
+<p class="caption">The last one used, again:</p>
+<pre><code>tapcap take</code></pre>
 <table>
 <tr><th>Option</th><th>What it's for</th></tr>
 <tr><td><code>--scheme</code></td><td>For an Xcode project: the scheme that builds the UI tests.</td></tr>
@@ -49,24 +45,22 @@ tapcap take</code></pre>
 <section id="tests">
 <h2>tapcap tests</h2>
 <p>Lists the tests in an Xcode or Android project, to find what to pass to <code>--test</code>.</p>
-<pre><code># An Xcode project's schemes, then one scheme's tests
-tapcap tests App.xcodeproj
-tapcap tests App.xcodeproj --scheme App
-
-# An Android project's modules, build variants and tests
-tapcap tests path/to/android-project</code></pre>
+<p class="caption">An Xcode project's schemes, then one scheme's tests:</p>
+<pre><code>tapcap tests App.xcodeproj</code></pre>
+<pre><code>tapcap tests App.xcodeproj --scheme App</code></pre>
+<p class="caption">An Android project's modules, build variants and tests:</p>
+<pre><code>tapcap tests path/to/android-project</code></pre>
 <p>Listing an Xcode scheme's tests builds them for a running simulator first, as Xcode does. The list is kept, and only built again when the files that decide it change, or with <code>--refresh</code>. Listing Android tests builds nothing.</p>
 </section>
 
 <section id="overlay">
 <h2>tapcap overlay</h2>
 <p>Draws a take's touches again with the project's current style: the CLI's Re-render. It rewrites <code>touch-overlay.mov</code> and <code>combined.mp4</code>, and the outputs.</p>
-<pre><code># The newest take of the last project used
-tapcap overlay
-
-# A take folder, or the newest take of a project file or flow
-tapcap overlay path/to/take
-tapcap overlay MyApp.tapcap</code></pre>
+<p class="caption">The newest take of the last project used:</p>
+<pre><code>tapcap overlay</code></pre>
+<p class="caption">A take folder, or the newest take of a project file or flow:</p>
+<pre><code>tapcap overlay path/to/take</code></pre>
+<pre><code>tapcap overlay MyApp.tapcap</code></pre>
 </section>
 
 <section id="list">

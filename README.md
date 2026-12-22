@@ -7,9 +7,16 @@
 
 [![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml)
 
-> [!NOTE]
-> Vibe-coded with ❤️ by Claude Code, and designed, directed and reviewed by a professional software developer. It is
-> not slop. [Here's how it was made.](#how-tapcap-was-made)
+<table>
+<tr>
+<td align="center" width="2000">
+<h3>Vibe-coded with ❤️ by Claude Code</h3>
+Designed, directed and reviewed by a professional software developer.<br>
+TapCap is a well-thought-out piece of software. It is not slop.<br><br>
+<b><a href="#how-tapcap-was-made">Here's how it was made.</a></b><br><br>
+</td>
+</tr>
+</table>
 
 **TapCap makes App Store previews, product demos and other videos of your app, with every touch drawn in. Start
 with one of the great-looking presets, then adjust its color, size, timing and effects until it's just right.**
@@ -141,19 +148,36 @@ The TapCap CLI builds on its own with `swift build`, and runs with `swift run ta
 Claude wrote all of the code. I'm a professional software developer, and I did the rest: I designed the features,
 planned the architecture, set the coding rules and oversaw the code as it was written.
 
-Vibe coding has a reputation for slop, and a lot of it is earned. This is what I think it looks like when it's done
-with care:
+Vibe coding has a reputation for slop, and a lot of it is earned. TapCap isn't that. It's a well-thought-out piece
+of software, down to all the small details I could think of, because they're the difference between a professional
+app and a demo of "look at this cool thing I can do with an LLM."
 
-- **The rules are written down.** [AGENTS.md](AGENTS.md) has the architecture and code style that all of the code has
-  to follow.
-- **It's tested.** Tests run on every pull request, and a separate set records real takes on a simulator and an
-  emulator and checks every touch.
-- **The effects were tuned by eye.** I went over every style, preset and effect until it looked good, and each effect
-  is only offered on the styles it suits.
-- **It's easy to install and keep up to date.** You can get it with Homebrew or as a disk image, and updates
-  are built in.
-- **The rest got the same attention.** That includes the documentation, the scripts that make its style previews, and
-  the logo and icon.
+**In the app:**
+
+- Save a look you like as your own preset. Export your presets so you never lose them, and import them on another
+  Mac.
+- Try a new look on a take you've already recorded, and see it play before you render anything.
+- Anything you've changed since the take was rendered is marked, and you can put it back one setting at a time or
+  all at once. Undo works too.
+- Every advanced touch style setting has a **?** button that says what it does.
+- I tuned every style, preset and effect by eye until it looked good, and each effect is only offered on the
+  styles it suits.
+- UI tests are built before recording starts, so you don't have to cut the wait out of your video.
+- The status bar can show 9:41 with full battery and signal, and your simulator's own comes back afterward.
+- An App Store preview comes out at a size Apple accepts, with the silent audio track App Store Connect wants.
+  TapCap warns you if it's too short or too long.
+
+**And around it:**
+
+- It's extensively documented, with step-by-step guides and examples. I know how to use TapCap because I built it,
+  but I'm not leaving you to figure it out on your own.
+- Every style, preset and effect has a clip in the docs, so you can see what it looks like before you try it.
+- You can install it with Homebrew or from a disk image, and updates are built in.
+- Tests run on every pull request, and a separate set records real takes on a simulator and an emulator and checks
+  every touch.
+- The architecture and coding rules are written down in [AGENTS.md](AGENTS.md), and all of the code has to follow
+  them.
+- It has a logo and an icon that got as much attention as everything else.
 
 Read the code and judge for yourself.
 
