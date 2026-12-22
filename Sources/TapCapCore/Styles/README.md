@@ -66,7 +66,7 @@ its range:
 - A changed preset ("Pop (Custom)") still shows Pop's settings. The style remembers which preset it came from
   in `presetName`, so renaming a preset needs a step in `Upgrades.swift`.
 
-Two tests keep this honest. `SettingEffectTests` moves every setting each preset shows and fails if nothing
+Tests keep this honest. `SettingEffectTests` moves every setting each preset shows and fails if nothing
 drawn changes, naming the preset and the setting. `SettingTextTests` fails if a setting has no name or
 explanation. Neither can tell when a setting works but its name is misleading, so that's up to you.
 

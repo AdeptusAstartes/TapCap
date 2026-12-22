@@ -130,7 +130,7 @@ skip themselves and say why when those are missing.
 |---|---|---|
 | Package | `swift test` | TapCapCore, and the built TapCap CLI (`Tests/CLITests`), with no devices. Fast. |
 | App | `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapTests` | The app's ViewModels, with no window, in seconds. |
-| UI | `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapUITests` | That the window is wired up: four tests, about three minutes. They take over the mouse and keyboard, so leave the Mac alone while they run. The one that records a take skips itself unless an Android emulator is running. |
+| UI | `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapUITests` | That the window is wired up. They take a few minutes and take over the mouse and keyboard, so leave the Mac alone while they run. The one that records a take skips itself unless an Android emulator is running. |
 | Takes | `Scripts/test-takes.sh` | Real takes of `TestBed/`'s apps on a running simulator and emulator, checking every touch. |
 
 In Xcode, ⌘U runs the App and UI suites. The take tests need a running simulator and emulator, and the
