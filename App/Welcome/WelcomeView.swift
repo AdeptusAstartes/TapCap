@@ -12,40 +12,38 @@ struct WelcomeView: View {
     let viewModel: WelcomeViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 16) {
-                Image(nsImage: NSApplication.shared.applicationIconImage)
+        VStack(alignment: .leading, spacing: 36) {
+            VStack(spacing: 16) {
+                Image(.logoHorizontal)
                     .resizable()
-                    .frame(width: 64, height: 64)
+                    .scaledToFit()
+                    .frame(height: 96)
+                    .accessibilityLabel(.menuWelcome)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(.menuWelcome)
-                        .font(.title.weight(.semibold))
-
-                    Text(.welcomeSubtitle)
-                        .foregroundStyle(.secondary)
-                }
+                Text(.welcomeSubtitle)
+                    .font(.title2)
+                    .foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity)
 
             CommandLineToolRow(viewModel: self.viewModel)
 
             HStack {
                 Text(.welcomeOpenAgain)
-                    .font(.callout)
                     .foregroundStyle(.secondary)
 
                 Spacer()
 
                 Button(.welcomeGetStarted) {
-                    self.viewModel.dismiss()
+                    self.viewModel.getStarted()
                 }
                 .keyboardShortcut(.defaultAction)
                 .mainButton()
                 .controlSize(.large)
             }
         }
-        .padding(28)
-        .frame(width: 600)
+        .padding(40)
+        .frame(width: 700)
     }
 }
 
@@ -54,14 +52,14 @@ private struct CommandLineToolRow: View {
     let viewModel: WelcomeViewModel
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
             Image(systemName: self.viewModel.commandLineTool == .installed ? "checkmark.circle.fill" : "terminal")
                 .foregroundStyle(self.viewModel.commandLineTool == .installed ? .green : .secondary)
                 .frame(width: 20)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(.appCliName)
-                    .font(.headline)
+                    .fontWeight(.semibold)
 
                 Text(.welcomeCliDescription)
                     .fixedSize(horizontal: false, vertical: true)
@@ -79,9 +77,11 @@ private struct CommandLineToolRow: View {
                         await self.viewModel.installCommandLineTool()
                     }
                 }
+                .controlSize(.large)
                 .disabled(self.viewModel.isInstalling)
             }
         }
+        .font(.title3)
     }
 
     private var status: LocalizedStringResource {

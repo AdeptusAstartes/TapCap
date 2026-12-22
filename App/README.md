@@ -19,7 +19,7 @@ than in either of them.
 
 | Folder | What's in it |
 |---|---|
-| `Welcome/` | The welcome sheet: shown at the first launch, and from Help. It says what TapCap does and installs the `tapcap` command (`CommandLineToolManager`). |
+| `Welcome/` | The welcome sheet: shown at every launch until Get Started is clicked, and from Help. It says what TapCap does and installs the `tapcap` command (`CommandLineToolManager`). |
 | `About/` | The About window. `Credits.rtf` is its list of libraries and licenses: add to it with each new library. |
 | `MainWindow/` | The window: sidebar, center and panes. |
 | `Document/` | What's open, and opening it. |
@@ -32,6 +32,7 @@ than in either of them.
 | `LiveSimulator/` | The device's screen, live, with touches drawn over it. |
 | `StyleEditor/` | The style panel and its preview. |
 | `Settings/` | Settings for this Mac. How touches look is in the TapCap file instead. |
+| `Fonts/` | Saira Semi Condensed, TapCap's typeface, and its license. `Views/BrandFont.swift` says where it's used. |
 | `Managers/` | The work. |
 | `Views/` | Views more than one feature uses. |
 

@@ -7,12 +7,13 @@
 
 import Foundation
 
-/// The welcome sheet: shown once, at the first launch, and again from Help ▸ Welcome to TapCap. It says what TapCap
-/// does and offers the `tapcap` command. It checks for nothing else: whatever a project needs (Maestro, say) is
+/// The welcome sheet: shown at every launch until Get Started is clicked, and from Help ▸ Welcome to TapCap. It says
+/// what TapCap does and offers the `tapcap` command. It checks for nothing else: whatever a project needs (Maestro, say) is
 /// checked when that project is open, where it matters.
 @MainActor
 @Observable
 final class WelcomeViewModel {
+    /// Set once Get Started has been clicked.
     private static let shownKey = "hasShownWelcome"
 
     var isShown = false
@@ -27,13 +28,12 @@ final class WelcomeViewModel {
 
     private let commandLineTools = CommandLineToolManager()
 
-    /// Shows the sheet if it has never been shown on this Mac.
-    func showIfFirstLaunch() {
+    /// At launch: shows the sheet unless Get Started has been clicked on this Mac.
+    func showIfNeeded() {
         if UserDefaults.standard.bool(forKey: Self.shownKey) {
             return
         }
 
-        UserDefaults.standard.set(true, forKey: Self.shownKey)
         self.show()
     }
 
@@ -42,7 +42,9 @@ final class WelcomeViewModel {
         self.isShown = true
     }
 
-    func dismiss() {
+    /// Get Started. Closing the sheet any other way (Escape, quitting) leaves it for the next launch.
+    func getStarted() {
+        UserDefaults.standard.set(true, forKey: Self.shownKey)
         self.isShown = false
     }
 

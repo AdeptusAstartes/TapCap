@@ -96,21 +96,9 @@ struct CenterPaneView: View {
     @ViewBuilder
     private var preview: some View {
         if self.takesViewModel.playingID == nil {
-            ContentUnavailableView(.centerNoTakeTitle, systemImage: "film",
-                                   description: Text(.centerNoTakePreview))
-                // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background {
-                    StageBackground()
-                }
+            EmptyStage(title: .centerNoTakeTitle, systemImage: "film", message: .centerNoTakePreview)
         } else if !self.takesViewModel.hasStyleChanges {
-            ContentUnavailableView(.centerNoChangesTitle, systemImage: "slider.horizontal.3",
-                                   description: Text(.centerNoChangesMessage))
-                // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background {
-                    StageBackground()
-                }
+            EmptyStage(title: .centerNoChangesTitle, systemImage: "slider.horizontal.3", message: .centerNoChangesMessage)
         } else {
             TakePreviewView(viewModel: self.viewModel.takePreview)
         }
@@ -133,13 +121,7 @@ struct CenterPaneView: View {
         } else if self.takesViewModel.playingID != nil {
             PlaybackView(viewModel: self.viewModel.playback, takesViewModel: self.takesViewModel)
         } else {
-            ContentUnavailableView(.centerNoTakeTitle, systemImage: "film",
-                                   description: Text(.centerNoTakeRendered))
-                // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background {
-                    StageBackground()
-                }
+            EmptyStage(title: .centerNoTakeTitle, systemImage: "film", message: .centerNoTakeRendered)
         }
     }
 }

@@ -17,7 +17,7 @@ struct ProjectSettingsSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(self.viewModel.title)
-                .font(.title3.weight(.semibold))
+                .font(.brandHeadline)
 
             if self.viewModel.asksForName {
                 TextField(.projectName, text: self.$viewModel.name, prompt: Text(.projectNameExample))

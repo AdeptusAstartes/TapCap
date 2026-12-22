@@ -25,7 +25,7 @@ struct CenterView: View {
     var body: some View {
         switch self.documentViewModel.viewState {
         case .none:
-            StartView(documentViewModel: self.documentViewModel)
+            StartView(documentViewModel: self.documentViewModel, isWelcomeShown: self.viewModel.welcome.isShown)
 
         case .choosingFlow:
             self.message(title: self.documentViewModel.runner == .maestro ? .choosingFlowTitle : .choosingTestTitle, text: String(localized: self.choosingText), showsOpen: false)
@@ -82,7 +82,7 @@ struct CenterView: View {
     private func message(title: LocalizedStringResource, text: String, showsOpen: Bool) -> some View {
         VStack(spacing: 14) {
             Text(title)
-                .font(.title2.weight(.semibold))
+                .font(.brandTitle)
 
             Text(text)
                 .multilineTextAlignment(.center)

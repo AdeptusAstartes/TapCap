@@ -23,14 +23,14 @@ struct AboutView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 20) {
-                Image(nsImage: NSApplication.shared.applicationIconImage)
-                    .resizable()
-                    .frame(width: 112, height: 112)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(.appName)
-                        .font(.largeTitle.weight(.semibold))
+            HStack {
+                VStack(alignment: .leading, spacing: 8) {
+                    Image(.logoHorizontal)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 96)
+                        .padding(.bottom, 10)
+                        .accessibilityLabel(.appName)
 
                     Text(.aboutVersion(version: TapCapVersion.current))
                         .foregroundStyle(.secondary)
@@ -43,19 +43,19 @@ struct AboutView: View {
                     }
 
                     Text(self.copyright)
-                        .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
                 Spacer(minLength: 0)
             }
-            .padding(24)
+            .font(.title3)
+            .padding(32)
 
             Divider()
 
             CreditsView()
         }
-        .frame(minWidth: 560, idealWidth: 640, minHeight: 480, idealHeight: 640)
+        .frame(minWidth: 640, idealWidth: 760, minHeight: 600, idealHeight: 800)
     }
 }
 
@@ -70,7 +70,7 @@ private struct CreditsView: NSViewRepresentable {
         }
 
         textView.isEditable = false
-        textView.textContainerInset = NSSize(width: 20, height: 16)
+        textView.textContainerInset = NSSize(width: 28, height: 24)
 
         // The file's text is black; this makes it readable in dark mode.
         textView.usesAdaptiveColorMappingForDarkAppearance = true

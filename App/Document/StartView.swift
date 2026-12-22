@@ -11,10 +11,20 @@ import SwiftUI
 struct StartView: View {
     let documentViewModel: DocumentViewModel
 
+    /// Whether the welcome sheet is over this: it has the logo too, and this one would stick out from behind it.
+    let isWelcomeShown: Bool
+
     var body: some View {
         VStack(spacing: 20) {
+            Image(.logoHorizontal)
+                .resizable()
+                .scaledToFit()
+                .frame(height: 70)
+                .accessibilityLabel(.appName)
+                .opacity(self.isWelcomeShown ? 0 : 1)
+
             Text(.startTitle)
-                .font(.title2.weight(.semibold))
+                .font(.brandTitle)
 
             HStack(alignment: .top, spacing: 16) {
                 StartChoice(title: .startTestTitle, systemImage: "folder",
@@ -49,23 +59,13 @@ struct StartView: View {
                         .font(.headline)
                         .foregroundStyle(.secondary)
 
-                    ForEach(self.documentViewModel.recentPlaces, id: \.self) { place in
-                        Button {
-                            self.documentViewModel.open(url: place)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(place.lastPathComponent)
+                    // Scrolls when the window is too short for them all.
+                    ViewThatFits(in: .vertical) {
+                        self.recentPlaces
 
-                                Text(place.deletingLastPathComponent().path)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .truncationMode(.head)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+                        ScrollView {
+                            self.recentPlaces
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 .frame(maxWidth: 400)
@@ -74,6 +74,29 @@ struct StartView: View {
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var recentPlaces: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(self.documentViewModel.recentPlaces, id: \.self) { place in
+                Button {
+                    self.documentViewModel.open(url: place)
+                } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(place.lastPathComponent)
+
+                        Text(place.deletingLastPathComponent().path)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 }
 
@@ -93,7 +116,7 @@ private struct StartChoice: View {
                 .frame(height: 40)
 
             Text(self.title)
-                .font(.headline)
+                .font(.brandHeadline)
 
             Text(self.text)
                 .multilineTextAlignment(.center)
@@ -116,6 +139,6 @@ private struct StartChoice: View {
 }
 
 #Preview("Start") {
-    StartView(documentViewModel: DocumentViewModel(editor: StyleEditorViewModel()))
-        .frame(width: 700, height: 600)
+    StartView(documentViewModel: DocumentViewModel(editor: StyleEditorViewModel()), isWelcomeShown: false)
+        .frame(width: 700, height: 630)
 }

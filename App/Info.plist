@@ -11,6 +11,9 @@
 	<string>TapCap reads the projects you open, with their flows and tests, and saves your takes.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>TapCap reads the projects you open, with their flows and tests, and saves your takes.</string>
+	<!-- Loads the fonts in App/Fonts, which the build puts straight in Resources. -->
+	<key>ATSApplicationFontsPath</key>
+	<string>.</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

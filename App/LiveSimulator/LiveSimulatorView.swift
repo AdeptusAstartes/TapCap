@@ -47,13 +47,7 @@ struct LiveSimulatorView: View {
             }
 
             if self.viewModel.viewState == .noDevice {
-                ContentUnavailableView(.liveNoDeviceTitle, systemImage: "iphone.slash",
-                                       description: Text(.liveNoDeviceMessage))
-                    // It only takes the room it needs; the center has to be filled, or it shrinks to fit it.
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background {
-                        StageBackground()
-                    }
+                EmptyStage(title: .liveNoDeviceTitle, systemImage: "iphone.slash", message: .liveNoDeviceMessage)
             } else {
                 self.stage
             }
