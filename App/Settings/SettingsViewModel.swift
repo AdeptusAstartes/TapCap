@@ -47,6 +47,30 @@ final class SettingsViewModel {
         }
     }
 
+    /// The tabs in Settings, in order.
+    enum Tab: CaseIterable {
+        case general
+        case liveView
+        case recording
+        case aiApps
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .general:
+                return .settingsGeneralTitle
+
+            case .liveView:
+                return .settingsLiveTitle
+
+            case .recording:
+                return .settingsRecordingTitle
+
+            case .aiApps:
+                return .settingsAiAppsTitle
+            }
+        }
+    }
+
     /// The live view's delay can be set between these, in seconds. 0 shows the simulator as it
     /// is, with each touch drawn when it arrives (a little late), to compare.
     static let liveViewDelayRange = 0.0...3.0
@@ -58,6 +82,11 @@ final class SettingsViewModel {
     private static let liveViewDelayKey = "liveViewDelay"
     private static let hidesSimulatorKey = "hidesSimulatorDuringAutomatedTakes"
     private static let appearanceKey = "appearance"
+
+    /// The tab showing. Menu items open Settings at the one they're about.
+    var tab = Tab.general
+
+    let aiApps = AIAppsViewModel()
 
     /// Light or dark, or as the Mac is set (the default). Set on the app itself, so every window follows it at
     /// once. SwiftUI's preferredColorScheme can force light or dark, but nil doesn't undo it: a window stays as

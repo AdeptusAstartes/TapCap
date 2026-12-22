@@ -13,9 +13,8 @@ import SwiftUI
 /// The tabs are a picker rather than a TabView: in a Settings window, macOS draws a TabView's selected tab in the
 /// accent color, which nothing in SwiftUI changes.
 struct SettingsView: View {
-    let viewModel: SettingsViewModel
+    @Bindable var viewModel: SettingsViewModel
     let updatesViewModel: UpdatesViewModel
-    @State private var tab = SettingsTab.general
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,24 +23,32 @@ struct SettingsView: View {
 
             // Every tab is laid out, unseen, one on another, so together they're as tall as the tallest.
             ZStack {
-                ForEach(SettingsTab.allCases, id: \.self) { tab in
+                ForEach(SettingsViewModel.Tab.allCases, id: \.self) { tab in
                     self.settings(tab: tab)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .hidden()
             .overlay {
-                self.settings(tab: self.tab)
+                self.settings(tab: self.viewModel.tab)
             }
         }
         .frame(width: 600)
         // Grey controls: raspberry is for the main window.
         .tint(.gray)
+        .task {
+            await self.viewModel.aiApps.refresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { notification in
+            Task {
+                await self.viewModel.aiApps.refresh()
+            }
+        }
     }
 
     private var picker: some View {
-        Picker(.settingsTabs, selection: self.$tab) {
-            ForEach(SettingsTab.allCases, id: \.self) { tab in
+        Picker(.settingsTabs, selection: self.$viewModel.tab) {
+            ForEach(SettingsViewModel.Tab.allCases, id: \.self) { tab in
                 Text(tab.title)
                     .tag(tab)
             }
@@ -52,7 +59,7 @@ struct SettingsView: View {
         .switcherStyle()
     }
 
-    private func settings(tab: SettingsTab) -> some View {
+    private func settings(tab: SettingsViewModel.Tab) -> some View {
         Group {
             switch tab {
             case .general:
@@ -63,29 +70,12 @@ struct SettingsView: View {
 
             case .recording:
                 RecordingSettings(viewModel: self.viewModel)
+
+            case .aiApps:
+                AIAppsSettings(viewModel: self.viewModel.aiApps)
             }
         }
         .formStyle(.grouped)
-    }
-}
-
-/// The tabs in Settings, in order.
-private enum SettingsTab: CaseIterable {
-    case general
-    case liveView
-    case recording
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .general:
-            return .settingsGeneralTitle
-
-        case .liveView:
-            return .settingsLiveTitle
-
-        case .recording:
-            return .settingsRecordingTitle
-        }
     }
 }
 
@@ -176,6 +166,30 @@ private struct RecordingSettings: View {
     }
 }
 
+/// TapCap in AI apps.
+private struct AIAppsSettings: View {
+    @Bindable var viewModel: AIAppsViewModel
+
+    var body: some View {
+        Form {
+            AIAppsSection(viewModel: self.viewModel, part: .server)
+
+            Section {
+                LabeledContent(.aiAppsOther) {
+                    Button(.aiAppsCopyConfiguration) {
+                        self.viewModel.copyConfiguration()
+                    }
+                    .disabled(!self.viewModel.canAdd)
+                }
+            }
+
+            AIAppsSection(viewModel: self.viewModel, part: .skill)
+        }
+        // Settings' grey makes a button's title look turned off.
+        .tint(.primary)
+    }
+}
+
 /// Hiding the Simulator explained.
 private struct HideSimulatorHelp: View {
     var body: some View {
@@ -225,4 +239,10 @@ private struct LiveViewDelayHelp: View {
 
 #Preview {
     SettingsView(viewModel: SettingsViewModel(), updatesViewModel: UpdatesViewModel())
+}
+
+#Preview("AI Apps") {
+    let viewModel = SettingsViewModel()
+    viewModel.tab = .aiApps
+    return SettingsView(viewModel: viewModel, updatesViewModel: UpdatesViewModel())
 }

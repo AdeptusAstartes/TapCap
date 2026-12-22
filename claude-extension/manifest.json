@@ -1,0 +1,28 @@
+{
+  "manifest_version": "0.3",
+  "name": "tapcap",
+  "display_name": "TapCap",
+  "version": "1.0.0",
+  "description": "Record your app in a simulator or emulator, with every touch drawn on it.",
+  "long_description": "Ask Claude to record a Maestro flow, an XCUITest or an Android UI test. TapCap runs it on a simulator or emulator on your Mac, records it, and draws every tap, swipe, long press and pinch on the video.\n\nClaude can also:\n\n- change how the touches look, and draw them again without recording again\n- make App Store previews, and square and widescreen videos\n- look at pictures from the video, to check it before it says it's done\n\nIt can't delete your takes.\n\nThis extension runs the copy of TapCap on your Mac, so it's up to date whenever TapCap is.",
+  "author": {
+    "name": "Nativity Mobile, LLC",
+    "url": "https://github.com/AdeptusAstartes/TapCap"
+  },
+  "homepage": "https://github.com/AdeptusAstartes/TapCap",
+  "documentation": "https://adeptusastartes.github.io/TapCap/",
+  "support": "https://github.com/AdeptusAstartes/TapCap/issues",
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/tapcap.sh",
+    "mcp_config": {
+      "command": "/bin/sh",
+      "args": ["${__dirname}/server/tapcap.sh", "mcp"]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin"]
+  }
+}

@@ -19,15 +19,19 @@ public struct ShellError: Error, CustomStringConvertible {
 }
 
 /// Runs short commands and collects their output.
-enum Shell {
+public enum Shell {
 
     /// Runs a command to completion. Throws if it exits with an error.
+    ///
+    /// - Parameter variables: environment variables to add or replace.
     @discardableResult
-    static func run(executable: String, arguments: [String]) async throws -> String {
+    public static func run(executable: String, arguments: [String], variables: [String: String] = [:]) async throws -> String {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
-        process.environment = Self.environment
+        process.environment = Self.environment.merging(variables) { usual, given in
+            return given
+        }
 
         let output = Pipe()
         let errors = Pipe()
@@ -94,7 +98,7 @@ enum Shell {
     }
 
     /// The first executable with this name on the PATH (as extended by `environment`).
-    static func find(executable name: String) -> String? {
+    public static func find(executable name: String) -> String? {
         let path = Self.environment["PATH"] ?? ""
 
         for folder in path.split(separator: ":") {

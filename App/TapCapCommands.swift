@@ -18,6 +18,7 @@ struct TapCapCommands: Commands {
     let welcomeViewModel: WelcomeViewModel
     let updatesViewModel: UpdatesViewModel
     let styleEditorViewModel: StyleEditorViewModel
+    let settingsViewModel: SettingsViewModel
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
@@ -39,6 +40,8 @@ struct TapCapCommands: Commands {
                 }
             }
             .disabled(self.welcomeViewModel.isInstalling)
+
+            AIAppsButtons(settingsViewModel: self.settingsViewModel)
         }
 
         CommandGroup(replacing: .newItem) {
@@ -168,5 +171,27 @@ struct TapCapCommands: Commands {
                 self.centerLayoutViewModel.show(mode: mode)
             }
         )
+    }
+}
+
+/// The menu items for TapCap's MCP server and skill, which open Settings where they're added. A view, because only a
+/// view can open Settings.
+private struct AIAppsButtons: View {
+    let settingsViewModel: SettingsViewModel
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some View {
+        Button(.menuAddServer) {
+            self.open()
+        }
+
+        Button(.menuAddSkill) {
+            self.open()
+        }
+    }
+
+    private func open() {
+        self.settingsViewModel.tab = .aiApps
+        self.openSettings()
     }
 }

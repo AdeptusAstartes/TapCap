@@ -9,6 +9,9 @@
 #  SwiftPM and copies it into the app as Contents/Helpers/tapcap, where the app runs it and the
 #  first launch links /usr/local/bin/tapcap to it. Not Contents/MacOS: on a case-insensitive disk
 #  "tapcap" would replace the app's own executable, "TapCap".
+#
+#  It also copies in what the app gives AI apps: the skill that teaches agents to use tapcap, and the extension for
+#  Claude Desktop.
 
 set -eu
 
@@ -42,3 +45,6 @@ fi
 mkdir -p "$(dirname "${DESTINATION}")"
 cp -f "${STAGED}" "${DESTINATION}.new"
 mv -f "${DESTINATION}.new" "${DESTINATION}"
+
+/usr/bin/ditto "${SRCROOT}/skills/tapcap" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Skills/tapcap"
+/usr/bin/ditto "${SRCROOT}/claude-extension" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ClaudeExtension"

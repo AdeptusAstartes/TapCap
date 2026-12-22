@@ -49,6 +49,318 @@
         }
       }
     },
+    "aiApps.add" : {
+      "comment" : "Button in Settings, beside an AI app's name. Adds TapCap to it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "aiApps.addTo" : {
+      "comment" : "Button in the welcome sheet. %(app)@ is an AI app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to %(app)@"
+          }
+        }
+      }
+    },
+    "aiApps.added" : {
+      "comment" : "In Settings, beside an AI app's name: it has TapCap. Also what VoiceOver says for the checkmark in the welcome sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        }
+      }
+    },
+    "aiApps.cantAddHere" : {
+      "comment" : "In the welcome sheet and Settings, instead of the buttons: the app is running from its disk image.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To add it, copy TapCap to your Applications folder first."
+          }
+        }
+      }
+    },
+    "aiApps.chatGPT" : {
+      "comment" : "In \"Add to…\" buttons and in Settings: the ChatGPT app and the Codex command-line tool, which share their settings. Product names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT and Codex"
+          }
+        }
+      }
+    },
+    "aiApps.claudeCode" : {
+      "comment" : "In \"Add to…\" buttons and in Settings: an AI app. A product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        }
+      }
+    },
+    "aiApps.claudeDesktop" : {
+      "comment" : "In \"Add to…\" buttons and in Settings: an AI app. A product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Desktop"
+          }
+        }
+      }
+    },
+    "aiApps.copyConfiguration" : {
+      "comment" : "Button in Settings. Copies the text that adds TapCap to an AI app it can't add itself to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Configuration"
+          }
+        }
+      }
+    },
+    "aiApps.error.notInstalled" : {
+      "comment" : "Error: the AI app was removed since the window opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That app isn't on this Mac anymore."
+          }
+        }
+      }
+    },
+    "aiApps.error.skillBlocked" : {
+      "comment" : "Error: something that isn't TapCap's is where its skill would go. %(path)@ is a folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something else is already at %(path)@. Move it, then add the skill again."
+          }
+        }
+      }
+    },
+    "aiApps.extension.change" : {
+      "comment" : "Tooltip of the button that adds the MCP server to Claude Desktop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This opens TapCap's extension in Claude, which asks you to install it."
+          }
+        }
+      }
+    },
+    "aiApps.installInClaude" : {
+      "comment" : "Under the description, after clicking Add to Claude Desktop. \"Install\" is the button in Claude's window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Install in Claude to finish."
+          }
+        }
+      }
+    },
+    "aiApps.newSession" : {
+      "comment" : "Under the description, after adding TapCap to an AI app. %(app)@ is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(app)@ can use it in new sessions."
+          }
+        }
+      }
+    },
+    "aiApps.other" : {
+      "comment" : "Label in Settings, beside Copy Configuration: AI apps that aren't listed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other AI apps"
+          }
+        }
+      }
+    },
+    "aiApps.remove" : {
+      "comment" : "Button in Settings, beside an AI app that has TapCap. Takes TapCap out of it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "aiApps.removeInClaude" : {
+      "comment" : "In Settings, beside \"Added\" for Claude Desktop. \"Extensions\" is a part of Claude's settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove it in Claude's settings, under Extensions"
+          }
+        }
+      }
+    },
+    "aiApps.restart" : {
+      "comment" : "Under the description, after adding TapCap to an AI app. %(app)@ is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit %(app)@ and open it again to use TapCap."
+          }
+        }
+      }
+    },
+    "aiApps.server" : {
+      "comment" : "Heading in the welcome sheet and Settings: what lets AI apps use TapCap. MCP is a standard; keep the name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap MCP Server"
+          }
+        }
+      }
+    },
+    "aiApps.server.change" : {
+      "comment" : "Tooltip of the button that adds the MCP server. %(path)@ is a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes %(path)@. TapCap saves a copy of that file beside it first."
+          }
+        }
+      }
+    },
+    "aiApps.server.description" : {
+      "comment" : "Under \"TapCap MCP Server\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The best way to use TapCap from AI apps. They can record your tests, change how touches look, and check the videos."
+          }
+        }
+      }
+    },
+    "aiApps.server.noApps" : {
+      "comment" : "Instead of the buttons, when none of the AI apps are on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Desktop, ChatGPT, Codex and Claude Code aren't on this Mac."
+          }
+        }
+      }
+    },
+    "aiApps.server.recommended" : {
+      "comment" : "Beside the heading \"TapCap MCP Server\": of it and the skill, this is the one to add.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended"
+          }
+        }
+      }
+    },
+    "aiApps.skill" : {
+      "comment" : "Heading in the welcome sheet and Settings: instructions that teach AI agents to use TapCap. \"Skill\" is what the AI apps call it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap Skill"
+          }
+        }
+      }
+    },
+    "aiApps.skill.change" : {
+      "comment" : "Tooltip of the button that adds the skill. %(path)@ is where it goes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This puts a link to the skill at %(path)@. It updates when TapCap does."
+          }
+        }
+      }
+    },
+    "aiApps.skill.description" : {
+      "comment" : "Under \"TapCap Skill\". The TapCap CLI is the command-line version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teaches coding agents to use the TapCap CLI, which has to be installed too. You don't need it if you add the MCP server."
+          }
+        }
+      }
+    },
+    "aiApps.skill.noApps" : {
+      "comment" : "Instead of the buttons, when none of the AI apps that take skills are on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT, Codex and Claude Code aren't on this Mac."
+          }
+        }
+      }
+    },
     "androidTests.loadingVariants" : {
       "comment" : "In the sidebar, while the build variants are looked up. Gradle is a product name.",
       "extractionState" : "manual",
@@ -935,6 +1247,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About TapCap"
+          }
+        }
+      }
+    },
+    "menu.addServer" : {
+      "comment" : "App menu item. Opens Settings where TapCap's MCP server is added to AI apps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add MCP Server to AI Apps…"
+          }
+        }
+      }
+    },
+    "menu.addSkill" : {
+      "comment" : "App menu item. Opens Settings where TapCap's skill is added to AI apps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Skill to AI Apps…"
           }
         }
       }
@@ -3191,6 +3527,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How wide the trail is at the finger."
+          }
+        }
+      }
+    },
+    "settings.aiApps.title" : {
+      "comment" : "Tab in Settings, for using TapCap from AI apps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Apps"
           }
         }
       }

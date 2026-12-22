@@ -8,7 +8,7 @@
 import Foundation
 
 /// The welcome sheet: shown at every launch until Get Started is clicked, and from Help ▸ Welcome to TapCap. It says
-/// what TapCap does and offers the `tapcap` command. It checks for nothing else: whatever a project needs (Maestro, say) is
+/// what TapCap does, and offers the `tapcap` command, and TapCap for AI apps. It checks for nothing else: whatever a project needs (Maestro, say) is
 /// checked when that project is open, where it matters.
 @MainActor
 @Observable
@@ -25,6 +25,8 @@ final class WelcomeViewModel {
 
     /// How installing from the menu went, for an alert over the window (the sheet shows it in its row).
     var menuInstallMessage: String?
+
+    let aiApps = AIAppsViewModel()
 
     private let commandLineTools = CommandLineToolManager()
 
@@ -52,6 +54,10 @@ final class WelcomeViewModel {
     func becameActive() {
         if self.isShown && !self.isInstalling {
             self.commandLineTool = self.commandLineTools.status()
+
+            Task {
+                await self.aiApps.refresh()
+            }
         }
     }
 

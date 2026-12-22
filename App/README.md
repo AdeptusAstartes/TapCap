@@ -19,7 +19,8 @@ than in either of them.
 
 | Folder | What's in it |
 |---|---|
-| `Welcome/` | The welcome sheet: shown at every launch until Get Started is clicked, and from Help. It says what TapCap does and installs the `tapcap` command (`CommandLineToolManager`). |
+| `Welcome/` | The welcome sheet: shown at every launch until Get Started is clicked, and from Help. It says what TapCap does, installs the `tapcap` command (`CommandLineToolManager`), and adds TapCap to AI apps. |
+| `AIApps/` | Adding TapCap's MCP server and skill to AI apps (`AIAppManager`), shown in the welcome sheet and in Settings. What Claude Desktop installs is in `claude-extension/`, at the top of the repository. |
 | `About/` | The About window. `Credits.rtf` is its list of libraries and licenses: add to it with each new library. |
 | `MainWindow/` | The window: sidebar, center and panes. |
 | `Document/` | What's open, and opening it. |

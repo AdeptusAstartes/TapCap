@@ -51,7 +51,7 @@ final class CommandLineToolManager {
             }
         }
 
-        if !self.canInstallHere {
+        if !Bundle.main.staysInPlace {
             return .cantInstallHere
         }
 
@@ -124,17 +124,19 @@ final class CommandLineToolManager {
         return url.resolvingSymlinksInPath().path
     }
 
-    /// Whether this copy stays where it is: anywhere but a read-only volume (its disk image) or a translocated
-    /// copy. A copy anywhere else can be linked to; if it moves later, the link is found pointing elsewhere and
-    /// can be pointed at the new place.
-    private var canInstallHere: Bool {
-        let app = Bundle.main.bundleURL
+}
 
-        if app.path.contains("/AppTranslocation/") {
+extension Bundle {
+
+    /// Whether this copy of the app stays where it is: anywhere but a read-only volume (its disk image) or a
+    /// translocated copy. A copy anywhere else can be linked to; if it moves later, the link is found pointing
+    /// elsewhere and can be pointed at the new place.
+    var staysInPlace: Bool {
+        if self.bundleURL.path.contains("/AppTranslocation/") {
             return false
         }
 
-        let readOnly = try? app.resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly
+        let readOnly = try? self.bundleURL.resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly
         return readOnly != true
     }
 }

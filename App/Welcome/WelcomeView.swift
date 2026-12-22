@@ -7,9 +7,11 @@
 
 import SwiftUI
 
-/// The welcome sheet: what TapCap does in a line, and the `tapcap` command, with a way to install it.
+/// The welcome sheet: what TapCap does in a line, the `tapcap` command, with a way to install it, and what AI apps
+/// need to use TapCap.
 struct WelcomeView: View {
     let viewModel: WelcomeViewModel
+    @Bindable private var aiApps: AIAppsViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 36) {
@@ -26,7 +28,20 @@ struct WelcomeView: View {
             }
             .frame(maxWidth: .infinity)
 
-            CommandLineToolRow(viewModel: self.viewModel)
+            VStack(alignment: .leading, spacing: 24) {
+                CommandLineToolRow(viewModel: self.viewModel)
+
+                ForEach(AIAppPart.allCases, id: \.self) { part in
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        Image(systemName: part == .server ? "sparkles" : "book")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 20)
+
+                        AIAppsRow(viewModel: self.aiApps, part: part)
+                    }
+                    .font(.title3)
+                }
+            }
 
             HStack {
                 Text(.welcomeOpenAgain)
@@ -44,6 +59,15 @@ struct WelcomeView: View {
         }
         .padding(40)
         .frame(width: 700)
+        .errorAlert(message: self.$aiApps.errorMessage)
+        .task {
+            await self.aiApps.refresh()
+        }
+    }
+
+    init(viewModel: WelcomeViewModel) {
+        self.viewModel = viewModel
+        self.aiApps = viewModel.aiApps
     }
 }
 
