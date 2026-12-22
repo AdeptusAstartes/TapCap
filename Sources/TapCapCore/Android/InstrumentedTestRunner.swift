@@ -38,7 +38,7 @@ public final class InstrumentedTestRunner: TestRunner, @unchecked Sendable {
     private var instrumentation: Instrumentation?
 
     public var platforms: [DevicePlatform] {
-        return [.android]
+        return RunnerKind.instrumented.platforms
     }
 
     public var builds: Bool {

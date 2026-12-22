@@ -50,8 +50,7 @@ public enum TakeExporter {
         /// an Android take.
         public var outputs: [VideoOutput]
 
-        /// About the outputs: an App Store preview that App Store Connect will refuse for its length, or one
-        /// asked of an Android take.
+        /// About the outputs: an App Store preview that App Store Connect will refuse for its length.
         public var warnings: [String]
 
         /// The take's folders that were written, the original's first.
@@ -117,8 +116,10 @@ public enum TakeExporter {
         var warnings: [String] = []
 
         for output in settings.outputs {
+
+            // An App Store preview of an Android take is skipped without a warning: the app says so where outputs
+            // are chosen, and a project recorded on both platforms would warn on every Android take.
             guard let size = output.size(screen: shown, platform: platform) else {
-                warnings.append("No \(output.title) was made: App Store previews are for iOS apps, and this take is from an Android emulator.")
                 continue
             }
 

@@ -513,9 +513,18 @@ final class DocumentViewModel {
     }
 
     /// What the toolbar's Outputs button says: what each take makes, starting with the original videos, which are
-    /// always made. "Outputs: Original, App Store", "Outputs: Original + 2 more".
-    var outputsSummary: String {
-        let names = ([Take.originalFolderName] + self.outputs.map(\.shortTitle)).map { name in
+    /// always made. "Outputs: Original, App Store", "Outputs: Original + 2 more". Outputs that takes on the platform
+    /// don't make are left out; with nil, all are named.
+    func outputsSummary(platform: DevicePlatform?) -> String {
+        let made = self.outputs.filter { output in
+            guard let platform = platform else {
+                return true
+            }
+
+            return output.isMade(platform: platform)
+        }
+
+        let names = ([Take.originalFolderName] + made.map(\.shortTitle)).map { name in
             return String(localized: .core(name: name))
         }
 

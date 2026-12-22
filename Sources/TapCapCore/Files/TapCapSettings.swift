@@ -74,6 +74,20 @@ public enum RunnerKind: String, Codable, Sendable {
     /// Android's own name for tests that run on a device (UI Automator, Espresso).
     case instrumented
     case manual
+
+    /// The platforms it can record on.
+    public var platforms: [DevicePlatform] {
+        switch self {
+        case .maestro, .manual:
+            return DevicePlatform.allCases
+
+        case .xcuitest:
+            return [.iOS]
+
+        case .instrumented:
+            return [.android]
+        }
+    }
 }
 
 extension TapCapSettings {

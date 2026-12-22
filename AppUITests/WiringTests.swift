@@ -57,21 +57,20 @@ final class WiringTests: XCTestCase {
         let emulator = picker.label.isEmpty ? picker.title : picker.label
         try XCTSkipIf(emulator.isEmpty || emulator.hasPrefix("No "), "Start an emulator to record on")
 
-        // Square, and App Store Preview, which Android takes skip with a warning. 16:9 stays off. The project
-        // is in this launch's own home, so the choice doesn't outlive the test.
+        // Square; 16:9 stays off, and an Android project isn't offered App Store Preview. The project is in this
+        // launch's own home, so the choice doesn't outlive the test.
         app.windows.firstMatch.buttons["Outputs"].click()
         let square = app.checkBoxes["Output square"]
         XCTAssertTrue(square.waitForExistence(timeout: 10), "The Outputs popover didn't open")
+        XCTAssertFalse(app.checkBoxes["Output appStorePreview"].exists, "App Store Preview is offered for an Android project")
 
-        for checkBox in [square, app.checkBoxes["Output appStorePreview"]] {
-            // The box itself, beside the first line: a click in the middle lands on its long description.
-            checkBox.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(CGVector(dx: 8, dy: 9)).click()
-            XCTAssertEqual(checkBox.value as? Int, 1, "\(checkBox.identifier) didn't turn on")
-        }
+        // The box itself, beside the first line: a click in the middle lands on its long description.
+        square.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(CGVector(dx: 8, dy: 9)).click()
+        XCTAssertEqual(square.value as? Int, 1, "Square didn't turn on")
 
         app.typeKey(.escape, modifierFlags: [])
-        XCTAssertEqual(try TapCapApp.tapCapFile(app: app)["outputs"] as? [String], ["appStorePreview", "square"])
-        XCTAssertEqual(app.windows.firstMatch.buttons["Outputs"].value as? String, "Outputs: Original + 2 more")
+        XCTAssertEqual(try TapCapApp.tapCapFile(app: app)["outputs"] as? [String], ["square"])
+        XCTAssertEqual(app.windows.firstMatch.buttons["Outputs"].value as? String, "Outputs: Original, Square")
 
         let record = app.windows.firstMatch.buttons["Record Take"]
         XCTAssertTrue(record.isEnabled, "Record Take is disabled. The window shows: \(TapCapApp.texts(in: app.windows.firstMatch))")
@@ -86,10 +85,7 @@ final class WiringTests: XCTestCase {
         let selected = TapCapApp.sidebarOutline(app: app).outlineRows.containing(NSPredicate(format: "label == %@", row.label)).firstMatch
         XCTAssertTrue(selected.isSelected, "The new take isn't selected")
 
-        // The take's videos: the original and Square, and nothing for App Store Preview or 16:9.
-        let warning = app.windows.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@",
-                                                                                                    "No App Store Preview was made", "No App Store Preview was made")).firstMatch
-        XCTAssertTrue(warning.waitForExistence(timeout: 10), "No warning that App Store Preview was skipped: \(TapCapApp.texts(in: app.windows.firstMatch))")
+        // The take's videos: the original and Square, and nothing for 16:9.
         let take = try XCTUnwrap(try TapCapApp.takeFolders(app: app).first)
         let folders = try FileManager.default.contentsOfDirectory(atPath: take.path).filter { name in
             return !name.hasPrefix(".")

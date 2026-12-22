@@ -13,6 +13,7 @@ import SwiftUI
 /// letterbox color, around the screen where its shape doesn't fill the frame. Saved in the project's TapCap file.
 struct OutputsPopover: View {
     let documentViewModel: DocumentViewModel
+    let devicesViewModel: DevicesViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -25,7 +26,7 @@ struct OutputsPopover: View {
                     .foregroundStyle(.secondary)
             }
 
-            OutputChoices(chosen: self.chosen)
+            OutputChoices(chosen: self.chosen, platforms: self.devicesViewModel.platforms, platform: self.devicesViewModel.takePlatform)
 
             Divider()
 

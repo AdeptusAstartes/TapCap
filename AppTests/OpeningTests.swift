@@ -263,19 +263,37 @@ struct OpeningTests {
         let settingsFile = try self.setUp(project: project)
         let document = self.makeDocument()
         document.open(url: project.url)
-        #expect(document.outputsSummary == "Outputs: Original")
+        #expect(document.outputsSummary(platform: nil) == "Outputs: Original")
 
         document.set(output: .square, included: true)
         #expect(try TapCapFile.load(url: settingsFile).settings.outputs == [.square])
-        #expect(document.outputsSummary == "Outputs: Original, Square")
+        #expect(document.outputsSummary(platform: nil) == "Outputs: Original, Square")
 
         document.set(output: .appStorePreview, included: true)
         #expect(try TapCapFile.load(url: settingsFile).settings.outputs == [.appStorePreview, .square])
-        #expect(document.outputsSummary == "Outputs: Original + 2 more")
+        #expect(document.outputsSummary(platform: nil) == "Outputs: Original + 2 more")
 
         document.set(output: .square, included: false)
         #expect(try TapCapFile.load(url: settingsFile).settings.outputs == [.appStorePreview])
-        #expect(document.outputsSummary == "Outputs: Original, App Store")
+        #expect(document.outputsSummary(platform: nil) == "Outputs: Original, App Store")
+    }
+
+    /// The summary names only what a take on the chosen device makes. The file keeps what was picked.
+    @Test func theSummaryLeavesOutWhatThePlatformDoesntMake() throws {
+        let project = try TestProject()
+        try project.addFlow(path: "login.yaml")
+        let settingsFile = try self.setUp(project: project)
+        let document = self.makeDocument()
+        document.open(url: project.url)
+
+        document.set(output: .appStorePreview, included: true)
+        #expect(document.outputsSummary(platform: .iOS) == "Outputs: Original, App Store")
+        #expect(document.outputsSummary(platform: .android) == "Outputs: Original")
+
+        document.set(output: .square, included: true)
+        #expect(document.outputsSummary(platform: .iOS) == "Outputs: Original + 2 more")
+        #expect(document.outputsSummary(platform: .android) == "Outputs: Original, Square")
+        #expect(try TapCapFile.load(url: settingsFile).settings.outputs == [.appStorePreview, .square])
     }
 
     // MARK: - Closing and recent projects

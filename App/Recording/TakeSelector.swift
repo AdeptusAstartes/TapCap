@@ -30,7 +30,7 @@ struct TakeSelector: View {
             self.isShowingOutputs.toggle()
         } label: {
             Label {
-                Text(self.documentViewModel.outputsSummary)
+                Text(self.documentViewModel.outputsSummary(platform: self.devicesViewModel.takePlatform))
             } icon: {
                 self.icon(symbol: "square.stack", isEnabled: true)
             }
@@ -40,9 +40,9 @@ struct TakeSelector: View {
         .accessibilityIdentifier("Outputs")
         // macOS keeps a toolbar item's label from when it was made, so VoiceOver hears what's chosen now as its
         // value.
-        .accessibilityValue(self.documentViewModel.outputsSummary)
+        .accessibilityValue(self.documentViewModel.outputsSummary(platform: self.devicesViewModel.takePlatform))
         .popover(isPresented: self.$isShowingOutputs, arrowEdge: .bottom) {
-            OutputsPopover(documentViewModel: self.documentViewModel)
+            OutputsPopover(documentViewModel: self.documentViewModel, devicesViewModel: self.devicesViewModel)
         }
     }
 

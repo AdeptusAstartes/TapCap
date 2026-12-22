@@ -50,7 +50,7 @@ struct ProjectSettingsSheet: View {
                 Text(.projectOutputs)
                     .font(.headline)
 
-                OutputChoices(chosen: self.$viewModel.outputs)
+                OutputChoices(chosen: self.$viewModel.outputs, platforms: self.viewModel.runner.platforms, platform: nil)
 
                 Text(.projectOutputsExplanation)
                     .font(.callout)

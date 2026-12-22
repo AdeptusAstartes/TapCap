@@ -84,12 +84,21 @@ public enum VideoOutput: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Whether takes on this platform's devices make this output: App Store previews are only for iOS apps.
+    public func isMade(platform: DevicePlatform) -> Bool {
+        return self != .appStorePreview || platform == .iOS
+    }
+
     /// The output's size for a screen of this size, as it's shown (landscape wider than tall), or nil if
     /// there's no such output for the platform: the App Store's are for iOS only.
     public func size(screen: CGSize, platform: DevicePlatform) -> CGSize? {
+        guard self.isMade(platform: platform) else {
+            return nil
+        }
+
         switch self {
         case .appStorePreview:
-            return platform == .iOS ? Self.appStoreSize(screen: screen) : nil
+            return Self.appStoreSize(screen: screen)
 
         case .square:
             return CGSize(width: 1080, height: 1080)

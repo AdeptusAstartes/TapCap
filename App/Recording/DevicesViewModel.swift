@@ -46,6 +46,16 @@ final class DevicesViewModel {
         }
     }
 
+    /// The platform the next take is recorded on: the chosen device's, or the only one there is. Nil if it could be
+    /// either.
+    var takePlatform: DevicePlatform? {
+        if let selected = self.selected {
+            return selected.platform
+        }
+
+        return self.platforms.count == 1 ? self.platforms.first : nil
+    }
+
     /// What the chosen device is, for the center's switcher: "Simulator" or "Emulator", or "Device" with none
     /// chosen.
     var selectedKind: LocalizedStringResource {

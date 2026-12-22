@@ -30,6 +30,11 @@ struct VideoOutputTests {
     }
 
     @Test func appStorePreviewsAreForIOSOnly() {
+        for output in VideoOutput.allCases {
+            #expect(output.isMade(platform: .iOS))
+            #expect(output.isMade(platform: .android) == (output != .appStorePreview))
+        }
+
         #expect(VideoOutput.appStorePreview.size(screen: CGSize(width: 1280, height: 2856), platform: .android) == nil)
         #expect(VideoOutput.square.size(screen: CGSize(width: 1280, height: 2856), platform: .android) == CGSize(width: 1080, height: 1080))
     }

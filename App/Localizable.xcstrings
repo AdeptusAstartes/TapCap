@@ -1186,7 +1186,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The same three at the size App Store Connect takes: 886×1920 from an iPhone, 1200×1600 from an iPad. Filled like iMovie does. iOS only."
+            "value" : "The same three at the size App Store Connect takes: 886×1920 from an iPhone, 1200×1600 from an iPad. Filled like iMovie does."
+          }
+        }
+      }
+    },
+    "outputs.appStore.notMade" : {
+      "comment" : "Under \"App Store Preview\" in the list of outputs, in place of its description, while an Android emulator is chosen to record.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not made for Android. Takes from this emulator skip it."
+          }
+        }
+      }
+    },
+    "outputs.appStore.title" : {
+      "comment" : "An output in the list of outputs: videos at the size of an App Store app preview, which is only for iPhone and iPad apps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store Preview (iPhone and iPad)"
           }
         }
       }
