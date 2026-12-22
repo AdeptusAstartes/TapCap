@@ -173,7 +173,8 @@ enum TakeTools {
         }
 
         let renderer = try TouchRenderer()
-        let session = TakeSession(file: file, device: device, frameRate: FrameRate.chosen(given: arguments.frameRate))
+        let frameRate = FrameRate.chosen(given: arguments.frameRate)
+        let session = TakeSession(file: file, device: device, frameRate: frameRate)
 
         return try await jobs.start(title: "recording \(file.targetName) on \(device.name)", stop: {
             session.stop()
@@ -182,7 +183,7 @@ enum TakeTools {
                 self.report(event: event, to: job)
             }
 
-            return "Finished: \(self.result(of: take)).\n\(self.describe(take: take))"
+            return "Finished: \(self.result(of: take)). \(self.rendered(settings: file.settings, frameRate: frameRate))\n\(self.describe(take: take))"
         })
     }
 
@@ -235,8 +236,7 @@ enum TakeTools {
             let copied = copy.map { copy in
                 return "\nCopy: \(copy.destination.path)"
             } ?? ""
-            let style = settings.style.summary(customPresets: PresetManager().presets())
-            return "Rendered at \(frameRate) frames a second with \(style).\n\(self.describe(take: take))\(copied)"
+            return "\(self.rendered(settings: settings, frameRate: frameRate))\n\(self.describe(take: take))\(copied)"
         }
     }
 
@@ -257,6 +257,11 @@ enum TakeTools {
         return take.record.passed.map { passed in
             return passed ? "the test passed" : "the test failed"
         } ?? "stopped early"
+    }
+
+    /// How a take's videos look, so nobody has to ask for the style separately.
+    private static func rendered(settings: TapCapSettings, frameRate: Int) -> String {
+        return "Rendered at \(frameRate) frames a second with \(settings.style.summary(customPresets: PresetManager().presets()))."
     }
 
     /// A take, and every finished video it has.
