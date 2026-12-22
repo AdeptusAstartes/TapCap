@@ -6,7 +6,7 @@ Claude Code and for people alike, so read it before changing code.
 
 ## Building
 
-You need macOS 26 or later and Xcode. Maestro and Android Studio are only needed to record with them.
+You need a Mac with Apple silicon, macOS 26 or later, and Xcode. Maestro and Android Studio are only needed to record with them.
 
 ```bash
 git clone https://github.com/AdeptusAstartes/TapCap.git

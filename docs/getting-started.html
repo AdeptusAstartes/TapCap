@@ -4,60 +4,145 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get Started · TapCap</title>
+<link rel="icon" href="Media/Logo/icon.png">
+<link rel="apple-touch-icon" href="Media/Logo/touch-icon.png">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 </head>
 <body>
-<header class="site-header"><nav><a class="name" href="index.html">TapCap</a><a href="getting-started.html" aria-current="page">Docs</a><a href="styles.html">Styles</a><a href="https://github.com/AdeptusAstartes/TapCap">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
+<header class="site-header"><nav><a class="name" href="index.html"><img class="for-light" src="Media/Logo/header-light.png" srcset="Media/Logo/header-light@2x.png 2x" width="110" height="32" alt="TapCap"><img class="for-dark" src="Media/Logo/header-dark.png" srcset="Media/Logo/header-dark@2x.png 2x" width="110" height="32" alt="TapCap"></a><a href="getting-started.html" aria-current="page">Docs</a><a href="styles.html">Styles</a><a href="https://github.com/AdeptusAstartes/TapCap">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
 <div class="guide">
 <aside class="toc" aria-label="Contents"></aside>
 <main class="doc">
 <h1>Get started</h1>
-<p class="lede">What you need, installing TapCap, and your first take.</p>
+<p class="lede">Install TapCap, then record your UI automation with its touches drawn in.</p>
 
 <section id="requirements">
-<h2>Requirements</h2>
-<ul>
-<li><strong>macOS 26</strong> or later.</li>
-<li><strong>Xcode</strong>, for iOS simulators and XCUITest.</li>
-<li><strong>Maestro</strong>, to record Maestro flows.</li>
-<li><strong>Android Studio</strong>, for the Android SDK and emulators. Android UI tests also need a Java, which Gradle uses, and an emulator with a <strong>Google APIs</strong> system image (see <a href="help.html#google-play">Help</a>).</li>
-</ul>
-<p>You only need what you record with: Xcode alone is enough to record XCUITests or to record by hand on an iOS simulator.</p>
+<h2>What you need</h2>
+<p>TapCap needs a Mac with Apple silicon and macOS 26 or later. What else you need depends on what you want to record.</p>
+<table>
+<tr><th>To record</th><th>Install</th></tr>
+<tr><td>Maestro flows</td><td><a href="https://docs.maestro.dev">Maestro</a>, plus Xcode or Android Studio for the device you're recording</td></tr>
+<tr><td>iOS UI tests (XCUITest)</td><td>Xcode</td></tr>
+<tr><td>Android UI tests (Espresso or UI Automator)</td><td>Android Studio, Java for Gradle, and an emulator with a Google APIs system image. <a href="help.html#google-play">Google Play images won't work</a> for these.</td></tr>
+<tr><td>By hand, on an iOS simulator</td><td>Xcode</td></tr>
+<tr><td>By hand, on an Android emulator</td><td>Android Studio</td></tr>
+</table>
 </section>
 
 <section id="install">
-<h2>Install</h2>
-<div class="note"><p>TapCap hasn't had its first release yet. When it does, you'll install it with Homebrew or from a disk image on the <a href="https://github.com/AdeptusAstartes/TapCap/releases">Releases</a> page. Until then, build it from source.</p></div>
+<h2>Install TapCap</h2>
+<p>There's no download yet. The first release will be available through Homebrew and as a disk image on the <a href="https://github.com/AdeptusAstartes/TapCap/releases">Releases</a> page. For now you'll need Xcode to build it yourself.</p>
 <!-- Homebrew: the cask command goes here once it's published. -->
-<h3>Build from source</h3>
+<ol>
+<li>Clone the repository and open the project:
 <pre><code>git clone https://github.com/AdeptusAstartes/TapCap.git
 cd TapCap
-open TapCap.xcodeproj</code></pre>
-<p>Then run the TapCap scheme. No Apple developer account is needed: builds are signed ad hoc. Each ad hoc build is new to macOS, though, so it asks again for the permissions you gave the last one. To stop that, sign your builds as yourself:</p>
-<pre><code>cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig</code></pre>
-<p>Put your team ID in the copy (it's in Xcode under Settings ▸ Apple Accounts). Git ignores that file, so your team stays on your Mac.</p>
+open TapCap.xcodeproj</code></pre></li>
+<li>In Xcode, choose the TapCap scheme and press ⌘R. The first build downloads a few packages, so give it a minute.</li>
+<li>TapCap opens with a welcome window. Click Get Started to close it.</li>
+</ol>
+<p>You don't need an Apple developer account to build TapCap. Without one, though, macOS treats every build as a new app and may ask you again for access to folders like Desktop and Documents. If you have an account and plan to build often, you can <a href="https://github.com/AdeptusAstartes/TapCap/blob/master/CONTRIBUTING.md#signing">sign your builds</a> to stop that.</p>
+</section>
+
+<section id="automation">
+<h2>If you don't have an automation yet</h2>
+<p>You don't have to write one yourself. Open your app's folder in an AI agent such as Claude Code or Codex, describe what you want to happen in the video, and ask for a Maestro flow.</p>
+<p>Agents can write XCUITests and Android UI tests too, but Maestro is the easiest place to start. A flow is a short text file with a list of steps, such as launching the app, tapping a button and swiping up. It's separate from your app's code, and you can read it and change it yourself. If you give your agent Maestro's MCP server, it can also look at the simulator, run the flow and fix it until it works.</p>
+<p>Tell the agent that the flow is for a video. Flows written for testing go as fast as they can, which is hard to follow when you're watching. Ask it to pause for a moment on each screen.</p>
+</section>
+
+<section id="project">
+<h2>Make a project</h2>
+<p>Point TapCap at your app's root folder and it automatically finds your Maestro flows, iOS UI tests and Android UI tests. You don't have to add anything to your app or change your automations.</p>
+<ol>
+<li>Start a simulator or emulator.</li>
+<li>In TapCap, choose File ▸ New Project… and select your app's root folder.</li>
+<li>If your app has more than one kind of automation, choose the one you want under What to Record. To switch later, choose File ▸ Project Settings… and pick another.</li>
+<li>Click Create… and save the project file. It's small, and you can keep it in your repository.</li>
+</ol>
+<p>TapCap looks in the folder you choose and the folders directly inside it. If yours are deeper than that, as they can be in a monorepo, choose the folder that has your flows, your Xcode project or <code>gradlew</code> in it.</p>
+</section>
+
+<section id="record">
+<h2>Record a UI automation</h2>
+<p>A UI automation is anything that drives your app for you, whether that's a Maestro flow, an XCUITest, or an Espresso or UI Automator test.</p>
+<ol>
+<li>Click a flow or test in the sidebar.
+<ul>
+<li><strong>Maestro flows</strong> are listed right away. Make sure your app is installed on the simulator or emulator, because Maestro doesn't install it for you.</li>
+<li><strong>iOS UI tests</strong> have to be built before TapCap can list them. The first time takes about as long as a build in Xcode. If you have more than one scheme, choose the one that runs your UI tests. If you don't see any tests, click List Tests.</li>
+<li><strong>Android UI tests</strong> are listed by module and build variant. Choose those first.</li>
+</ul></li>
+<li>Check the device menu in the toolbar. If you have more than one running, choose the one to record.</li>
+<li>Click Record Take, or press ⌘R.</li>
+</ol>
+<p>UI tests are built before recording starts, so the build isn't in your video. While the automation runs, you can watch it in TapCap's window with its touches drawn in. Android UI tests are the exception. Android doesn't report their touches until the test is over, so you'll only see them in the finished video.</p>
+<p>Recording stops by itself when the automation ends, and TapCap takes a moment to draw the touches onto the video. The recording then appears under Takes in the sidebar, and its video opens in the middle of the window. A take is one recording, and every time you click Record Take you get another one. Each is marked Passed or Failed, the same as the flow or test, and you get a video either way.</p>
+<!-- Screenshot: the main window with a finished take playing. -->
+</section>
+
+<section id="manual">
+<h2>Make a manual recording</h2>
+<p>If you don't have an automation for what you want to show, you can use the app yourself in the simulator or emulator. TapCap records the screen and your touches until you stop it.</p>
+<ol>
+<li>Run your app on a simulator from Xcode, or on an emulator from Android Studio.</li>
+<li>In TapCap, choose File ▸ New Manual Recording….</li>
+<li>Type a name, such as "App Store preview". You can leave the other settings alone. Click Create…, choose where to save the project file, and click Create.</li>
+<li>Check the device menu in the toolbar. It should show the simulator or emulator your app is on. If you have more than one running, choose the right one.</li>
+<li>Click Record Take in the toolbar, or press ⌘R. Wait until TapCap says "Recording."</li>
+<li>Switch to the simulator's or emulator's window and use your app the way you want it to look in the video. Click to tap, drag to swipe or scroll, and hold the mouse button down for a long press. You'll see your touches drawn in TapCap's window as you go.</li>
+<li>Go back to TapCap and click Stop.</li>
+</ol>
+<p>The take is added to the list in the sidebar, the same as when you record an automation. If you want another try, click Record Take again.</p>
+<div class="note"><p>Make your touches in the simulator's or emulator's own window. You can also click on the device inside TapCap, but that only shows you what a touch looks like in the current style. It doesn't reach your app, and it isn't recorded.</p></div>
+</section>
+
+<section id="videos">
+<h2>Find your videos</h2>
+<p>Right-click a take in the sidebar and choose Show in Finder. Each take has its own folder, named for when you recorded it:</p>
+<pre><code>2026-12-21 14.05.10
+├── Original
+│   ├── recording.mov
+│   ├── touch-overlay.mov
+│   └── combined.mp4
+└── output.log</code></pre>
+<p>Use <code>combined.mp4</code> if you just want a video with the touches in it. If you're going to edit, import <code>recording.mov</code> and <code>touch-overlay.mov</code> and put the overlay on the track above the recording. <a href="outputs.html">Outputs</a> explains all three, and how to get App Store, square and 16:9 versions.</p>
+<p>Takes are saved in <code>~/Movies/TapCap</code> unless you chose another folder when you made the project.</p>
+</section>
+
+<section id="style">
+<h2>Change how the touches look</h2>
+<p>You don't have to record again to try a different look.</p>
+<ol>
+<li>Select your take in the sidebar.</li>
+<li>In the style panel on the right, choose another style, preset or color.</li>
+<li>Click Preview at the top of the window and press play. The take plays with the new style.</li>
+<li>When you like it, choose Take ▸ Re-render. TapCap makes the touch overlay and the combined video again.</li>
+</ol>
+<p>The new style is saved with the project, so your next take will use it too. The <a href="styles.html">Styles</a> page shows every style and effect, and <a href="customizing.html">Customizing</a> covers the settings.</p>
 </section>
 
 <section id="cli">
-<h2>TapCap CLI</h2>
-<p>Everything the app records and renders, the TapCap CLI does too, from Terminal or a script. The app runs it itself, so the two always have the same features. See <a href="command-line.html">Command Line</a>.</p>
-<p>To put it on your PATH, click Install… in the welcome window at the first launch, or choose TapCap ▸ Install Command Line Tool…. It adds a link at <code>/usr/local/bin/tapcap</code> to the copy inside the app, so updating the app updates the CLI. Copy TapCap to your Applications folder first: a copy run from its disk image can't install it. Homebrew installs the CLI itself.</p>
-<p>The welcome window opens again from Help ▸ Welcome to TapCap.</p>
+<h2>Install the TapCap CLI</h2>
+<p>This is optional. The CLI lets you record and render from Terminal or a script.</p>
+<ol>
+<li>Move TapCap to your Applications folder.</li>
+<li>Open it and choose TapCap ▸ Install Command Line Tool….</li>
+<li>Check that it worked:
+<pre><code>tapcap --help</code></pre></li>
+</ol>
+<p>This puts a link to the app's copy of the tool at <code>/usr/local/bin/tapcap</code>, so the CLI is updated whenever the app is. See <a href="command-line.html">TapCap CLI</a> for the commands.</p>
 </section>
 
-<section id="first-take">
-<h2>Your first take</h2>
-<ol>
-<li><strong>Start a simulator or emulator</strong>, with your app on it: from Xcode, the Simulator app or Android Studio.</li>
-<li><strong>Make a project.</strong> Choose File ▸ New Project… and pick the folder your flows or tests are in, an Xcode project, or a single flow. TapCap asks what each take makes and where the takes go, then where to save the project file. See <a href="projects.html">Projects</a>.</li>
-<li><strong>Pick a flow or test</strong> in the sidebar.</li>
-<li><strong>Pick the device</strong> in the toolbar, if more than one is running.</li>
-<li><strong>Click Record Take</strong> (⌘R). UI tests are built first, so the build isn't in the video. Watch the take in the center of the window, with its touches drawn live.</li>
-<li><strong>Find the take</strong> under Takes in the sidebar when it's done. It plays in the center, and its videos are in its folder.</li>
-</ol>
-<!-- Screenshot: the main window during a take. -->
-<p>To record yourself instead, choose File ▸ New Manual Recording… in step 2 and skip step 3. See <a href="recording.html#by-hand">Recording by hand</a>.</p>
+<section id="trouble">
+<h2>If something goes wrong</h2>
+<ul>
+<li>If Record Take is dimmed, TapCap doesn't have a running device or you haven't picked a test. Start a simulator or emulator, and check the device menu.</li>
+<li>If TapCap says something is already running on the device, it's usually a Maestro driver left over from Maestro Studio or an earlier run. Click Stop It and Record.</li>
+<li>If a take fails, choose View ▸ Show Output to see what the test printed.</li>
+</ul>
+<p><a href="help.html">Help</a> has more.</p>
 </section>
 </main>
 </div>

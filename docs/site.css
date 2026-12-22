@@ -1,5 +1,13 @@
 /* TapCap's docs: one stylesheet for every page. Light or dark, as the system is or as chosen in the header. */
 
+/* Titles and headings. Its license is beside it, in Fonts/OFL.txt. */
+@font-face {
+    font-family: "Saira Semi Condensed";
+    src: url("Fonts/SairaSemiCondensed-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root {
     color-scheme: light dark;
     --text: light-dark(#1d1d1f, #f5f5f7);
@@ -57,15 +65,23 @@ a:hover {
     gap: 28px;
     max-width: 1120px;
     margin: 0 auto;
-    padding: 14px 32px;
+    padding: 12px 32px;
     font-size: 14px;
 }
 
 .site-header .name {
-    color: var(--text);
-    font-weight: 600;
-    font-size: 17px;
+    flex: none;
     margin-right: auto;
+}
+
+.site-header .name img {
+    display: block;
+}
+
+/* The logo for the theme in effect. */
+:root[data-theme="dark"] .for-light,
+:root:not([data-theme="dark"]) .for-dark {
+    display: none !important;
 }
 
 .site-header a:not(.name) {
@@ -111,11 +127,16 @@ main {
     padding: 56px 32px 96px;
 }
 
+h1,
+h2,
+h3 {
+    font-family: "Saira Semi Condensed", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+}
+
 h1 {
     font-size: 48px;
     line-height: 1.08;
-    letter-spacing: -0.02em;
-    font-weight: 700;
     margin: 0 0 16px;
 }
 
@@ -129,7 +150,6 @@ h1 {
 
 h2 {
     font-size: 32px;
-    letter-spacing: -0.015em;
     margin: 0 0 6px;
 }
 
