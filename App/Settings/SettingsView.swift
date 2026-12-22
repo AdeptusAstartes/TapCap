@@ -103,8 +103,15 @@ private struct GeneralSettings: View {
                 }
             }
 
-            Toggle(.settingsUpdatesAutomatic, isOn: self.$updatesViewModel.checksAutomatically)
-                .disabled(!self.updatesViewModel.isAvailable)
+            Toggle(isOn: self.$updatesViewModel.checksAutomatically) {
+                Text(.settingsUpdatesAutomatic)
+
+                // Says why the switch is off.
+                if !self.updatesViewModel.isAvailable {
+                    Text(.settingsUpdatesUnavailable)
+                }
+            }
+            .disabled(!self.updatesViewModel.isAvailable)
         }
     }
 }
