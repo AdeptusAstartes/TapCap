@@ -102,9 +102,12 @@ public final class PerfettoTouchSource: TouchSource, @unchecked Sendable {
         return try Data(contentsOf: local)
     }
 
-    /// Stops Perfetto and waits while it finishes its file.
+    /// Stops Perfetto and waits while it finishes its file, which is empty until then.
+    ///
+    /// It looks for the process in /proc rather than asking with `kill -0`: Android 17 refuses that for Perfetto,
+    /// which looks the same as Perfetto having ended, so the file was sometimes read while still empty.
     private static func stopCommand(processID: Int) -> String {
-        return "kill \(processID); while kill -0 \(processID) 2>/dev/null; do sleep 0.05; done"
+        return "kill \(processID); while [ -d /proc/\(processID) ]; do sleep 0.05; done"
     }
 
     private func recordingProcess() -> Int? {

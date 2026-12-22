@@ -43,6 +43,10 @@ enum TapCapApp {
 
             // The app looks for the Android SDK in its home folder, unless it's told where it is.
             app.launchEnvironment["ANDROID_HOME"] = ProcessInfo.processInfo.environment["ANDROID_HOME"] ?? real + "/Library/Android/sdk"
+
+            // The key debug builds are signed with. With one made for the test's home, an emulator that has the test
+            // bed's app from any other build refuses to replace it.
+            app.launchEnvironment["ANDROID_USER_HOME"] = ProcessInfo.processInfo.environment["ANDROID_USER_HOME"] ?? real + "/.android"
         }
 
         // Settings given as arguments win over saved ones. Saved settings are shared by every test in a run
