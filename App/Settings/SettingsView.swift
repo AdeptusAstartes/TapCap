@@ -14,6 +14,7 @@ import SwiftUI
 /// accent color, which nothing in SwiftUI changes.
 struct SettingsView: View {
     let viewModel: SettingsViewModel
+    let updatesViewModel: UpdatesViewModel
     @State private var tab = SettingsTab.general
 
     var body: some View {
@@ -55,7 +56,7 @@ struct SettingsView: View {
         Group {
             switch tab {
             case .general:
-                GeneralSettings(viewModel: self.viewModel)
+                GeneralSettings(viewModel: self.viewModel, updatesViewModel: self.updatesViewModel)
 
             case .liveView:
                 LiveViewSettings(viewModel: self.viewModel)
@@ -88,9 +89,10 @@ private enum SettingsTab: CaseIterable {
     }
 }
 
-/// How the app looks.
+/// How the app looks, and whether it looks for new versions.
 private struct GeneralSettings: View {
     @Bindable var viewModel: SettingsViewModel
+    @Bindable var updatesViewModel: UpdatesViewModel
 
     var body: some View {
         Form {
@@ -100,6 +102,9 @@ private struct GeneralSettings: View {
                         .tag(appearance)
                 }
             }
+
+            Toggle(.settingsUpdatesAutomatic, isOn: self.$updatesViewModel.checksAutomatically)
+                .disabled(!self.updatesViewModel.isAvailable)
         }
     }
 }
@@ -212,5 +217,5 @@ private struct LiveViewDelayHelp: View {
 }
 
 #Preview {
-    SettingsView(viewModel: SettingsViewModel())
+    SettingsView(viewModel: SettingsViewModel(), updatesViewModel: UpdatesViewModel())
 }

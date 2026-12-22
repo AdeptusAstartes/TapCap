@@ -11,6 +11,11 @@
 	<string>TapCap reads the projects you open, with their flows and tests, and saves your takes.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>TapCap reads the projects you open, with their flows and tests, and saves your takes.</string>
+	<!-- Updates, with Sparkle: the list of versions is a file on the latest GitHub release. -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/AdeptusAstartes/TapCap/releases/latest/download/appcast.xml</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 	<!-- Loads the fonts in App/Fonts, which the build puts straight in Resources. -->
 	<key>ATSApplicationFontsPath</key>
 	<string>.</string>

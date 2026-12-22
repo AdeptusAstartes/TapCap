@@ -1263,6 +1263,18 @@
         }
       }
     },
+    "menu.checkForUpdates" : {
+      "comment" : "App menu item. Looks for a newer version of TapCap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        }
+      }
+    },
     "menu.clearRecents" : {
       "comment" : "Last item of the Open Recent submenu. Empties the list.",
       "extractionState" : "manual",
@@ -2507,6 +2519,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settings.updates.automatic" : {
+      "comment" : "Switch in Settings: whether TapCap looks for a newer version of itself once a day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for updates automatically"
           }
         }
       }

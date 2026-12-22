@@ -16,16 +16,22 @@ struct TapCapCommands: Commands {
     let takesViewModel: TakesViewModel
     let centerLayoutViewModel: CenterLayoutViewModel
     let welcomeViewModel: WelcomeViewModel
+    let updatesViewModel: UpdatesViewModel
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             AboutButton()
         }
 
-        // Also installs it again, pointing it at this copy of the app.
         CommandGroup(after: .appInfo) {
+            Button(.menuCheckForUpdates) {
+                self.updatesViewModel.checkForUpdates()
+            }
+            .disabled(!self.updatesViewModel.isAvailable)
+
             Divider()
 
+            // Also installs it again, pointing it at this copy of the app.
             Button(.menuInstallCLI) {
                 Task {
                     await self.welcomeViewModel.installCommandLineToolFromMenu()

@@ -25,6 +25,7 @@ final class AppViewModel {
     let centerLayout: CenterLayoutViewModel
     let settings: SettingsViewModel
     let welcome: WelcomeViewModel
+    let updates: UpdatesViewModel
 
     private let statusBarManager = StatusBarManager()
 
@@ -39,6 +40,7 @@ final class AppViewModel {
     init() {
         self.settings = SettingsViewModel()
         self.welcome = WelcomeViewModel()
+        self.updates = UpdatesViewModel()
         self.centerLayout = CenterLayoutViewModel()
         self.playback = PlaybackViewModel()
         self.devices = DevicesViewModel()

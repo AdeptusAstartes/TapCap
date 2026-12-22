@@ -31,6 +31,7 @@ than in either of them.
 | `AndroidTests/` | The Android tests in the open project. |
 | `LiveSimulator/` | The device's screen, live, with touches drawn over it. |
 | `StyleEditor/` | The style panel and its preview. |
+| `Updates/` | Checking for new versions, with Sparkle (`UpdateManager`). Only release builds do. |
 | `Settings/` | Settings for this Mac. How touches look is in the TapCap file instead. |
 | `Fonts/` | Saira Semi Condensed, TapCap's typeface, and its license. `Views/BrandFont.swift` says where it's used. |
 | `Managers/` | The work. |

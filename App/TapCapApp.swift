@@ -37,7 +37,7 @@ struct TapCapApp: App {
         .commands {
             TapCapCommands(documentViewModel: self.viewModel.document, recordingViewModel: self.viewModel.recording,
                           takesViewModel: self.viewModel.takes, centerLayoutViewModel: self.viewModel.centerLayout,
-                          welcomeViewModel: self.viewModel.welcome)
+                          welcomeViewModel: self.viewModel.welcome, updatesViewModel: self.viewModel.updates)
         }
 
         // TapCap ▸ About TapCap, which opens it; it isn't listed in the Window menu or reopened at launch.
@@ -51,7 +51,7 @@ struct TapCapApp: App {
 
         // TapCap ▸ Settings… (⌘,)
         Settings {
-            SettingsView(viewModel: self.viewModel.settings)
+            SettingsView(viewModel: self.viewModel.settings, updatesViewModel: self.viewModel.updates)
         }
     }
 }
