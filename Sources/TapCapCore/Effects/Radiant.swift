@@ -31,7 +31,7 @@ public struct Radiant: TouchEffect {
 extension Radiant {
     public static let effect = Effect.radiant
     public static let title = "Radiant"
-    public static let styles: Set<IndicatorKind> = [.halo]
+    public static let styles: Set<IndicatorKind> = [.disc]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Radiant> {
         return \.radiant
@@ -70,7 +70,7 @@ extension Radiant {
         }
         """
 
-    /// The light, under the halo's band.
+    /// The light, under the disc.
     public func drawBehind(moment: TouchMoment, into shapes: inout [ShapeDraw]) {
         if moment.opacity <= 0.01 {
             return

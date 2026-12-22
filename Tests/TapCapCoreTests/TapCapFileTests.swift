@@ -126,6 +126,28 @@ struct TapCapFileTests {
         #expect(file.unknownSettings.isEmpty)
     }
 
+    @Test func formatFiveRingBurstBecomesRing() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"tapcap": 5, "flow": "a.yaml", "style": {"indicator": "ringBurst", "ringBurst": {"end": 3}}}"#, in: folder)
+        let file = try TapCapFile.load(url: url)
+
+        #expect(file.settings.style.indicator == .ring)
+        #expect(file.settings.style.ring.motion == .opens)
+        #expect(file.settings.style.ring.opening.end == 3)
+        #expect(file.unknownSettings.isEmpty)
+    }
+
+    @Test func formatSixHaloBecomesDisc() throws {
+        let folder = try self.makeFolder()
+        let url = try self.write(json: #"{"tapcap": 6, "flow": "a.yaml", "style": {"indicator": "halo", "fillOpacity": 0.1, "outlineOpacity": 0.4, "halo": {"width": 0.2, "softness": 0.25}}}"#, in: folder)
+        let file = try TapCapFile.load(url: url)
+
+        #expect(file.settings.style.indicator == .disc)
+        #expect(file.settings.style.disc.softness == 0.5)
+        #expect(file.settings.style.fillOpacity == 0.4)
+        #expect(file.unknownSettings.isEmpty)
+    }
+
     @Test func formatTwoRippleBecomesPulse() throws {
         let folder = try self.makeFolder()
         let url = try self.write(json: #"{"tapcap": 2, "flow": "a.yaml", "style": {"ripple": {"enabled": false, "growth": 3}}}"#, in: folder)
@@ -144,7 +166,7 @@ struct TapCapFileTests {
 
         #expect(file.settings.style.effects.neon.enabled)
         #expect(file.settings.style.effects.neon.wake == 0.3)
-        #expect(file.settings.style.sonar.rings == 7)
+        #expect(file.settings.style.ring.echoes.count == 7)
         #expect(file.settings.style.fire.travel == 0.9)
         #expect(file.unknownSettings.isEmpty)
     }

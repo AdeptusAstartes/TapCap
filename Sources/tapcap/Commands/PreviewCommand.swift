@@ -18,10 +18,10 @@ struct PreviewCommand: AsyncParsableCommand {
         shouldDisplay: false
     )
 
-    @Option(help: "The style: ring, halo, sonar, ringBurst or fire.")
+    @Option(help: "The style: ring, disc or fire.")
     var style: String?
 
-    @Option(help: "The preset, by name. Defaults to the style's first.")
+    @Option(help: "The preset, by name. Defaults to the style's own look.")
     var preset: String?
 
     @Option(help: "An effect to turn on, such as neon; repeat for more.")
@@ -83,9 +83,11 @@ struct PreviewCommand: AsyncParsableCommand {
             }
 
             return found
-        } ?? presets[0]
+        } ?? TouchStyle.tuned(kind: kind).preset
 
-        var style = preset.applied(keeping: preset.style)
+        var style = preset.map { preset in
+            return preset.applied(keeping: preset.style)
+        } ?? TouchStyle.tuned(kind: kind)
 
         for name in self.effect {
             guard let effect = Effect(rawValue: name) else {

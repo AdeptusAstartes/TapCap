@@ -16,7 +16,12 @@ struct StylePreviewStrip: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: String(localized: .touchPreviewTitle))
+            Text(.touchPreviewTitle)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
 
             if self.viewModel.gesture != .off {
                 MetalView(source: self.viewModel)

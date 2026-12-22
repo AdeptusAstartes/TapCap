@@ -42,8 +42,12 @@ struct AdvancedSettingsView: View {
     @ViewBuilder private var shapeSettings: some View {
         Section(.advancedAppearance) {
             self.slider(.advancedFillOpacity, \.fillOpacity, range: 0...1)
-            self.slider(.advancedOutlineOpacity, \.outlineOpacity, range: 0...1)
-            self.slider(.advancedOutlineWidth, \.outlineWidth, range: 0...0.25)
+
+            if self.viewModel.hasOutline {
+                self.slider(.advancedOutlineOpacity, \.outlineOpacity, range: 0...1)
+                self.slider(.advancedOutlineWidth, \.outlineWidth, range: 0...0.25)
+            }
+
             self.slider(.advancedGlowOpacity, \.glowOpacity, range: 0...1)
             self.slider(.advancedGlowSize, \.glowSize, range: 1...3)
         }

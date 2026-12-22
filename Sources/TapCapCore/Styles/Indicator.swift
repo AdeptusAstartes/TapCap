@@ -17,27 +17,33 @@ public protocol Indicator {
 
     static var title: String { get }
 
-    /// The style's own look: picking the style loads these values. Its first preset.
+    /// The style's own look: picking the style loads these values. One of its presets.
     static var tuned: TouchStyle { get }
 
     static var presets: [StylePreset] { get }
 
+    /// The presets as the editor's menu lists them: in named groups, for a style with many.
+    static var presetGroups: [StylePresetGroup] { get }
+
     /// The style's own settings in the editor's Advanced panel.
-    static var controls: [SettingControl] { get }
+    static func controls(style: TouchStyle) -> [SettingControl]
 
     /// Whether the trail, pulse, glow and effects every style shares are drawn (Fire draws all
     /// of itself).
     static var drawsSharedParts: Bool { get }
 
+    /// Whether it has an outline (Disc doesn't).
+    static var hasOutline: Bool { get }
+
     /// Whether the soft glow is drawn behind it.
-    static var hasGlow: Bool { get }
+    static func hasGlow(style: TouchStyle) -> Bool
 
     /// Whether it's drawn in the style's color (Fire burns in its own).
     static var usesColor: Bool { get }
 
-    /// Whether it holds until the finger lifts and then bursts (Ring Burst), so effects that
-    /// happen once happen then, even on a swipe.
-    static var burstsOnLift: Bool { get }
+    /// Whether it holds until the finger lifts and then opens (a Ring that's a dot), so effects
+    /// that happen once happen then, even on a swipe.
+    static func opensOnLift(style: TouchStyle) -> Bool
 
     /// When it's finished drawing a touch, in seconds from the touch's start. `standard` is when
     /// the shared parts finish: the fade after the lift, or the pulse.
@@ -55,7 +61,13 @@ public protocol Indicator {
 }
 
 extension Indicator {
-    public static var controls: [SettingControl] {
+    public static var presetGroups: [StylePresetGroup] {
+        return [
+            StylePresetGroup(title: nil, presets: self.presets)
+        ]
+    }
+
+    public static func controls(style: TouchStyle) -> [SettingControl] {
         return []
     }
 
@@ -63,7 +75,11 @@ extension Indicator {
         return true
     }
 
-    public static var hasGlow: Bool {
+    public static var hasOutline: Bool {
+        return true
+    }
+
+    public static func hasGlow(style: TouchStyle) -> Bool {
         return true
     }
 
@@ -71,7 +87,7 @@ extension Indicator {
         return true
     }
 
-    public static var burstsOnLift: Bool {
+    public static func opensOnLift(style: TouchStyle) -> Bool {
         return false
     }
 
@@ -91,9 +107,7 @@ extension Indicator {
 /// Every style, as saved in the TapCap file.
 public enum IndicatorKind: String, CaseIterable, Codable, Sendable {
     case ring
-    case halo
-    case sonar
-    case ringBurst
+    case disc
     case fire
 
     /// The type that is the style.
@@ -102,14 +116,8 @@ public enum IndicatorKind: String, CaseIterable, Codable, Sendable {
         case .ring:
             return Ring.self
 
-        case .halo:
-            return Halo.self
-
-        case .sonar:
-            return Sonar.self
-
-        case .ringBurst:
-            return RingBurst.self
+        case .disc:
+            return Disc.self
 
         case .fire:
             return Fire.self

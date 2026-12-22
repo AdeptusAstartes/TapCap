@@ -22,7 +22,7 @@ public struct Neon: TouchEffect {
     /// How much the light flickers as it switches on, like a neon tube striking (0 is not at all).
     public var flicker: Double = 0.6
 
-    /// Sonar: a fading wake of light inside each ring as it travels out, as a fraction of the
+    /// Rings sent out one after another: a fading wake of light inside each ring as it travels out, as a fraction of the
     /// touch size (0 is none).
     public var wake: Double = 0
 
@@ -33,7 +33,7 @@ public struct Neon: TouchEffect {
 extension Neon {
     public static let effect = Effect.neon
     public static let title = "Neon"
-    public static let styles: Set<IndicatorKind> = [.ring, .sonar, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Neon> {
         return \.neon
@@ -45,7 +45,9 @@ extension Neon {
             .number(title: "Bloom", \.effects.neon.bloom, range: 0.05...0.8),
             .number(title: "Bloom opacity", \.effects.neon.bloomOpacity, range: 0...1),
             .number(title: "Flicker", \.effects.neon.flicker, range: 0...1),
-            .number(title: "Wake", \.effects.neon.wake, range: 0...0.8, styles: [.sonar])
+            .number(title: "Wake", \.effects.neon.wake, range: 0...0.8, when: { style in
+                return style.ring.motion == .echoes
+            })
         ]
     }
 

@@ -7,7 +7,7 @@
 
 /// The Glitch effect: around the touch, slices of the screen jump sideways and its colors split,
 /// flickering for a moment. As the finger lands on a tap or long press, where it lifts from a
-/// swipe, and as a Ring Burst bursts.
+/// swipe, and as a dot opens into a ring.
 public struct Glitch: Distortion {
     public var enabled: Bool = false
 
@@ -48,7 +48,7 @@ struct GlitchDraw: Equatable {
 extension Glitch {
     public static let effect = Effect.glitch
     public static let title = "Glitch"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Glitch> {
         return \.glitch

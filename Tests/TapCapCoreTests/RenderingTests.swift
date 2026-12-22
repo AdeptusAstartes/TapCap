@@ -111,7 +111,7 @@ struct RenderingTests {
 
     @Test func neonRingIsWhiteHotInTheMiddleAndBlooms() throws {
         let outline = try #require(TouchStyle.presets(kind: .ring).first { preset in
-            return preset.name == "Outline"
+            return preset.name == "Outline Burst"
         })
         var style = outline.tuned(effect: .neon, on: true)
         style.color = "#FF0000"
@@ -134,8 +134,8 @@ struct RenderingTests {
         #expect(near.y <= near.w)
     }
 
-    @Test func radiantHaloIsWhiteHotInTheMiddle() throws {
-        var style = TouchStyle.presets(kind: .halo)[0].tuned(effect: .radiant, on: true)
+    @Test func radiantDiscIsWhiteHotInTheMiddle() throws {
+        var style = TouchStyle.presets(kind: .disc)[1].tuned(effect: .radiant, on: true)
         style.color = "#0000FF"
         let lit = TouchOverlay(touches: self.overlay.touches, style: style)
         let buffer = try Pixels.makeBuffer(width: 256, height: 256)
@@ -151,7 +151,7 @@ struct RenderingTests {
 
     @Test func glassRedrawsTheFootageOnlyWhenItHasIt() throws {
         let outline = try #require(TouchStyle.presets(kind: .ring).first { preset in
-            return preset.name == "Outline"
+            return preset.name == "Outline Burst"
         })
         let glass = TouchOverlay(touches: self.overlay.touches, style: outline.tuned(effect: .glass, on: true))
         let footage = try Pixels.makeBuffer(width: 256, height: 256, gray: 100)
@@ -193,7 +193,7 @@ struct RenderingTests {
         let tap = Touch(kind: .tap, start: 0, from: VideoPoint(x: 200, y: 200), to: VideoPoint(x: 200, y: 200), move: 0)
         let swipe = Touch(kind: .swipe, start: 0, from: VideoPoint(x: 200, y: 330), to: VideoPoint(x: 200, y: 70), move: 0.4)
         let outline = try #require(TouchStyle.presets(kind: .ring).first { preset in
-            return preset.name == "Outline"
+            return preset.name == "Outline Burst"
         })
         let cases: [(Effect, Touch, Double)] = [(.dent, tap, 0.15), (.shockwave, tap, 0.03), (.glitch, tap, 0.05), (.smear, swipe, 0.3)]
 

@@ -55,7 +55,7 @@ public protocol TouchEffect: Codable, Equatable, Sendable {
     /// Whether it takes the place of the style's soft glow.
     var replacesGlow: Bool { get }
 
-    /// A wake of light behind Sonar's rings, as a fraction of the touch size.
+    /// A wake of light behind rings sent out one after another, as a fraction of the touch size.
     var wake: Double { get }
 
     /// The color the style paints with, given the style's own.

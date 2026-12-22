@@ -93,7 +93,7 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var presetName: String = ""
 
     /// The touch's own size: the diameter of the area the finger covers, in video pixels.
-    /// Pulses, rings, bursts and flames can reach beyond it.
+    /// Pulses, rings and flames can reach beyond it.
     public var touchSize: Double = 117
 
     /// "#RRGGBB", or "#RRGGBBAA" when it isn't fully opaque. A string, so the TapCap file stays
@@ -115,10 +115,10 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var timing = Timing()
     public var pulse = Pulse()
     public var trail = Trail()
-    /// Each style's own settings (Ring has none).
-    public var halo = HaloSettings()
-    public var sonar = SonarSettings()
-    public var ringBurst = RingBurstSettings()
+
+    /// Each style's own settings.
+    public var ring = RingSettings()
+    public var disc = DiscSettings()
     public var fire = FireSettings()
 
     /// Every effect's settings, and whether each is on.

@@ -7,7 +7,7 @@
 
 /// The Shockwave effect: one sharp ring of distortion races out from the touch, squeezing the
 /// app as it passes, its edge split into colors. As the finger lands on a tap or long press,
-/// where it lifts from a swipe, and as a Ring Burst bursts.
+/// where it lifts from a swipe, and as a dot opens into a ring.
 public struct Shockwave: Distortion {
     public var enabled: Bool = false
 
@@ -45,7 +45,7 @@ struct ShockwaveDraw: Equatable {
 extension Shockwave {
     public static let effect = Effect.shockwave
     public static let title = "Shockwave"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .sonar, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Shockwave> {
         return \.shockwave

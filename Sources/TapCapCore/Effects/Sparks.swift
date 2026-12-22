@@ -8,7 +8,7 @@
 import Foundation
 
 /// The Sparks effect: sparks thrown out from the touch that slow down, drop a little and fade.
-/// From a tap or long press as the finger lands; from a Ring Burst as it bursts.
+/// From a tap or long press as the finger lands; from a dot (Ring's Pop, say) as it opens.
 public struct Sparks: TouchEffect {
     public var enabled: Bool = false
     public var count: Int = 14
@@ -29,7 +29,7 @@ public struct Sparks: TouchEffect {
 extension Sparks {
     public static let effect = Effect.sparks
     public static let title = "Sparks"
-    public static let styles: Set<IndicatorKind> = [.ring, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Sparks> {
         return \.sparks
@@ -69,10 +69,10 @@ extension Sparks {
     }
 
     /// Seconds into the touch when its sparks fly in one burst, or nil if they don't: as the
-    /// finger lands on a tap or long press, and as a Ring Burst bursts. A swipe moves the moment
+    /// finger lands on a tap or long press, and as a dot opens into a ring. A swipe moves the moment
     /// it lands, so a burst there would be left behind unseen: it streams them instead.
     private func burstStart(of touch: Touch, in composer: TouchComposer) -> Double? {
-        if touch.kind == .swipe && !composer.indicator.burstsOnLift {
+        if touch.kind == .swipe && !composer.indicator.opensOnLift(style: composer.style) {
             return nil
         }
 

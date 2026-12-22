@@ -93,6 +93,70 @@ enum Upgrades {
             upgraded["style"] = style
         }
 
+        // Format 6: the Ring Burst style became presets of Ring, its settings "style.ring".
+        if version < 6, var style = upgraded["style"] as? [String: Any], let settings = style["ringBurst"] {
+            var ring = settings as? [String: Any] ?? [:]
+
+            if style["indicator"] as? String == "ringBurst" {
+                style["indicator"] = "ring"
+                ring["opens"] = true
+            }
+
+            style["ring"] = style["ring"] ?? ring
+            style["ringBurst"] = nil
+            upgraded["style"] = style
+        }
+
+        // Format 7: Halo became Disc, a solid shape with only a softness, which now spans the whole fade.
+        // A disc has no band of light, so it's as bright as the brighter of the two.
+        if version < 7, var style = upgraded["style"] as? [String: Any], let halo = style["halo"] as? [String: Any] {
+            if style["indicator"] as? String == "halo" {
+                style["indicator"] = "disc"
+                style["fillOpacity"] = max(style["fillOpacity"] as? Double ?? 0, style["outlineOpacity"] as? Double ?? 0)
+            }
+
+            if style["disc"] == nil, let softness = halo["softness"] as? Double {
+                style["disc"] = ["softness": min(softness * 2, 1)]
+            }
+
+            style["halo"] = nil
+            upgraded["style"] = style
+        }
+
+        // Format 8: Sonar became presets of Ring, whose settings are now grouped by how the ring moves.
+        if version < 8, var style = upgraded["style"] as? [String: Any] {
+            var ring = style["ring"] as? [String: Any] ?? [:]
+            var opening: [String: Any] = [:]
+
+            for key in ["start", "end", "holeSpeed", "length"] {
+                opening[key] = ring.removeValue(forKey: key)
+            }
+
+            if !opening.isEmpty {
+                ring["opening"] = opening
+            }
+
+            if ring.removeValue(forKey: "opens") as? Bool == true {
+                ring["motion"] = "opens"
+            }
+
+            if var echoes = style.removeValue(forKey: "sonar") as? [String: Any] {
+                if let rings = echoes.removeValue(forKey: "rings") {
+                    echoes["count"] = rings
+                }
+
+                ring["echoes"] = echoes
+            }
+
+            if style["indicator"] as? String == "sonar" {
+                style["indicator"] = "ring"
+                ring["motion"] = "echoes"
+            }
+
+            style["ring"] = ring.isEmpty ? nil : ring
+            upgraded["style"] = style
+        }
+
         upgraded["tapcap"] = max(version, TapCapFile.formatVersion)
         return upgraded
     }

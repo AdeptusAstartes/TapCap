@@ -10,7 +10,7 @@ import Foundation
 import Testing
 @testable import TapCap
 
-/// What the style panel marks as different from the playing take's style: only the highest level that
+/// What the style editor marks as different from the playing take's style: only the highest level that
 /// differs (the style, else the preset, else each setting), plus color, size and effects at every level.
 @MainActor
 struct StyleDifferencesTests {
@@ -27,7 +27,7 @@ struct StyleDifferencesTests {
     @Test func thePresetNameAloneIsNoDifference() {
         let style = Self.preset(kind: .ring, name: "Bold")
         var renamed = style
-        renamed.presetName = "Subtle"
+        renamed.presetName = "Outline"
 
         let differences = StyleDifferences(style: style, reference: renamed)
         #expect(!differences.isDifferent)
@@ -46,8 +46,8 @@ struct StyleDifferencesTests {
 
     @Test func anotherPresetMarksOnlyThePreset() {
         let style = Self.preset(kind: .ring, name: "Bold")
-        let reference = Self.preset(kind: .ring, name: "Subtle")
-        #expect(style != reference, "Bold and Subtle should look different")
+        let reference = Self.preset(kind: .ring, name: "Outline")
+        #expect(style != reference, "Bold and Outline should look different")
 
         let differences = StyleDifferences(style: style, reference: reference)
         #expect(differences.isDifferent)
@@ -90,8 +90,8 @@ struct StyleDifferencesTests {
     // MARK: - Color, size and effects, at every level
     @Test func colorSizeAndEffectsAreMarkedAtEveryLevel() {
         let levels: [(style: TouchStyle, reference: TouchStyle)] = [
-            (Self.preset(kind: .halo, name: nil), Self.preset(kind: .ring, name: "Bold")),
-            (Self.preset(kind: .ring, name: "Subtle"), Self.preset(kind: .ring, name: "Bold")),
+            (Self.preset(kind: .disc, name: nil), Self.preset(kind: .ring, name: "Bold")),
+            (Self.preset(kind: .ring, name: "Outline"), Self.preset(kind: .ring, name: "Bold")),
             (Self.preset(kind: .ring, name: "Bold"), Self.preset(kind: .ring, name: "Bold"))
         ]
 
@@ -129,7 +129,7 @@ struct StyleDifferencesTests {
         #expect(!editor.differences.isDifferent)
 
         editor.takeStyle = {
-            return Self.preset(kind: .ring, name: "Subtle")
+            return Self.preset(kind: .ring, name: "Outline")
         }
 
         #expect(editor.differences.presetDiffers)
@@ -138,11 +138,11 @@ struct StyleDifferencesTests {
     // MARK: - Helpers
     /// A style's preset, picked as the menu picks it; the style's own look when no name is given.
     private static func preset(kind: IndicatorKind, name: String?) -> TouchStyle {
-        let presets = TouchStyle.presets(kind: kind)
-        let preset = presets.first { preset in
+        let own = TouchStyle.tuned(kind: kind)
+        let preset = TouchStyle.presets(kind: kind).first { preset in
             return preset.name == name
-        } ?? presets[0]
+        } ?? own.preset
 
-        return preset.applied(keeping: TouchStyle.tuned(kind: kind))
+        return preset?.applied(keeping: own) ?? own
     }
 }

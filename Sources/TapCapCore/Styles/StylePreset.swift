@@ -57,6 +57,12 @@ public struct StylePreset: Equatable, Identifiable, Sendable {
     }
 }
 
+/// Presets listed together in the editor's menu, under a title if they have one.
+public struct StylePresetGroup: Sendable {
+    public var title: String?
+    public var presets: [StylePreset]
+}
+
 extension TouchStyle {
 
     /// A style's own look, which picking the style loads.
@@ -64,7 +70,7 @@ extension TouchStyle {
         return kind.indicator.tuned
     }
 
-    /// A style's presets. The first is the style's own look (`tuned(kind:)`).
+    /// A style's presets. One is the style's own look (`tuned(kind:)`).
     public static func presets(kind: IndicatorKind) -> [StylePreset] {
         return kind.indicator.presets
     }

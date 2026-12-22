@@ -28,7 +28,7 @@ public struct Plasma: TouchEffect {
 extension Plasma {
     public static let effect = Effect.plasma
     public static let title = "Plasma"
-    public static let styles: Set<IndicatorKind> = [.ring, .sonar, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Plasma> {
         return \.plasma

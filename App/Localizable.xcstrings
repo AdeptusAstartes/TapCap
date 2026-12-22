@@ -526,7 +526,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This take is in the style it was rendered in, so it would look the same as Rendered. Change something in the style panel to see it here."
+            "value" : "This take is in the style it was rendered in, so it would look the same as Rendered. Change something in the Style Editor to see it here."
           }
         }
       }
@@ -550,7 +550,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select a take, then change the style in the style panel to see it on the take before rendering."
+            "value" : "Select a take, then change the style in the Style Editor to see it on the take before rendering."
           }
         }
       }
@@ -1330,7 +1330,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide Style Panel"
+            "value" : "Hide Style Editor"
           }
         }
       }
@@ -1390,7 +1390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show Style Panel"
+            "value" : "Show Style Editor"
           }
         }
       }
@@ -2789,7 +2789,7 @@
       }
     },
     "style.different" : {
-      "comment" : "In the style panel's heading, when the style isn't the one the selected take was rendered in.",
+      "comment" : "Beside the Style Editor's title, when the style isn't the one the selected take was rendered in.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2832,6 +2832,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distortion Effects"
+          }
+        }
+      }
+    },
+    "style.editor.title" : {
+      "comment" : "Title of the panel on the right of the window, where the look of the touches is set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style Editor"
           }
         }
       }
@@ -2993,7 +3005,7 @@
       }
     },
     "style.title" : {
-      "comment" : "Heading in the style panel, and the label of the menu that picks how touches look: Ring, Halo, Sonar…",
+      "comment" : "In the Style Editor, the label of the menu that picks how touches look: Ring, Disc, Fire…",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3023,7 +3035,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide the style panel"
+            "value" : "Hide the Style Editor"
           }
         }
       }
@@ -3035,7 +3047,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show the style panel"
+            "value" : "Show the Style Editor"
           }
         }
       }
@@ -3449,7 +3461,7 @@
       }
     },
     "touchPreview.title" : {
-      "comment" : "Heading of the box at the top of the style panel, where a gesture repeats in the current style.",
+      "comment" : "Small label over the box in the Style Editor where a gesture repeats in the current style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

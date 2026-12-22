@@ -9,7 +9,7 @@ import Foundation
 
 /// The Glint effect: a four-point star twinkles on the top right of the ring's edge, like light
 /// catching glass. As the finger lands on a tap or long press, as it lifts from a swipe, and as
-/// a Ring Burst bursts.
+/// a dot opens into a ring.
 public struct Glint: TouchEffect {
     public var enabled: Bool = false
 
@@ -29,7 +29,7 @@ public struct Glint: TouchEffect {
 extension Glint {
     public static let effect = Effect.glint
     public static let title = "Glint"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Glint> {
         return \.glint
@@ -88,10 +88,10 @@ extension Glint {
     }
 
     /// Seconds into the touch when it twinkles: just after the finger lands on a tap or long
-    /// press (once the indicator has popped in), and when it lifts from a swipe or a Ring Burst
-    /// bursts.
+    /// press (once the indicator has popped in), and when it lifts from a swipe or
+    /// a dot opens into a ring.
     private func start(of touch: Touch, in composer: TouchComposer) -> Double {
-        if touch.kind == .swipe || composer.indicator.burstsOnLift {
+        if touch.kind == .swipe || composer.indicator.opensOnLift(style: composer.style) {
             return composer.indicator.impactTime(of: touch, in: composer)
         }
 

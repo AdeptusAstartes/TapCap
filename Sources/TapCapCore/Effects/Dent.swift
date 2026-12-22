@@ -43,7 +43,7 @@ struct DentDraw: Equatable {
 extension Dent {
     public static let effect = Effect.dent
     public static let title = "Dent"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     /// Seconds it takes to press in, and to spring back after the finger lifts.
     static let pressTime = 0.12

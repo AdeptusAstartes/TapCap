@@ -46,7 +46,7 @@ struct GlassDraw: Equatable {
 extension Glass {
     public static let effect = Effect.glass
     public static let title = "Glass"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Glass> {
         return \.glass

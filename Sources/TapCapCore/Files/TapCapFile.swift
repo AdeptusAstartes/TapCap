@@ -11,7 +11,7 @@ import Foundation
 /// touches look, and which of the project's tests was picked last. A file can also be for one flow or
 /// test only, or for touches made by hand; then it names no `workspace`.
 public struct TapCapFile: Equatable, Sendable {
-    public static let formatVersion = 5
+    public static let formatVersion = 8
     /// A project file's ending. It's JSON inside, and the app declares the type as JSON, so editors and Git
     /// treat it as text; its own ending makes it a project in the Finder, which opens it in TapCap.
     public static let fileExtension = ".tapcap"

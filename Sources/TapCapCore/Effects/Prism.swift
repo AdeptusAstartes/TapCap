@@ -26,7 +26,7 @@ public struct Prism: TouchEffect {
 extension Prism {
     public static let effect = Effect.prism
     public static let title = "Prism"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .sonar, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     /// It colors everything itself, so the style's color isn't used.
     public static let replacesColor = true

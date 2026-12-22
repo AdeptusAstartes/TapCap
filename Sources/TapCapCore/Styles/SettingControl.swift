@@ -22,20 +22,20 @@ public struct SettingControl {
     public var title: String
     public var value: Value
 
-    /// The styles it's shown for; nil for every style that offers its effect.
-    public var styles: Set<IndicatorKind>?
+    /// Whether a style shows it; nil if every style that offers its effect does.
+    public var isShown: ((TouchStyle) -> Bool)?
 
     public static func number(title: String, _ keyPath: WritableKeyPath<TouchStyle, Double>, range: ClosedRange<Double>, unit: String? = nil,
-                              styles: Set<IndicatorKind>? = nil) -> SettingControl {
-        return SettingControl(title: title, value: .number(keyPath, range: range, unit: unit), styles: styles)
+                              when isShown: ((TouchStyle) -> Bool)? = nil) -> SettingControl {
+        return SettingControl(title: title, value: .number(keyPath, range: range, unit: unit), isShown: isShown)
     }
 
     public static func count(title: String, _ keyPath: WritableKeyPath<TouchStyle, Int>, range: ClosedRange<Int>) -> SettingControl {
-        return SettingControl(title: title, value: .count(keyPath, range: range), styles: nil)
+        return SettingControl(title: title, value: .count(keyPath, range: range), isShown: nil)
     }
 
     /// Whether it's shown for a style.
-    public func applies(to kind: IndicatorKind) -> Bool {
-        return self.styles?.contains(kind) ?? true
+    public func applies(to style: TouchStyle) -> Bool {
+        return self.isShown?(style) ?? true
     }
 }

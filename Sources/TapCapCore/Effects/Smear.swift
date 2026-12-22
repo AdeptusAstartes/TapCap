@@ -46,7 +46,7 @@ struct SmearDraw: Equatable {
 extension Smear {
     public static let effect = Effect.smear
     public static let title = "Smear"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
     public static let note: String? = "swipes and drags only"
 
     public static var settingsPath: WritableKeyPath<EffectSettings, Smear> {

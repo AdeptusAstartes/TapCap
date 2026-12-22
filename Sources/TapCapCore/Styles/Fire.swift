@@ -54,15 +54,19 @@ public enum Fire: Indicator {
     public static var presets: [StylePreset] {
         let base = self.tuned
 
-        // One front runs once around the ring.
+        // One front of low flames runs slowly around the ring.
         var trace = base
         trace.fire.mode = .trace
-        trace.fire.travel = 0.5
+        trace.fire.travel = 0.9
+        trace.fire.reach = 0.3
+        trace.fire.dwell = 0.05
 
-        // The whole ring catches at once, with taller flames.
+        // The whole ring catches at once, with tall flames that burn longer.
         var blaze = base
         blaze.fire.mode = .blaze
-        blaze.fire.reach = 0.75
+        blaze.fire.reach = 1.1
+        blaze.fire.dwell = 0.5
+        blaze.fire.burnout = 0.9
 
         return [
             StylePreset(name: "Collide", style: base),
@@ -73,7 +77,7 @@ public enum Fire: Indicator {
 
     /// How the ring lights is the preset's choice, so it isn't repeated here. Fire has none of the
     /// shared settings, so the two timings it uses are here too.
-    public static var controls: [SettingControl] {
+    public static func controls(style: TouchStyle) -> [SettingControl] {
         return [
             .number(title: "Lighting time", \.fire.travel, range: 0.05...1.5, unit: "s"),
             .number(title: "Flame reach", \.fire.reach, range: 0.1...1.5, unit: "×"),

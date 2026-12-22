@@ -76,7 +76,7 @@ public struct TouchComposer: Sendable {
             return effect.replacesGlow
         }
 
-        if indicator.hasGlow && !glowReplaced {
+        if indicator.hasGlow(style: self.style) && !glowReplaced {
             StyleParts.drawGlow(moment: moment, into: &frame.shapes)
         }
 

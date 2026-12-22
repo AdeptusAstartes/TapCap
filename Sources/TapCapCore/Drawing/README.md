@@ -13,7 +13,7 @@ exported video the same, and makes the drawing testable.
         ▼
  TouchComposer      (Drawing)     when the touch appears, holds, fades; what's drawn, back to front
         │  TouchMoment: the touch at this moment, worked out once
-        ├──► Indicator     (Styles)    the style draws itself: Ring, Halo, Sonar, Ring Burst, Fire
+        ├──► Indicator     (Styles)    the style draws itself: Ring, Disc, Fire
         └──► TouchEffect   (Effects)   each effect that's on adds to it
         │
         ▼

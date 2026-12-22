@@ -63,6 +63,11 @@ final class StyleEditorViewModel {
         return TouchStyle.presets(kind: self.kind)
     }
 
+    /// The same presets, as the menu groups them.
+    var presetGroups: [StylePresetGroup] {
+        return self.kind.indicator.presetGroups
+    }
+
     /// How the style differs from the selected take's.
     var differences: StyleDifferences {
         return StyleDifferences(style: self.style, reference: self.takeStyle())
@@ -154,15 +159,20 @@ final class StyleEditorViewModel {
         return self.kind.indicator.drawsSharedParts
     }
 
+    /// Whether the style has an outline, and settings for it.
+    var hasOutline: Bool {
+        return self.kind.indicator.hasOutline
+    }
+
     /// The style's own settings.
     var styleControls: [SettingControl] {
-        return self.kind.indicator.controls
+        return self.kind.indicator.controls(style: self.style)
     }
 
     /// An effect's settings for the style showing.
     func controls(effect: Effect) -> [SettingControl] {
         return effect.type.controls.filter { control in
-            return control.applies(to: self.kind)
+            return control.applies(to: self.style)
         }
     }
 

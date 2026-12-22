@@ -49,18 +49,6 @@
         }
       }
     },
-    "Band width" : {
-      "comment" : "A setting of the Halo style.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Band width"
-          }
-        }
-      }
-    },
     "Blaze" : {
       "comment" : "The name of a preset of the Fire style.",
       "extractionState" : "manual",
@@ -141,6 +129,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Burns after lift"
+          }
+        }
+      }
+    },
+    "Burst" : {
+      "comment" : "Heading in the Preset menu, over the Ring style's presets that spread more.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burst"
           }
         }
       }
@@ -277,6 +277,18 @@
         }
       }
     },
+    "Disc" : {
+      "comment" : "The name of a style: how touches are drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disc"
+          }
+        }
+      }
+    },
     "Dots" : {
       "comment" : "What a swipe leaves behind it, in the Trail menu.",
       "extractionState" : "manual",
@@ -290,7 +302,7 @@
       }
     },
     "Echo" : {
-      "comment" : "The name of a preset of the Sonar style.",
+      "comment" : "The name of a preset of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -302,13 +314,25 @@
       }
     },
     "End size" : {
-      "comment" : "A setting of the Ring Burst style.",
+      "comment" : "A setting of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "End size"
+          }
+        }
+      }
+    },
+    "Expansive" : {
+      "comment" : "Heading in the Preset menu, over the Ring style's presets that spread a lot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expansive"
           }
         }
       }
@@ -333,6 +357,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filled"
+          }
+        }
+      }
+    },
+    "Filled Burst" : {
+      "comment" : "The name of a preset of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filled Burst"
           }
         }
       }
@@ -446,7 +482,7 @@
       }
     },
     "Growth" : {
-      "comment" : "A setting of the Sonar style.",
+      "comment" : "A setting of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -458,7 +494,7 @@
       }
     },
     "Halo" : {
-      "comment" : "The name of a style: how touches are drawn.",
+      "comment" : "The name of a preset of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -470,7 +506,7 @@
       }
     },
     "Hole speed" : {
-      "comment" : "A setting of the Ring Burst style.",
+      "comment" : "A setting of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -482,7 +518,7 @@
       }
     },
     "Interval" : {
-      "comment" : "A setting of the Sonar style.",
+      "comment" : "A setting of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -494,7 +530,7 @@
       }
     },
     "Length" : {
-      "comment" : "A setting of the Ring Burst style. A setting of the Sonar style. A setting of the Glitch effect. A setting of the Ripple effect. A setting of the Shockwave effect. A setting of the Smear effect.",
+      "comment" : "A setting of the Ring style. A setting of the Glitch effect. A setting of the Ripple effect. A setting of the Shockwave effect. A setting of the Smear effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -649,8 +685,20 @@
         }
       }
     },
+    "Outline Burst" : {
+      "comment" : "The name of a preset of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outline Burst"
+          }
+        }
+      }
+    },
     "Ping" : {
-      "comment" : "The name of a preset of the Sonar style.",
+      "comment" : "The name of a preset of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -674,7 +722,7 @@
       }
     },
     "Pop" : {
-      "comment" : "The name of a preset of the Ring Burst style.",
+      "comment" : "The name of a preset of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -698,7 +746,7 @@
       }
     },
     "Radar" : {
-      "comment" : "The name of a preset of the Sonar style.",
+      "comment" : "The name of a preset of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -757,18 +805,6 @@
         }
       }
     },
-    "Rim" : {
-      "comment" : "The name of a preset of the Halo style.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rim"
-          }
-        }
-      }
-    },
     "Rim bend" : {
       "comment" : "A setting of the Glass effect.",
       "extractionState" : "manual",
@@ -805,20 +841,8 @@
         }
       }
     },
-    "Ring Burst" : {
-      "comment" : "The name of a style: how touches are drawn.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ring Burst"
-          }
-        }
-      }
-    },
     "Rings" : {
-      "comment" : "A setting of the Sonar style.",
+      "comment" : "A setting of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -878,7 +902,7 @@
       }
     },
     "Shockwave" : {
-      "comment" : "The name of a preset of the Ring Burst style. The name of an effect: how touches are drawn.",
+      "comment" : "The name of a preset of the Ring style. The name of an effect: how touches are drawn.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -938,7 +962,7 @@
       }
     },
     "Snap" : {
-      "comment" : "The name of a preset of the Ring Burst style.",
+      "comment" : "The name of a preset of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -950,7 +974,7 @@
       }
     },
     "Soft" : {
-      "comment" : "The name of a preset of the Halo style.",
+      "comment" : "The name of a preset of the Disc style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -962,25 +986,13 @@
       }
     },
     "Softness" : {
-      "comment" : "A setting of the Halo style.",
+      "comment" : "A setting of the Ring and Disc styles.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Softness"
-          }
-        }
-      }
-    },
-    "Sonar" : {
-      "comment" : "The name of a style: how touches are drawn.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonar"
           }
         }
       }
@@ -1022,7 +1034,7 @@
       }
     },
     "Spotlight" : {
-      "comment" : "The name of a preset of the Halo style.",
+      "comment" : "The name of a preset of the Disc style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1046,7 +1058,7 @@
       }
     },
     "Start size" : {
-      "comment" : "A setting of the Ring Burst style.",
+      "comment" : "A setting of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1070,13 +1082,25 @@
       }
     },
     "Subtle" : {
-      "comment" : "The name of a preset of the Ring style.",
+      "comment" : "The name of a preset of the Disc style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subtle"
+          }
+        }
+      }
+    },
+    "Swell" : {
+      "comment" : "Heading in the Preset menu, over the Ring style's presets that spread a little.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swell"
           }
         }
       }

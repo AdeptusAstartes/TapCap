@@ -9,7 +9,7 @@ import Foundation
 
 /// The Ripple effect: a water ripple spreads out through the app's pixels, with light catching
 /// its crests. As the finger lands on a tap or long press, where it lifts from a swipe, and as a
-/// Ring Burst bursts.
+/// dot opens into a ring.
 public struct WaterRipple: Distortion {
     public var enabled: Bool = false
 
@@ -49,7 +49,7 @@ struct RippleDraw: Equatable {
 extension WaterRipple {
     public static let effect = Effect.ripple
     public static let title = "Ripple"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .sonar, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     public static var settingsPath: WritableKeyPath<EffectSettings, WaterRipple> {
         return \.ripple

@@ -34,6 +34,11 @@ struct TouchComposerTests {
         return TouchComposer(style: TouchStyle.tuned(kind: kind))
     }
 
+    /// Ring's Pop: a dot that opens into a ring.
+    func popComposer() throws -> TouchComposer {
+        return TouchComposer(style: try ringPreset(name: "Pop").style)
+    }
+
     // MARK: - Filled matches the Python prototype
     @Test func shapeLayoutMatchesTheShader() {
         #expect(MemoryLayout<ShapeDraw>.stride == 128)
@@ -138,45 +143,58 @@ struct TouchComposerTests {
     }
 
     // MARK: - Other indicators
-    @Test func ringBurstThinsAsItGrows() throws {
-        let burst = composer(kind: .ringBurst)
-        let early = try #require(shapes(touch: tap, at: 1.06, composer: burst).last)
-        let late = try #require(shapes(touch: tap, at: 1.3, composer: burst).last)
+    @Test func aDotOpensIntoARingThatThinsAsItGrows() throws {
+        let pop = try self.popComposer()
+        let early = try #require(shapes(touch: tap, at: 1.06, composer: pop).last)
+        let late = try #require(shapes(touch: tap, at: 1.3, composer: pop).last)
 
         #expect(late.outerRadius > early.outerRadius)
         #expect(late.strokeWidth < early.strokeWidth)
 
         // A dot at first: the stroke is most of the radius.
-        let first = try #require(shapes(touch: tap, at: 1.005, composer: burst).last)
+        let first = try #require(shapes(touch: tap, at: 1.005, composer: pop).last)
         #expect(first.strokeWidth > first.outerRadius * 0.9)
 
         // About 0.45 s in total, with no hold.
-        #expect(abs(burst.endTime(of: tap) - 1.45) < 1e-9)
+        #expect(abs(pop.endTime(of: tap) - 1.45) < 1e-9)
     }
 
-    @Test func ringBurstFollowsASwipeThenBurstsWhereItLifts() throws {
-        let burst = composer(kind: .ringBurst)
-        let moving = try #require(shapes(touch: fling, at: 2.06, composer: burst).last)
+    @Test func aDotFollowsASwipeThenOpensWhereItLifts() throws {
+        let pop = try self.popComposer()
+        let moving = try #require(shapes(touch: fling, at: 2.06, composer: pop).last)
 
         // Still a dot: a ring whose outline fills it.
         #expect(moving.strokeWidth >= moving.outerRadius)
 
-        let bursting = try #require(shapes(touch: fling, at: 2.2, composer: burst).last)
-        #expect(bursting.center == SIMD2<Float>(0, 300))
-        #expect(bursting.strokeWidth > 0)
+        let opening = try #require(shapes(touch: fling, at: 2.2, composer: pop).last)
+        #expect(opening.center == SIMD2<Float>(0, 300))
+        #expect(opening.strokeWidth > 0)
     }
 
-    @Test func sonarSendsRingsOneAfterAnother() {
-        let sonar = composer(kind: .sonar)
-        #expect(shapes(touch: tap, at: 1.05, composer: sonar).count == 1)
-        #expect(shapes(touch: tap, at: 1.3, composer: sonar).count == 4)
+    @Test func echoesAreSentOneAfterAnother() throws {
+        var style = try ringPreset(name: "Ping").style
+        style.ring.echoes.count = 4
+        style.ring.echoes.interval = 0.1
+        let echoes = TouchComposer(style: style)
+        #expect(shapes(touch: tap, at: 1.05, composer: echoes).count == 1)
+        #expect(shapes(touch: tap, at: 1.3, composer: echoes).count == 4)
     }
 
-    @Test func haloHasNoHardEdge() throws {
-        let halo = try #require(shapes(touch: tap, at: 1.1, composer: composer(kind: .halo)).last)
-        #expect(halo.softness > 10)
-        #expect(halo.innerSoftness > 10)
-        #expect(halo.stroke.w < 0.5)
+    @Test func aSoftRingHasNoHardEdge() throws {
+        let halo = try ringPreset(name: "Halo")
+        let band = try #require(shapes(touch: tap, at: 1.1, composer: TouchComposer(style: halo.style)).last)
+        #expect(band.softness > 1)
+        #expect(band.innerSoftness > 1)
+        #expect(band.fill.w == 0)
+    }
+
+    @Test func aDiscHasNoOutline() throws {
+        for preset in TouchStyle.presets(kind: .disc) {
+            let disc = try #require(shapes(touch: tap, at: 1.1, composer: TouchComposer(style: preset.style)).last)
+            #expect(disc.strokeWidth == 0)
+            #expect(disc.stroke == .zero)
+            #expect(disc.fill.w > 0)
+        }
     }
 
     @Test func springOvershootsThenSettles() {
@@ -265,10 +283,13 @@ struct TouchComposerTests {
 
 struct StylePresetTests {
 
-    @Test func everyStyleStartsWithItsTunedPreset() {
+    @Test func everyStylesOwnLookIsAPreset() {
         for kind in IndicatorKind.allCases {
             let presets = TouchStyle.presets(kind: kind)
-            #expect(presets.first?.style == TouchStyle.tuned(kind: kind))
+            let own = presets.first { preset in
+                return preset.style == TouchStyle.tuned(kind: kind)
+            }
+            #expect(own != nil)
             #expect(presets.count >= 3)
             let ids = presets.map { preset in
                 return preset.id
@@ -281,8 +302,8 @@ struct StylePresetTests {
         }
     }
 
-    @Test func presetsKeepColorAndSizeAndAreRecognized() {
-        let bold = TouchStyle.presets(kind: .ring)[2]
+    @Test func presetsKeepColorAndSizeAndAreRecognized() throws {
+        let bold = try ringPreset(name: "Bold")
         var current = TouchStyle()
         current.color = "#FF0000"
         current.touchSize = 200
@@ -296,10 +317,9 @@ struct StylePresetTests {
         #expect(style.preset == nil)
     }
 
-    @Test func effectsSurviveSwitchingPresetsWithEachPresetsTuning() {
-        let presets = TouchStyle.presets(kind: .ring)
-        let bold = presets[2]
-        let outline = presets[3]
+    @Test func effectsSurviveSwitchingPresetsWithEachPresetsTuning() throws {
+        let bold = try ringPreset(name: "Bold")
+        let outline = try ringPreset(name: "Outline Burst")
         let neonBold = bold.tuned(effect: .neon, on: true)
 
         #expect(neonBold.effects.neon.enabled)
@@ -309,7 +329,7 @@ struct StylePresetTests {
         #expect(neonOutline.effects.neon.enabled)
         #expect(neonOutline.effects.neon.bloom == outline.effects.neon.bloom)
         #expect(neonOutline.effects.neon.core == outline.effects.neon.core)
-        #expect(neonOutline.preset?.name == "Outline")
+        #expect(neonOutline.preset?.name == "Outline Burst")
 
         let flat = outline.applied(keeping: outline.style)
         #expect(!flat.effects.neon.enabled)
@@ -321,10 +341,10 @@ struct StylePresetTests {
         return frame.shapes
     }
 
-    @Test func sparksFlyOnlyWhereOffered() {
+    @Test func sparksFlyOnlyWhereOffered() throws {
         let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 0)
-        var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .sparks, on: true)
-        let flat = TouchStyle.presets(kind: .ring)[0].style
+        var style = try ringPreset(name: "Filled Burst").tuned(effect: .sparks, on: true)
+        let flat = try ringPreset(name: "Filled Burst").style
         let withSparks = Self.shapes(touch: tap, at: 1.15, composer: TouchComposer(style: style))
         let without = Self.shapes(touch: tap, at: 1.15, composer: TouchComposer(style: flat))
 
@@ -336,14 +356,14 @@ struct StylePresetTests {
         let plain = Self.shapes(touch: swipe, at: 3.3, composer: TouchComposer(style: flat))
         #expect(streaming.count >= plain.count + 10)
 
-        // Halo doesn't offer Sparks, so a stray setting draws nothing.
-        style.indicator = .halo
+        // Disc doesn't offer Sparks, so a stray setting draws nothing.
+        style.indicator = .disc
         #expect(!style.isOn(effect: .sparks))
     }
 
-    @Test func chargeGathersWhileHeldThenFlashes() {
+    @Test func chargeGathersWhileHeldThenFlashes() throws {
         let press = Touch(kind: .longPress, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 1)
-        let preset = TouchStyle.presets(kind: .ring)[0]
+        let preset = try ringPreset(name: "Filled Burst")
         let charged = TouchComposer(style: preset.tuned(effect: .charge, on: true))
         let plain = TouchComposer(style: preset.style)
 
@@ -361,9 +381,9 @@ struct StylePresetTests {
         #expect(Self.shapes(touch: swipe, at: 1.2, composer: charged).count == Self.shapes(touch: swipe, at: 1.2, composer: plain).count)
     }
 
-    @Test func prismPaintsRedForTheShaderAndGlintTwinkles() {
+    @Test func prismPaintsRedForTheShaderAndGlintTwinkles() throws {
         let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 100, y: 100), to: VideoPoint(x: 100, y: 100), move: 0)
-        var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .prism, on: true)
+        var style = try ringPreset(name: "Filled Burst").tuned(effect: .prism, on: true)
         style = style.turning(effect: .glint, on: true)
         style.color = "#00FF00"
         let shapes = Self.shapes(touch: tap, at: 1.15, composer: TouchComposer(style: style))
@@ -381,7 +401,7 @@ struct StylePresetTests {
     @Test func everyDistortionHappensAtTheRightMoments() throws {
         let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 300, y: 300), to: VideoPoint(x: 300, y: 300), move: 0)
         let swipe = Touch(kind: .swipe, start: 1, from: VideoPoint(x: 300, y: 600), to: VideoPoint(x: 300, y: 200), move: 0.4)
-        let preset = TouchStyle.presets(kind: .ring)[0]
+        let preset = try ringPreset(name: "Filled Burst")
 
         func lenses(effect: Effect, touch: Touch, at time: Double) -> [DistortionBatch] {
             var frame = TouchFrame()
@@ -417,7 +437,7 @@ struct StylePresetTests {
         #expect(RGBColor(red: 1, green: 0, blue: 0, alpha: 0.5).hex == "#FF000080")
 
         let tap = Touch(kind: .tap, start: 1, from: VideoPoint(x: 300, y: 300), to: VideoPoint(x: 300, y: 300), move: 0)
-        var style = TouchStyle.presets(kind: .ring)[0].tuned(effect: .glitch, on: true)
+        var style = try ringPreset(name: "Filled Burst").tuned(effect: .glitch, on: true)
         let opaque = TouchComposer(style: style)
         style.color = "#FFFFFF00"
         let clear = TouchComposer(style: style)
@@ -458,4 +478,11 @@ struct StylePresetTests {
             }
         }
     }
+}
+
+/// One of Ring's presets.
+private func ringPreset(name: String) throws -> StylePreset {
+    return try #require(TouchStyle.presets(kind: .ring).first { preset in
+        return preset.name == name
+    })
 }

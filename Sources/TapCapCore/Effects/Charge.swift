@@ -30,7 +30,7 @@ public struct Charge: TouchEffect {
 extension Charge {
     public static let effect = Effect.charge
     public static let title = "Charge"
-    public static let styles: Set<IndicatorKind> = [.ring, .halo, .ringBurst]
+    public static let styles: Set<IndicatorKind> = [.ring, .disc]
 
     /// A swipe moves the moment it lands, so there's nothing to gather around.
     public static let note: String? = "taps and long presses only"

@@ -17,6 +17,12 @@ struct StyleEditorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            PaneHeader(title: String(localized: .styleEditorTitle)) {
+                if self.viewModel.differences.isDifferent {
+                    DifferenceWarning(viewModel: self.viewModel)
+                }
+            }
+
             StylePreviewStrip(viewModel: self.previewViewModel)
 
             Divider()
@@ -28,21 +34,27 @@ struct StyleEditorView: View {
     private var settings: some View {
         Form {
             Section {
-                Picker(selection: self.styleSelection) {
-                    ForEach(IndicatorKind.allCases, id: \.self) { kind in
-                        Text(kind.localizedTitle)
-                            .tag(kind)
-                    }
-                } label: {
+                // The panel's main choice, so its title and its menu are larger than what's under them.
+                HStack {
                     MarkedTitle(title: .styleTitle, isMarked: self.viewModel.differences.styleDiffers) {
                         self.viewModel.resetStyle()
                     }
+
+                    Spacer()
+
+                    self.styleMenu
                 }
+                .font(.title2.weight(.semibold))
 
                 Picker(selection: self.$viewModel.presetID) {
-                    ForEach(self.viewModel.presets) { preset in
-                        Text(.core(name: preset.name))
-                            .tag(preset.id)
+                    ForEach(self.viewModel.presetGroups, id: \.title) { group in
+                        if let title = group.title {
+                            Section(.core(name: title)) {
+                                self.items(presets: group.presets)
+                            }
+                        } else {
+                            self.items(presets: group.presets)
+                        }
                     }
 
                     // Shown only once the style has been changed from every preset: "Trace (Custom)".
@@ -54,7 +66,14 @@ struct StyleEditorView: View {
                     MarkedTitle(title: .stylePreset, isMarked: self.viewModel.differences.presetDiffers) {
                         self.viewModel.resetPreset()
                     }
+
+                    // Indented under Style, since each style has its own presets.
+                    .padding(.leading, 16)
                 }
+            }
+
+            // These stay as they are whichever style and preset are picked.
+            Section {
 
                 // Fire burns in fire colors, and Prism in the rainbow's.
                 if self.viewModel.style.usesColor {
@@ -65,21 +84,14 @@ struct StyleEditorView: View {
                               isMarked: self.viewModel.differences.sizeDiffers) {
                     self.viewModel.reset(setting: \.touchSize)
                 }
-            } header: {
-                StyleSectionHeader(viewModel: self.viewModel)
             }
 
             if !self.viewModel.lightingEffects.isEmpty {
                 Section(.styleLightingTitle) {
 
-                    // A drop-down of checkmarked items: any number can be on.
+                    // Any number can be on.
                     LabeledContent {
-                        Menu(self.viewModel.lightingSummary) {
-                            ForEach(self.viewModel.lightingEffects, id: \.self) { effect in
-                                Toggle(self.viewModel.menuTitle(effect: effect), isOn: self.binding(effect: effect))
-                            }
-                        }
-                        .fixedSize()
+                        LightingEffectsButton(viewModel: self.viewModel)
                     } label: {
                         MarkedTitle(title: .styleLighting, isMarked: self.viewModel.differences.differs(effects: self.viewModel.lightingEffects)) {
                             self.viewModel.reset(effects: self.viewModel.lightingEffects)
@@ -124,6 +136,44 @@ struct StyleEditorView: View {
         .formStyle(.grouped)
     }
 
+    /// The styles. A menu with a label of its own, because macOS draws a picker's text at one size.
+    private var styleMenu: some View {
+        Menu {
+            Picker(.styleTitle, selection: self.styleSelection) {
+                ForEach(IndicatorKind.allCases, id: \.self) { kind in
+                    Text(kind.localizedTitle)
+                        .tag(kind)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            HStack(spacing: 12) {
+                Text(self.viewModel.kind.localizedTitle)
+
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.callout.weight(.bold))
+                    .frame(width: 26, height: 26)
+                    .background(.quaternary, in: .circle)
+            }
+            .contentShape(.rect)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(.styleTitle)
+        .accessibilityValue(self.viewModel.kind.localizedTitle)
+    }
+
+    /// The Preset menu's items for some presets.
+    private func items(presets: [StylePreset]) -> some View {
+        ForEach(presets) { preset in
+            Text(.core(name: preset.name))
+                .tag(preset.id)
+        }
+    }
+
     private var styleSelection: Binding<IndicatorKind> {
         return Binding(
             get: {
@@ -134,41 +184,22 @@ struct StyleEditorView: View {
             }
         )
     }
-
-    private func binding(effect: Effect) -> Binding<Bool> {
-        return Binding(
-            get: {
-                return self.viewModel.isOn(effect: effect)
-            },
-            set: { on in
-                self.viewModel.set(effect: effect, on: on)
-            }
-        )
-    }
 }
 
-/// The Style section's title. While the style differs from the selected take's, it says so, with a button that
-/// resets everything, in the header's own line, so nothing below it moves.
-private struct StyleSectionHeader: View {
+/// Says that the style differs from the selected take's, with a button that resets everything. In the panel's
+/// header, so nothing below moves when it appears.
+private struct DifferenceWarning: View {
     let viewModel: StyleEditorViewModel
 
     var body: some View {
-        HStack {
-            Text(.styleTitle)
+        Text(.styleDifferent)
+            .foregroundStyle(.orange)
 
-            Spacer()
-
-            if self.viewModel.differences.isDifferent {
-                Text(.styleDifferent)
-                    .foregroundStyle(.orange)
-
-                Button(.styleReset) {
-                    self.viewModel.resetStyle()
-                }
-                .buttonStyle(.link)
-                .help(.styleResetHelp)
-            }
+        Button(.styleReset) {
+            self.viewModel.resetStyle()
         }
+        .buttonStyle(.link)
+        .help(.styleResetHelp)
     }
 }
 
@@ -181,7 +212,7 @@ private struct DistortionNote: View {
     }
 }
 
-#Preview("Style panel at its fixed width") {
+#Preview("Style Editor at its fixed width") {
     let app = AppViewModel()
 
     StyleEditorView(viewModel: app.styleEditor, previewViewModel: app.stylePreview, takesViewModel: app.takes)

@@ -41,7 +41,7 @@ public struct TouchMoment {
         return self.composer.style
     }
 
-    /// The wake of light behind Sonar's rings, as a fraction of the touch size (0 for none).
+    /// The wake of light behind rings sent out one after another, as a fraction of the touch size (0 for none).
     public var wake: Double {
         return self.effects.map { effect in
             return effect.wake
