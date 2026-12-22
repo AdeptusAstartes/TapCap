@@ -144,7 +144,7 @@ planned the architecture, set the coding rules and oversaw the code as it was wr
 Vibe coding has a reputation for slop, and a lot of it is earned. This is what I think it looks like when it's done
 with care:
 
-- **The rules are written down.** [CLAUDE.md](CLAUDE.md) has the architecture and code style that all of the code has
+- **The rules are written down.** [AGENTS.md](AGENTS.md) has the architecture and code style that all of the code has
   to follow.
 - **It's tested.** Tests run on every pull request, and a separate set records real takes on a simulator and an
   emulator and checks every touch.

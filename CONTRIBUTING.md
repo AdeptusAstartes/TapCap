@@ -4,8 +4,10 @@ Thanks for helping. If there's a feature you want in TapCap, add it and send a p
 not only a new style or effect.
 
 This covers building TapCap, adding a preset, style or effect, running the tests, and what a pull request needs.
-How the code is organized, and the rules for writing it, are in [CLAUDE.md](CLAUDE.md): it's written for
-Claude Code and for people alike, so read it before changing code.
+How the code is organized, and the rules for writing it, are in [AGENTS.md](AGENTS.md): it's written for
+coding agents and for people alike, so read it before changing code. Claude Code, Codex, Cursor and most other agents
+read it by themselves. In Claude Code, that takes version 2.1.277 or later, and adding a `CLAUDE.md` or
+`CLAUDE.local.md` of your own stops it.
 
 ## Building
 

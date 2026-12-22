@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-Guidance for Claude Code (and for human contributors) working in this repository.
+Guidance for coding agents, and for people, working in this repository.
 
 ## Project
 

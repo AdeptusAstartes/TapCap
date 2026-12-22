@@ -32,7 +32,7 @@ exported video the same, and makes the drawing testable.
 - **`Rendering/`**: the GPU. It knows about shapes, not about touches.
 
 Adding a preset or an effect means one new file and a line or two where they're listed; a style is a new
-folder. `CLAUDE.md` has the steps.
+folder. `AGENTS.md` has the steps.
 
 ## Lighting and distortion
 
