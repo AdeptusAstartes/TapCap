@@ -1,7 +1,7 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/Media/Logo/readme-dark.png, docs/Media/Logo/readme-dark@2x.png 2x">
-    <img src="docs/Media/Logo/readme-light.png" srcset="docs/Media/Logo/readme-light@2x.png 2x" width="360" alt="TapCap">
+    <img src="docs/Media/Logo/readme-light.png" srcset="docs/Media/Logo/readme-light@2x.png 2x" width="600" alt="TapCap">
   </picture>
 </h1>
 
