@@ -6,8 +6,9 @@
 #  Created on 12/20/26.
 #
 #  Puts this Mac back to where TapCap has never been launched: its preferences, its saved window state, its
-#  privacy permissions, macOS's record of its builds, the folders it keeps (recent projects, saved test lists),
-#  and the `tapcap` command if it was installed. Your project files and takes are yours, and are never touched.
+#  privacy permissions, macOS's record of its builds, the folders it keeps (recent projects, saved test lists,
+#  and the presets you've saved), and the `tapcap` command if it was installed. Your project files and takes are
+#  never touched. To keep your presets, choose File ▸ Export Presets… first.
 #
 #  Quit TapCap first (and stop it in Xcode). Usage: Scripts/reset-tapcap.sh
 
@@ -70,7 +71,8 @@ forget_builds() {
 forget_bundle "$BUNDLE_ID"
 forget_builds TapCap.app
 
-# Named for the app rather than its bundle ID, because the `tapcap` command shares them.
+# Named for the app rather than its bundle ID, because the `tapcap` command shares them. The first holds the
+# presets people save, in Presets.
 remove "$HOME/Library/Application Support/TapCap"
 remove "$HOME/Library/Caches/TapCap"
 
@@ -79,4 +81,4 @@ if [ -L /usr/local/bin/tapcap ]; then
     sudo rm /usr/local/bin/tapcap && echo "Removed /usr/local/bin/tapcap"
 fi
 
-echo "TapCap ($BUNDLE_ID) is reset: its next launch is a first launch. Your project files and takes are untouched."
+echo "TapCap ($BUNDLE_ID) is reset: its next launch is a first launch. Your saved presets are gone; your project files and takes are untouched."
