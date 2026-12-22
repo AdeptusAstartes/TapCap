@@ -341,11 +341,14 @@ final class StyleEditorViewModel {
         self.style = self.style.turning(effect: effect, on: on, tuning: self.customPreset?.effects)
     }
 
-    /// Puts the settings back to the preset's own, whatever the selected take has, just as picking it again would: a
-    /// built-in preset leaves color, size and which effects are on.
+    /// Puts everything back to how the preset comes, whatever the selected take has: color, size and effects too,
+    /// which picking a built-in preset keeps.
     func reloadPreset() {
-        let id = self.presetID
-        self.presetID = id
+        if let customPreset = self.customPreset {
+            self.style = customPreset.style
+        } else if let preset = self.style.startingPreset {
+            self.style = preset.applied(keeping: preset.style)
+        }
     }
 
     private func changed() {

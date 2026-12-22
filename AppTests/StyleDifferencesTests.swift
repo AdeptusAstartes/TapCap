@@ -206,16 +206,18 @@ struct StyleDifferencesTests {
         #expect(!editor.differences.presetDiffers)
     }
 
-    /// Reset Preset goes back to the preset that's picked, not the style's default or the selected take. A built-in
-    /// preset leaves the color, size and effects.
-    @Test func reloadingAPresetPutsBackItsSettings() {
-        let preset = Self.preset(kind: .ring, name: "Pop")
+    /// Reset Preset goes back to the preset that's picked as it comes, its color, size and effects included, and not
+    /// to the style's default or the selected take.
+    @Test func reloadingAPresetPutsBackEverything() throws {
         #expect(TouchStyle.tuned(kind: .ring).startingPreset?.name != "Pop", "This needs a preset that isn't the default")
-        var changed = preset
+        let preset = try #require(TouchStyle.presets(kind: .ring).first { preset in
+            return preset.name == "Pop"
+        })
+        let expected = preset.applied(keeping: preset.style)
+        var changed = expected
         changed.color = "#FF0000"
         changed.touchSize = 150
         changed = changed.turning(effect: .neon, on: true)
-        let expected = changed
         changed.ring.opening.holeSpeed = 7
         changed.fillOpacity = 0.123
         let take = changed
@@ -230,6 +232,7 @@ struct StyleDifferencesTests {
             editor.reloadPreset()
             #expect(editor.style == expected)
             #expect(editor.style.startingPreset?.name == "Pop")
+            #expect(editor.effectsOn.isEmpty)
         }
     }
 
