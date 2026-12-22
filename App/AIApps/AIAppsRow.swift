@@ -135,6 +135,18 @@ private struct AIAppsDescription: View {
                 Text(note)
                     .foregroundStyle(.secondary)
             }
+
+            // Not grey like the notes: until it's done, TapCap seems to be missing from the app.
+            if let nextStep = self.nextStep {
+                Label {
+                    Text(nextStep)
+                        .fontWeight(.medium)
+                } icon: {
+                    Image(systemName: "arrow.clockwise.circle.fill")
+                        .foregroundStyle(.orange)
+                }
+                .padding(.top, 4)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -148,6 +160,11 @@ private struct AIAppsDescription: View {
             return self.part == .server ? .aiAppsServerNoApps : .aiAppsSkillNoApps
         }
 
+        return nil
+    }
+
+    /// What to do about what was just added.
+    private var nextStep: LocalizedStringResource? {
         guard let added = self.viewModel.lastAdded, added.part == self.part else {
             return nil
         }
@@ -202,14 +219,17 @@ extension AIAppPart {
 private extension AIAppsViewModel.Choice {
     /// What to do to start using it.
     var nextStep: LocalizedStringResource {
-        let app = String(localized: self.app.title)
+        // The desktop apps read their servers when they open, and not when a session starts.
+        switch (self.part, self.app) {
+        case (.server, .chatGPT):
+            return .aiAppsRestartChatGPT
 
-        // Only ChatGPT reads its servers when it opens, and not when a session starts.
-        if self.part == .server && self.app == .chatGPT {
-            return .aiAppsRestart(app: app)
+        case (.server, .claudeDesktop):
+            return .aiAppsRestartClaude
+
+        default:
+            return .aiAppsNewSession(app: String(localized: self.app.title))
         }
-
-        return .aiAppsNewSession(app: app)
     }
 
     func change(location: String?) -> LocalizedStringResource {

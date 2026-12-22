@@ -188,7 +188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click Install in Claude to finish."
+            "value" : "Click Install in Claude. Then quit Claude and open it again to use TapCap."
           }
         }
       }
@@ -241,14 +241,26 @@
         }
       }
     },
-    "aiApps.restart" : {
-      "comment" : "Under the description, after adding TapCap to an AI app. %(app)@ is its name.",
+    "aiApps.restart.chatGPT" : {
+      "comment" : "Under the description, after adding TapCap to ChatGPT and Codex, which share their settings. Product names.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit %(app)@ and open it again to use TapCap."
+            "value" : "Quit ChatGPT and open it again to use TapCap. In Codex, start a new session."
+          }
+        }
+      }
+    },
+    "aiApps.restart.claude" : {
+      "comment" : "Under the description, once TapCap is in Claude Desktop. \"Claude\" is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Claude and open it again to use TapCap."
           }
         }
       }
