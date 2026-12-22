@@ -15,18 +15,37 @@
 <aside class="toc" aria-label="Contents"></aside>
 <main class="doc">
 <h1>Customizing</h1>
-<p class="lede">How touches look is set in the style panel, on the right of the window. A project has one style for all its tests, saved in its project file.</p>
+<p class="lede">How touches look is set in the Style Editor, on the right of the window. A project has one style for all its flows and tests, saved in its project file.</p>
+
+<section id="styles-and-presets">
+<h2>Styles and presets</h2>
+<p>A <strong>style</strong> is the kind of touch: its shape and how it's drawn. A <strong>preset</strong> is a finished look within a style, with all its settings already chosen. You pick a style first, then one of its presets.</p>
+<table>
+<tr><th>Style</th><th>What it is</th><th>Its presets</th></tr>
+<tr><td>Ring</td><td>A circle with an outline, filled or not</td><td><strong>Swell:</strong> Filled, Outline, Bold, Halo<br><strong>Burst:</strong> Filled Burst, Outline Burst, Pop, Snap<br><strong>Expansive:</strong> Shockwave, Ping, Radar, Echo</td></tr>
+<tr><td>Disc</td><td>A solid shape with no outline, from a crisp disc to a soft glow</td><td>Subtle, Soft, Spotlight</td></tr>
+<tr><td>Fire</td><td>A ring of fire around the finger</td><td>Collide, Trace, Blaze</td></tr>
+</table>
+<p>For example, Pop and Radar are both Ring presets. Pop is a dot that opens into a ring, and Radar sends out thin rings packed close together. See <a href="styles.html">Styles</a> to watch every one of them.</p>
+<p>A preset is a starting point. Change any of its settings to make it look the way you want, then <a href="#your-presets">save it as a preset of your own</a> if you'd like to use it again.</p>
+</section>
 
 <section id="panel">
-<h2>The style panel</h2>
+<h2>The Style Editor</h2>
 <ul>
-<li><strong>Style</strong>: Ring, Halo, Sonar or Fire. See <a href="styles.html">Styles</a> for examples of each one.</li>
-<li><strong>Preset</strong>: a look for the style, such as Ring's Filled Burst, Subtle, Bold and Pop. Change any setting and the preset shows as Custom.</li>
+<li><strong>Style</strong>: click a picture to choose Ring, Disc or Fire.</li>
+<li><strong>Preset</strong>: the style's built-in presets, then your own under My Presets.</li>
 <li><strong>Color</strong>: a picker with an eyedropper, TapCap's swatches, and the exact hex value, which you can type. The last two hex digits are the opacity (<code>#RRGGBBAA</code>). Fire burns in its own colors.</li>
 <li><strong>Touch Size</strong>: from 30 to 200 pixels.</li>
 <li><strong>Lighting</strong> and <strong>Distortion</strong>: the effects. See below.</li>
 </ul>
-<!-- Screenshot: the style panel. -->
+<p>What happens to your color, size and effects depends on what you pick:</p>
+<ul>
+<li><strong>A built-in preset</strong> leaves them as they are, so you can try one after another.</li>
+<li><strong>One of your own presets</strong> replaces them with the ones you saved in it.</li>
+<li><strong>Another style</strong> keeps your color and size, but not your effects, because each style has its own.</li>
+</ul>
+<!-- Screenshot: the Style Editor. -->
 </section>
 
 <section id="effects">
@@ -42,24 +61,60 @@
 
 <section id="advanced">
 <h2>Advanced</h2>
-<p>Advanced… opens every setting of the style and of each effect that's on:</p>
+<p>Advanced… opens the rest of the settings for the preset you picked, and for each effect that's on. They change with the preset, because each one only shows the settings that do something for it. Click the question mark beside a setting to see what it does.</p>
+<p>Most Ring presets have some or all of these:</p>
 <ul>
-<li><strong>Spring</strong>: the press overshoots and settles, instead of easing in.</li>
+<li><strong>Appearance</strong>: how solid the fill and outline are, how thick the outline is, and the glow around it.</li>
+<li><strong>Motion</strong>: how quickly a touch appears, how long it stays and how it fades. Turn on Spring to make it pop past full size, then settle.</li>
 <li><strong>Pulse</strong>: a ring that spreads out from a tap or long press.</li>
-<li><strong>Trail</strong>: what a moving finger leaves behind: none, ghosts, a line, dots or a comet, with how many.</li>
-<li>The style's own settings, and each effect's, as sliders.</li>
+<li><strong>Trail</strong>: what a moving finger leaves behind: none, ghosts, a line, dots or a comet.</li>
 </ul>
-<p>Fire draws its own way, so it has only its own settings. Reset (Reset Ring, Reset Halo…) puts every setting of the style back to how it comes.</p>
+<p>Fire has settings of its own, such as how high the flames are and how long they keep burning.</p>
+<p>Reset Preset, at the bottom, puts everything back, including the color, touch size and effects:</p>
+<ul>
+<li><strong>A built-in preset</strong> goes back to how it comes with TapCap, with no effects on.</li>
+<li><strong>One of your own</strong> goes back to how you last saved it.</li>
+</ul>
+<p>To go back to the look of the take you've selected instead, click Reset Style at the top of the Style Editor.</p>
+</section>
+
+<section id="your-presets">
+<h2>Your own presets</h2>
+<p>When you have a look you like, save it as a preset. Your presets are saved on your Mac, not in the project, so you can use them in all your projects. They're in <code>~/Library/Application Support/TapCap/Presets</code>.</p>
+
+<h3>Save a preset</h3>
+<ol>
+<li>Pick the style and preset closest to what you want, then change anything you like. Buttons for saving appear at the bottom of the Style Editor.</li>
+<li>Click Save as New Preset…, type a name and click Save.</li>
+</ol>
+<p>It's now in the Preset menu under My Presets, whenever that style is picked. Your preset saves everything, including the color, touch size and effects, so picking it changes those too.</p>
+
+<h3>Change, rename or delete one</h3>
+<ul>
+<li><strong>To change it</strong>, pick it, change its settings and click Save Changes. Save as New Preset… keeps the original and makes another one. Built-in presets can't be changed, so you can only save a new one from them.</li>
+<li><strong>To rename or delete it</strong>, pick it, then click the … button beside the Preset menu. A deleted preset goes to the Trash.</li>
+</ul>
+<p>None of this changes projects that already use the preset. Each project keeps its own full copy of its style. To use a preset's changes in another project, open that project and pick the preset again.</p>
+
+<h3>Export and import</h3>
+<p>Export your presets to back them up, move them to another Mac or share them.</p>
+<ul>
+<li><strong>To export</strong>, choose File ▸ Export Presets… and pick a folder. TapCap puts a copy of all your presets in it, for every style, each in its own <code>.tapcappreset</code> file. It never replaces a file that's already there.</li>
+<li><strong>To share just one</strong>, pick it, click the … button and choose Show in Finder. Then send someone a copy of that file.</li>
+<li><strong>To import</strong>, choose File ▸ Import Presets… and select one or more preset files. You can also double-click them in the Finder or drag them onto TapCap's window, but not together with a project.</li>
+</ul>
+<p>TapCap picks the first preset you import, which changes the style of the project you have open. If you don't want that, choose Edit ▸ Undo. Your imported presets stay in the menu.</p>
+<p>Importing never replaces a preset you have. If it's exactly the same as one of yours, it isn't added again. If the name is taken, the new one gets a number, such as Pop 2.</p>
 </section>
 
 <section id="trying">
 <h2>Trying a change</h2>
 <ul>
-<li><strong>Touch Preview</strong>, at the top of the panel, repeats a tap, long press or swipe in the current style as you change it, on a black or white background.</li>
+<li><strong>Touch Preview</strong>, at the top of the Style Editor, repeats a tap, long press or swipe in the current style as you change it, on a black or white background.</li>
 <li><strong>The live device</strong>, in the center: click, drag and hold on it to try the style on touches of your own, over your app.</li>
 <li><strong>Preview</strong>, in the center: plays the selected take with its touches drawn in the current style. When it looks right, Re-render makes the take's videos again.</li>
 </ul>
-<p>With a take selected, every setting that's different from the style the take was rendered in has a mark beside it. Click the mark to put that setting back. Reset Style puts them all back.</p>
+<p>With a take selected, every setting that's different from the style the take was rendered in has a reset arrow beside it. Click the arrow to put that setting back. Reset Style, at the top, puts them all back. With no take selected, the arrows show what's different from the preset.</p>
 </section>
 
 <section id="file">

@@ -169,30 +169,10 @@ section > p {
     margin: 0 0 24px;
 }
 
-/* Links to each section, under the page's title. */
-.jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.jump a {
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--panel);
-    color: var(--text);
-    font-size: 14px;
-}
-
-.jump a:hover {
-    text-decoration: none;
-    background: var(--line);
-}
-
 /* A grid of clips. Each plays when clicked, and pauses when clicked again. */
 .clips {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
     gap: 24px;
 }
 
@@ -394,6 +374,11 @@ pre code {
 }
 
 /* A short aside: a requirement, or something that's easy to get wrong. */
+/* An option, such as --preset, stays on one line. */
+.doc td:first-child code {
+    white-space: nowrap;
+}
+
 .note {
     max-width: 760px;
     margin: 0 0 20px;

@@ -49,9 +49,11 @@
 <tr><td><code>--module</code></td><td>For an Android project: the Gradle module with the test, like <code>:app</code>.</td></tr>
 <tr><td><code>--variant</code></td><td>For an Android project: the build variant to test, like <code>debug</code>.</td></tr>
 <tr><td><code>--test</code></td><td>For a project: the test to run.</td></tr>
+<tr><td><code>--device</code></td><td>The device to record, if more than one is running: a simulator's UDID or an emulator's serial number.</td></tr>
 <tr><td><code>--settings</code></td><td>The project file to use, created there if it's missing.</td></tr>
 </table>
-<p>A project has one project file, shared with the app. If it has none yet, one is created in <code>~/Documents/TapCap</code> (or the folder used last), or where <code>--settings</code> says.</p>
+<p>A project has one project file, shared with the app. If it has none yet, your first take creates one beside the flow or Xcode project, or in the Android project's folder. Use <code>--settings</code> to put it somewhere else.</p>
+<p>If you move the project file, give its new path to <code>take</code>, <code>overlay</code>, <code>list</code> and <code>show</code>, such as <code>tapcap overlay path/to/MyApp.tapcap</code>. Otherwise they look for it in the old place.</p>
 </section>
 
 <section id="tests">
@@ -62,7 +64,7 @@
 <pre><code>tapcap tests App.xcodeproj --scheme App</code></pre>
 <p class="caption">An Android project's modules, build variants and tests:</p>
 <pre><code>tapcap tests path/to/android-project</code></pre>
-<p>Listing an Xcode scheme's tests builds them for a running simulator first, as Xcode does. The list is kept, and only built again when the files that decide it change, or with <code>--refresh</code>. Listing Android tests builds nothing.</p>
+<p>Listing an Xcode scheme's tests builds them for a running simulator first, as Xcode does. The list is kept, and only built again when the files that decide it change, or with <code>--refresh</code>. If more than one simulator is running, <code>--device</code> says which to build for, by its UDID. Listing Android tests builds nothing.</p>
 </section>
 
 <section id="overlay">
@@ -73,6 +75,29 @@
 <p class="caption">A take folder, or the newest take of a project file or flow:</p>
 <pre><code>tapcap overlay path/to/take</code></pre>
 <pre><code>tapcap overlay MyApp.tapcap</code></pre>
+</section>
+
+<section id="style">
+<h2>tapcap style</h2>
+<p>Shows or changes how a project's touches look. Changes are saved in the project file, so every take you record afterward uses them. To see them on a take you already have, run <code>tapcap overlay</code>.</p>
+<p class="caption">The style as it is now:</p>
+<pre><code>tapcap style</code></pre>
+<p class="caption">Every preset, and the effects each style offers:</p>
+<pre><code>tapcap style --list</code></pre>
+<p class="caption">Another preset, in orange, with two effects:</p>
+<pre><code>tapcap style --preset ring.Pop --color "#FF8800" --effects neon,ripple</code></pre>
+<p class="caption">One of <a href="customizing.html#your-presets">your own presets</a>:</p>
+<pre><code>tapcap style --preset "saved.My Pop"</code></pre>
+<table>
+<tr><th>Option</th><th>What it's for</th></tr>
+<tr><td><code>--preset</code></td><td>The preset to use: its style, a dot and its name, or <code>saved.</code> and the name of one of your own. If the name has a space, put it all in quotes. A built-in preset keeps your color, size and effects. One of your own brings its own.</td></tr>
+<tr><td><code>--color</code></td><td>The touches' color, in quotes, like <code>"#FF8800"</code>.</td></tr>
+<tr><td><code>--size</code></td><td>The touches' size in video pixels, from 30 to 200.</td></tr>
+<tr><td><code>--effects</code></td><td>All the effects you want on, separated by commas, or <code>none</code>. Any you leave out are turned off. You can only have one distortion at a time.</td></tr>
+<tr><td><code>--outputs</code></td><td>All the <a href="outputs.html#sizes">extra sizes</a> you want, separated by commas, or <code>none</code>: <code>appStorePreview</code>, <code>square</code> and <code>widescreen</code>.</td></tr>
+<tr><td><code>--list</code></td><td>Lists the presets and effects.</td></tr>
+</table>
+<p>To change another project, add its project file or a Maestro flow in it, such as <code>tapcap style MyApp.tapcap --size 120</code>. Otherwise it's the last project you used.</p>
 </section>
 
 <section id="list">
@@ -98,6 +123,12 @@
 <p>Opens a project file in your editor, making it if it's missing. It uses <code>$VISUAL</code> or <code>$EDITOR</code>, or your default text editor.</p>
 <pre><code>tapcap edit MyApp.tapcap</code></pre>
 <p><code>list</code>, <code>show</code> and <code>edit</code> also take a Maestro flow, and with nothing given they use the last project used.</p>
+</section>
+
+<section id="mcp">
+<h2>tapcap mcp</h2>
+<p>Lets an AI app use TapCap, through the Model Context Protocol (MCP). You don't run this yourself: the AI app starts it. It can find your devices and tests, record a take, change the style, render a take again and look at frames of the video. It can't delete takes.</p>
+<p>See <a href="ai-agents.html">AI Agents</a> for using TapCap with an agent.</p>
 </section>
 </main>
 </div>

@@ -32,7 +32,7 @@ you a Maestro flow in minutes.
 *What a recording of an automation doesn't show is the touches.* Buttons press themselves and lists scroll on their
 own. TapCap draws every tap, swipe and long press, in the right place at the right moment.
 
-And they can look like almost anything. Start with one of five styles and 16 presets, from a clean ring to a ring
+And they can look like almost anything. Start with one of the built-in styles and presets, from a clean ring to a ring
 of fire. Light it up with neon, plasma or a shower of sparks. Send a ripple through your app as if the screen were
 water, or put a glass lens under the finger that magnifies what it touches. Then make it your own: the color, size,
 timing, trails and glow can all be adjusted, and you see each change as you make it.
@@ -44,9 +44,9 @@ enough say in what it looks like.
 
 ## Styles and effects
 
-<table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ring-filled"><img src="docs/Media/Styles/ring-filled.png" width="160"></a><br>Ring</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#halo-soft"><img src="docs/Media/Styles/halo-soft.png" width="160"></a><br>Halo</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#sonar-ping"><img src="docs/Media/Styles/sonar-ping.png" width="160"></a><br>Sonar</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#fire-collide"><img src="docs/Media/Styles/fire-collide.png" width="160"></a><br>Fire</td></tr></table>
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ring-filled-burst"><img src="docs/Media/Styles/ring-filled-burst.png" width="160"></a><br>Ring</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#disc-spotlight"><img src="docs/Media/Styles/disc-spotlight.png" width="160"></a><br>Disc</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#fire-collide"><img src="docs/Media/Styles/fire-collide.png" width="160"></a><br>Fire</td></tr></table>
 
-<table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#neon-ring-filled"><img src="docs/Media/Effects/neon-ring-filled.png" width="160"></a><br>Neon</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#plasma-ring-filled"><img src="docs/Media/Effects/plasma-ring-filled.png" width="160"></a><br>Plasma</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#sparks-ring-filled"><img src="docs/Media/Effects/sparks-ring-filled.png" width="160"></a><br>Sparks</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#glass-ring-filled"><img src="docs/Media/Effects/glass-ring-filled.png" width="160"></a><br>Glass</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ripple-ring-filled"><img src="docs/Media/Effects/ripple-ring-filled.png" width="160"></a><br>Ripple</td></tr></table>
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#neon-ring-filled-burst"><img src="docs/Media/Effects/neon-ring-filled-burst.png" width="160"></a><br>Neon</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#plasma-ring-filled-burst"><img src="docs/Media/Effects/plasma-ring-filled-burst.png" width="160"></a><br>Plasma</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#sparks-ring-filled-burst"><img src="docs/Media/Effects/sparks-ring-filled-burst.png" width="160"></a><br>Sparks</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#glass-ring-filled-burst"><img src="docs/Media/Effects/glass-ring-filled-burst.png" width="160"></a><br>Glass</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ripple-ring-filled-burst"><img src="docs/Media/Effects/ripple-ring-filled-burst.png" width="160"></a><br>Ripple</td></tr></table>
 
 See [Styles](https://adeptusastartes.github.io/TapCap/styles.html) in the docs for examples of every style, preset and effect.
 
@@ -92,11 +92,11 @@ Android Studio to record Android emulators, and Maestro to record Maestro flows.
 Install it with Homebrew:
 
 ```bash
-brew install --cask adeptusastartes/tapcap/tapcap
+brew install --cask adeptusastartes/apps/tapcap
 ```
 
-TapCap comes from its own Homebrew tap, and Homebrew asks you to trust those before it installs anything from them.
-Using the full name, as above, trusts TapCap and nothing else.
+TapCap comes from my own Homebrew tap, and Homebrew asks you to trust a tap like that before it installs anything
+from it. Using the full name, as above, trusts TapCap and nothing else.
 [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html#install) has more about that.
 
 Or download the disk image from the [Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Either way,
@@ -123,6 +123,7 @@ tapcap take path/to/flow.yaml
 
 - [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html): what you need, installing TapCap, and recording your app
 - [App Store Previews](https://adeptusastartes.github.io/TapCap/app-store-previews.html): making one, from planning it to uploading it
+- [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html): a skill that lets Claude Code or Codex make the video for you
 - [Projects](https://adeptusastartes.github.io/TapCap/projects.html): what TapCap finds in your folder, and the project file
 - [Recording](https://adeptusastartes.github.io/TapCap/recording.html): choosing a device, recording a take, and the live view
 - [Customizing](https://adeptusastartes.github.io/TapCap/customizing.html): color, presets, effects and Advanced
@@ -161,6 +162,8 @@ app and a demo of "look at this cool thing I can do with an LLM."
 - Anything you've changed since the take was rendered is marked, and you can put it back one setting at a time or
   all at once. Undo works too.
 - Every advanced touch style setting has a **?** button that says what it does.
+- An AI agent can use TapCap too. It comes with a skill, so you can ask Claude Code or Codex for an App Store preview
+  and get one. See [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html).
 - I tuned every style, preset and effect by eye until it looked good, and each effect is only offered on the
   styles it suits.
 - UI tests are built before recording starts, so you don't have to cut the wait out of your video.

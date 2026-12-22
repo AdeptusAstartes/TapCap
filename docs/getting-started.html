@@ -34,10 +34,10 @@
 <h2>Install TapCap</h2>
 <h3>With Homebrew</h3>
 <p>Run this in Terminal:</p>
-<pre><code>brew install --cask adeptusastartes/tapcap/tapcap</code></pre>
-<p>TapCap comes from its own Homebrew tap instead of Homebrew's main list of apps. Homebrew won't install from a tap like that until you trust it. Using the full name, as above, does that for you, and it trusts only TapCap.</p>
+<pre><code>brew install --cask adeptusastartes/apps/tapcap</code></pre>
+<p>TapCap comes from its developer's own Homebrew tap instead of Homebrew's main list of apps. Homebrew won't install from a tap like that until you trust it. Using the full name, as above, does that for you, and it trusts only TapCap.</p>
 <p>If Homebrew still says TapCap isn't trusted, run this and try again:</p>
-<pre><code>brew trust --cask adeptusastartes/tapcap/tapcap</code></pre>
+<pre><code>brew trust --cask adeptusastartes/apps/tapcap</code></pre>
 <p>Homebrew's page on <a href="https://docs.brew.sh/Tap-Trust">tap trust</a> explains what trusting means and how to undo it.</p>
 <h3>From the disk image</h3>
 <ol>
@@ -55,6 +55,7 @@
 <p>You don't have to write one yourself. Open your app's folder in an AI agent such as Claude Code or Codex, describe what you want to happen in the video, and ask for a Maestro flow.</p>
 <p>Agents can write XCUITests and Android UI tests too, but Maestro is the easiest place to start. A flow is a short text file with a list of steps, such as launching the app, tapping a button and swiping up. It's separate from your app's code, and you can read it and change it yourself. If you give your agent Maestro's MCP server, it can also look at the simulator, run the flow and fix it until it works.</p>
 <p>Tell the agent that the flow is for a video. Flows written for testing go as fast as they can, which is hard to follow when you're watching. Ask it to pause for a moment on each screen.</p>
+<p>An agent can record it for you too. See <a href="ai-agents.html">AI Agents</a>.</p>
 </section>
 
 <section id="project">
@@ -122,7 +123,7 @@
 <p>You don't have to record again to try a different look.</p>
 <ol>
 <li>Select your take in the sidebar.</li>
-<li>In the style panel on the right, choose another style, preset or color.</li>
+<li>In the Style Editor on the right, choose another style, preset or color.</li>
 <li>Click Preview at the top of the window and press play. The take plays with the new style.</li>
 <li>When you like it, choose Take ▸ Re-render. TapCap makes the touch overlay and the combined video again.</li>
 </ol>
