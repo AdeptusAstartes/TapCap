@@ -16,6 +16,9 @@ Every screen also works in landscape.
 
 The apps always start dark, whatever the simulator or emulator is set to, because TapCap starts them and can't choose its appearance. The sun button at the top right switches to light until the app restarts.
 
+The iOS app takes one launch argument, `-websiteTitles YES`, used only for recording the website's videos. The Zoom
+screen then says "Tap the picture" and "Watch what it does."
+
 In debug builds, both apps also log every touch they receive (see [Ground truth](#ground-truth)).
 
 Both apps use the app ID `com.example.gestures` and the same element IDs (`likeButton`, `swatchList`, `dragCard`, `holdButton`, `zoomPicture`, …), so one Maestro flow drives both.

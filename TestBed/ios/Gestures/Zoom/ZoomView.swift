@@ -14,7 +14,7 @@ struct ZoomView: View {
     let viewModel: ZoomViewModel
 
     var body: some View {
-        ScreenLayout(header: ScreenHeader(kicker: "Zoom", title: "Pinch the picture", hint: "Spread two fingers to zoom in.", tint: Theme.zoom)) {
+        ScreenLayout(header: ScreenHeader(kicker: "Zoom", title: self.viewModel.title, hint: self.viewModel.hint, tint: Theme.zoom)) {
             let scale = self.viewModel.scale(magnification: self.magnification)
 
             ZStack(alignment: .topTrailing) {
