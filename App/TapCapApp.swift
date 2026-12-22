@@ -27,8 +27,8 @@ struct TapCapApp: App {
                     await self.viewModel.start()
 
                     // After start, which reopens the last project, so a file double-clicked to launch TapCap wins.
-                    self.appDelegate.opening = { [viewModel = self.viewModel] url in
-                        viewModel.document.dropped(url: url)
+                    self.appDelegate.opening = { [viewModel = self.viewModel] urls in
+                        viewModel.opened(urls: urls)
                     }
                 }
         }
@@ -37,7 +37,8 @@ struct TapCapApp: App {
         .commands {
             TapCapCommands(documentViewModel: self.viewModel.document, recordingViewModel: self.viewModel.recording,
                           takesViewModel: self.viewModel.takes, centerLayoutViewModel: self.viewModel.centerLayout,
-                          welcomeViewModel: self.viewModel.welcome, updatesViewModel: self.viewModel.updates)
+                          welcomeViewModel: self.viewModel.welcome, updatesViewModel: self.viewModel.updates,
+                          styleEditorViewModel: self.viewModel.styleEditor)
         }
 
         // TapCap ▸ About TapCap, which opens it; it isn't listed in the Window menu or reopened at launch.

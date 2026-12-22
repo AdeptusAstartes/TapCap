@@ -92,6 +92,11 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     /// changes nothing drawn.
     public var presetName: String = ""
 
+    /// The preset of the person's own it was last set from (`CustomPreset`), by its ID, which stays the same when
+    /// it's renamed. `presetName` is then the built-in one that was made from. Empty if it came from a built-in
+    /// one. It changes nothing drawn.
+    public var customPresetID: String = ""
+
     /// The touch's own size: the diameter of the area the finger covers, in video pixels.
     /// Pulses, rings and flames can reach beyond it.
     public var touchSize: Double = 117
@@ -127,11 +132,12 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     /// Maestro's flings can be shorter than a frame (0.03 s), so swipes are drawn over at least this long.
     public var minimumSwipe: Double = 0.12
 
-    /// Whether the two draw the same touches: everything but `presetName`, which only says where a style came
-    /// from.
+    /// Whether the two draw the same touches: everything but which presets it's from, which only says where a
+    /// style came from.
     public func drawsLike(other: TouchStyle) -> Bool {
         var other = other
         other.presetName = self.presetName
+        other.customPresetID = self.customPresetID
         return self == other
     }
 

@@ -19,6 +19,12 @@ final class StyleEditorViewModel {
         }
     }
 
+    /// The presets the person has saved, for every style (see `StyleEditorViewModel+Presets`).
+    var customPresets: [CustomPreset] = []
+
+    /// Why a preset couldn't be saved or read, shown in an alert.
+    var errorMessage: String?
+
     /// Whether every setting is showing, not just the style, preset, color and size.
     var showsAdvanced = false
 
@@ -44,6 +50,9 @@ final class StyleEditorViewModel {
         ("Magenta", "#FF00FF")
     ]
 
+    @ObservationIgnored let presetManager: PresetManager
+    @ObservationIgnored let finderManager = FinderManager()
+
     // Tweaks to the styles not showing right now, kept for this session only.
     private var tweaks: [IndicatorKind: TouchStyle] = [:]
 
@@ -67,7 +76,12 @@ final class StyleEditorViewModel {
 
     /// What's been changed in the style, since the selected take or, with none, the preset.
     var differences: StyleDifferences {
-        return StyleDifferences(style: self.style, reference: self.takeStyle())
+        return StyleDifferences(style: self.style, reference: self.takeStyle(), customPreset: self.customPreset)
+    }
+
+    init(presetManager: PresetManager = PresetManager()) {
+        self.presetManager = presetManager
+        self.customPresets = presetManager.presets()
     }
 
     /// A picture of a style, for its tile, to suit dark mode or light.
@@ -83,9 +97,14 @@ final class StyleEditorViewModel {
         }
     }
 
-    /// Puts what the preset decides back to the take's or, with no take, the preset's, keeping color, size and which
-    /// effects are on, which the preset doesn't decide.
+    /// Puts what the preset decides back to the take's or, with no take, the preset's. That's everything for the
+    /// person's own preset; a built-in one leaves color, size and which effects are on.
     func resetPreset() {
+        if self.takeStyle() == nil, let customPreset = self.customPreset {
+            self.style = customPreset.style
+            return
+        }
+
         guard var original = self.takeStyle() ?? self.style.startingPreset?.applied(keeping: self.style) else {
             return
         }
@@ -103,23 +122,28 @@ final class StyleEditorViewModel {
         }
     }
 
-    /// Puts the color or size, which no preset decides, back to the take's.
-    func resetToTake<Value>(setting keyPath: WritableKeyPath<TouchStyle, Value>) {
-        if let take = self.takeStyle() {
-            self.style[keyPath: keyPath] = take[keyPath: keyPath]
+    /// Puts the color or size back to what it's compared with (see `StyleDifferences.originalExtras`).
+    func reset<Value>(extra keyPath: WritableKeyPath<TouchStyle, Value>) {
+        if let original = self.differences.originalExtras {
+            self.style[keyPath: keyPath] = original[keyPath: keyPath]
         }
     }
 
-    /// Turns these effects on or off as they are in the take.
+    /// Turns these effects on or off as they are in what they're compared with.
     func reset(effects: [Effect]) {
-        guard let take = self.takeStyle() else {
+        guard let original = self.differences.originalExtras else {
             return
         }
 
         var style = self.style
 
-        for effect in effects where style.isOn(effect: effect) != take.isOn(effect: effect) {
-            style = style.turning(effect: effect, on: take.isOn(effect: effect))
+        // Off first, since only one distortion can be on.
+        for effect in effects where style.isOn(effect: effect) && !original.isOn(effect: effect) {
+            style = style.turning(effect: effect, on: false, tuning: self.customPreset?.effects)
+        }
+
+        for effect in effects where !style.isOn(effect: effect) && original.isOn(effect: effect) {
+            style = style.turning(effect: effect, on: true, tuning: self.customPreset?.effects)
         }
 
         self.style = style
@@ -129,9 +153,18 @@ final class StyleEditorViewModel {
     /// loads it.
     var presetID: String? {
         get {
-            return self.style.startingPreset?.id
+            return self.customPreset?.id ?? self.style.startingPreset?.id
         }
         set {
+            let customPreset = self.shownCustomPresets.first { preset in
+                return preset.id == newValue
+            }
+
+            if let customPreset {
+                self.style = customPreset.style
+                return
+            }
+
             guard let preset = self.presets.first(where: { preset in
                 return preset.id == newValue
             }) else {
@@ -227,9 +260,9 @@ final class StyleEditorViewModel {
         }
         set {
             if let newValue {
-                self.style = self.style.turning(effect: newValue, on: true)
+                self.set(effect: newValue, on: true)
             } else if let current = self.style.distortion {
-                self.style = self.style.turning(effect: current, on: false)
+                self.set(effect: current, on: false)
             }
         }
     }
@@ -305,7 +338,7 @@ final class StyleEditorViewModel {
 
     /// Turns an effect on (with the preset's tuning for it) or off.
     func set(effect: Effect, on: Bool) {
-        self.style = self.style.turning(effect: effect, on: on)
+        self.style = self.style.turning(effect: effect, on: on, tuning: self.customPreset?.effects)
     }
 
     /// Puts the current style back to its tuned values.

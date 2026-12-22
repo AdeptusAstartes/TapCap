@@ -146,9 +146,11 @@ extension TouchStyle {
     /// of the preset the style came from, even if its settings have been changed. Distortions are one at a
     /// time (each redraws the app its own way), so turning one on turns the others off;
     /// lighting effects only add light, and any number can be on.
-    public func turning(effect: Effect, on: Bool) -> TouchStyle {
+    ///
+    /// - Parameter tuning: used instead of the built-in preset's, for a style from a `CustomPreset`.
+    public func turning(effect: Effect, on: Bool, tuning: EffectSettings? = nil) -> TouchStyle {
         var style = self
-        let tuning = self.startingPreset?.effects
+        let tuning = tuning ?? self.startingPreset?.effects
 
         if self.isOn(effect: effect) != on {
             effect.type.set(on: on && effect.type.styles.contains(self.indicator), in: &style.effects, tuning: tuning)

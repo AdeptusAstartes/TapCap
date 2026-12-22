@@ -29,6 +29,12 @@ struct StyleEditorView: View {
             Divider()
 
             self.settings
+
+            if self.viewModel.canSaveNewPreset {
+                Divider()
+
+                SavePresetBar(viewModel: self.viewModel)
+            }
         }
     }
 
@@ -37,11 +43,7 @@ struct StyleEditorView: View {
             Section {
                 StyleTiles(viewModel: self.viewModel)
 
-                SettingRow(title: .stylePreset, isChanged: self.viewModel.differences.presetDiffers) {
-                    self.viewModel.resetPreset()
-                } control: {
-                    self.presetPicker
-                }
+                PresetRow(viewModel: self.viewModel)
             } header: {
                 HStack(spacing: 5) {
                     Text(.styleTitle)
@@ -62,7 +64,7 @@ struct StyleEditorView: View {
 
                 SettingSlider(title: .styleTouchSize, value: self.$viewModel.style.touchSize, range: 30...200, unit: "px",
                               isChanged: self.viewModel.differences.sizeDiffers) {
-                    self.viewModel.resetToTake(setting: \.touchSize)
+                    self.viewModel.reset(extra: \.touchSize)
                 }
             }
 
@@ -105,22 +107,6 @@ struct StyleEditorView: View {
         .formStyle(.grouped)
     }
 
-    private var presetPicker: some View {
-        Picker(.stylePreset, selection: self.$viewModel.presetID) {
-            ForEach(self.viewModel.presetGroups, id: \.title) { group in
-                if let title = group.title {
-                    Section(.core(name: title)) {
-                        self.items(presets: group.presets)
-                    }
-                } else {
-                    self.items(presets: group.presets)
-                }
-            }
-        }
-        .labelsHidden()
-        .fixedSize()
-    }
-
     private var distortionPicker: some View {
         Picker(.styleDistortion, selection: self.$viewModel.distortion) {
             Text(.styleEffectsNone)
@@ -134,14 +120,6 @@ struct StyleEditorView: View {
         .pickerStyle(.menu)
         .labelsHidden()
         .fixedSize()
-    }
-
-    /// The Preset menu's items for some presets.
-    private func items(presets: [any StylePreset]) -> some View {
-        ForEach(presets, id: \.id) { preset in
-            Text(.core(name: preset.name))
-                .tag(preset.id as String?)
-        }
     }
 }
 

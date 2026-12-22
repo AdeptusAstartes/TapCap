@@ -38,6 +38,18 @@ struct TapCapFileTests {
         #expect(loaded.unknownSettings.isEmpty)
     }
 
+    /// A project remembers the person's own preset its style came from. Files from before there were any have none.
+    @Test func aCustomPresetsIDIsKept() throws {
+        let folder = try self.makeFolder()
+        var file = TapCapFile.makeProject(workspace: folder, runner: .maestro, url: folder.appendingPathComponent("App.tapcap.json"), takesFolder: folder.appendingPathComponent("takes"))
+        file.settings.style.customPresetID = "a-preset"
+        try file.save()
+        #expect(try TapCapFile.load(url: file.url).settings.style.customPresetID == "a-preset")
+
+        let older = try self.write(json: #"{"tapcap": 6, "flow": "a.yaml", "style": {"presetName": "Bold"}}"#, in: folder)
+        #expect(try TapCapFile.load(url: older).settings.style.customPresetID.isEmpty)
+    }
+
     @Test func olderFilesRunMaestro() throws {
         let folder = try self.makeFolder()
         let url = try self.write(json: #"{"tapcap": 4, "flow": "a.yaml"}"#, in: folder)

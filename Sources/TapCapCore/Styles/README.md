@@ -19,6 +19,7 @@ Styles/
     TouchStyle.swift           every setting, as saved in a TapCap file
     Indicator.swift            what a style has to have, and the list of styles
     StylePreset.swift          what a preset has to have
+    CustomPreset.swift         a preset someone saved, which is a file instead of code
     SettingControl.swift       the kinds of control: slider, stepper, switch, trail menu
 ```
 
@@ -69,6 +70,19 @@ its range:
 Tests keep this honest. `SettingEffectTests` moves every setting each preset shows and fails if nothing
 drawn changes, naming the preset and the setting. `SettingTextTests` fails if a setting has no name or
 explanation. Neither can tell when a setting works but its name is misleading, so that's up to you.
+
+## Presets people save
+
+A preset someone saves from the editor (`CustomPreset`) isn't code. It's a `.tapcappreset` file in
+`~/Library/Application Support/TapCap/Presets/`, read and saved by `PresetManager`.
+
+- **It holds every value,** color, size and effects included. Built-in presets leave those as they are.
+- **It holds no controls.** It's a version of a built-in preset, named in its `presetName`, and shows that
+  one's settings.
+- **Projects don't depend on it.** A project keeps a full copy of its style, and the preset's ID in
+  `customPresetID`. The ID never changes, so renaming a preset (its file) doesn't lose the projects using it. Without the file (on another Mac, say), it looks the same, and the editor shows it as a
+  changed version of the built-in preset. Changing a saved preset doesn't change projects that used it.
+- **It's upgraded like a TapCap file,** by the same steps in `Upgrades.swift`.
 
 ## Adding one
 

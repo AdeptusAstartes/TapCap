@@ -72,11 +72,42 @@ final class AppViewModel {
     /// shut down.
     func becameActive() {
         self.document.reloadIfChanged()
+        self.styleEditor.refreshPresets()
         self.welcome.becameActive()
 
         Task {
             await self.refreshDevices()
         }
+    }
+
+    /// Files dropped on the window, or opened from the Finder: presets to add to the person's own, or a project.
+    /// Never both: picking a preset changes the open project's style, and which project that should be isn't clear.
+    ///
+    /// - Returns: whether they were accepted.
+    @discardableResult
+    func opened(urls: [URL]) -> Bool {
+        let presets = urls.filter { url in
+            return PresetManager.isPreset(url: url)
+        }
+
+        if presets.isEmpty {
+
+            // TapCap has one window, so only one project opens.
+            guard let project = urls.first else {
+                return false
+            }
+
+            self.document.dropped(url: project)
+            return true
+        }
+
+        guard presets.count == urls.count else {
+            self.styleEditor.errorMessage = String(localized: .stylePresetErrorWithProject)
+            return false
+        }
+
+        self.styleEditor.importPresets(from: presets)
+        return true
     }
 
     /// TapCap is quitting: the device gets its own status bar back.

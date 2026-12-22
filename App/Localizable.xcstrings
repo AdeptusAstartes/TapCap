@@ -975,6 +975,18 @@
         }
       }
     },
+    "menu.exportPresets" : {
+      "comment" : "File menu. Asks for a folder, and puts a copy of every preset the person has in it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Presets…"
+          }
+        }
+      }
+    },
     "menu.help" : {
       "comment" : "Help menu item. Opens the online help.",
       "extractionState" : "manual",
@@ -1007,6 +1019,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide Style Editor"
+          }
+        }
+      }
+    },
+    "menu.importPresets" : {
+      "comment" : "File menu. Asks for preset files to add to the ones the person has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Presets…"
           }
         }
       }
@@ -3768,6 +3792,222 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preset"
+          }
+        }
+      }
+    },
+    "style.preset.actions" : {
+      "comment" : "Tooltip of the … button beside the Preset menu, also read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preset actions"
+          }
+        }
+      }
+    },
+    "style.preset.delete" : {
+      "comment" : "In the … menu beside the Preset menu. Asks before deleting the person's own preset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete…"
+          }
+        }
+      }
+    },
+    "style.preset.deleteButton" : {
+      "comment" : "Button that deletes the preset, under style.preset.deleteTitle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "style.preset.deleteMessage" : {
+      "comment" : "Under style.preset.deleteTitle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It moves to the Trash. Projects that use it keep their look."
+          }
+        }
+      }
+    },
+    "style.preset.deleteTitle" : {
+      "comment" : "Title of the question before deleting a preset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%(preset)@”?"
+          }
+        }
+      }
+    },
+    "style.preset.errorWithProject" : {
+      "comment" : "Error, when presets and projects are dropped on the window or opened from the Finder together.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presets and projects can't be opened together. Open one, then the other."
+          }
+        }
+      }
+    },
+    "style.preset.exportMessage" : {
+      "comment" : "At the top of the panel for exporting presets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder for a copy of all your presets."
+          }
+        }
+      }
+    },
+    "style.preset.importButton" : {
+      "comment" : "Button of the Open panel for importing presets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        }
+      }
+    },
+    "style.preset.importMessage" : {
+      "comment" : "At the top of the Open panel for importing presets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the presets to add."
+          }
+        }
+      }
+    },
+    "style.preset.mine" : {
+      "comment" : "Heading in the Preset menu, above the presets the person has saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Presets"
+          }
+        }
+      }
+    },
+    "style.preset.name" : {
+      "comment" : "Placeholder of the field for a preset's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preset name"
+          }
+        }
+      }
+    },
+    "style.preset.nameTaken" : {
+      "comment" : "Under the field for a preset's name, when another preset has it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a preset named “%(name)@”."
+          }
+        }
+      }
+    },
+    "style.preset.rename" : {
+      "comment" : "In the … menu beside the Preset menu. Asks for another name for the person's own preset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename…"
+          }
+        }
+      }
+    },
+    "style.preset.renameButton" : {
+      "comment" : "Button beside a preset's new name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "style.preset.saveButton" : {
+      "comment" : "Button beside a new preset's name. Saves the preset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "style.preset.saveNew" : {
+      "comment" : "Button at the bottom of the style panel, once something has changed. Asks for a name, then saves the style as a preset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as New Preset…"
+          }
+        }
+      }
+    },
+    "style.preset.update" : {
+      "comment" : "The same button as style.preset.updateNamed, when the preset's name is too long to fit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Preset"
+          }
+        }
+      }
+    },
+    "style.preset.updateNamed" : {
+      "comment" : "Button at the bottom of the style panel. Saves the changes to the person's own preset, by its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update “%(preset)@”"
           }
         }
       }

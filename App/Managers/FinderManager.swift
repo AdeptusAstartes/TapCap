@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import UniformTypeIdentifiers
 
 /// Hands files to the rest of the Mac: the Finder, their default apps and the pasteboard, and asks
 /// where to put them with the standard panels. Not a
@@ -34,6 +35,20 @@ final class FinderManager {
         panel.directoryURL = Self.nearestFolder(to: url)
         panel.isExtensionHidden = false
         return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    /// Asks for files with one ending. None if the person cancels.
+    func chooseFiles(fileExtension: String, message: LocalizedStringResource, prompt: LocalizedStringResource) -> [URL] {
+        let panel = NSOpenPanel()
+        panel.message = String(localized: message)
+        panel.prompt = String(localized: prompt)
+        panel.allowsMultipleSelection = true
+
+        if let type = UTType(filenameExtension: fileExtension) {
+            panel.allowedContentTypes = [type]
+        }
+
+        return panel.runModal() == .OK ? panel.urls : []
     }
 
     /// Asks for a folder, which can be made in the panel. Nil if the person cancels.

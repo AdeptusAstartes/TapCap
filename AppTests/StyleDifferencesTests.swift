@@ -206,7 +206,100 @@ struct StyleDifferencesTests {
         #expect(!editor.differences.presetDiffers)
     }
 
+    // MARK: - The person's own presets
+    /// Their presets hold the color, size and effects too, so with no take those are compared as well.
+    @Test func withNoTakeACustomPresetIsComparedWithInFull() throws {
+        let (editor, folder) = Self.editorWithOwnPreset()
+        defer {
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        #expect(editor.customPreset?.name == "Mine")
+        #expect(editor.presetID == editor.customPreset?.id)
+        #expect(!editor.differences.presetDiffers)
+        #expect(!editor.canUpdatePreset)
+
+        editor.style.color = "#00FF00"
+        editor.style.fillOpacity = 0.123
+        editor.set(effect: .sparks, on: true)
+        #expect(editor.differences.presetDiffers)
+        #expect(editor.differences.colorDiffers)
+        #expect(!editor.differences.sizeDiffers)
+        #expect(editor.differences.differs(setting: \.fillOpacity))
+        #expect(editor.differences.differs(effects: [.sparks]))
+        #expect(editor.canUpdatePreset)
+
+        editor.reset(extra: \.color)
+        #expect(editor.style.color == "#FF0000")
+        editor.resetPreset()
+        #expect(!editor.differences.presetDiffers)
+        #expect(!editor.isOn(effect: .sparks))
+    }
+
+    /// There's something to save once anything a preset holds is changed, the color, size and effects included.
+    @Test func aNewPresetCanBeSavedOnceSomethingHasChanged() {
+        let editor = StyleEditorViewModel()
+
+        for kind in IndicatorKind.allCases {
+            for preset in TouchStyle.presets(kind: kind) {
+                editor.style = Self.preset(kind: kind, name: preset.name)
+                #expect(!editor.canSaveNewPreset, "\(preset.name)")
+                editor.style.touchSize += 10
+                #expect(editor.canSaveNewPreset, "\(preset.name)")
+            }
+        }
+    }
+
+    @Test func updatingAndRenamingACustomPresetKeepsItPicked() {
+        let (editor, folder) = Self.editorWithOwnPreset()
+        defer {
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        let id = editor.customPreset?.id
+        editor.style.touchSize = 90
+        editor.updatePreset()
+        #expect(!editor.canUpdatePreset)
+        #expect(editor.customPreset?.style.touchSize == 90)
+        #expect(editor.problem(presetName: "mine", renamed: nil) != nil)
+        #expect(editor.problem(presetName: "mine", renamed: editor.customPreset) == nil)
+        #expect(!editor.isUsable(presetName: "  ", renamed: nil))
+
+        if let preset = editor.customPreset {
+            editor.rename(preset: preset, to: "Yours")
+        }
+
+        #expect(editor.customPreset?.name == "Yours")
+        #expect(editor.style.customPresetID == id)
+        #expect(editor.errorMessage == nil)
+    }
+
+    /// Without the file, the style is a changed version of the built-in preset it was made from.
+    @Test func aCustomPresetThatsGoneFallsBackToTheBuiltInOne() throws {
+        let (editor, folder) = Self.editorWithOwnPreset()
+        let style = editor.style
+        try FileManager.default.removeItem(at: folder)
+        editor.refreshPresets()
+
+        #expect(editor.style == style)
+        #expect(editor.customPreset == nil)
+        #expect(editor.presetID == "ring.Bold")
+        #expect(editor.differences.presetDiffers)
+    }
+
     // MARK: - Helpers
+    /// An editor with a preset of the person's own, "Mine", picked: Bold in red with a different outline. It's
+    /// kept in the folder returned.
+    private static func editorWithOwnPreset() -> (StyleEditorViewModel, URL) {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)")
+        let editor = StyleEditorViewModel(presetManager: PresetManager(folder: folder))
+        editor.style = Self.preset(kind: .ring, name: "Bold")
+        editor.style.color = "#FF0000"
+        editor.style.outlineWidth = 0.0456
+        editor.saveNewPreset(name: "Mine")
+        return (editor, folder)
+    }
+
     /// A style's preset, picked as the menu picks it; the style's own look when no name is given.
     private static func preset(kind: IndicatorKind, name: String?) -> TouchStyle {
         let own = TouchStyle.tuned(kind: kind)

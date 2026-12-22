@@ -20,7 +20,7 @@ struct ColorRow: View {
         // `footer:` named: ColorSelector also has an initializer whose trailing closure is a
         // label shown in the row, not in the popover.
         SettingRow(title: .styleColor, isChanged: self.viewModel.differences.colorDiffers) {
-            self.viewModel.resetToTake(setting: \.color)
+            self.viewModel.reset(extra: \.color)
         } control: {
             ColorSelector(nsColor: self.$viewModel.pickerColor, arrowEdge: .bottom, footer: {
                 HexField(viewModel: self.viewModel)

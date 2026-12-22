@@ -17,6 +17,7 @@ struct TapCapCommands: Commands {
     let centerLayoutViewModel: CenterLayoutViewModel
     let welcomeViewModel: WelcomeViewModel
     let updatesViewModel: UpdatesViewModel
+    let styleEditorViewModel: StyleEditorViewModel
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
@@ -72,6 +73,18 @@ struct TapCapCommands: Commands {
                 self.documentViewModel.close()
             }
             .disabled(!self.documentViewModel.canClose || self.recordingViewModel.isBusy)
+
+            Divider()
+
+            // Every style's, not just the one showing.
+            Button(.menuImportPresets) {
+                self.styleEditorViewModel.importPresets()
+            }
+
+            Button(.menuExportPresets) {
+                self.styleEditorViewModel.exportPresets()
+            }
+            .disabled(self.styleEditorViewModel.customPresets.isEmpty)
         }
 
         CommandMenu(Text(.menuTake)) {

@@ -16,6 +16,7 @@ struct ContentView: View {
     @Bindable private var takes: TakesViewModel
     @Bindable private var welcome: WelcomeViewModel
     @Bindable private var layout: CenterLayoutViewModel
+    @Bindable private var styleEditor: StyleEditorViewModel
     @Environment(\.undoManager) private var undoManager
 
     var body: some View {
@@ -69,14 +70,9 @@ struct ContentView: View {
             self.toolbarItems
         }
         // Drop a TapCap file anywhere on the window to open its project, or a folder, Xcode project or flow to
-        // make one.
+        // make one. A preset is added to the person's own.
         .dropDestination(for: URL.self) { urls, location in
-            guard let url = urls.first else {
-                return false
-            }
-
-            self.document.dropped(url: url)
-            return true
+            return self.viewModel.opened(urls: urls)
         }
         .alert(.existingProjectTitle(name: self.document.existingProject?.lastPathComponent ?? ""), isPresented: self.isShowingExistingProject) {
             Button(.existingProjectOpen) {
@@ -110,6 +106,7 @@ struct ContentView: View {
         }
         .errorAlert(message: self.$recording.errorMessage)
         .errorAlert(message: self.$takes.errorMessage)
+        .errorAlert(message: self.$styleEditor.errorMessage)
         .alert(.recordLeftoverTitle, isPresented: self.$recording.isAskingToStopLeftover) {
             Button(.recordLeftoverStop) {
                 self.recording.startTakeStoppingLeftover()
@@ -208,6 +205,7 @@ struct ContentView: View {
         self.takes = viewModel.takes
         self.welcome = viewModel.welcome
         self.layout = viewModel.centerLayout
+        self.styleEditor = viewModel.styleEditor
     }
 }
 
