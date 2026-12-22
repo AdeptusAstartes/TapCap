@@ -21,8 +21,8 @@ struct TakeCommand: AsyncParsableCommand {
         Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, an Android \
         project's folder with --module, --variant and --test, or a project file (.tapcap), which \
         runs the test picked last. A project has one TapCap file, shared with the app. If it has none \
-        yet, one is made in ~/Documents/TapCap (or the folder used last), or where --settings says. With \
-        nothing given, the last one used runs again.
+        yet, one is made beside the flow or Xcode project, or in the Android project's folder, or where \
+        --settings says. With nothing given, the last one used runs again.
         """
     )
 
@@ -44,8 +44,7 @@ struct TakeCommand: AsyncParsableCommand {
     @Option(help: "The TapCap file to use, made there if it's missing.")
     var settings: String?
 
-    /// The device to record, by its ID (a simulator's UDID, an emulator's adb serial number). The app passes this after asking.
-    @Option(help: .hidden)
+    @Option(help: "The device to record, if more than one is running: a simulator's UDID or an emulator's serial number.")
     var device: String?
 
     /// Stop what's already running on the simulator (a Maestro driver) without asking. The app

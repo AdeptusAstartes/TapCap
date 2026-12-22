@@ -30,8 +30,10 @@ struct OverlayCommand: AsyncParsableCommand {
         let output = Output(json: self.options.json)
 
         try await perform(output: output) {
-            let take = try self.chooseTake(output: output)
-            let (settings, warning) = TakeExporter.settings(of: take, tapCapFile: self.tapCapFile.map(URL.init(argument:)))
+            let (take, file) = try self.chooseTake(output: output)
+
+            // The file named or used last, rather than where the take says its file was: it may have moved since.
+            let (settings, warning) = TakeExporter.settings(of: take, tapCapFile: self.tapCapFile.map(URL.init(argument:)) ?? file?.url)
 
             if let warning {
                 output.warn(text: warning)
@@ -60,13 +62,14 @@ struct OverlayCommand: AsyncParsableCommand {
         }
     }
 
-    private func chooseTake(output: Output) throws -> Take {
+    /// The take to draw, and the TapCap file it was found through, or nil for a take named by its folder.
+    private func chooseTake(output: Output) throws -> (take: Take, file: TapCapFile?) {
         if let argument = self.take {
             let url = URL(argument: argument)
             var isFolder: ObjCBool = false
 
             if FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder) && isFolder.boolValue {
-                return try Take.load(folder: url)
+                return (try Take.load(folder: url), nil)
             }
         }
 
@@ -76,6 +79,6 @@ struct OverlayCommand: AsyncParsableCommand {
             throw TakeError.noTakes(file.takesFolderURL)
         }
 
-        return newest
+        return (newest, file)
     }
 }

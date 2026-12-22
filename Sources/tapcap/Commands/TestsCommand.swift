@@ -30,8 +30,7 @@ struct TestsCommand: AsyncParsableCommand {
     @Flag(help: .hidden)
     var keepFailure = false
 
-    /// The simulator to build for, by UDID. The app passes this.
-    @Option(help: .hidden)
+    @Option(help: "For an Xcode project: the simulator to build for, by its UDID, if more than one is running.")
     var device: String?
 
     @OptionGroup
