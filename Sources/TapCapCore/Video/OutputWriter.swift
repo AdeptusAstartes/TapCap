@@ -10,28 +10,26 @@ import CoreGraphics
 
 /// Writes a copy of a video at an output's size (see `VideoOutput`), upright and scaled evenly, letterboxed with a
 /// color (or nothing, for the touch overlay) or filling the frame, as the output places it. It makes a take's
-/// videos for an output from the ones at the size they were recorded, at a steady 30 frames a second.
+/// videos for an output from the ones at the size they were recorded, at a steady frame rate.
 enum OutputWriter {
 
     /// What a copy is written as.
     enum Format {
 
-        /// H.264, within App Store Connect's limits (High profile, level 4.0, about 11 Mbps), with a silent
-        /// stereo track: App Store Connect wants audio in a preview, and other places don't mind it.
+        /// H.264, at 30 frames a second within App Store Connect's limits (High profile, level 4.0, about 11 Mbps),
+        /// with a silent stereo track: App Store Connect wants audio in a preview, and other places don't mind it.
         case h264
 
         /// ProRes 4444 with alpha, for the touch overlay. The bars are clear.
         case proRes4444
     }
 
-    static let frameRate: Int32 = 30
-
     /// - Parameters:
     ///   - output: places the picture in the frame.
     ///   - background: the color around the picture; ignored for ProRes 4444, whose bars are clear.
     ///   - progress: the fraction written, 0 to 1.
     @concurrent
-    static func write(from source: URL, to url: URL, output: VideoOutput, size: CGSize, format: Format, background: RGBColor,
+    static func write(from source: URL, to url: URL, output: VideoOutput, size: CGSize, fps: Int, format: Format, background: RGBColor,
                       progress: @escaping (Double) -> Void) async throws {
         let asset = AVURLAsset(url: source)
 
@@ -41,7 +39,7 @@ enum OutputWriter {
 
         let duration = try await asset.load(.duration)
         let info = try await VideoInfo.load(url: source)
-        let composition = try await self.composition(track: track, duration: duration, output: output, size: size, format: format,
+        let composition = try await self.composition(track: track, duration: duration, output: output, size: size, fps: fps, format: format,
                                                          background: background)
 
         let reader = try AVAssetReader(asset: asset)
@@ -59,7 +57,7 @@ enum OutputWriter {
         try? FileManager.default.removeItem(at: url)
         // The same kind of file as the original: recording.mov, touch-overlay.mov, combined.mp4.
         let writer = try AVAssetWriter(outputURL: url, fileType: url.pathExtension.lowercased() == "mp4" ? .mp4 : .mov)
-        let video = AVAssetWriterInput(mediaType: .video, outputSettings: info.tagged(settings: self.videoSettings(size: size, format: format)))
+        let video = AVAssetWriterInput(mediaType: .video, outputSettings: info.tagged(settings: self.videoSettings(size: size, fps: fps, format: format)))
         video.expectsMediaDataInRealTime = false
         let audio = format == .h264 ? SilentAudio() : nil
 
@@ -118,7 +116,7 @@ enum OutputWriter {
     }
 
     /// Turns the picture upright, scales and centers it where the output places it, at a steady frame rate.
-    private static func composition(track: AVAssetTrack, duration: CMTime, output: VideoOutput, size: CGSize, format: Format,
+    private static func composition(track: AVAssetTrack, duration: CMTime, output: VideoOutput, size: CGSize, fps: Int, format: Format,
                                     background: RGBColor) async throws -> AVVideoComposition {
         let stored = try await track.load(.naturalSize)
         let turn = try await track.load(.preferredTransform)
@@ -144,23 +142,26 @@ enum OutputWriter {
 
         var composition = AVVideoComposition.Configuration()
         composition.renderSize = size
-        composition.frameDuration = CMTime(value: 1, timescale: self.frameRate)
+        composition.frameDuration = CMTime(value: 1, timescale: CMTimeScale(fps))
         composition.instructions = [AVVideoCompositionInstruction(configuration: instruction)]
         return AVVideoComposition(configuration: composition)
     }
 
-    private static func videoSettings(size: CGSize, format: Format) -> [String: Any] {
+    private static func videoSettings(size: CGSize, fps: Int, format: Format) -> [String: Any] {
         switch format {
         case .h264:
+            // Level 4.0 stops at 30 frames a second for a frame this big, so a faster video gets the level it needs.
+            let isFast = fps > 30
+
             return [
                 AVVideoCodecKey: AVVideoCodecType.h264,
                 AVVideoWidthKey: Int(size.width),
                 AVVideoHeightKey: Int(size.height),
                 AVVideoCompressionPropertiesKey: [
-                    AVVideoAverageBitRateKey: 11_000_000,
-                    AVVideoProfileLevelKey: AVVideoProfileLevelH264High40,
-                    AVVideoExpectedSourceFrameRateKey: Int(self.frameRate),
-                    AVVideoMaxKeyFrameIntervalKey: Int(self.frameRate)
+                    AVVideoAverageBitRateKey: isFast ? 18_000_000 : 11_000_000,
+                    AVVideoProfileLevelKey: isFast ? AVVideoProfileLevelH264HighAutoLevel : AVVideoProfileLevelH264High40,
+                    AVVideoExpectedSourceFrameRateKey: fps,
+                    AVVideoMaxKeyFrameIntervalKey: fps
                 ]
             ]
 

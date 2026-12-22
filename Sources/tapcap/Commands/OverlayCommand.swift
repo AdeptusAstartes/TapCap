@@ -19,12 +19,27 @@ struct OverlayCommand: AsyncParsableCommand {
     @Argument(help: "A take folder, or a TapCap file or flow (for its newest take).")
     var take: String?
 
+    @Option(help: ArgumentHelp("Also save a copy of the finished video here, to keep it when the take is rendered again. Never replaces a file.", valueName: "file.mp4"))
+    var saveCopy: String?
+
+    @Option(help: "With --save-copy, the extra video to copy instead: \(VideoOutput.allCases.map(\.rawValue).joined(separator: ", ")).")
+    var output: String?
+
+    @Option(help: ArgumentHelp(FrameRate.help))
+    var fps: FrameRate?
+
     /// The TapCap file to take the style from, which may have moved since the take. The app passes this.
     @Option(help: .hidden)
     var tapCapFile: String?
 
     @OptionGroup
     var options: AppOptions
+
+    func validate() throws {
+        if self.output != nil && self.saveCopy == nil {
+            throw ValidationError("--output says which video --save-copy copies, so give --save-copy too.")
+        }
+    }
 
     func run() async throws {
         let output = Output(json: self.options.json)
@@ -39,6 +54,11 @@ struct OverlayCommand: AsyncParsableCommand {
                 output.warn(text: warning)
             }
 
+            let copy = try self.saveCopy.map { path in
+                return VideoCopy(destination: URL(argument: path), output: try self.output.map(StyleEditing.videoOutput))
+            }
+            try copy?.check(settings: settings)
+
             // Most takes' touches don't come from the driver log, so most takes don't name one.
             if let log = take.record.driverLog, !FileManager.default.fileExists(atPath: log) {
                 output.warn(text: "Maestro's driver log for this take is gone (Maestro deletes its output after 14 days), so the touches saved with the take are used.")
@@ -47,7 +67,8 @@ struct OverlayCommand: AsyncParsableCommand {
             let renderer = try TouchRenderer()
             output.say(text: "Take: \(take.folder.path)")
 
-            let exported = try await TakeExporter.export(take: take, settings: settings, renderer: renderer) { fraction in
+            let exported = try await TakeExporter.export(take: take, settings: settings, frameRate: FrameRate.chosen(given: self.fps),
+                                                         renderer: renderer) { fraction in
                 output.progress(label: "Rendering", fraction: fraction)
             }
 
@@ -59,6 +80,11 @@ struct OverlayCommand: AsyncParsableCommand {
 
             output.emit(event: .rendered)
             output.say(text: "Wrote the touch overlay and combined video in \(exported.folderNames.joined(separator: ", ")).")
+
+            if let copy {
+                try copy.save(take: take)
+                output.say(text: "Saved a copy: \(copy.destination.path)")
+            }
         }
     }
 }

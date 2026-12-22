@@ -47,6 +47,9 @@ struct TakeCommand: AsyncParsableCommand {
     @Option(help: "The device to record, if more than one is running: a simulator's UDID or an emulator's serial number.")
     var device: String?
 
+    @Option(help: ArgumentHelp(FrameRate.help))
+    var fps: FrameRate?
+
     /// Stop what's already running on the simulator (a Maestro driver) without asking. The app
     /// passes this after asking.
     @Flag(help: .hidden)
@@ -68,7 +71,7 @@ struct TakeCommand: AsyncParsableCommand {
             try await self.stopLeftover(runner: file.runner, device: device, output: output)
 
             let renderer = try TouchRenderer()
-            let session = TakeSession(file: file, device: device)
+            let session = TakeSession(file: file, device: device, frameRate: FrameRate.chosen(given: self.fps))
             let interrupts = Interrupts {
                 output.endProgress()
                 output.say(text: "Stopping…")

@@ -89,6 +89,12 @@ public enum VideoOutput: String, Codable, CaseIterable, Sendable {
         return self != .appStorePreview || platform == .iOS
     }
 
+    /// The output's frame rate, when videos are rendered at this one. 30 is the most App Store Connect takes:
+    /// https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications
+    func frameRate(rendering frameRate: Int) -> Int {
+        return self == .appStorePreview ? min(frameRate, 30) : frameRate
+    }
+
     /// The output's size for a screen of this size, as it's shown (landscape wider than tall), or nil if
     /// there's no such output for the platform: the App Store's are for iOS only.
     public func size(screen: CGSize, platform: DevicePlatform) -> CGSize? {

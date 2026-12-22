@@ -161,6 +161,79 @@ struct CLITests {
         }
     }
 
+    // Rendering again replaces a take's videos, so a copy is how to keep one in another style.
+    @Test func overlaySavesACopyAndNeverReplacesAFile() async throws {
+        let file = try await self.makeFile()
+        let take = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 1, passed: true)
+        try await self.makeRecording(url: take.recordingURL, width: 320, height: 640)
+        let copy = self.home.appendingPathComponent("Copies/first.mp4")
+
+        let first = try await self.tapcap(arguments: ["overlay", take.folder.path, "--save-copy", copy.path])
+        #expect(first.status == 0, "\(first.errors)")
+        let saved = try Data(contentsOf: copy)
+        #expect(try saved == Data(contentsOf: take.combinedURL))
+
+        let second = try await self.tapcap(arguments: ["overlay", take.folder.path, "--save-copy", copy.path])
+        #expect(second.status != 0)
+        #expect(try Data(contentsOf: copy) == saved)
+
+        // An extra video the project doesn't make.
+        let square = self.home.appendingPathComponent("square.mp4")
+        let third = try await self.tapcap(arguments: ["overlay", take.folder.path, "--save-copy", square.path, "--output", "square"])
+        #expect(third.status != 0)
+        #expect(!FileManager.default.fileExists(atPath: square.path))
+    }
+
+    // App Store Connect takes nothing faster than 30, so that one never changes.
+    @Test(arguments: [(nil, 60), (false, 30), (true, 60)])
+    func everythingButTheAppStorePreviewFollowsTheFrameRate(rendersAt60: Bool?, frameRate: Int) async throws {
+        var file = try await self.makeFile()
+        file.settings.outputs = [.appStorePreview, .square]
+        try file.save()
+        let take = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 1, passed: true)
+        try await self.makeRecording(url: take.recordingURL, width: 320, height: 640)
+        let url = self.home.appendingPathComponent("Library/Application Support/TapCap/state.json")
+        var state = TapCapState.load(from: url)
+        state.rendersAt60 = rendersAt60
+        state.save(to: url)
+
+        let overlay = try await self.tapcap(arguments: ["overlay", take.folder.path])
+        #expect(overlay.status == 0, "\(overlay.errors)")
+
+        for video in [TakeVideo.combined, .touchOverlay] {
+            #expect(try await self.frameRate(of: take.url(of: video)) == frameRate)
+            #expect(try await self.frameRate(of: take.url(of: video, output: .square)) == frameRate)
+            #expect(try await self.frameRate(of: take.url(of: video, output: .appStorePreview)) == 30)
+        }
+
+        // For one render, whatever the setting.
+        let other = frameRate == 60 ? 30 : 60
+        let override = try await self.tapcap(arguments: ["overlay", take.folder.path, "--fps", "\(other)"])
+        #expect(override.status == 0, "\(override.errors)")
+        #expect(try await self.frameRate(of: take.combinedURL) == other)
+        #expect(try await self.frameRate(of: take.url(of: .combined, output: .appStorePreview)) == 30)
+    }
+
+    @Test func mcpRendersACopyAndShowsIt() async throws {
+        let file = try await self.makeFile()
+        let take = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 1, passed: true)
+        try await self.makeRecording(url: take.recordingURL, width: 320, height: 640)
+        let copy = self.home.appendingPathComponent("copy.mp4")
+        let meta = #""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}"#
+
+        let render = try await self.tapcap(arguments: ["mcp"], input: [
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"render_take","arguments":{"take":"\#(take.folder.path)","saveCopyTo":"\#(copy.path)","frameRate":30},\#(meta)}}"#
+        ], answers: 1)
+        #expect(render.output.contains("Rendered at 30 frames a second with preset"), "\(render.output)")
+        #expect(FileManager.default.fileExists(atPath: copy.path))
+
+        // One while the finger is down, and one after it lifts.
+        let frames = try await self.tapcap(arguments: ["mcp"], input: [
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_frames","arguments":{"take":"\#(take.folder.path)"},\#(meta)}}"#
+        ], answers: 1)
+        #expect(frames.output.components(separatedBy: "image/jpeg").count - 1 == 2, "\(frames.output.prefix(500))")
+    }
+
     @Test func deleteMovesTakesToTheTrash() async throws {
         let file = try await self.makeFile()
         let first = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 0, passed: true)
@@ -423,6 +496,13 @@ struct CLITests {
         input.markAsFinished()
         await writer.finishWriting()
         try #require(writer.status == .completed, "\(String(describing: writer.error))")
+    }
+
+    private func frameRate(of url: URL) async throws -> Int? {
+        let track = try await AVURLAsset(url: url).loadTracks(withMediaType: .video).first
+        return try await (track?.load(.nominalFrameRate)).map { rate in
+            return Int(rate.rounded())
+        }
     }
 
     private func size(of url: URL) async throws -> CGSize? {

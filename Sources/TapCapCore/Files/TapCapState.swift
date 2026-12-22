@@ -8,8 +8,8 @@
 import Foundation
 
 /// What TapCap remembers between runs, shared by the CLI and the app: the last TapCap file used,
-/// the app's last folder or project, its recent ones, and where each project's TapCap file is, in
-/// `~/Library/Application Support/TapCap/state.json`.
+/// the app's last folder or project, its recent ones, where each project's TapCap file is, and how
+/// fast videos are rendered, in `~/Library/Application Support/TapCap/state.json`.
 public struct TapCapState: Codable, Sendable {
 
     /// How many recent places the app keeps.
@@ -28,6 +28,16 @@ public struct TapCapState: Codable, Sendable {
     /// offered for the next one.
     public var tapCapFilesFolder: String?
     public var takesFolder: String?
+
+    /// Whether videos are rendered at 60 frames a second, which they are unless it's been turned off. It's set in the
+    /// app's Settings, and it's here rather than in the app's preferences so that `tapcap`, and AI apps through it,
+    /// render the same way.
+    public var rendersAt60: Bool?
+
+    /// The frame rate to render at.
+    public var frameRate: Int {
+        return self.rendersAt60 == false ? 30 : 60
+    }
 
     public static var url: URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -76,6 +86,12 @@ public struct TapCapState: Codable, Sendable {
 
         places.insert(place.path, at: 0)
         state.recentPlaces = Array(places.prefix(Self.recentLimit))
+        state.save()
+    }
+
+    public static func remember(rendersAt60: Bool) {
+        var state = Self.load()
+        state.rendersAt60 = rendersAt60
         state.save()
     }
 

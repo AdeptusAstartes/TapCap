@@ -20,6 +20,9 @@ enum CLIError: Error, CustomStringConvertible {
     case needsModuleVariantAndTest(URL)
     case unknownOutput(String)
     case noVideo(URL)
+    case notAVideoName(URL)
+    case copyExists(URL)
+    case outputNotMade(VideoOutput)
 
     var description: String {
         switch self {
@@ -55,6 +58,15 @@ enum CLIError: Error, CustomStringConvertible {
 
         case .noVideo(let url):
             return "There's no video at \(url.path). Render the take first."
+
+        case .notAVideoName(let url):
+            return "The copy can't be saved as \(url.lastPathComponent): its name has to end in .mp4."
+
+        case .copyExists(let url):
+            return "There's already a file at \(url.path). Save the copy under another name."
+
+        case .outputNotMade(let output):
+            return "The project doesn't make the \(output.rawValue) video, so it can't be copied. Add it to the project's outputs first."
 
         case .leftover(let problem):
             return "\(problem) Stop it and try again."

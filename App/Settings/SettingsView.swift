@@ -147,7 +147,7 @@ private struct LiveViewSettings: View {
     }
 }
 
-/// What happens while a take records.
+/// What happens while a take records, and how its videos are made.
 private struct RecordingSettings: View {
     @Bindable var viewModel: SettingsViewModel
 
@@ -161,6 +161,11 @@ private struct RecordingSettings: View {
                         HideSimulatorHelp()
                     }
                 }
+            }
+
+            Toggle(isOn: self.$viewModel.rendersAt60) {
+                Text(.settingsRender60)
+                Text(.settingsRender60Explanation)
             }
         }
     }

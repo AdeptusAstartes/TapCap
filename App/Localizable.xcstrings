@@ -3783,6 +3783,30 @@
         }
       }
     },
+    "settings.render60" : {
+      "comment" : "Switch in Settings: how smooth finished videos are. \"Where possible\" because App Store previews can't be.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Render at 60 frames per second where possible"
+          }
+        }
+      }
+    },
+    "settings.render60.explanation" : {
+      "comment" : "Under that switch. App Store previews are the videos Apple shows in the App Store.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doesn't include App Store previews, which Apple limits to 30."
+          }
+        }
+      }
+    },
     "settings.tabs" : {
       "comment" : "Names, for VoiceOver, the row of tabs in Settings.",
       "extractionState" : "manual",

@@ -62,10 +62,13 @@ public enum TakeExporter {
     /// Renders the touch overlay and combined video at the size the take was recorded, then all three videos at
     /// each output's size the settings ask for.
     ///
-    /// - Parameter progress: the fraction done, 0 to 1.
+    /// - Parameters:
+    ///   - frameRate: for every video but an App Store preview, which is never over 30.
+    ///   - progress: the fraction done, 0 to 1.
     @discardableResult
     @concurrent
-    public static func export(take: Take, settings: TapCapSettings, renderer: TouchRenderer, progress: @escaping (Double) -> Void) async throws -> Exported {
+    public static func export(take: Take, settings: TapCapSettings, frameRate: Int, renderer: TouchRenderer,
+                              progress: @escaping (Double) -> Void) async throws -> Exported {
         let touches = try await self.touches(of: take)
         let info = try await VideoInfo.load(url: take.recordingURL)
         let overlay = TouchOverlay(touches: touches, style: settings.style)
@@ -77,11 +80,12 @@ public enum TakeExporter {
             progress((step + fraction) / steps)
         }
 
-        try await OverlayWriter.write(overlay: overlay, size: info, to: take.touchOverlayURL, recording: take.recordingURL, renderer: renderer) { done, total in
+        try await OverlayWriter.write(overlay: overlay, size: info, fps: frameRate, to: take.touchOverlayURL, recording: take.recordingURL,
+                                      renderer: renderer) { done, total in
             report(0, Double(done) / Double(max(total, 1)))
         }
 
-        try await CombinedVideoWriter.write(overlay: overlay, over: take.recordingURL, to: take.combinedURL, renderer: renderer) { done, total in
+        try await CombinedVideoWriter.write(overlay: overlay, over: take.recordingURL, fps: frameRate, to: take.combinedURL, renderer: renderer) { done, total in
             report(1, done / max(total, 0.001))
         }
 
@@ -93,7 +97,7 @@ public enum TakeExporter {
 
             for (part, (video, format)) in videos.enumerated() {
                 try await OutputWriter.write(from: take.url(of: video), to: take.url(of: video, output: output.output), output: output.output,
-                                             size: output.size, format: format, background: background) { fraction in
+                                             size: output.size, fps: output.output.frameRate(rendering: frameRate), format: format, background: background) { fraction in
                     report(2 + 2 * Double(index), (Double(part) + fraction) / Double(videos.count) * 2)
                 }
             }

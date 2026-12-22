@@ -19,11 +19,15 @@ enum TakeTools {
         var test: String?
         var projectFile: String?
         var device: String?
+        var frameRate: FrameRate?
         var stopRunningDriver: Bool?
     }
 
-    struct TakeArguments: Decodable, Sendable {
+    struct RenderArguments: Decodable, Sendable {
         var take: String?
+        var frameRate: FrameRate?
+        var saveCopyTo: String?
+        var output: VideoOutput?
     }
 
     struct ListArguments: Decodable, Sendable {
@@ -40,6 +44,14 @@ enum TakeTools {
     private static let mostFrames = 8
 
     private static let takeDescription = "The full path of a take's folder, or of a .tapcap project file for the newest take of the test it recorded last. Without it, that of the last project used."
+
+    private static let frameRateSchema: Value = [
+        "type": "integer",
+        "enum": .array(FrameRate.allCases.map { frameRate in
+            return .int(frameRate.rawValue)
+        }),
+        "description": .string(FrameRate.help)
+    ]
 
     static func add(to server: Server, jobs: JobManager) async {
         await server.addTool(Tool(
@@ -58,6 +70,7 @@ enum TakeTools {
                 "test": MCPServer.text(description: "For an Xcode or Android project: the test, as list_tests gives it."),
                 "projectFile": MCPServer.text(description: "Where to make or find the project file, ending in .tapcap, instead of beside the test."),
                 "device": MCPServer.text(description: "The device's ID from list_devices. Needed if more than one is running."),
+                "frameRate": self.frameRateSchema,
                 "stopRunningDriver": ["type": "boolean", "description": "Stop what's already running on the device, if this tool said something is. It ends someone's session, so ask the person first."]
             ]),
             title: "Record a take",
@@ -106,19 +119,26 @@ enum TakeTools {
 
         await server.addTool(Tool(
             name: "render_take",
-            description: "Draw a take's touches again in its project's current style, without recording again. Replaces the take's videos, apart from the recording itself.",
-            inputSchema: MCPServer.schema(properties: ["take": MCPServer.text(description: self.takeDescription)]),
+            description: "Draw a take's touches again in its project's current style, without recording again. Replaces the take's videos, apart from the recording itself: to keep more than one style, save a copy of each.",
+            inputSchema: MCPServer.schema(properties: [
+                "take": MCPServer.text(description: self.takeDescription),
+                "frameRate": self.frameRateSchema,
+                "saveCopyTo": MCPServer.text(description: "Also save a copy of the finished video here: a full path ending in .mp4. Never replaces a file."),
+                "output": ["type": "string", "enum": .array(VideoOutput.allCases.map { output in
+                    return .string(output.rawValue)
+                }), "description": "With saveCopyTo, the extra video to copy, instead of the original size."]
+            ]),
             title: "Render a take",
             annotations: [.nonDestructive, .idempotent]
-        ), arguments: TakeArguments.self) { arguments, context in
+        ), arguments: RenderArguments.self) { arguments, context in
             return try await MCPServer.answer { output in
-                return try await self.render(argument: arguments.take, jobs: jobs, output: output).wait()
+                return try await self.render(arguments: arguments, jobs: jobs, output: output).wait()
             }
         }
 
         await server.addTool(Tool(
             name: "get_frames",
-            description: "See a take's finished video as pictures. Without times, shows the moments of its touches.",
+            description: "See a take's finished video as pictures. Without times, shows its touches, or some of them if there are many: each while the finger is down, and just after it lifts, when some effects happen.",
             inputSchema: MCPServer.schema(properties: [
                 "take": MCPServer.text(description: self.takeDescription),
                 "output": ["type": "string", "enum": .array(VideoOutput.allCases.map { output in
@@ -153,7 +173,7 @@ enum TakeTools {
         }
 
         let renderer = try TouchRenderer()
-        let session = TakeSession(file: file, device: device)
+        let session = TakeSession(file: file, device: device, frameRate: FrameRate.chosen(given: arguments.frameRate))
 
         return try await jobs.start(title: "recording \(file.targetName) on \(device.name)", stop: {
             session.stop()
@@ -162,7 +182,7 @@ enum TakeTools {
                 self.report(event: event, to: job)
             }
 
-            return self.describe(take: take)
+            return "Finished: \(self.result(of: take)).\n\(self.describe(take: take))"
         })
     }
 
@@ -185,20 +205,25 @@ enum TakeTools {
         }
     }
 
-    private static func render(argument: String?, jobs: JobManager, output: Output) async throws -> Job {
+    private static func render(arguments: RenderArguments, jobs: JobManager, output: Output) async throws -> Job {
         try await jobs.checkFree()
-        let (take, file) = try Choosing.take(argument: argument, output: output)
+        let (take, file) = try Choosing.take(argument: arguments.take, output: output)
         let (settings, warning) = TakeExporter.settings(of: take, tapCapFile: file?.url)
 
         if let warning {
             output.warn(text: warning)
         }
 
+        let copy = arguments.saveCopyTo.map { path in
+            return VideoCopy(destination: URL(argument: path), output: arguments.output)
+        }
+        try copy?.check(settings: settings)
         let renderer = try TouchRenderer()
 
         return try await jobs.start(title: "rendering \(take.name)") { job in
             job.report(step: "Rendering")
-            let exported = try await TakeExporter.export(take: take, settings: settings, renderer: renderer) { fraction in
+            let frameRate = FrameRate.chosen(given: arguments.frameRate)
+            let exported = try await TakeExporter.export(take: take, settings: settings, frameRate: frameRate, renderer: renderer) { fraction in
                 job.report(progress: fraction)
             }
 
@@ -206,7 +231,12 @@ enum TakeTools {
                 job.report(warning: warning)
             }
 
-            return self.describe(take: take)
+            try copy?.save(take: take)
+            let copied = copy.map { copy in
+                return "\nCopy: \(copy.destination.path)"
+            } ?? ""
+            let style = settings.style.summary(customPresets: PresetManager().presets())
+            return "Rendered at \(frameRate) frames a second with \(style).\n\(self.describe(take: take))\(copied)"
         }
     }
 
@@ -229,7 +259,7 @@ enum TakeTools {
         } ?? "stopped early"
     }
 
-    /// How a take went, and every finished video it has.
+    /// A take, and every finished video it has.
     private static func describe(take: Take) -> String {
         let outputs: [VideoOutput?] = [nil] + VideoOutput.allCases
         let videos = outputs.filter { output in
@@ -238,12 +268,12 @@ enum TakeTools {
             return "\(output?.title ?? "Original size"): \(take.url(of: .combined, output: output).path)"
         }
         let duration = take.record.duration.map { duration in
-            return String(format: ", %.1f seconds", duration)
+            return String(format: ", %.1f seconds long", duration)
         } ?? ""
 
         return """
-        Finished: \(self.result(of: take)), \(take.record.touches.count) touches\(duration).
         Take: \(take.folder.path)
+        \(take.record.touches.count) touches\(duration).
         Project file: \(take.record.tapCapFile)
         Videos with the touches drawn in:
         \(videos.joined(separator: "\n"))
@@ -264,18 +294,19 @@ enum TakeTools {
 
             let video = take.url(of: .combined, output: arguments.output)
             let duration = try await VideoInfo.load(url: video).duration
-            let times = arguments.times ?? self.times(of: take.record.touches, duration: duration)
+            let composer = TouchComposer(style: take.record.exportedSettings?.style ?? TouchStyle())
+            let times = arguments.times ?? self.times(of: take.record.touches, duration: duration, composer: composer)
             stills = try await VideoStills.make(video: video, times: Array(times.prefix(self.mostFrames)))
 
             let touches = take.record.touches.map { touch in
-                return String(format: "%.2f", touch.start)
+                return String(format: "%.2f to %.2f", touch.start, touch.start + composer.liftTime(of: touch))
             }.joined(separator: ", ")
             let shown = stills.map { still in
                 return String(format: "%.2f", still.time)
             }.joined(separator: ", ")
             return """
             \(video.path)
-            \(String(format: "%.1f", duration)) seconds long. Touches start at: \(touches.isEmpty ? "none" : touches).
+            \(String(format: "%.1f", duration)) seconds long. Touches, from when the finger lands to when it lifts: \(touches.isEmpty ? "none" : touches).
             Pictures, in order, at: \(shown).
             """
         }
@@ -286,21 +317,22 @@ enum TakeTools {
         return answer
     }
 
-    /// Moments that show the touches, a little after each starts so it's fully drawn, or without any touches,
-    /// moments spread over the video.
-    private static func times(of touches: [Touch], duration: Double) -> [Double] {
-        let count = 6
-
+    /// Moments that show the touches: a little after each starts, so it's fully drawn, and a little after it lifts,
+    /// when a swipe's Ripple happens, say. Without any touches, moments spread over the video.
+    private static func times(of touches: [Touch], duration: Double, composer: TouchComposer) -> [Double] {
         if touches.isEmpty {
+            let count = 6
+
             return (0..<count).map { index in
                 return duration * (Double(index) + 0.5) / Double(count)
             }
         }
 
-        let step = max(Double(touches.count) / Double(count), 1)
+        let step = max(Double(touches.count) / Double(self.mostFrames / 2), 1)
 
-        return stride(from: 0.0, to: Double(touches.count), by: step).map { index in
-            return touches[Int(index)].start + 0.12
+        return stride(from: 0.0, to: Double(touches.count), by: step).flatMap { index in
+            let touch = touches[Int(index)]
+            return [touch.start + 0.12, touch.start + composer.liftTime(of: touch) + 0.2]
         }
     }
 }

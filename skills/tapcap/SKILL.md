@@ -74,6 +74,10 @@ tapcap overlay
 
 This also makes any outputs you've added since the take. `tapcap overlay <take folder>` does an older one. It uses the project file the take was recorded with.
 
+Drawing a take again replaces its videos. To keep one take in several styles, save a copy of each: `tapcap overlay --save-copy path/to/name.mp4`. Add `--output square`, for example, to copy one of the extra videos instead.
+
+Videos are rendered at 60 frames a second, unless the person turned that off in TapCap's Settings. `--fps 30` or `--fps 60`, on `tapcap take` or `tapcap overlay`, changes it for one render. App Store previews are always 30.
+
 **If the project file has been moved,** give its new path to every command: `tapcap overlay path/to/name.tapcap`, and the same for `take`, `style`, `list` and `show`. Without it they look in the old place, and a take folder is drawn in the style saved when it was recorded.
 
 | Option of `tapcap style` | Values |

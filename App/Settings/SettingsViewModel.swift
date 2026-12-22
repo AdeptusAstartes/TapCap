@@ -5,10 +5,11 @@
 //  Created on 12/17/26.
 //
 
+import TapCapCore
 import AppKit
 
 /// The app's own settings (TapCap ▸ Settings…), kept in the app's preferences. They change how
-/// the app behaves on this Mac, not how touches are drawn, so they aren't in TapCap files.
+/// TapCap behaves on this Mac, not how touches are drawn, so they aren't in TapCap files.
 @MainActor
 @Observable
 final class SettingsViewModel {
@@ -114,9 +115,17 @@ final class SettingsViewModel {
         }
     }
 
+    /// Whether videos are rendered at 60 frames a second. Not in the preferences: `tapcap` has to see it too.
+    var rendersAt60: Bool {
+        didSet {
+            TapCapState.remember(rendersAt60: self.rendersAt60)
+        }
+    }
+
     init() {
         let saved = UserDefaults.standard.object(forKey: Self.liveViewDelayKey) as? Double
         self.liveViewDelay = saved ?? Self.defaultLiveViewDelay
+        self.rendersAt60 = TapCapState.load().frameRate == 60
         self.hidesSimulatorDuringAutomatedTakes = UserDefaults.standard.bool(forKey: Self.hidesSimulatorKey)
         self.appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: Self.appearanceKey) ?? "") ?? .system
         NSApplication.shared.appearance = self.appearance.nsAppearance

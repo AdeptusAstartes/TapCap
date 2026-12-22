@@ -49,6 +49,7 @@ public enum TakeSessionError: Error, CustomStringConvertible {
 public final class TakeSession: @unchecked Sendable {
     public let file: TapCapFile
     public let device: any Device
+    public let frameRate: Int
     public let runner: any TestRunner
     private let lock = NSLock()
     private var stopRequested = false
@@ -68,9 +69,11 @@ public final class TakeSession: @unchecked Sendable {
         }
     }
 
-    public init(file: TapCapFile, device: any Device) {
+    /// - Parameter frameRate: what to render the take's videos at.
+    public init(file: TapCapFile, device: any Device, frameRate: Int = 60) {
         self.file = file
         self.device = device
+        self.frameRate = frameRate
         self.runner = file.runner
     }
 
@@ -184,7 +187,8 @@ public final class TakeSession: @unchecked Sendable {
         if let renderer {
             event(.phase(.rendering))
 
-            let exported = try await TakeExporter.export(take: take, settings: self.file.settings, renderer: renderer) { fraction in
+            let exported = try await TakeExporter.export(take: take, settings: self.file.settings, frameRate: self.frameRate,
+                                                         renderer: renderer) { fraction in
                 event(.progress(fraction))
             }
 
