@@ -54,6 +54,7 @@ let package = Package(
                 "Devices/README.md",
                 "Drawing/README.md",
                 "Runners/README.md",
+                "Styles/README.md",
                 "Takes/README.md",
                 "Touches/README.md",
                 "XcodeProjects/README.md"

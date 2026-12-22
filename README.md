@@ -160,10 +160,10 @@ Read the code and judge for yourself.
 ## Contributing
 
 This is version 1, and it's built to be extended. If there's a feature you want, add it and send me a pull request.
-That goes for anything in TapCap. New touch styles and effects are an easy place to start, because each one is a
-single Swift file that holds its settings, its controls and how it draws.
+That goes for anything in TapCap. A new preset is the easiest place to start. Each one is a single Swift file with
+everything about it, so you can copy the closest one and change it.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the steps for adding a style or effect, along with building, the tests and
+[CONTRIBUTING.md](CONTRIBUTING.md) has the steps for adding a preset, style or effect, along with building, the tests and
 pull requests.
 
 ## License
