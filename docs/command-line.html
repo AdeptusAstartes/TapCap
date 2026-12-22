@@ -16,7 +16,19 @@
 <main class="doc">
 <h1>TapCap CLI</h1>
 <p class="lede">The TapCap CLI records and renders from Terminal or a script, with the same features as the app. The app runs it itself.</p>
-<p>To install it, see <a href="getting-started.html#cli">Get Started</a>. Every command has <code>--help</code>, and <code>tapcap --version</code> prints the version.</p>
+<p>Every command has <code>--help</code>, and <code>tapcap --version</code> prints the version.</p>
+
+<section id="install">
+<h2>Install it</h2>
+<p>The CLI comes with the app, so you only have to turn it on.</p>
+<ol>
+<li>Move TapCap to your Applications folder.</li>
+<li>Open it and choose TapCap ▸ Install Command Line Tool….</li>
+<li>Check that it worked:
+<pre><code>tapcap --help</code></pre></li>
+</ol>
+<p>This puts a link to the app's copy of the tool at <code>/usr/local/bin/tapcap</code>, so the CLI is updated whenever the app is.</p>
+</section>
 
 <section id="take">
 <h2>tapcap take</h2>
@@ -37,9 +49,9 @@
 <tr><td><code>--module</code></td><td>For an Android project: the Gradle module with the test, like <code>:app</code>.</td></tr>
 <tr><td><code>--variant</code></td><td>For an Android project: the build variant to test, like <code>debug</code>.</td></tr>
 <tr><td><code>--test</code></td><td>For a project: the test to run.</td></tr>
-<tr><td><code>--settings</code></td><td>The project file to use, made there if it's missing.</td></tr>
+<tr><td><code>--settings</code></td><td>The project file to use, created there if it's missing.</td></tr>
 </table>
-<p>A project has one project file, shared with the app. If it has none yet, one is made in <code>~/Documents/TapCap</code> (or the folder used last), or where <code>--settings</code> says.</p>
+<p>A project has one project file, shared with the app. If it has none yet, one is created in <code>~/Documents/TapCap</code> (or the folder used last), or where <code>--settings</code> says.</p>
 </section>
 
 <section id="tests">

@@ -84,21 +84,6 @@ Espresso and UI Automator need an emulator with a Google APIs system image. Test
 own test tools can't be recorded, but Compose apps can.
 [Help](https://adeptusastartes.github.io/TapCap/help.html#compose) explains why and what to use instead.
 
-## Get started
-
-1. Start a simulator or emulator.
-2. In TapCap, choose File ▸ New Project… and select your app's root folder.
-3. Click a flow or test in the sidebar, then click Record Take.
-
-When it's done, the video opens in TapCap. Right-click it in the sidebar and choose Show in Finder to get the
-files. [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html) goes through it in detail.
-
-You can do the same from Terminal:
-
-```bash
-tapcap take path/to/flow.yaml
-```
-
 ## Install
 
 TapCap needs a Mac with Apple silicon and macOS 26 or later. You'll also need Xcode to record iOS simulators,
@@ -117,6 +102,22 @@ Using the full name, as above, trusts TapCap and nothing else.
 Or download the disk image from the [Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Either way,
 TapCap tells you when there's a new version and can install it for you. You can also
 [build it from source](#build-from-source).
+
+## Get started
+
+1. **Create a project.** Choose File ▸ New Project… and select your app's root folder. TapCap automatically finds
+   your Maestro flows, iOS UI tests and Android UI tests.
+2. **Start a simulator or emulator.** For a Maestro flow, make sure your app is installed on it.
+3. **Record.** Click a flow or test in the sidebar, then click Record Take.
+
+When it's done, the video opens in TapCap. Right-click it in the sidebar and choose Show in Finder to get the
+files. [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html) goes through it in detail.
+
+You can do the same from Terminal:
+
+```bash
+tapcap take path/to/flow.yaml
+```
 
 ## Docs
 
