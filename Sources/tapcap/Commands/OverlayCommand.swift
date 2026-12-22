@@ -30,7 +30,7 @@ struct OverlayCommand: AsyncParsableCommand {
         let output = Output(json: self.options.json)
 
         try await perform(output: output) {
-            let (take, file) = try self.chooseTake(output: output)
+            let (take, file) = try Choosing.take(argument: self.take, output: output)
 
             // The file named or used last, rather than where the take says its file was: it may have moved since.
             let (settings, warning) = TakeExporter.settings(of: take, tapCapFile: self.tapCapFile.map(URL.init(argument:)) ?? file?.url)
@@ -60,25 +60,5 @@ struct OverlayCommand: AsyncParsableCommand {
             output.emit(event: .rendered)
             output.say(text: "Wrote the touch overlay and combined video in \(exported.folderNames.joined(separator: ", ")).")
         }
-    }
-
-    /// The take to draw, and the TapCap file it was found through, or nil for a take named by its folder.
-    private func chooseTake(output: Output) throws -> (take: Take, file: TapCapFile?) {
-        if let argument = self.take {
-            let url = URL(argument: argument)
-            var isFolder: ObjCBool = false
-
-            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder) && isFolder.boolValue {
-                return (try Take.load(folder: url), nil)
-            }
-        }
-
-        let file = try Choosing.tapCapFile(argument: self.take, create: false, output: output)
-
-        guard let newest = Take.list(in: file.takesFolderURL).first else {
-            throw TakeError.noTakes(file.takesFolderURL)
-        }
-
-        return (newest, file)
     }
 }

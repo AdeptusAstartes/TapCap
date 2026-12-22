@@ -7,13 +7,15 @@
 
 import Foundation
 
-/// Catches Ctrl-C (SIGINT) so a take can stop cleanly instead of the process dying.
+/// Catches a signal, Ctrl-C (SIGINT) unless told otherwise, so a take can stop cleanly instead of the process dying.
 final class Interrupts: @unchecked Sendable {
+    private let number: Int32
     private let source: DispatchSourceSignal
 
-    init(handler: @escaping @Sendable () -> Void) {
-        signal(SIGINT, SIG_IGN)
-        self.source = DispatchSource.makeSignalSource(signal: SIGINT, queue: .global())
+    init(signal number: Int32 = SIGINT, handler: @escaping @Sendable () -> Void) {
+        self.number = number
+        signal(number, SIG_IGN)
+        self.source = DispatchSource.makeSignalSource(signal: number, queue: .global())
         self.source.setEventHandler {
             handler()
         }
@@ -22,6 +24,6 @@ final class Interrupts: @unchecked Sendable {
 
     func cancel() {
         self.source.cancel()
-        signal(SIGINT, SIG_DFL)
+        signal(self.number, SIG_DFL)
     }
 }

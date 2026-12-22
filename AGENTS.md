@@ -56,6 +56,7 @@ Or open `TapCap.xcodeproj` in Xcode and run the TapCap scheme.
 - `App/Managers/`: the Managers only the app needs.
 - `Sources/TapCapCore/<Domain>/`: domain code the CLI and the app share, one folder per domain.
 - `Sources/tapcap/Commands/`: one file per command.
+- `Sources/tapcap/MCP/`: the tools AI apps use (`tapcap mcp`). They call the same code as the commands. Standard output belongs to the protocol there, so nothing may print to it.
 - One main type per file, named after it. Small types that only serve it (its error, a row's menu) can stay with it.
 - What passes between the CLI and the app is `CommandEvent` (`Sources/TapCapCore/CommandLine/`), used by both sides.
 - A domain folder can have a `README.md` that explains how it works: `App`, and in TapCapCore `Android`, `Devices`, `Drawing` (which covers `Effects` and `Rendering` too), `Runners`, `Styles`, `Takes`, `Touches` and `XcodeProjects`. Read it before changing that code, and update it when a change makes it wrong.

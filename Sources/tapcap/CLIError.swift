@@ -18,6 +18,8 @@ enum CLIError: Error, CustomStringConvertible {
     case leftover(String)
     case needsSchemeAndTest(URL)
     case needsModuleVariantAndTest(URL)
+    case unknownOutput(String)
+    case noVideo(URL)
 
     var description: String {
         switch self {
@@ -47,6 +49,12 @@ enum CLIError: Error, CustomStringConvertible {
 
         case .needsModuleVariantAndTest(let url):
             return "To run an Android test in \(url.lastPathComponent), give --module, --variant and --test (like :app, debug and com.example.app.JourneyTest#journey). `tapcap tests \(url.lastPathComponent)` lists them."
+
+        case .unknownOutput(let name):
+            return "There's no output \"\(name)\". The outputs: \(VideoOutput.allCases.map(\.rawValue).joined(separator: ", "))."
+
+        case .noVideo(let url):
+            return "There's no video at \(url.path). Render the take first."
 
         case .leftover(let problem):
             return "\(problem) Stop it and try again."

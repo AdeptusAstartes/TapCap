@@ -14,7 +14,7 @@ enum Choosing {
 
     /// Whether TapCap can ask the person running it a question.
     static func canAsk(output: Output) -> Bool {
-        return !output.json && isatty(STDIN_FILENO) == 1
+        return output.isForPeople && isatty(STDIN_FILENO) == 1
     }
 
     /// Which test in a project, and which TapCap file, as given on the command line.
@@ -55,6 +55,27 @@ enum Choosing {
     /// Remembers the file for the next bare command.
     static func remember(file: TapCapFile) {
         TapCapState.remember(file: file.url)
+    }
+
+    /// The take a command works on: a take folder, or the newest of a project or flow, or of the last one used.
+    /// Comes with the TapCap file it was found through, or nil for a take named by its folder.
+    static func take(argument: String?, output: Output) throws -> (take: Take, file: TapCapFile?) {
+        if let argument {
+            let url = URL(argument: argument)
+            var isFolder: ObjCBool = false
+
+            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder) && isFolder.boolValue {
+                return (try Take.load(folder: url), nil)
+            }
+        }
+
+        let file = try self.tapCapFile(argument: argument, create: false, output: output)
+
+        guard let newest = Take.list(in: file.takesFolderURL).first else {
+            throw TakeError.noTakes(file.takesFolderURL)
+        }
+
+        return (newest, file)
     }
 
     /// The device to use: the one named with `--device`, the only one running, or one the person

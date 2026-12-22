@@ -24,7 +24,7 @@ struct CLITests {
     }
 
     /// The commands `tapcap --help` lists. `preview` is hidden: it only makes the docs' clips.
-    static let commands = ["take", "tests", "overlay", "list", "delete", "edit", "show"]
+    static let commands = ["take", "tests", "overlay", "style", "list", "delete", "edit", "show", "mcp"]
 
     let home: URL
     let repository: URL
@@ -214,10 +214,71 @@ struct CLITests {
         ])
     }
 
+    // MARK: - Style
+    @Test func styleChangesTheProjectFile() async throws {
+        let file = try await self.makeFile()
+        let style = try await self.tapcap(arguments: ["style", file.url.path, "--preset", "pop", "--color", "#ff9500", "--effects", "neon,ripple", "--outputs", "square"])
+        #expect(style.status == 0, "\(style.errors)")
+
+        let changed = try TapCapFile.load(url: file.url).settings
+        #expect(changed.style.presetName == "Pop")
+        #expect(changed.style.color == "#FF9500")
+        #expect(changed.style.isOn(effect: .neon) && changed.style.isOn(effect: .ripple))
+        #expect(changed.outputs == [.square])
+
+        // A mistake changes nothing.
+        let mistake = try await self.tapcap(arguments: ["style", file.url.path, "--color", "#000000", "--effects", "sparkles"])
+        #expect(mistake.status != 0)
+        #expect(try TapCapFile.load(url: file.url).settings == changed)
+    }
+
+    // MARK: - MCP
+    /// The server answers an app that speaks the newest protocol, and one that speaks the one before it. Everything
+    /// it prints has to be the protocol's: one stray line and the app gives up on it.
+    @Test func mcpAnswersInBothProtocols() async throws {
+        let meta = #""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}"#
+        let newest = [
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{\#(meta)}}"#,
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_styles",\#(meta)}}"#
+        ]
+        let older = [
+            #"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}"#,
+            #"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#,
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_styles"}}"#
+        ]
+
+        for messages in [newest, older] {
+            let run = try await self.tapcap(arguments: ["mcp"], input: messages, answers: messages.count { message in
+                return message.contains(#""id""#)
+            })
+            #expect(run.status == 0, "\(run.errors)")
+
+            let answers = try run.output.split(separator: "\n").map { line in
+                return try #require(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any], "Not the protocol: \(line)")
+            }
+            let results = Dictionary(uniqueKeysWithValues: answers.compactMap { answer in
+                return (answer["id"] as? Int).map { id in
+                    return (id, answer["result"] as? [String: Any] ?? [:])
+                }
+            })
+            let tools = try #require(results[1]?["tools"] as? [[String: Any]])
+            #expect(tools.contains { tool in
+                return tool["name"] as? String == "record_take"
+            })
+            let content = try #require(results[2]?["content"] as? [[String: Any]])
+            #expect((content.first?["text"] as? String)?.contains("ring.Filled") == true)
+        }
+    }
+
     // MARK: - Helpers
 
     /// Runs `tapcap` on this test's home folder.
-    private func tapcap(arguments: [String], environment: [String: String] = [:]) async throws -> Run {
+    ///
+    /// - Parameters:
+    ///   - input: lines to send it.
+    ///   - answers: how many lines to wait for before closing its input, as an app that asked for them does.
+    private func tapcap(arguments: [String], environment: [String: String] = [:], input: [String] = [], answers: Int = 0) async throws -> Run {
         let process = Process()
         process.executableURL = Self.executable
         process.arguments = arguments
@@ -236,6 +297,11 @@ struct CLITests {
         process.standardOutput = output
         process.standardError = errors
         process.standardInput = FileHandle.nullDevice
+        let sending = Pipe()
+
+        if !input.isEmpty {
+            process.standardInput = sending
+        }
 
         // Waits through a termination handler, which async code can't miss.
         let exited = AsyncStream<Void>.makeStream()
@@ -245,8 +311,27 @@ struct CLITests {
 
         try process.run()
 
+        try sending.fileHandleForWriting.write(contentsOf: Data(input.map { line in
+            return line + "\n"
+        }.joined().utf8))
+        var printed = Data()
+
+        while printed.count(where: { byte in
+            return byte == UInt8(ascii: "\n")
+        }) < answers {
+            let more = output.fileHandleForReading.availableData
+
+            if more.isEmpty {
+                break
+            }
+
+            printed.append(more)
+        }
+
+        try sending.fileHandleForWriting.close()
+
         // Read before waiting, so a full pipe can't stop it.
-        let printed = output.fileHandleForReading.readDataToEndOfFile()
+        printed.append(output.fileHandleForReading.readDataToEndOfFile())
         let failed = errors.fileHandleForReading.readDataToEndOfFile()
 
         for await _ in exited.stream {

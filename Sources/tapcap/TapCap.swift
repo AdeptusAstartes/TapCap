@@ -23,7 +23,8 @@ struct TapCap: AsyncParsableCommand {
         Or: tapcap take App.xcodeproj --scheme App --test AppUITests/PreviewTests/testPreview
         """,
         version: TapCapVersion.current,
-        subcommands: [TakeCommand.self, TestsCommand.self, OverlayCommand.self, ListCommand.self, DeleteCommand.self, EditCommand.self, ShowCommand.self, PreviewCommand.self]
+        subcommands: [TakeCommand.self, TestsCommand.self, OverlayCommand.self, StyleCommand.self, ListCommand.self, DeleteCommand.self,
+                      EditCommand.self, ShowCommand.self, MCPCommand.self, PreviewCommand.self]
     )
 }
 

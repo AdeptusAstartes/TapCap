@@ -8,26 +8,44 @@
 import TapCapCore
 import Foundation
 
-/// Prints for people, or as one JSON object per line for the app (`--json`).
+/// Prints for people, or as one JSON object per line for the app (`--json`). For the MCP server, whose standard
+/// output belongs to the protocol, it prints nothing and hands over the text instead.
 final class Output: @unchecked Sendable {
     let json: Bool
+    private let collect: (@Sendable (String) -> Void)?
     private let lock = NSLock()
     private var progressShown = false
     private var lastPercent = -1
 
+    /// Whether a person is reading, and could answer a question.
+    var isForPeople: Bool {
+        return !self.json && self.collect == nil
+    }
+
     init(json: Bool) {
         self.json = json
+        self.collect = nil
+    }
+
+    /// Prints nothing: each message and warning goes to `collect`.
+    init(collect: @escaping @Sendable (String) -> Void) {
+        self.json = false
+        self.collect = collect
     }
 
     /// A line for people. Not printed with `--json`.
     func say(text: String) {
-        if !self.json {
+        if let collect = self.collect {
+            collect(text)
+        } else if !self.json {
             self.write(text: text + "\n", to: .standardOutput)
         }
     }
 
     func warn(text: String) {
-        if self.json {
+        if let collect = self.collect {
+            collect("Warning: \(text)")
+        } else if self.json {
             self.emit(event: .warning(text))
         } else {
             self.write(text: "Warning: \(text)\n", to: .standardError)
@@ -35,7 +53,9 @@ final class Output: @unchecked Sendable {
     }
 
     func fail(text: String) {
-        if self.json {
+        if let collect = self.collect {
+            collect("Error: \(text)")
+        } else if self.json {
             self.emit(event: .error(text))
         } else {
             self.write(text: "Error: \(text)\n", to: .standardError)
@@ -44,6 +64,10 @@ final class Output: @unchecked Sendable {
 
     /// A rendering progress line that rewrites itself.
     func progress(label: String, fraction: Double) {
+        if self.collect != nil {
+            return
+        }
+
         let percent = Int((fraction * 100).rounded(.down))
         let changed = self.lock.withLock {
             let changed = percent != self.lastPercent || !self.progressShown

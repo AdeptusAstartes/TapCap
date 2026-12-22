@@ -65,35 +65,35 @@ The project can ask for more sizes, each in a folder of its own with the same th
 
 ## Change how it looks
 
-The project file is JSON, with the project's style and outputs. `tapcap show` prints it, with its path at the top. Edit that file, in place, then draw the newest take again without recording it again:
+Change the style, then draw the newest take again without recording it again:
 
 ```bash
+tapcap style --preset ring.Pop --color "#FF9500" --effects neon
 tapcap overlay
 ```
 
 This also makes any outputs you've added since the take. `tapcap overlay <take folder>` does an older one. It uses the project file the take was recorded with.
 
-**If the project file has been moved,** give its new path to every command: `tapcap overlay path/to/name.tapcap`, and the same for `take`, `list` and `show`. Without it they look in the old place, and a take folder is drawn in the style saved when it was recorded.
+**If the project file has been moved,** give its new path to every command: `tapcap overlay path/to/name.tapcap`, and the same for `take`, `style`, `list` and `show`. Without it they look in the old place, and a take folder is drawn in the style saved when it was recorded.
 
-Useful settings:
-
-| Setting | Values |
+| Option of `tapcap style` | Values |
 |---|---|
-| `style.color` | `"#RRGGBB"` |
-| `style.touchSize` | The touch's size in video pixels, 30 to 200 |
-| `style.effects.<name>.enabled` | `true` or `false` |
-| `outputs` | Any of `"appStorePreview"`, `"square"` and `"widescreen"` |
-| `takesFolder` | Where new takes go |
-| `letterboxColor` | `"#RRGGBB"`, around the screen in square and widescreen |
+| `--preset` | A preset, like `ring.Filled`, or one the person saved, like `"saved.My Pop"`. A built-in one keeps the color, size and effects there are. |
+| `--color` | `"#RRGGBB"` |
+| `--size` | The touch's size in video pixels, 30 to 200 |
+| `--effects` | All the effects to have on, like `neon,ripple`, or `none`. Any others are turned off. |
+| `--outputs` | All the extra videos to make: any of `appStorePreview`, `square` and `widescreen`, or `none` |
 
-- **Presets are picked in the app.** `tapcap` has no command for it, and changing `indicator` or `presetName` by hand doesn't load a preset's look. Ask the person to pick one in TapCap. To use a preset they've saved, copy the whole `style` object from its file in `~/Library/Application Support/TapCap/Presets/` into the project file.
-- **Effects** come in two kinds. Lighting: `neon`, `radiant`, `sparks`, `plasma`, `prism`, `glint`, `charge`. Distortion, only one at a time: `ripple`, `glass`, `dent`, `shockwave`, `smear`, `glitch`. With `style.indicator` `ring`, all but `radiant` work; with `disc`, all but `neon`, `plasma` and `sparks`; with `fire`, none.
-- **Change only what was asked for.** The file lists every setting so people can see them all, not because they need changing.
+`tapcap style --list` shows every preset, and the effects each style offers. With no options, `tapcap style` shows the style as it is.
+
+For anything else, edit the project file, which is JSON. `tapcap show` prints it, with its path at the top. `takesFolder` is where new takes go, and `letterboxColor` is the color around the screen in square and widescreen videos.
+
+**Change only what was asked for.** The project file lists every setting so people can see them all, not because they need changing.
 
 ## App Store previews
 
 1. Record a take, which makes the project file if there isn't one.
-2. Add `"appStorePreview"` to `outputs` in it, with any changes to the style, and run `tapcap overlay`. Later takes make it by themselves.
+2. Run `tapcap style --outputs appStorePreview`, with any changes to the style, then `tapcap overlay`. Later takes make it by themselves.
 3. Send the person `App Store/combined.mp4` from the take's folder. It's a size App Store Connect accepts.
 
 - It's for iPhone and iPad only. Android takes skip it.

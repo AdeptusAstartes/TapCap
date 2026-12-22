@@ -35,7 +35,10 @@ let package = Package(
         // release (0.3.8) loses track of some tests' classes; use a release once there's a newer one.
         .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.10.0"),
         .package(url: "https://github.com/fwcd/tree-sitter-kotlin", revision: "d6af96d2e23ef0a8ff5ab512864378cf08fba311"),
-        .package(url: "https://github.com/tree-sitter/tree-sitter-java", from: "0.23.5")
+        .package(url: "https://github.com/tree-sitter/tree-sitter-java", from: "0.23.5"),
+
+        // The Model Context Protocol, for `tapcap mcp`. Only the CLI uses it.
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "1.0.0")
     ],
     targets: [
         .target(
@@ -65,7 +68,8 @@ let package = Package(
             name: "tapcap",
             dependencies: [
                 "TapCapCore",
-                .product(name: "ArgumentParser", package: "swift-argument-parser")
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "MCP", package: "swift-sdk")
             ],
             swiftSettings: swiftSettings
         ),
