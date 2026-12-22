@@ -36,42 +36,43 @@ esac
 
 # The effects, each with the style and preset it's shown on. Change these to wherever each looks best.
 LIGHTING=(
-    "neon ring Filled"
-    "plasma ring Filled"
+    "neon ring Filled Burst"
+    "plasma ring Filled Burst"
     "radiant halo Soft"
-    "prism ring Filled"
-    "sparks ring Filled"
-    "charge ring Filled"
-    "glint ring Filled"
+    "prism ring Filled Burst"
+    "sparks ring Filled Burst"
+    "charge ring Filled Burst"
+    "glint ring Filled Burst"
 )
 DISTORTIONS=(
-    "ripple ring Filled"
-    "glass ring Filled"
-    "dent ring Filled"
-    "shockwave ring Filled"
-    "smear ring Filled"
-    "glitch ring Filled"
+    "ripple ring Filled Burst"
+    "glass ring Filled Burst"
+    "dent ring Filled Burst"
+    "shockwave ring Filled Burst"
+    "smear ring Filled Burst"
+    "glitch ring Filled Burst"
 )
 
 swift build --product tapcap > /dev/null
 TAPCAP=.build/debug/tapcap
 PAGE=docs/styles.html
 
-# A file name from its parts, such as ring-burst-pop from ringBurst and Pop.
+# A file name from its parts, such as ring-filled-burst from ring and Filled Burst.
 name() {
     local IFS=-
-    echo "$*" | sed -E 's/([a-z])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]'
+    echo "$*" | sed -E 's/([a-z])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-'
 }
 
-# A name to show, such as Ring Burst from ringBurst.
+# A name to show, such as Ring from ring.
 title() {
     echo "$1" | sed -E 's/([a-z])([A-Z])/\1 \2/g' | awk '{ for (i = 1; i <= NF; i++) { $i = toupper(substr($i, 1, 1)) substr($i, 2) } print }'
 }
 
-# The gestures a clip shows. A long press looks different from a tap only for these.
+# The gestures a clip shows, for a style and preset or for an effect. A long press looks different from a tap
+# only for these.
 gestures() {
-    case "$1" in
-        ringBurst|fire|charge|dent)
+    case "$1${2:+ $2}" in
+        "ring Pop"|"ring Shockwave"|"ring Snap"|"fire "*|charge|dent)
             echo "--gesture tap --gesture longPress --gesture swipe"
             ;;
         smear)
@@ -90,7 +91,6 @@ describe() {
         ring) echo "A filled circle with an outline: clear on any screen, and TapCap's default." ;;
         halo) echo "A soft band of light with no hard edge, around a faint glow." ;;
         sonar) echo "Rings sent out one after another from the finger." ;;
-        ringBurst) echo "A dot that bursts into a ring and thins to a hairline as the finger lifts." ;;
         fire) echo "A ring of fire that lights around the finger, smolders while it's down, then burns out. Fire burns in its own colors." ;;
         neon) echo "Tubes of light, white-hot in the middle, that flicker on like a neon sign." ;;
         plasma) echo "Turbulent energy flowing around the ring." ;;
@@ -192,18 +192,18 @@ while IFS=$'\t' read -r style preset; do
         badge='<span class="badge">Default</span>'
     fi
 
-    clip "Media/Styles/$(name "$style" "$preset")" "$preset$badge" --style "$style" --preset "$preset" $(gestures "$style")
+    clip "Media/Styles/$(name "$style" "$preset")" "$preset$badge" --style "$style" --preset "$preset" $(gestures "$style" "$preset")
 done <<< "$STYLES"
 
 echo '</div></section>' >> "$PAGE"
 
 cat >> "$PAGE" <<'EOF'
 <section id="effects"><h2>Effects</h2><p>Effects add to a style, each on the styles it suits.</p>
-<h3>Lighting</h3><p>Light added to the touch. Any number at a time.</p>
+<h3>Lighting</h3><p>Light added to the touch. Mix and match as many as you like.</p>
 EOF
 effects "${LIGHTING[@]}"
 cat >> "$PAGE" <<'EOF'
-<h3>Distortion</h3><p>The app's own pixels bent under the touch. One at a time.</p>
+<h3>Distortion</h3><p>The app's own pixels bent under the touch. Only one can be on at a time, along with any lighting effects.</p>
 EOF
 effects "${DISTORTIONS[@]}"
 cat >> "$PAGE" <<'EOF'

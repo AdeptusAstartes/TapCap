@@ -1,6 +1,9 @@
 # Contributing to TapCap
 
-Thanks for helping. This covers building TapCap, running its tests, and what a pull request needs.
+Thanks for helping. If there's a feature you want in TapCap, add it and send a pull request. It can be anything,
+not only a new style or effect.
+
+This covers building TapCap, adding a style or effect, running the tests, and what a pull request needs.
 How the code is organized, and the rules for writing it, are in [CLAUDE.md](CLAUDE.md): it's written for
 Claude Code and for people alike, so read it before changing code.
 
@@ -36,6 +39,36 @@ cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
 
 Put your team ID in the copy. Git ignores it, so your team stays on your Mac. **Never put a team in
 `TapCap.xcodeproj`.**
+
+## Adding a style or effect
+
+Styles and effects are an easy place to start. A style is the shape drawn for a touch, such as Ring or Fire. An effect
+is added on top of a style, such as Neon or Ripple. Each one is a single file with its settings, its controls in
+the editor and how it draws. Start by reading [how a touch is drawn](Sources/TapCapCore/Drawing/README.md), then
+copy the style or effect closest to yours.
+
+**A style:**
+
+1. Write its file in `Sources/TapCapCore/Styles/`, with a type that conforms to `Indicator`.
+2. Add a case for it to `IndicatorKind`, in `Indicator.swift`, and its type to `IndicatorKind.indicator`.
+3. If it has settings of its own, add a property for them to `TouchStyle`.
+
+**An effect:**
+
+1. Write its file in `Sources/TapCapCore/Effects/`, with a type that conforms to `TouchEffect`, or to
+   `Distortion` if it redraws the app's own pixels. Its Metal code goes in the same file.
+2. In `Effect.swift`, add a case for it to `Effect`, its type to `Effect.type`, and a property for it to
+   `EffectSettings`.
+3. List the styles that offer it in its `styles`. Include only the ones you've tuned it to look good on. To
+   offer an effect that's already there on a new style, add the style to that effect's `styles`.
+
+**Then, for both:**
+
+- Add the names people see to `App/CoreNames.xcstrings`.
+- Run `swift test`.
+- Try it in the app on taps, long presses and swipes.
+- Add it to the docs: describe it in `Scripts/make-showcase.sh`, then run the script. A new effect also needs a
+  line in the script's `LIGHTING` or `DISTORTIONS` list.
 
 ## The app's text
 

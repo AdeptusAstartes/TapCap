@@ -20,8 +20,8 @@
 <section id="panel">
 <h2>The style panel</h2>
 <ul>
-<li><strong>Style</strong>: Ring, Halo, Sonar, Ring Burst or Fire. See them all playing on the <a href="styles.html">Styles</a> page.</li>
-<li><strong>Preset</strong>: a look for the style, such as Ring's Filled, Subtle, Bold and Outline. Change any setting and the preset shows as Custom.</li>
+<li><strong>Style</strong>: Ring, Halo, Sonar or Fire. See <a href="styles.html">Styles</a> for examples of each one.</li>
+<li><strong>Preset</strong>: a look for the style, such as Ring's Filled Burst, Subtle, Bold and Pop. Change any setting and the preset shows as Custom.</li>
 <li><strong>Color</strong>: a picker with an eyedropper, TapCap's swatches, and the exact hex value, which you can type. The last two hex digits are the opacity (<code>#RRGGBBAA</code>). Fire burns in its own colors.</li>
 <li><strong>Touch Size</strong>: from 30 to 200 pixels.</li>
 <li><strong>Lighting</strong> and <strong>Distortion</strong>: the effects. See below.</li>
@@ -33,10 +33,11 @@
 <h2>Effects</h2>
 <p>Effects add to a style. Each one is offered on the styles it's been tuned for, so the list changes with the style.</p>
 <ul>
-<li><strong>Lighting</strong> effects add light: Neon, Plasma, Radiant, Prism, Sparks, Charge and Glint. Turn on any number.</li>
-<li><strong>Distortion</strong> effects bend the app's own pixels under the touch: Ripple, Glass, Dent, Shockwave, Smear and Glitch. One at a time.</li>
+<li><strong>Lighting</strong> effects add light: Neon, Plasma, Radiant, Prism, Sparks, Charge and Glint. Mix and match them however you like, such as Neon with Sparks and Glint.</li>
+<li><strong>Distortion</strong> effects bend the app's own pixels under the touch: Ripple, Glass, Dent, Shockwave, Smear and Glitch. You can only use one at a time, so turning one on turns off the one you had.</li>
 </ul>
-<div class="note"><p>A distortion redraws the app's pixels, so <code>touch-overlay.mov</code> carries a copy of them under each touch. In your editor, grade or color-correct the recording and the overlay together, or the copy won't match.</p></div>
+<p>The two kinds work together, so you can have a distortion and any number of lighting effects on the same touch.</p>
+<div class="note"><p>If you're going to edit the video yourself, a distortion changes how you handle <code>touch-overlay.mov</code>. The overlay includes pixels from your recording, because the effect bends them, so it has to stay lined up with the recording and get the same color changes. See <a href="outputs.html#distortion">Editing with a distortion effect</a>.</p></div>
 </section>
 
 <section id="advanced">

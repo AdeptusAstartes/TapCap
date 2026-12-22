@@ -51,6 +51,7 @@ if (toc) {
     const pages = [
         ["index.html", "Overview"],
         ["getting-started.html", "Get Started"],
+        ["app-store-previews.html", "App Store Previews"],
         ["projects.html", "Projects"],
         ["recording.html", "Recording"],
         ["customizing.html", "Customizing"],

@@ -32,17 +32,24 @@
 
 <section id="install">
 <h2>Install TapCap</h2>
-<p>There's no download yet. The first release will be available through Homebrew and as a disk image on the <a href="https://github.com/AdeptusAstartes/TapCap/releases">Releases</a> page. For now you'll need Xcode to build it yourself.</p>
-<!-- Homebrew: the cask command goes here once it's published. -->
+<h3>With Homebrew</h3>
+<p>Run this in Terminal:</p>
+<pre><code>brew install --cask adeptusastartes/tapcap/tapcap</code></pre>
+<p>TapCap comes from its own Homebrew tap instead of Homebrew's main list of apps. Homebrew won't install from a tap like that until you trust it. Using the full name, as above, does that for you, and it trusts only TapCap.</p>
+<p>If you'd rather use the short name, add the tap and trust TapCap first:</p>
+<pre><code>brew tap adeptusastartes/tapcap
+brew trust --cask adeptusastartes/tapcap/tapcap
+brew install --cask tapcap</code></pre>
+<p>If Homebrew says TapCap or its tap isn't trusted, run the <code>brew trust</code> line and try again. Homebrew's page on <a href="https://docs.brew.sh/Tap-Trust">tap trust</a> explains what trusting means and how to undo it.</p>
+<h3>From the disk image</h3>
 <ol>
-<li>Clone the repository and open the project:
-<pre><code>git clone https://github.com/AdeptusAstartes/TapCap.git
-cd TapCap
-open TapCap.xcodeproj</code></pre></li>
-<li>In Xcode, choose the TapCap scheme and press ⌘R. The first build downloads a few packages, so give it a minute.</li>
-<li>TapCap opens with a welcome window. Click Get Started to close it.</li>
+<li>Download the disk image from the <a href="https://github.com/AdeptusAstartes/TapCap/releases">Releases</a> page.</li>
+<li>Open it and drag TapCap to your Applications folder.</li>
+<li>Open TapCap. Click Get Started to close the welcome window.</li>
 </ol>
-<p>You don't need an Apple developer account to build TapCap. Without one, though, macOS treats every build as a new app and may ask you again for access to folders like Desktop and Documents. If you have an account and plan to build often, you can <a href="https://github.com/AdeptusAstartes/TapCap/blob/master/CONTRIBUTING.md#signing">sign your builds</a> to stop that.</p>
+<h3>Updates</h3>
+<p>TapCap tells you when there's a new version and can install it for you. To check yourself, choose TapCap ▸ Check for Updates….</p>
+<p>If you'd rather build it yourself, see <a href="https://github.com/AdeptusAstartes/TapCap#build-from-source">Build from source</a>.</p>
 </section>
 
 <section id="automation">
@@ -120,7 +127,7 @@ open TapCap.xcodeproj</code></pre></li>
 <li>Click Preview at the top of the window and press play. The take plays with the new style.</li>
 <li>When you like it, choose Take ▸ Re-render. TapCap makes the touch overlay and the combined video again.</li>
 </ol>
-<p>The new style is saved with the project, so your next take will use it too. The <a href="styles.html">Styles</a> page shows every style and effect, and <a href="customizing.html">Customizing</a> covers the settings.</p>
+<p>The new style is saved with the project, so your next take will use it too. See <a href="styles.html">Styles</a> for examples of every style, preset and effect, and <a href="customizing.html">Customizing</a> for the settings.</p>
 </section>
 
 <section id="cli">

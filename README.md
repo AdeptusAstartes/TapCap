@@ -8,10 +8,11 @@
 [![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml)
 
 > [!NOTE]
-> Vibe-coded with ❤️ by Claude Code. Guided every step of the way by an expert software developer.
+> Vibe-coded with ❤️ by Claude Code, and designed, directed and reviewed by a professional software developer. It is
+> not slop. [Here's how it was made.](#how-tapcap-was-made)
 
-**TapCap makes App Store previews, product demos and other videos of your app, with every touch drawn in. Use one
-of the great-looking presets, or customize the touches any way you want.**
+**TapCap makes App Store previews, product demos and other videos of your app, with every touch drawn in. Start
+with one of the great-looking presets, then adjust its color, size, timing and effects until it's just right.**
 
 Recording an app by hand is a performance. Every tap and swipe has to be timed just right, and if you fumble one,
 you start over. With TapCap, a UI automation does the performing. You decide what happens, and it plays out the
@@ -29,35 +30,40 @@ of fire. Light it up with neon, plasma or a shower of sparks. Send a ripple thro
 water, or put a glass lens under the finger that magnifies what it touches. Then make it your own: the color, size,
 timing, trails and glow can all be adjusted, and you see each change as you make it.
 
+That control is why TapCap exists. Other tools can show you where a touch happened, but they don't give you nearly
+enough say in what it looks like.
+
 <!-- Video: the same few seconds of an app, without touches and then with them. -->
 
 ## Styles and effects
 
-<table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ring-filled"><img src="docs/Media/Styles/ring-filled.png" width="160"></a><br>Ring</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#halo-soft"><img src="docs/Media/Styles/halo-soft.png" width="160"></a><br>Halo</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#sonar-ping"><img src="docs/Media/Styles/sonar-ping.png" width="160"></a><br>Sonar</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ring-burst-pop"><img src="docs/Media/Styles/ring-burst-pop.png" width="160"></a><br>Ring Burst</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#fire-collide"><img src="docs/Media/Styles/fire-collide.png" width="160"></a><br>Fire</td></tr></table>
+<table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ring-filled"><img src="docs/Media/Styles/ring-filled.png" width="160"></a><br>Ring</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#halo-soft"><img src="docs/Media/Styles/halo-soft.png" width="160"></a><br>Halo</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#sonar-ping"><img src="docs/Media/Styles/sonar-ping.png" width="160"></a><br>Sonar</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#fire-collide"><img src="docs/Media/Styles/fire-collide.png" width="160"></a><br>Fire</td></tr></table>
 
 <table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#neon-ring-filled"><img src="docs/Media/Effects/neon-ring-filled.png" width="160"></a><br>Neon</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#plasma-ring-filled"><img src="docs/Media/Effects/plasma-ring-filled.png" width="160"></a><br>Plasma</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#sparks-ring-filled"><img src="docs/Media/Effects/sparks-ring-filled.png" width="160"></a><br>Sparks</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#glass-ring-filled"><img src="docs/Media/Effects/glass-ring-filled.png" width="160"></a><br>Glass</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ripple-ring-filled"><img src="docs/Media/Effects/ripple-ring-filled.png" width="160"></a><br>Ripple</td></tr></table>
 
-The [styles page](https://adeptusastartes.github.io/TapCap/styles.html) plays every style, preset and effect.
+See [Styles](https://adeptusastartes.github.io/TapCap/styles.html) in the docs for examples of every style, preset and effect.
 
 ## What you can do with it
 
 - **Record the automations you already have.** Choose your app's root folder and TapCap automatically finds the
   Maestro flows, iOS UI tests and Android UI tests in it. Your app and your automations stay as they are.
+- **Or record by hand.** Use your app in the simulator or emulator yourself while TapCap records your touches. You get
+  the same styles, effects and settings as you do with an automation, and you can change the look afterward.
 - **Record on iOS and Android.** TapCap works with iOS simulators and Android emulators.
 - **Watch it happen.** The simulator or emulator is shown live in TapCap's window while it records.
-- **Design your touches.** Combine a style with as many lighting effects as you like and a distortion that bends the
-  app itself, then fine-tune every setting. The style is saved with your project, so all your videos match.
+- **Design your touches.** Mix and match as many lighting effects as you like on a style, and add one distortion effect
+  that bends the app itself. Then fine-tune every setting. The style is saved with your project, so all your videos
+  match.
 - **Change your mind later.** Pick a different style, preview it on a recording you already have, and render it
   again. You don't have to run the automation again.
 - **Edit it your way.** You get a finished video, and also the touches by themselves on a transparent background
-  to layer over the recording in Final Cut Pro, Premiere or DaVinci Resolve.
+  to layer over the recording in Final Cut Pro, Premiere or DaVinci Resolve. TapCap isn't a video editor, so that's
+  where to add title cards, labels and music.
 - **Get the sizes you need.** TapCap can also make every recording as a square video, a 16:9 video and, for iOS, an
   App Store preview.
 - **Clean up the status bar.** TapCap can set the time, battery and signal to what you see in Apple's own
   screenshots.
 - **Script it.** The TapCap CLI records and renders from Terminal with the same project and style as the app.
-- **Record by hand.** If you don't have an automation for something, use the app yourself while TapCap records
-  your touches.
 
 ## What you can record
 
@@ -91,14 +97,24 @@ tapcap take path/to/flow.yaml
 TapCap needs a Mac with Apple silicon and macOS 26 or later. You'll also need Xcode to record iOS simulators,
 Android Studio to record Android emulators, and Maestro to record Maestro flows.
 
-There's no release yet. The first one will be available through Homebrew and as a disk image on the
-[Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Until then, you can
+Install it with Homebrew:
+
+```bash
+brew install --cask adeptusastartes/tapcap/tapcap
+```
+
+TapCap comes from its own Homebrew tap, and Homebrew asks you to trust those before it installs anything from them.
+Using the full name, as above, trusts TapCap and nothing else.
+[Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html#install) has more about that.
+
+Or download the disk image from the [Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Either way,
+TapCap tells you when there's a new version and can install it for you. You can also
 [build it from source](#build-from-source).
-<!-- Homebrew: the cask command goes here once it's published. -->
 
 ## Docs
 
 - [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html): what you need, installing TapCap, and recording your app
+- [App Store Previews](https://adeptusastartes.github.io/TapCap/app-store-previews.html): making one, from planning it to uploading it
 - [Projects](https://adeptusastartes.github.io/TapCap/projects.html): what TapCap finds in your folder, and the project file
 - [Recording](https://adeptusastartes.github.io/TapCap/recording.html): choosing a device, recording a take, and the live view
 - [Customizing](https://adeptusastartes.github.io/TapCap/customizing.html): color, presets, effects and Advanced
@@ -120,9 +136,35 @@ asking again for TapCap's permissions after every build, copy `Config/Signing.lo
 
 The TapCap CLI builds on its own with `swift build`, and runs with `swift run tapcap --help`.
 
+## How TapCap was made
+
+Claude wrote all of the code. I'm a professional software developer, and I did the rest: I designed the features,
+planned the architecture, set the coding rules and oversaw the code as it was written.
+
+Vibe coding has a reputation for slop, and a lot of it is earned. This is what I think it looks like when it's done
+with care:
+
+- **The rules are written down.** [CLAUDE.md](CLAUDE.md) has the architecture and code style that all of the code has
+  to follow.
+- **It's tested.** Tests run on every pull request, and a separate set records real takes on a simulator and an
+  emulator and checks every touch.
+- **The effects were tuned by eye.** I went over every style, preset and effect until it looked good, and each effect
+  is only offered on the styles it suits.
+- **It's easy to install and keep up to date.** You can get it with Homebrew or as a disk image, and updates
+  are built in.
+- **The rest got the same attention.** That includes the documentation, the scripts that make its style previews, and
+  the logo and icon.
+
+Read the code and judge for yourself.
+
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for building, the tests, and pull requests.
+This is version 1, and it's built to be extended. If there's a feature you want, add it and send me a pull request.
+That goes for anything in TapCap. New touch styles and effects are an easy place to start, because each one is a
+single Swift file that holds its settings, its controls and how it draws.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the steps for adding a style or effect, along with building, the tests and
+pull requests.
 
 ## License
 
