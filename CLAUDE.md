@@ -13,7 +13,7 @@ It's a Swift package plus an Xcode project for the app:
 - `App` and `TapCap.xcodeproj`: the Mac app (Xcode's newer `project.xcproj` format; edit it with Xcode or `xcrun xcodeproj`). It links `TapCapCore` from the package, and `Scripts/embed-cli.sh` builds `tapcap` and puts it in the app as `Contents/Helpers/tapcap` (not `Contents/MacOS`, where it would collide with the app's own `TapCap` on a case-insensitive disk). The app runs that CLI for actions (takes, exports, the takes list), so the two have the same features by construction. The style editor and its live preview use `TapCapCore` directly.
 - `Tests/TapCapCoreTests`: Swift Testing tests.
 
-Requirements: macOS 26 or later, Xcode, and Maestro.
+Requirements: a Mac with Apple silicon, macOS 26 or later, Xcode, and Maestro.
 
 ## Build and test
 
