@@ -68,7 +68,7 @@ final class StyleEditorViewModel {
         return self.kind.indicator.presetGroups
     }
 
-    /// How the style differs from the selected take's.
+    /// What's been changed in the style, since the selected take or, with none, the preset.
     var differences: StyleDifferences {
         return StyleDifferences(style: self.style, reference: self.takeStyle())
     }
@@ -78,7 +78,7 @@ final class StyleEditorViewModel {
         return RenderManager.shared.picture(kind: kind, isDark: isDark)
     }
 
-    // MARK: - Resetting to the take's style
+    // MARK: - Undoing changes
     /// Puts every setting back to the selected take's style.
     func resetStyle() {
         if let take = self.takeStyle() {
@@ -86,21 +86,28 @@ final class StyleEditorViewModel {
         }
     }
 
-    /// Puts what the preset decides back to the take's, keeping color, size and which effects are on, which the
-    /// preset doesn't.
+    /// Puts what the preset decides back to the take's or, with no take, the preset's, keeping color, size and which
+    /// effects are on, which the preset doesn't decide.
     func resetPreset() {
-        guard var take = self.takeStyle() else {
+        guard var original = self.takeStyle() ?? self.style.startingPreset?.applied(keeping: self.style) else {
             return
         }
 
-        take.color = self.style.color
-        take.touchSize = self.style.touchSize
-        take.effects = self.style.effects
-        self.style = take
+        original.color = self.style.color
+        original.touchSize = self.style.touchSize
+        original.effects = self.style.effects
+        self.style = original
     }
 
-    /// Puts one setting back to the take's.
+    /// Puts one of the style's settings back to what it's compared with (see `StyleDifferences.original`).
     func reset<Value>(setting keyPath: WritableKeyPath<TouchStyle, Value>) {
+        if let original = self.differences.original {
+            self.style[keyPath: keyPath] = original[keyPath: keyPath]
+        }
+    }
+
+    /// Puts the color or size, which no preset decides, back to the take's.
+    func resetToTake<Value>(setting keyPath: WritableKeyPath<TouchStyle, Value>) {
         if let take = self.takeStyle() {
             self.style[keyPath: keyPath] = take[keyPath: keyPath]
         }

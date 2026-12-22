@@ -17,10 +17,9 @@ struct SettingSlider: View {
     /// What it does, for the ? button after its title.
     var help: LocalizedStringResource? = nil
 
-    /// Whether it differs from the selected take's style, which puts a dot after its title, and a button that
-    /// resets it.
-    var isMarked = false
-    var reset: (() -> Void)? = nil
+    /// Whether it's been changed (see `StyleDifferences`), which puts a reset arrow before its value.
+    let isChanged: Bool
+    let reset: () -> Void
 
     var body: some View {
         LabeledContent {
@@ -28,13 +27,15 @@ struct SettingSlider: View {
                 Slider(value: self.$value, in: self.range)
                     .tint(.raspberry)
 
+                ResetButton(title: self.title, isChanged: self.isChanged, reset: self.reset)
+
                 Text(self.formatted)
                     .monospacedDigit()
                     .frame(width: 64, alignment: .trailing)
                     .foregroundStyle(.secondary)
             }
         } label: {
-            MarkedTitle(title: self.title, isMarked: self.isMarked, help: self.help, reset: self.reset)
+            SettingTitle(title: self.title, help: self.help)
         }
     }
 

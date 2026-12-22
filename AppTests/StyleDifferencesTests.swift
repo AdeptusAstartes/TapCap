@@ -10,8 +10,9 @@ import Foundation
 import Testing
 @testable import TapCap
 
-/// What the style editor marks as different from the playing take's style: only the highest level that
-/// differs (the style, else the preset, else each setting), plus color, size and effects at every level.
+/// What the style editor marks as changed: from the playing take's style, or with no take, from the preset. A take
+/// from another style or preset marks only that, and settings are then compared with the preset. Color, size and
+/// effects are compared with a take at every level.
 @MainActor
 struct StyleDifferencesTests {
 
@@ -20,7 +21,9 @@ struct StyleDifferencesTests {
         let differences = StyleDifferences(style: Self.preset(kind: .ring, name: "Bold"), reference: nil)
         #expect(!differences.isDifferent)
         #expect(!differences.styleDiffers)
+        #expect(!differences.presetDiffers)
         #expect(!differences.colorDiffers)
+        #expect(!differences.differs(setting: \.fillOpacity))
     }
 
     /// Where a style came from isn't part of how it looks.
@@ -87,6 +90,58 @@ struct StyleDifferencesTests {
         #expect(!differences.differs(setting: \.outlineWidth))
     }
 
+    // MARK: - Compared with the preset
+    @Test func withNoTakeAChangeIsMarkedAgainstThePreset() {
+        let preset = Self.preset(kind: .ring, name: "Bold")
+        var style = preset
+        style.fillOpacity = 0.123
+        style.color = "#FF0000"
+
+        let differences = StyleDifferences(style: style, reference: nil)
+        #expect(!differences.isDifferent)
+        #expect(differences.presetDiffers)
+        #expect(differences.differs(setting: \.fillOpacity))
+        #expect(!differences.differs(setting: \.outlineWidth))
+        #expect(!differences.colorDiffers)
+        #expect(differences.original?.fillOpacity == preset.fillOpacity)
+    }
+
+    /// A new project's style has no preset name, so it's compared with its kind's own look.
+    @Test func aNewProjectsStyleIsComparedWithItsOwnLook() {
+        var style = TouchStyle()
+        #expect(!StyleDifferences(style: style, reference: nil).presetDiffers)
+
+        style.fillOpacity = 0.123
+        let differences = StyleDifferences(style: style, reference: nil)
+        #expect(differences.presetDiffers)
+        #expect(differences.differs(setting: \.fillOpacity))
+        #expect(!differences.differs(setting: \.outlineWidth))
+    }
+
+    @Test func withATakeFromAnotherPresetAChangeIsStillMarked() {
+        var style = Self.preset(kind: .ring, name: "Bold")
+        style.fillOpacity = 0.123
+
+        for reference in [Self.preset(kind: .ring, name: "Outline"), Self.preset(kind: .fire, name: "Trace")] {
+            let differences = StyleDifferences(style: style, reference: reference)
+            #expect(differences.differs(setting: \.fillOpacity))
+            #expect(!differences.differs(setting: \.outlineWidth))
+        }
+    }
+
+    /// Each preset has its own tuning of each effect, which turning the effect on loads: that isn't a change.
+    @Test func turningOnAnEffectMarksNoneOfItsSettings() {
+        for kind in IndicatorKind.allCases {
+            for preset in TouchStyle.presets(kind: kind) {
+                for effect in Effect.offered(by: kind) {
+                    let style = Self.preset(kind: kind, name: preset.name).turning(effect: effect, on: true)
+                    let differences = StyleDifferences(style: style, reference: nil)
+                    #expect(!differences.differs(setting: \.effects), "\(preset.name) with \(effect.title)")
+                }
+            }
+        }
+    }
+
     // MARK: - Color, size and effects, at every level
     @Test func colorSizeAndEffectsAreMarkedAtEveryLevel() {
         let levels: [(style: TouchStyle, reference: TouchStyle)] = [
@@ -133,6 +188,24 @@ struct StyleDifferencesTests {
         }
 
         #expect(editor.differences.presetDiffers)
+    }
+
+    @Test func resettingPutsBackThePresetsValues() {
+        let editor = StyleEditorViewModel()
+        let preset = Self.preset(kind: .ring, name: "Pop")
+        editor.style = preset
+        editor.style.color = "#FF0000"
+        editor.style.ring.opening.holeSpeed = 7
+        editor.style.ring.opening.length = 1
+
+        editor.reset(setting: \.ring.opening.holeSpeed)
+        #expect(editor.style.ring.opening.holeSpeed == preset.ring.opening.holeSpeed)
+        #expect(editor.style.ring.opening.length == 1)
+
+        editor.resetPreset()
+        #expect(editor.style.ring == preset.ring)
+        #expect(editor.style.color == "#FF0000")
+        #expect(!editor.differences.presetDiffers)
     }
 
     // MARK: - Helpers

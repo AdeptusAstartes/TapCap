@@ -9,7 +9,8 @@ import TapCapCore
 import SwiftUI
 
 /// Every style setting, under a pinned preview that stays in view while the settings scroll. When the style
-/// differs from the take playing, a warning says so, and a dot marks each setting that differs.
+/// differs from the take playing, a warning says so. Each setting that's been changed, from the take or,
+/// with none, from the preset, has a reset arrow (see `StyleDifferences`).
 struct StyleEditorView: View {
     @Bindable var viewModel: StyleEditorViewModel
     @Bindable var previewViewModel: StylePreviewViewModel
@@ -36,30 +37,18 @@ struct StyleEditorView: View {
             Section {
                 StyleTiles(viewModel: self.viewModel)
 
-                Picker(selection: self.$viewModel.presetID) {
-                    ForEach(self.viewModel.presetGroups, id: \.title) { group in
-                        if let title = group.title {
-                            Section(.core(name: title)) {
-                                self.items(presets: group.presets)
-                            }
-                        } else {
-                            self.items(presets: group.presets)
-                        }
-                    }
-
-                    // Shown only once the style has been changed from every preset: "Trace (Custom)".
-                    if self.viewModel.presetID == StyleEditorViewModel.customPresetID {
-                        Text(self.viewModel.customPresetTitle)
-                            .tag(StyleEditorViewModel.customPresetID)
-                    }
-                } label: {
-                    MarkedTitle(title: .stylePreset, isMarked: self.viewModel.differences.presetDiffers) {
-                        self.viewModel.resetPreset()
-                    }
+                SettingRow(title: .stylePreset, isChanged: self.viewModel.differences.presetDiffers) {
+                    self.viewModel.resetPreset()
+                } control: {
+                    self.presetPicker
                 }
             } header: {
-                MarkedTitle(title: .styleTitle, isMarked: self.viewModel.differences.styleDiffers) {
-                    self.viewModel.resetStyle()
+                HStack(spacing: 5) {
+                    Text(.styleTitle)
+
+                    ResetButton(title: .styleTitle, isChanged: self.viewModel.differences.styleDiffers) {
+                        self.viewModel.resetStyle()
+                    }
                 }
             }
 
@@ -72,8 +61,8 @@ struct StyleEditorView: View {
                 }
 
                 SettingSlider(title: .styleTouchSize, value: self.$viewModel.style.touchSize, range: 30...200, unit: "px",
-                              isMarked: self.viewModel.differences.sizeDiffers) {
-                    self.viewModel.reset(setting: \.touchSize)
+                              isChanged: self.viewModel.differences.sizeDiffers) {
+                    self.viewModel.resetToTake(setting: \.touchSize)
                 }
             }
 
@@ -81,32 +70,21 @@ struct StyleEditorView: View {
                 Section(.styleLightingTitle) {
 
                     // Any number can be on.
-                    LabeledContent {
+                    SettingRow(title: .styleLighting, isChanged: self.viewModel.differences.differs(effects: self.viewModel.lightingEffects)) {
+                        self.viewModel.reset(effects: self.viewModel.lightingEffects)
+                    } control: {
                         LightingEffectsButton(viewModel: self.viewModel)
-                    } label: {
-                        MarkedTitle(title: .styleLighting, isMarked: self.viewModel.differences.differs(effects: self.viewModel.lightingEffects)) {
-                            self.viewModel.reset(effects: self.viewModel.lightingEffects)
-                        }
                     }
                 }
             }
 
             if !self.viewModel.distortionEffects.isEmpty {
                 Section {
-                    Picker(selection: self.$viewModel.distortion) {
-                        Text(.styleEffectsNone)
-                            .tag(nil as Effect?)
-
-                        ForEach(self.viewModel.distortionEffects, id: \.self) { effect in
-                            Text(self.viewModel.menuTitle(effect: effect))
-                                .tag(effect as Effect?)
-                        }
-                    } label: {
-                        MarkedTitle(title: .styleDistortion, isMarked: self.viewModel.differences.differs(effects: self.viewModel.distortionEffects)) {
-                            self.viewModel.reset(effects: self.viewModel.distortionEffects)
-                        }
+                    SettingRow(title: .styleDistortion, isChanged: self.viewModel.differences.differs(effects: self.viewModel.distortionEffects)) {
+                        self.viewModel.reset(effects: self.viewModel.distortionEffects)
+                    } control: {
+                        self.distortionPicker
                     }
-                    .pickerStyle(.menu)
                 } header: {
                     Text(.styleDistortionTitle)
                 } footer: {
@@ -125,6 +103,43 @@ struct StyleEditorView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var presetPicker: some View {
+        Picker(.stylePreset, selection: self.$viewModel.presetID) {
+            ForEach(self.viewModel.presetGroups, id: \.title) { group in
+                if let title = group.title {
+                    Section(.core(name: title)) {
+                        self.items(presets: group.presets)
+                    }
+                } else {
+                    self.items(presets: group.presets)
+                }
+            }
+
+            // Shown only once the style has been changed from every preset: "Trace (Custom)".
+            if self.viewModel.presetID == StyleEditorViewModel.customPresetID {
+                Text(self.viewModel.customPresetTitle)
+                    .tag(StyleEditorViewModel.customPresetID)
+            }
+        }
+        .labelsHidden()
+        .fixedSize()
+    }
+
+    private var distortionPicker: some View {
+        Picker(.styleDistortion, selection: self.$viewModel.distortion) {
+            Text(.styleEffectsNone)
+                .tag(nil as Effect?)
+
+            ForEach(self.viewModel.distortionEffects, id: \.self) { effect in
+                Text(self.viewModel.menuTitle(effect: effect))
+                    .tag(effect as Effect?)
+            }
+        }
+        .pickerStyle(.menu)
+        .labelsHidden()
+        .fixedSize()
     }
 
     /// The Preset menu's items for some presets.
@@ -167,4 +182,24 @@ private struct DistortionNote: View {
 
     StyleEditorView(viewModel: app.styleEditor, previewViewModel: app.stylePreview, takesViewModel: app.takes)
         .frame(width: 420, height: 640)
+}
+
+#Preview("Changed settings") {
+    let app = AppViewModel()
+
+    StyleEditorView(viewModel: app.styleEditor, previewViewModel: app.stylePreview, takesViewModel: app.takes)
+        .frame(width: 420, height: 1100)
+        .onAppear {
+            let take = app.styleEditor.style
+            app.styleEditor.takeStyle = {
+                return take
+            }
+
+            app.styleEditor.style.color = "#FF6020"
+            app.styleEditor.style.touchSize = 150
+            app.styleEditor.style.fillOpacity = 0.8
+            app.styleEditor.set(effect: .neon, on: true)
+            app.styleEditor.set(effect: .ripple, on: true)
+            app.styleEditor.showsAdvanced = true
+        }
 }

@@ -95,9 +95,13 @@ extension TouchStyle {
         return picked ?? self.preset
     }
 
-    /// The settings the Advanced panel shows: those of the preset the style comes from. A style whose preset isn't
-    /// known shows those of its kind's own look.
+    /// The preset to treat the style as a version of: `basePreset`, or when that isn't known, its kind's own look.
+    public var startingPreset: (any StylePreset)? {
+        return self.basePreset ?? Self.tuned(kind: self.indicator).preset
+    }
+
+    /// The settings the Advanced panel shows: those of the preset the style is a version of.
     public var settings: [SettingSection] {
-        return (self.basePreset ?? Self.tuned(kind: self.indicator).preset)?.settings ?? []
+        return self.startingPreset?.settings ?? []
     }
 }

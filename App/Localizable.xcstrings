@@ -3579,30 +3579,6 @@
         }
       }
     },
-    "style.changed" : {
-      "comment" : "Read by VoiceOver for the dot beside a setting that differs from the selected take's style.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changed"
-          }
-        }
-      }
-    },
-    "style.changed.help" : {
-      "comment" : "Tooltip of the dot beside a setting.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Different from the selected take's style"
-          }
-        }
-      }
-    },
     "style.color" : {
       "comment" : "Label of the touches' color.",
       "extractionState" : "manual",
@@ -3857,13 +3833,13 @@
       }
     },
     "style.resetSetting.help" : {
-      "comment" : "Tooltip of the button beside a setting that differs. Resets only that setting.",
+      "comment" : "Tooltip of the button beside a setting that's been changed. Puts only that setting back, to the selected take's or, with no take, to the preset's.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reset to the selected take's style"
+            "value" : "Undo this change"
           }
         }
       }
