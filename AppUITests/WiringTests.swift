@@ -85,12 +85,12 @@ final class WiringTests: XCTestCase {
         let selected = TapCapApp.sidebarOutline(app: app).outlineRows.containing(NSPredicate(format: "label == %@", row.label)).firstMatch
         XCTAssertTrue(selected.isSelected, "The new take isn't selected")
 
-        // The take's videos: the original and Square, and nothing for 16:9.
+        // The take's videos, the original and Square with nothing for 16:9, and what the test printed.
         let take = try XCTUnwrap(try TapCapApp.takeFolders(app: app).first)
-        let folders = try FileManager.default.contentsOfDirectory(atPath: take.path).filter { name in
+        let contents = try FileManager.default.contentsOfDirectory(atPath: take.path).filter { name in
             return !name.hasPrefix(".")
         }
-        XCTAssertEqual(Set(folders), ["Original", "Square"])
+        XCTAssertEqual(Set(contents), ["Original", "Square", "output.log"])
 
         for folder in ["Original", "Square"] {
             let videos = try FileManager.default.contentsOfDirectory(atPath: take.appendingPathComponent(folder).path)
