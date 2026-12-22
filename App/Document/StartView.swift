@@ -47,7 +47,7 @@ struct StartView: View {
             Button(.startOpenExisting) {
                 self.documentViewModel.chooseExistingProject()
             }
-            .buttonStyle(.link)
+            .controlSize(.large)
 
             Text(.startDropHint)
                 .font(.callout)
