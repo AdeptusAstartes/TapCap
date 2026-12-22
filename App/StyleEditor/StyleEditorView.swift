@@ -34,17 +34,7 @@ struct StyleEditorView: View {
     private var settings: some View {
         Form {
             Section {
-                // The panel's main choice, so its title and its menu are larger than what's under them.
-                HStack {
-                    MarkedTitle(title: .styleTitle, isMarked: self.viewModel.differences.styleDiffers) {
-                        self.viewModel.resetStyle()
-                    }
-
-                    Spacer()
-
-                    self.styleMenu
-                }
-                .font(.title2.weight(.semibold))
+                StyleTiles(viewModel: self.viewModel)
 
                 Picker(selection: self.$viewModel.presetID) {
                     ForEach(self.viewModel.presetGroups, id: \.title) { group in
@@ -66,9 +56,10 @@ struct StyleEditorView: View {
                     MarkedTitle(title: .stylePreset, isMarked: self.viewModel.differences.presetDiffers) {
                         self.viewModel.resetPreset()
                     }
-
-                    // Indented under Style, since each style has its own presets.
-                    .padding(.leading, 16)
+                }
+            } header: {
+                MarkedTitle(title: .styleTitle, isMarked: self.viewModel.differences.styleDiffers) {
+                    self.viewModel.resetStyle()
                 }
             }
 
@@ -136,53 +127,12 @@ struct StyleEditorView: View {
         .formStyle(.grouped)
     }
 
-    /// The styles. A menu with a label of its own, because macOS draws a picker's text at one size.
-    private var styleMenu: some View {
-        Menu {
-            Picker(.styleTitle, selection: self.styleSelection) {
-                ForEach(IndicatorKind.allCases, id: \.self) { kind in
-                    Text(kind.localizedTitle)
-                        .tag(kind)
-                }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        } label: {
-            HStack(spacing: 12) {
-                Text(self.viewModel.kind.localizedTitle)
-
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.callout.weight(.bold))
-                    .frame(width: 26, height: 26)
-                    .background(.quaternary, in: .circle)
-            }
-            .contentShape(.rect)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel(.styleTitle)
-        .accessibilityValue(self.viewModel.kind.localizedTitle)
-    }
-
     /// The Preset menu's items for some presets.
     private func items(presets: [StylePreset]) -> some View {
         ForEach(presets) { preset in
             Text(.core(name: preset.name))
                 .tag(preset.id)
         }
-    }
-
-    private var styleSelection: Binding<IndicatorKind> {
-        return Binding(
-            get: {
-                return self.viewModel.kind
-            },
-            set: { kind in
-                self.viewModel.select(kind: kind)
-            }
-        )
     }
 }
 

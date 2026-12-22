@@ -28,3 +28,14 @@ extension Effect {
         return String(localized: .core(name: self.title))
     }
 }
+
+extension SettingControl {
+
+    /// What the setting does. Its text is only in the app, so it's found by the setting's ID.
+    var localizedHelp: LocalizedStringResource {
+        // Made into a string first: written straight into LocalizationValue, the ID would become an argument, and
+        // the key looked up would be "setting.%@.help".
+        let key = "setting.\(self.id).help"
+        return LocalizedStringResource(String.LocalizationValue(key))
+    }
+}

@@ -55,10 +55,10 @@ extension Smear {
 
     public static var controls: [SettingControl] {
         return [
-            .number(title: "Amount", \.effects.smear.amount, range: 0...1.5),
-            .number(title: "Width", \.effects.smear.width, range: 0.1...1.5),
-            .number(title: "Length", \.effects.smear.length, range: 0.05...0.8, unit: "s"),
-            .number(title: "Settle", \.effects.smear.settle, range: 0.05...1.5, unit: "s")
+            .number(id: "smear.amount", title: "Drag distance", \.effects.smear.amount, range: 0...1.5),
+            .number(id: "smear.width", title: "Smear width", \.effects.smear.width, range: 0.1...1.5),
+            .number(id: "smear.length", title: "Smear length", \.effects.smear.length, range: 0.05...0.8, unit: "s"),
+            .number(id: "smear.settle", title: "Settle time", \.effects.smear.settle, range: 0.05...1.5, unit: "s")
         ]
     }
 

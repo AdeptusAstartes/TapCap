@@ -25,6 +25,9 @@ public protocol Indicator {
     /// The presets as the editor's menu lists them: in named groups, for a style with many.
     static var presetGroups: [StylePresetGroup] { get }
 
+    /// Seconds into a tap when the style looks most like itself: the moment its picture in the editor shows.
+    static var pictureTime: Double { get }
+
     /// The style's own settings in the editor's Advanced panel.
     static func controls(style: TouchStyle) -> [SettingControl]
 
@@ -65,6 +68,10 @@ extension Indicator {
         return [
             StylePresetGroup(title: nil, presets: self.presets)
         ]
+    }
+
+    public static var pictureTime: Double {
+        return 0.2
     }
 
     public static func controls(style: TouchStyle) -> [SettingControl] {

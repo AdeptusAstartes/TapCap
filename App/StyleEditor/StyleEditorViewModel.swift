@@ -73,6 +73,11 @@ final class StyleEditorViewModel {
         return StyleDifferences(style: self.style, reference: self.takeStyle())
     }
 
+    /// A picture of a style, for its tile, to suit dark mode or light.
+    func picture(kind: IndicatorKind, isDark: Bool) -> CGImage? {
+        return RenderManager.shared.picture(kind: kind, isDark: isDark)
+    }
+
     // MARK: - Resetting to the take's style
     /// Puts every setting back to the selected take's style.
     func resetStyle() {

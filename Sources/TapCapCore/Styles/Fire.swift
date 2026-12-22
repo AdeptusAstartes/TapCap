@@ -40,6 +40,9 @@ public enum Fire: Indicator {
     public static let drawsSharedParts = false
     public static let usesColor = false
 
+    /// Once the fronts have met and the whole ring is burning.
+    public static let pictureTime = 0.42
+
     /// A ring of fire, in its own colors; nothing else is drawn.
     public static var tuned: TouchStyle {
         var style = TouchStyle()
@@ -79,13 +82,15 @@ public enum Fire: Indicator {
     /// shared settings, so the two timings it uses are here too.
     public static func controls(style: TouchStyle) -> [SettingControl] {
         return [
-            .number(title: "Lighting time", \.fire.travel, range: 0.05...1.5, unit: "s"),
-            .number(title: "Flame reach", \.fire.reach, range: 0.1...1.5, unit: "×"),
-            .number(title: "Swipe trail", \.fire.trail, range: 0...1, unit: "s"),
-            .number(title: "Burns after lift", \.fire.dwell, range: 0...1.5, unit: "s"),
-            .number(title: "Burnout", \.fire.burnout, range: 0.1...2, unit: "s"),
-            .number(title: "Tap hold", \.timing.hold, range: 0...1, unit: "s"),
-            .number(title: "Shortest swipe", \.minimumSwipe, range: 0...0.5, unit: "s")
+            // Blaze catches all at once, so for it this is only how fast the first flames die down.
+            .number(id: style.fire.mode == .blaze ? "fire.flare" : "fire.travel", title: style.fire.mode == .blaze ? "First flare" : "Spread time",
+                    \.fire.travel, range: 0.05...1.5, unit: "s"),
+            .number(id: "fire.reach", title: "Flame height", \.fire.reach, range: 0.1...1.5, unit: "×"),
+            .number(id: "fire.trail", title: "Swipe trail", \.fire.trail, range: 0...1, unit: "s"),
+            .number(id: "fire.dwell", title: "Keeps burning", \.fire.dwell, range: 0...1.5, unit: "s"),
+            .number(id: "fire.burnout", title: "Burnout", \.fire.burnout, range: 0.1...2, unit: "s"),
+            .number(id: "fire.hold", title: "Tap hold", \.timing.hold, range: 0...1, unit: "s"),
+            .number(id: "fire.minimumSwipe", title: "Shortest swipe", \.minimumSwipe, range: 0...0.5, unit: "s")
         ]
     }
 

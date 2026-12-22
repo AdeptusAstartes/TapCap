@@ -41,10 +41,10 @@ extension Charge {
 
     public static var controls: [SettingControl] {
         return [
-            .number(title: "Long press full after", \.effects.charge.fullAfter, range: 0.2...3, unit: "s"),
-            .number(title: "Flash size", \.effects.charge.flash, range: 1...3, unit: "×"),
-            .number(title: "Flash length", \.effects.charge.flashLength, range: 0.1...1, unit: "s"),
-            .count(title: "Motes", \.effects.charge.motes, range: 0...24)
+            .number(id: "charge.fullAfter", title: "Full charge time", \.effects.charge.fullAfter, range: 0.2...3, unit: "s"),
+            .number(id: "charge.flash", title: "Flash size", \.effects.charge.flash, range: 1...3, unit: "×"),
+            .number(id: "charge.flashLength", title: "Flash duration", \.effects.charge.flashLength, range: 0.1...1, unit: "s"),
+            .count(id: "charge.motes", title: "Specks of light", \.effects.charge.motes, range: 0...24)
         ]
     }
 

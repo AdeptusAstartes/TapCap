@@ -39,11 +39,11 @@ extension Radiant {
 
     public static var controls: [SettingControl] {
         return [
-            .number(title: "Core heat", \.effects.radiant.core, range: 0...1),
-            .number(title: "Reach", \.effects.radiant.reach, range: 0.3...2, unit: "×"),
-            .number(title: "Falloff", \.effects.radiant.falloff, range: 1...10),
-            .number(title: "Opacity", \.effects.radiant.opacity, range: 0...1),
-            .number(title: "Shimmer", \.effects.radiant.shimmer, range: 0...1)
+            .number(id: "radiant.core", title: "White-hot center", \.effects.radiant.core, range: 0...1),
+            .number(id: "radiant.reach", title: "Light size", \.effects.radiant.reach, range: 0.3...2, unit: "×"),
+            .number(id: "radiant.falloff", title: "Focus", \.effects.radiant.falloff, range: 1...10),
+            .number(id: "radiant.opacity", title: "Opacity", \.effects.radiant.opacity, range: 0...1),
+            .number(id: "radiant.shimmer", title: "Shimmer", \.effects.radiant.shimmer, range: 0...1)
         ]
     }
 

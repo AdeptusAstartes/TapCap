@@ -54,11 +54,11 @@ extension Glass {
 
     public static var controls: [SettingControl] {
         return [
-            .number(title: "Size", \.effects.glass.size, range: 0.5...2.5, unit: "×"),
-            .number(title: "Magnify", \.effects.glass.magnify, range: 1...2.5, unit: "×"),
-            .number(title: "Rim bend", \.effects.glass.refraction, range: 0...0.4),
-            .number(title: "Color fringe", \.effects.glass.fringe, range: 0...1),
-            .number(title: "Rim light", \.effects.glass.highlight, range: 0...1)
+            .number(id: "glass.size", title: "Lens size", \.effects.glass.size, range: 0.5...2.5, unit: "×"),
+            .number(id: "glass.magnify", title: "Magnify", \.effects.glass.magnify, range: 1...2.5, unit: "×"),
+            .number(id: "glass.refraction", title: "Rim bend", \.effects.glass.refraction, range: 0...0.4),
+            .number(id: "glass.fringe", title: "Color fringe", \.effects.glass.fringe, range: 0...1),
+            .number(id: "glass.highlight", title: "Rim light", \.effects.glass.highlight, range: 0...1)
         ]
     }
 

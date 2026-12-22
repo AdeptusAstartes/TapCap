@@ -87,7 +87,7 @@ public enum Disc: Indicator {
 
     public static func controls(style: TouchStyle) -> [SettingControl] {
         return [
-            .number(title: "Softness", \.disc.softness, range: 0...1)
+            .number(id: "disc.softness", title: "Softness", \.disc.softness, range: 0...1)
         ]
     }
 

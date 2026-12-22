@@ -14,6 +14,9 @@ struct SettingSlider: View {
     let range: ClosedRange<Double>
     var unit: String = ""
 
+    /// What it does, for the ? button after its title.
+    var help: LocalizedStringResource? = nil
+
     /// Whether it differs from the selected take's style, which puts a dot after its title, and a button that
     /// resets it.
     var isMarked = false
@@ -31,7 +34,7 @@ struct SettingSlider: View {
                     .foregroundStyle(.secondary)
             }
         } label: {
-            MarkedTitle(title: self.title, isMarked: self.isMarked, reset: self.reset)
+            MarkedTitle(title: self.title, isMarked: self.isMarked, help: self.help, reset: self.reset)
         }
     }
 

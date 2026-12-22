@@ -266,23 +266,23 @@ public enum Ring: Indicator {
         switch style.ring.motion {
         case .stays:
             return [
-                .number(title: "Softness", \.ring.softness, range: 0...0.5)
+                .number(id: "ring.softness", title: "Softness", \.ring.softness, range: 0...0.5)
             ]
 
         case .opens:
             return [
-                .number(title: "Start size", \.ring.opening.start, range: 0.1...1.5, unit: "×"),
-                .number(title: "End size", \.ring.opening.end, range: 0.5...4, unit: "×"),
-                .number(title: "Hole speed", \.ring.opening.holeSpeed, range: 1...8),
-                .number(title: "Length", \.ring.opening.length, range: 0.1...1.5, unit: "s")
+                .number(id: "ring.opening.start", title: "Dot size", \.ring.opening.start, range: 0.1...1.5, unit: "×"),
+                .number(id: "ring.opening.end", title: "Final ring size", \.ring.opening.end, range: 0.5...4, unit: "×"),
+                .number(id: "ring.opening.holeSpeed", title: "Hole speed", \.ring.opening.holeSpeed, range: 1...8),
+                .number(id: "ring.opening.length", title: "Duration", \.ring.opening.length, range: 0.1...1.5, unit: "s")
             ]
 
         case .echoes:
             return [
-                .count(title: "Rings", \.ring.echoes.count, range: 1...8),
-                .number(title: "Interval", \.ring.echoes.interval, range: 0.02...0.5, unit: "s"),
-                .number(title: "Growth", \.ring.echoes.growth, range: 1...5, unit: "×"),
-                .number(title: "Length", \.ring.echoes.length, range: 0.1...1.5, unit: "s")
+                .count(id: "ring.echoes.count", title: "Rings", \.ring.echoes.count, range: 1...8),
+                .number(id: "ring.echoes.interval", title: "Time between rings", \.ring.echoes.interval, range: 0.02...0.5, unit: "s"),
+                .number(id: "ring.echoes.growth", title: "Final ring size", \.ring.echoes.growth, range: 1...5, unit: "×"),
+                .number(id: "ring.echoes.length", title: "Ring duration", \.ring.echoes.length, range: 0.1...1.5, unit: "s")
             ]
         }
     }

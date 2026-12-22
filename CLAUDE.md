@@ -68,7 +68,7 @@ Or open `TapCap.xcodeproj` in Xcode and run the TapCap scheme.
 
 - Never write text people see in the app's Swift code. It goes in `App/Localizable.xcstrings`, added by hand, with a key by feature (`takes.empty`) and a comment that tells a translator where it shows. Xcode makes a symbol from the key: `Text(.takesEmpty)`, or `String(localized: .takesEmpty)` where a `String` is needed.
 - Write whole sentences, never ones put together from pieces, and give counts a singular and a plural.
-- Names from TapCapCore that the app shows (styles, presets, effects, their settings) stay in English there, and each needs an entry in `App/CoreNames.xcstrings`.
+- Names from TapCapCore that the app shows (styles, presets, effects, their settings) stay in English there, and each needs an entry in `App/CoreNames.xcstrings`. A setting also needs a sentence saying what it does, in `App/Localizable.xcstrings` under `setting.<id>.help`; a test checks that each has one.
 - The CLI's text stays in its code, in English.
 - `App/README.md` has the details.
 

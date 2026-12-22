@@ -13,18 +13,6 @@
         }
       }
     },
-    "Amount" : {
-      "comment" : "A setting of the Prism effect. A setting of the Smear effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amount"
-          }
-        }
-      }
-    },
     "App Store" : {
       "comment" : "\"App Store Preview\", shortened for the toolbar.",
       "extractionState" : "manual",
@@ -49,6 +37,18 @@
         }
       }
     },
+    "Area width" : {
+      "comment" : "A setting of the Glitch effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area width"
+          }
+        }
+      }
+    },
     "Blaze" : {
       "comment" : "The name of a preset of the Fire style.",
       "extractionState" : "manual",
@@ -57,42 +57,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blaze"
-          }
-        }
-      }
-    },
-    "Bloom" : {
-      "comment" : "A setting of the Neon effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloom"
-          }
-        }
-      }
-    },
-    "Bloom (without Neon)" : {
-      "comment" : "A setting of the Plasma effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloom (without Neon)"
-          }
-        }
-      }
-    },
-    "Bloom opacity" : {
-      "comment" : "A setting of the Neon effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloom opacity"
           }
         }
       }
@@ -117,18 +81,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Burnout"
-          }
-        }
-      }
-    },
-    "Burns after lift" : {
-      "comment" : "A setting of the Fire style.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burns after lift"
           }
         }
       }
@@ -181,6 +133,18 @@
         }
       }
     },
+    "Color speed" : {
+      "comment" : "A setting of the Prism effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color speed"
+          }
+        }
+      }
+    },
     "Color split" : {
       "comment" : "A setting of the Glitch effect. A setting of the Shockwave effect.",
       "extractionState" : "manual",
@@ -217,42 +181,6 @@
         }
       }
     },
-    "Core heat" : {
-      "comment" : "A setting of the Neon effect. A setting of the Radiant effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Core heat"
-          }
-        }
-      }
-    },
-    "Core heat (without Neon)" : {
-      "comment" : "A setting of the Plasma effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Core heat (without Neon)"
-          }
-        }
-      }
-    },
-    "Count" : {
-      "comment" : "A setting of the Sparks effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Count"
-          }
-        }
-      }
-    },
     "Dent" : {
       "comment" : "The name of an effect: how touches are drawn.",
       "extractionState" : "manual",
@@ -261,6 +189,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dent"
+          }
+        }
+      }
+    },
+    "Dent size" : {
+      "comment" : "A setting of the Dent effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dent size"
           }
         }
       }
@@ -289,6 +229,30 @@
         }
       }
     },
+    "Distance" : {
+      "comment" : "A setting of the Shockwave effect. A setting of the Sparks effect. A setting of the Ripple effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
+          }
+        }
+      }
+    },
+    "Dot size" : {
+      "comment" : "A setting of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dot size"
+          }
+        }
+      }
+    },
     "Dots" : {
       "comment" : "What a swipe leaves behind it, in the Trail menu.",
       "extractionState" : "manual",
@@ -297,6 +261,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dots"
+          }
+        }
+      }
+    },
+    "Drag distance" : {
+      "comment" : "A setting of the Smear effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag distance"
+          }
+        }
+      }
+    },
+    "Duration" : {
+      "comment" : "A setting of the Ring style. A setting of the Glitch effect. A setting of the Shockwave effect. A setting of the Glint effect. A setting of the Sparks effect. A setting of the Ripple effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
           }
         }
       }
@@ -313,18 +301,6 @@
         }
       }
     },
-    "End size" : {
-      "comment" : "A setting of the Ring style.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End size"
-          }
-        }
-      }
-    },
     "Expansive" : {
       "comment" : "Heading in the Preset menu, over the Ring style's presets that spread a lot.",
       "extractionState" : "manual",
@@ -333,18 +309,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expansive"
-          }
-        }
-      }
-    },
-    "Falloff" : {
-      "comment" : "A setting of the Radiant effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falloff"
           }
         }
       }
@@ -373,6 +337,18 @@
         }
       }
     },
+    "Final ring size" : {
+      "comment" : "A setting of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Final ring size"
+          }
+        }
+      }
+    },
     "Fire" : {
       "comment" : "The name of a style: how touches are drawn.",
       "extractionState" : "manual",
@@ -385,26 +361,38 @@
         }
       }
     },
-    "Flame reach" : {
+    "First flare" : {
       "comment" : "A setting of the Fire style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flame reach"
+            "value" : "First flare"
           }
         }
       }
     },
-    "Flash length" : {
+    "Flame height" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flame height"
+          }
+        }
+      }
+    },
+    "Flash duration" : {
       "comment" : "A setting of the Charge effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flash length"
+            "value" : "Flash duration"
           }
         }
       }
@@ -429,6 +417,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flicker"
+          }
+        }
+      }
+    },
+    "Flow speed" : {
+      "comment" : "A setting of the Plasma effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flow speed"
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "comment" : "A setting of the Radiant effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus"
+          }
+        }
+      }
+    },
+    "Full charge time" : {
+      "comment" : "A setting of the Charge effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full charge time"
           }
         }
       }
@@ -481,14 +505,26 @@
         }
       }
     },
-    "Growth" : {
-      "comment" : "A setting of the Ring style.",
+    "Glow size" : {
+      "comment" : "A setting of the Plasma effect. A setting of the Neon effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Growth"
+            "value" : "Glow size"
+          }
+        }
+      }
+    },
+    "Glow strength" : {
+      "comment" : "A setting of the Neon effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glow strength"
           }
         }
       }
@@ -517,38 +553,38 @@
         }
       }
     },
-    "Interval" : {
-      "comment" : "A setting of the Ring style.",
+    "Inner glow" : {
+      "comment" : "A setting of the Neon effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval"
+            "value" : "Inner glow"
           }
         }
       }
     },
-    "Length" : {
-      "comment" : "A setting of the Ring style. A setting of the Glitch effect. A setting of the Ripple effect. A setting of the Shockwave effect. A setting of the Smear effect.",
+    "Keeps burning" : {
+      "comment" : "A setting of the Fire style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Length"
+            "value" : "Keeps burning"
           }
         }
       }
     },
-    "Life" : {
-      "comment" : "A setting of the Glint effect. A setting of the Sparks effect.",
+    "Lens size" : {
+      "comment" : "A setting of the Glass effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Life"
+            "value" : "Lens size"
           }
         }
       }
@@ -565,14 +601,14 @@
         }
       }
     },
-    "Lighting time" : {
-      "comment" : "A setting of the Fire style.",
+    "Light size" : {
+      "comment" : "A setting of the Radiant effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lighting time"
+            "value" : "Light size"
           }
         }
       }
@@ -589,18 +625,6 @@
         }
       }
     },
-    "Long press full after" : {
-      "comment" : "A setting of the Charge effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Long press full after"
-          }
-        }
-      }
-    },
     "Magnify" : {
       "comment" : "A setting of the Glass effect.",
       "extractionState" : "manual",
@@ -609,18 +633,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Magnify"
-          }
-        }
-      }
-    },
-    "Motes" : {
-      "comment" : "A setting of the Charge effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motes"
           }
         }
       }
@@ -645,6 +657,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "None"
+          }
+        }
+      }
+    },
+    "Number of sparks" : {
+      "comment" : "A setting of the Sparks effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of sparks"
           }
         }
       }
@@ -769,6 +793,18 @@
         }
       }
     },
+    "Rainbow strength" : {
+      "comment" : "A setting of the Prism effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rainbow strength"
+          }
+        }
+      }
+    },
     "Rainbows" : {
       "comment" : "A setting of the Prism effect.",
       "extractionState" : "manual",
@@ -777,18 +813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rainbows"
-          }
-        }
-      }
-    },
-    "Reach" : {
-      "comment" : "A setting of the Radiant effect. A setting of the Ripple effect. A setting of the Shockwave effect. A setting of the Sparks effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reach"
           }
         }
       }
@@ -841,6 +865,18 @@
         }
       }
     },
+    "Ring duration" : {
+      "comment" : "A setting of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring duration"
+          }
+        }
+      }
+    },
     "Rings" : {
       "comment" : "A setting of the Ring style.",
       "extractionState" : "manual",
@@ -865,26 +901,26 @@
         }
       }
     },
-    "Settle" : {
+    "Settle time" : {
       "comment" : "A setting of the Smear effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settle"
+            "value" : "Settle time"
           }
         }
       }
     },
-    "Shade" : {
+    "Shading" : {
       "comment" : "A setting of the Dent effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shade"
+            "value" : "Shading"
           }
         }
       }
@@ -925,18 +961,6 @@
         }
       }
     },
-    "Size" : {
-      "comment" : "A setting of the Dent effect. A setting of the Glass effect. A setting of the Glint effect. A setting of the Glitch effect. A setting of the Sparks effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Size"
-          }
-        }
-      }
-    },
     "Slice jump" : {
       "comment" : "A setting of the Glitch effect.",
       "extractionState" : "manual",
@@ -957,6 +981,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smear"
+          }
+        }
+      }
+    },
+    "Smear length" : {
+      "comment" : "A setting of the Smear effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smear length"
+          }
+        }
+      }
+    },
+    "Smear width" : {
+      "comment" : "A setting of the Smear effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smear width"
           }
         }
       }
@@ -986,13 +1034,25 @@
       }
     },
     "Softness" : {
-      "comment" : "A setting of the Ring and Disc styles.",
+      "comment" : "A setting of the Disc style. A setting of the Ring style.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Softness"
+          }
+        }
+      }
+    },
+    "Spark thickness" : {
+      "comment" : "A setting of the Sparks effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spark thickness"
           }
         }
       }
@@ -1009,14 +1069,14 @@
         }
       }
     },
-    "Speed" : {
-      "comment" : "A setting of the Plasma effect. A setting of the Prism effect.",
+    "Specks of light" : {
+      "comment" : "A setting of the Charge effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speed"
+            "value" : "Specks of light"
           }
         }
       }
@@ -1045,6 +1105,18 @@
         }
       }
     },
+    "Spread time" : {
+      "comment" : "A setting of the Fire style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spread time"
+          }
+        }
+      }
+    },
     "Square" : {
       "comment" : "An output: square videos.",
       "extractionState" : "manual",
@@ -1057,20 +1129,20 @@
         }
       }
     },
-    "Start size" : {
-      "comment" : "A setting of the Ring style.",
+    "Star size" : {
+      "comment" : "A setting of the Glint effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start size"
+            "value" : "Star size"
           }
         }
       }
     },
     "Strength" : {
-      "comment" : "A setting of the Ripple effect. A setting of the Shockwave effect.",
+      "comment" : "A setting of the Shockwave effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1129,6 +1201,18 @@
         }
       }
     },
+    "Time between rings" : {
+      "comment" : "A setting of the Ring style.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time between rings"
+          }
+        }
+      }
+    },
     "Touch Overlay" : {
       "comment" : "One of a take's videos: only the touches, on transparency.",
       "extractionState" : "manual",
@@ -1165,38 +1249,50 @@
         }
       }
     },
-    "Wake" : {
-      "comment" : "A setting of the Neon effect.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wake"
-          }
-        }
-      }
-    },
-    "Wavelength" : {
+    "Wave height" : {
       "comment" : "A setting of the Ripple effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wavelength"
+            "value" : "Wave height"
           }
         }
       }
     },
-    "Width" : {
-      "comment" : "A setting of the Shockwave effect. A setting of the Smear effect.",
+    "Wave spacing" : {
+      "comment" : "A setting of the Ripple effect.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Width"
+            "value" : "Wave spacing"
+          }
+        }
+      }
+    },
+    "Wave thickness" : {
+      "comment" : "A setting of the Shockwave effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wave thickness"
+          }
+        }
+      }
+    },
+    "White-hot center" : {
+      "comment" : "A setting of the Plasma effect. A setting of the Radiant effect. A setting of the Neon effect.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "White-hot center"
           }
         }
       }

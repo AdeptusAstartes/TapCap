@@ -36,10 +36,10 @@ extension Plasma {
 
     public static var controls: [SettingControl] {
         return [
-            .number(title: "Turbulence", \.effects.plasma.turbulence, range: 0...1),
-            .number(title: "Speed", \.effects.plasma.speed, range: 0...8),
-            .number(title: "Core heat (without Neon)", \.effects.plasma.core, range: 0...1),
-            .number(title: "Bloom (without Neon)", \.effects.plasma.bloom, range: 0.05...0.8)
+            .number(id: "plasma.turbulence", title: "Turbulence", \.effects.plasma.turbulence, range: 0...1),
+            .number(id: "plasma.speed", title: "Flow speed", \.effects.plasma.speed, range: 0...8),
+            .number(id: "plasma.core", title: "White-hot center", \.effects.plasma.core, range: 0...1),
+            .number(id: "plasma.bloom", title: "Glow size", \.effects.plasma.bloom, range: 0.05...0.8)
         ]
     }
 
