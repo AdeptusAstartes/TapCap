@@ -20,10 +20,13 @@ concurrency:
 jobs:
   # Changes to the docs alone don't need the tests: GitHub Pages publishes docs/ by itself. The test jobs
   # skip, rather than the workflow not running at all, so the Tests check still passes and a docs-only pull
-  # request can merge.
+  # request can merge. A new version or build number, for a release, doesn't need them either.
   changes:
     name: What changed
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       code: ${{ steps.check.outputs.code }}
     steps:
@@ -33,16 +36,45 @@ jobs:
 
       - id: check
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Anything that can't be compared (a first push, a force push) runs the tests.
-          if changed=$(git diff --name-only "$BASE" "$GITHUB_SHA" 2>/dev/null) \
-            && ! echo "$changed" | grep -qvE '^(docs/|README\.md$|CONTRIBUTING\.md$)'; then
-            echo "Only the docs changed, so the tests are skipped."
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=true" >> "$GITHUB_OUTPUT"
+          # On master, compared with the last commit whose tests really ran and passed. The push before could have
+          # been cancelled by this one, or have skipped its tests, and then its code would never be tested.
+          if [ -z "$BASE" ]; then
+            runs="repos/$GITHUB_REPOSITORY/actions"
+
+            while read -r run commit; do
+              passed=$(gh api "$runs/runs/$run/jobs" --jq '[.jobs[] | select(.conclusion == "success") | .name]
+                | contains(["Package and command-line tests", "App tests"])' < /dev/null || true)
+
+              if [ "$passed" = "true" ]; then
+                BASE=$commit
+                break
+              fi
+            done < <(gh api "$runs/workflows/tests.yml/runs?branch=master&event=push&status=success&per_page=30" \
+              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' || true)
+
+            echo "Last tested: ${BASE:-none found}"
           fi
+
+          # Anything that can't be compared runs the tests.
+          code=true
+
+          if changed=$(git diff --name-only "$BASE" "$GITHUB_SHA" 2>/dev/null); then
+            files=$(echo "$changed" | grep -vE '^(docs/|README\.md$|CONTRIBUTING\.md$)' || true)
+
+            # The project's changed lines, other than the version and build number.
+            project=$(git diff --unified=0 "$BASE" "$GITHUB_SHA" -- TapCap.xcodeproj/project.xcproj | grep -E '^[-+]' \
+              | grep -vE '^(---|\+\+\+) |^[-+] *"(MARKETING_VERSION|CURRENT_PROJECT_VERSION)": "[0-9.]+",?$' || true)
+
+            if [ -z "$files" ] || { [ "$files" = "TapCap.xcodeproj/project.xcproj" ] && [ -z "$project" ]; }; then
+              echo "Only the docs or the version changed, so the tests are skipped."
+              code=false
+            fi
+          fi
+
+          echo "code=$code" >> "$GITHUB_OUTPUT"
 
   package:
     name: Package and command-line tests
