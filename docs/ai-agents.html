@@ -15,22 +15,74 @@
 <aside class="toc" aria-label="Contents"></aside>
 <main class="doc">
 <h1>AI agents</h1>
-<p class="lede">TapCap has a skill that teaches an AI agent to use it. Add the skill, and you can ask for the video you want.</p>
-<p><em>Make me an App Store preview of my onboarding test, with orange touches.</em></p>
-<p>The agent can record a flow or test, change the preset, color, size and effects, render it again without recording again, and tell you where the videos are.</p>
+<p class="lede">Add TapCap to Claude, ChatGPT, Codex or Claude Code, and you can ask for the video you want.</p>
+<p><em>Make me an App Store preview of my onboarding flow, with orange touches.</em></p>
+<p>The agent can find your flows and tests, record one, change the preset, color, size and effects, and draw the touches again without recording again. It can also look at pictures from the video to check its work.</p>
 
 <section id="add">
-<h2>Add the skill</h2>
-<p>The agent uses the TapCap CLI, so <a href="command-line.html#install">install that</a> first. Start your simulator or emulator before you ask for a video.</p>
-<h3>Claude Code TUI</h3>
-<pre><code>curl -fL --create-dirs -o ~/.claude/skills/tapcap/SKILL.md https://raw.githubusercontent.com/AdeptusAstartes/TapCap/master/skills/tapcap/SKILL.md</code></pre>
-<h3>Codex TUI</h3>
-<pre><code>curl -fL --create-dirs -o ~/.agents/skills/tapcap/SKILL.md https://raw.githubusercontent.com/AdeptusAstartes/TapCap/master/skills/tapcap/SKILL.md</code></pre>
+<h2>Add TapCap to your agent</h2>
+<p>Your agent uses TapCap through its MCP server, which comes with the app. MCP is the standard way to give an agent new tools. You don't need to install the TapCap CLI for this.</p>
+<ol>
+<li>Move TapCap to your Applications folder and open it. The welcome window opens with it.</li>
+<li>Under TapCap MCP Server, click the button for your agent, such as Add to Claude Desktop. There's a button for each one that's on your Mac.</li>
+<li>Finish the setup for your agent below.</li>
+</ol>
+<p>If you've already closed the welcome window, choose Help ▸ Welcome to TapCap to open it again. You can also add TapCap later in Settings, under AI Agents.</p>
+<h3>Claude Desktop</h3>
+<p>Claude opens a window about the TapCap extension. Click Install there. Then quit Claude and open it again.</p>
+<p>The window has a red warning that says the extension gets access to everything on your computer, and that Anthropic hasn't verified the developer. The extension only starts the copy of TapCap that's on your Mac, and you can <a href="https://github.com/AdeptusAstartes/TapCap">read its code</a> before you install it.</p>
+<h3>ChatGPT and Codex</h3>
+<p>These share their settings, so one button adds TapCap to both. Quit ChatGPT and open it again. In Codex, start a new session.</p>
+<h3>Claude Code</h3>
+<p>Start a new session. TapCap is there in all of your projects.</p>
 </section>
 
-<section id="team">
-<h2>Share it with your team</h2>
-<p>To share it with everyone who works on your app, put it in your app's repository instead, in <code>.claude/skills/tapcap</code> for Claude Code or <code>.agents/skills/tapcap</code> for Codex, and commit it.</p>
+<section id="ask">
+<h2>Ask for a video</h2>
+<ol>
+<li>Start a simulator or emulator. TapCap doesn't start one for you. To record a Maestro flow, your app has to be installed on it already.</li>
+<li>Check that the agent can use TapCap:
+<p><em>Use TapCap to list my running simulators.</em></p></li>
+<li>Tell it what to record and where your project is:
+<p><em>Use TapCap to record the onboarding flow in ~/Developer/MyApp.</em></p></li>
+<li>Leave the simulator or emulator alone until the agent says the take is done.</li>
+</ol>
+<p>Then ask for changes, such as "make the touches bigger" or "try the Radar preset". The agent draws them on the recording you already have.</p>
+<p>Each change replaces the take's finished video. To compare several looks, ask the agent to save a copy of each one.</p>
+<p>The first time it records something, the agent creates a project file beside your flow or Xcode project, or in your Android project's folder. You can open that file in TapCap to see the takes and change the style yourself.</p>
+<p>The agent can't delete your takes.</p>
+</section>
+
+<section id="update">
+<h2>When you update TapCap</h2>
+<p>Quit Claude or ChatGPT and open it again, or start a new session in Claude Code or the Codex TUI. Until then, it may keep using the old version. You don't have to add TapCap again.</p>
+</section>
+
+<section id="manual">
+<h2>If your agent isn't listed</h2>
+<p>TapCap may not find Claude Code or Codex if you installed it in an unusual place. You can add TapCap from Terminal instead.</p>
+<p class="caption">For Claude Code:</p>
+<pre><code>claude mcp add --scope user tapcap -- /Applications/TapCap.app/Contents/Helpers/tapcap mcp</code></pre>
+<p class="caption">For Codex:</p>
+<pre><code>codex mcp add tapcap -- /Applications/TapCap.app/Contents/Helpers/tapcap mcp</code></pre>
+<p>For any other agent that can use MCP servers on your Mac, choose TapCap ▸ Add MCP Server to AI Agents… and click Copy Configuration. Paste that into the agent's MCP settings.</p>
+</section>
+
+<section id="remove">
+<h2>Remove it</h2>
+<p>Choose TapCap ▸ Add MCP Server to AI Agents… and click Remove beside the agent. For Claude Desktop, remove TapCap in Claude's own settings, under Extensions.</p>
+</section>
+
+<section id="skill">
+<h2>If you don't want to use MCP</h2>
+<p>TapCap also has a skill, which teaches an agent to use the TapCap CLI. It does the same job as the MCP server, so you don't need both. It works with ChatGPT, Codex and Claude Code, but not Claude Desktop.</p>
+<ol>
+<li><a href="command-line.html#install">Install the TapCap CLI</a>. The skill doesn't work without it.</li>
+<li>Choose Help ▸ Welcome to TapCap.</li>
+<li>Under TapCap Skill, click the button for your agent.</li>
+</ol>
+<p>The skill is updated whenever TapCap is.</p>
+<p>To share it with everyone who works on your app, copy <a href="https://github.com/AdeptusAstartes/TapCap/blob/master/skills/tapcap/SKILL.md">SKILL.md</a> into your app's repository and commit it. Put it in <code>.claude/skills/tapcap</code> for Claude Code, or <code>.agents/skills/tapcap</code> for Codex.</p>
 </section>
 </main>
 </div>

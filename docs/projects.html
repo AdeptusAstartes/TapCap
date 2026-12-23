@@ -15,64 +15,89 @@
 <aside class="toc" aria-label="Contents"></aside>
 <main class="doc">
 <h1>Projects</h1>
-<p class="lede">A project is the folder, Xcode project or flow you record from, with one style for all its tests.</p>
+<p class="lede">A project tells TapCap where your app's flows and tests are, how you want the touches to look, and what each take should make. You create one for each app.</p>
 
 <section id="new">
 <h2>Creating a project</h2>
-<p>Choose File ▸ New Project… and pick the folder your app is in, an Xcode project or workspace, or a single flow. You can also drop any of them on the window.</p>
-<p>A sheet asks:</p>
+<ol>
+<li>Choose File ▸ New Project… (⌘N) and select your app's root folder. You can also select an Xcode project or workspace, or a single Maestro flow, or drag any of them onto TapCap's window.</li>
+<li>Check the settings in the window that opens. You can leave them as they are and change them later:
 <ul>
-<li><strong>What to Record</strong>, if the folder has more than one kind of test. Only the kind you choose is listed, so opening a repository never builds something you didn't ask for.</li>
-<li><strong>What Each Take Makes</strong>: the <a href="outputs.html">outputs</a>. You can change them anytime from Outputs in the toolbar.</li>
-<li><strong>Takes Folder</strong>: where the recordings and their videos go. It's <code>~/Movies/TapCap</code> unless you choose another.</li>
-</ul>
-<p>Last, a Save panel asks where to save the project file. It starts beside what you chose, and you can save it anywhere.</p>
-<p>File ▸ Open Project… opens a project again from its file, and Open Recent lists the last ones. The start screen lists them too. File ▸ Project Settings… changes any of it later, and offers to move the takes when you change their folder.</p>
+<li><strong>What to Record</strong> is only there if TapCap found more than one kind of automation: Maestro flows, iOS UI tests or Android UI tests. The sidebar lists the kind you choose.</li>
+<li><strong>What Each Take Makes</strong> adds other sizes to each take, such as one for an App Store preview. See <a href="outputs.html#sizes">Outputs</a>.</li>
+<li><strong>Takes Folder</strong> is where your recordings go. The first time, TapCap suggests a folder in <code>~/Movies/TapCap</code> named after your project.</li>
+</ul></li>
+<li>Click Create…, choose where to save the project file, and click Create.</li>
+</ol>
+<p>If you choose something that's already a project, TapCap offers to open it instead of making a second one.</p>
+<p>To record your own touches instead of an automation, choose File ▸ New Manual Recording… (⇧⌘N). See <a href="recording.html#by-hand">Recording by hand</a>.</p>
 </section>
 
 <section id="finds">
 <h2>What TapCap finds</h2>
-<p>TapCap looks in the folder you choose, and in the folders directly inside it, for:</p>
+<p>TapCap looks in the folder you choose and the folders directly inside it. It only reads your files. Nothing is built or run to find them.</p>
 <table>
-<tr><th>Looks for</th><th>What makes it one</th></tr>
-<tr><td><strong>Maestro flows</strong></td><td>a <code>.yaml</code> or <code>.yml</code> file with an <code>appId:</code> or <code>url:</code> line above its steps</td></tr>
-<tr><td><strong>iOS UI tests</strong></td><td>an <code>.xcodeproj</code> or <code>.xcworkspace</code> with a UI test target</td></tr>
-<tr><td><strong>Android UI tests</strong></td><td>a Gradle project (<code>gradlew</code>) with a <code>src/androidTest</code> folder in one of its modules</td></tr>
+<tr><th>Kind</th><th>What TapCap looks for</th></tr>
+<tr><td>Maestro flows</td><td><code>.yaml</code> or <code>.yml</code> files with an <code>appId:</code> or <code>url:</code> line above the steps</td></tr>
+<tr><td>iOS UI tests</td><td>An <code>.xcodeproj</code> or <code>.xcworkspace</code> with a UI test target</td></tr>
+<tr><td>Android UI tests</td><td>A Gradle project (one with <code>gradlew</code>) that has a <code>src/androidTest</code> folder in a module</td></tr>
 </table>
+<p>If TapCap says there's nothing to record, your automations are probably deeper than that, as they can be in a monorepo. Choose the folder that has them directly in it.</p>
 </section>
 
 <section id="maestro">
 <h2>Maestro flows</h2>
-<p>What the file or its folder is called doesn't matter. The line does:</p>
-<pre><code>appId: com.example.app
+<p>TapCap lists your flows as soon as you open the project:</p>
+<ul>
+<li><strong>At the top</strong> are the flows Maestro would run from that folder. Those are the ones directly in it, or the ones your <code>config.yaml</code> lists under <code>flows:</code>.</li>
+<li><strong>In folders below</strong> are the flows in subfolders. They're often helpers that other flows call, but you can record any of them.</li>
+</ul>
+<p>Recording a flow runs that flow and any flows it calls, and nothing else.</p>
+<p>If a flow isn't listed, check the top of the file. Maestro needs a line that says which app or website the flow is for, and TapCap uses the same line to tell flows from your other YAML files:</p>
+<pre class="listing"><code>appId: com.example.app
 ---
 - launchApp
 - tapOn: "Sign in"</code></pre>
-<p><code>appId</code> is the app Maestro opens, and a flow for a website has <code>url</code> instead. Maestro won't run a flow without one of them, so yours already have it. TapCap only checks that the line is there, to tell flows from other YAML files like <code>docker-compose.yml</code>.</p>
-<p>At the top, TapCap lists the flows Maestro itself would run from that folder: the ones directly in it, or the ones your <code>config.yaml</code> names under <code>flows:</code>. Flows in subfolders are below, by folder. Those are often helpers for other flows, but you can record one by itself. Recording a flow runs only that flow, and the ones it calls.</p>
 </section>
 
 <section id="ios">
 <h2>iOS UI tests</h2>
-<p>Pick a scheme, and TapCap lists its UI tests. To list them it builds them for the simulator, as Xcode does, so the first time takes as long as a build. After that it's quicker: the list is only built again when the files that decide it change.</p></section>
+<p>Xcode doesn't keep a list of tests, so TapCap has to build yours to find out what they are. Start a simulator first, because they're built for it. The first time takes about as long as a build in Xcode, and the sidebar shows how it's going.</p>
+<ol>
+<li>If your project has more than one scheme, choose the one that runs your UI tests.</li>
+<li>Click a test. To record several in one take, click All of a class, such as "All of PreviewTests".</li>
+</ol>
+<p>TapCap saves the list, so it's there right away the next time. While your project is open, the list updates by itself when you change your tests. Changing your app's code doesn't normally rebuild it. If the list looks wrong, click Refresh Tests.</p>
+</section>
 
 <section id="android">
 <h2>Android UI tests</h2>
-<p>TapCap records JUnit 4 tests, marked <code>@Test</code>, in a module's <code>src/androidTest</code> folder or the folder for one build variant (<code>src/androidTestFree</code>). That's where Android Studio puts them. It asks Gradle for the build variants, which needs a Java.</p>
-<p>Espresso and UI Automator tests both work. Tests written with Compose's own test tools don't: see <a href="help.html#compose">Compose tests</a>.</p>
+<p>TapCap reads your source files to find the tests, so nothing has to be built to list them. It does ask Gradle for your build variants, which can take a moment and needs Java.</p>
+<ol>
+<li>If your project has more than one module with tests, choose one.</li>
+<li>Choose a build variant, such as <code>debug</code>, if there's more than one.</li>
+<li>Click a test, or All of a class to record every test in it.</li>
+</ol>
+<p>TapCap lists JUnit 4 tests marked <code>@Test</code> in <code>src/androidTest</code>, or in a variant's own folder, such as <code>src/androidTestFree</code>. Android doesn't separate UI tests from other device tests, so you may see some that never touch the screen.</p>
+<p>Use Espresso or UI Automator tests. Tests written with Compose's own test tools can't be recorded, but <a href="help.html#compose">there's another way to record a Compose app</a>.</p>
+</section>
+
+<section id="open">
+<h2>Opening and changing a project</h2>
+<ul>
+<li><strong>To open a project</strong>, choose File ▸ Open Project… (⌘O) and select its project file, or double-click the file in the Finder. File ▸ Open Recent has the ones you used last.</li>
+<li><strong>To change its settings</strong>, choose File ▸ Project Settings…. You can switch to another kind of automation, or move the project file or the takes folder.</li>
+<li><strong>To close it</strong>, choose File ▸ Close Project. Otherwise TapCap opens it again the next time you start the app.</li>
+</ul>
+<p>When you choose another takes folder, TapCap asks whether to move your takes there. If you leave them, they aren't deleted, but TapCap won't list them anymore.</p>
 </section>
 
 <section id="file">
 <h2>The project file</h2>
-<p>A project has one project file, ending in <code>.tapcap</code>. It's small: the style, the outputs, the takes folder and the test picked last. It's JSON with every setting written out, so you can read and edit it, and <code>tapcap edit</code> opens it in your editor.</p>
-<p>Keep it at the top of your repository to share the style with your team, or anywhere outside it. Paths to things in its own folder, or below it, are relative, so a clone on another Mac works. Paths in your home folder start with <code>~</code>, so they don't carry your user name.</p>
-<p>The takes are large videos, so they don't go beside it: they're in the takes folder, with a folder for each test.</p>
-<p>The app and the TapCap CLI use the same file, so a style you set in the app is the one <code>tapcap take</code> uses.</p>
-</section>
-
-<section id="manual">
-<h2>Manual recordings</h2>
-<p>File ▸ New Manual Recording… creates a project with no tests, for recording by hand. It asks for a name, the outputs and the takes folder, then where to save its file. See <a href="recording.html#by-hand">Recording by hand</a>.</p>
+<p>Each project has one project file, ending in <code>.tapcap</code>. It holds the style, the outputs, where the takes go and which automation you picked last. Your changes are saved as you make them.</p>
+<p>It starts out beside your app, and you can save it anywhere. If you keep it in your repository, everyone on your team gets the same look, and it works on their Macs too. Paths inside the project file's folder are relative, and paths in your home folder start with <code>~</code>, so your user name isn't in it.</p>
+<p>Your takes aren't in the project file. They're large videos, so they stay in the takes folder and out of your repository.</p>
+<p>The app and the <a href="command-line.html">TapCap CLI</a> use the same file. A style you choose in the app is the one <code>tapcap take</code> uses. It's plain JSON with every setting written out, so you can also edit it by hand, and TapCap picks up your changes when you go back to the app.</p>
 </section>
 </main>
 </div>

@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-[![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml)
+[![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml) [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/nativitymobile)
 
 <table>
 <tr>
@@ -99,7 +99,7 @@ TapCap comes from my own Homebrew tap, and Homebrew asks you to trust a tap like
 from it. Using the full name, as above, trusts TapCap and nothing else.
 [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html#install) has more about that.
 
-Or download the disk image from the [Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Either way,
+Or download TapCap from the [Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Either way,
 TapCap tells you when there's a new version and can install it for you. You can also
 [build it from source](#build-from-source).
 
@@ -123,11 +123,12 @@ tapcap take path/to/flow.yaml
 
 - [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html): what you need, installing TapCap, and recording your app
 - [App Store Previews](https://adeptusastartes.github.io/TapCap/app-store-previews.html): making one, from planning it to uploading it
-- [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html): a skill that lets Claude Code or Codex make the video for you
 - [Projects](https://adeptusastartes.github.io/TapCap/projects.html): what TapCap finds in your folder, and the project file
-- [Recording](https://adeptusastartes.github.io/TapCap/recording.html): choosing a device, recording a take, and the live view
+- [The Interface](https://adeptusastartes.github.io/TapCap/interface.html): the window, the live view, your takes and Settings
+- [Recording](https://adeptusastartes.github.io/TapCap/recording.html): what you can record, recording a take, and recording by hand
 - [Customizing](https://adeptusastartes.github.io/TapCap/customizing.html): color, presets, effects and Advanced
 - [Outputs](https://adeptusastartes.github.io/TapCap/outputs.html): the three videos, App Store previews, square and 16:9
+- [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html): let Claude, ChatGPT or Codex make the video for you
 - [TapCap CLI](https://adeptusastartes.github.io/TapCap/command-line.html): every command, with examples
 - [Help](https://adeptusastartes.github.io/TapCap/help.html): limits, and what to do when a take fails
 
@@ -162,8 +163,8 @@ app and a demo of "look at this cool thing I can do with an LLM."
 - Anything you've changed since the take was rendered is marked, and you can put it back one setting at a time or
   all at once. Undo works too.
 - Every advanced touch style setting has a **?** button that says what it does.
-- An AI agent can use TapCap too. It comes with a skill, so you can ask Claude Code or Codex for an App Store preview
-  and get one. See [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html).
+- An AI agent can use TapCap too. It comes with an MCP server, so you can ask Claude, ChatGPT or Codex for an App
+  Store preview and get one. See [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html).
 - I tuned every style, preset and effect by eye until it looked good, and each effect is only offered on the
   styles it suits.
 - UI tests are built before recording starts, so you don't have to cut the wait out of your video.
@@ -176,7 +177,7 @@ app and a demo of "look at this cool thing I can do with an LLM."
 - It's extensively documented, with step-by-step guides and examples. I know how to use TapCap because I built it,
   but I'm not leaving you to figure it out on your own.
 - Every style, preset and effect has a clip in the docs, so you can see what it looks like before you try it.
-- You can install it with Homebrew or from a disk image, and updates are built in.
+- You can install it with Homebrew or download it yourself, and updates are built in.
 - Tests run on every pull request, and a separate set records real takes on a simulator and an emulator and checks
   every touch.
 - The architecture and coding rules are written down in [AGENTS.md](AGENTS.md), and all of the code has to follow
@@ -184,6 +185,10 @@ app and a demo of "look at this cool thing I can do with an LLM."
 - It has a logo and an icon that got as much attention as everything else.
 
 Read the code and judge for yourself.
+
+## Support TapCap
+
+TapCap is free, and it always will be. If it saved you some time, you can [buy me a coffee](https://buymeacoffee.com/nativitymobile).
 
 ## Contributing
 

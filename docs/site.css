@@ -350,6 +350,12 @@ pre code {
 }
 
 /* What the command under it does. */
+/* A command, or an example of what to say, under the words of a step. */
+.doc li > .code,
+.doc li > p {
+    margin: 10px 0 14px;
+}
+
 .doc .caption {
     margin: 0 0 6px;
 }

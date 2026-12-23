@@ -15,84 +15,114 @@
 <aside class="toc" aria-label="Contents"></aside>
 <main class="doc">
 <h1>Help</h1>
-<p class="lede">What TapCap can't record, and what to do when a take doesn't work.</p>
+<p class="lede">What to do when something doesn't work, and what TapCap can't record.</p>
+
+<section id="cant-record">
+<h2>I can't click Record Take</h2>
+<p>TapCap needs a running device and something to record:</p>
+<ul>
+<li><strong>Start a simulator or emulator</strong>, then check that the device menu in the toolbar shows it. An iOS UI test needs a simulator, and an Android UI test needs an emulator.</li>
+<li><strong>Click a flow or test</strong> in the sidebar.</li>
+</ul>
+<p>If TapCap can't find your flows or tests, see <a href="projects.html#finds">What TapCap finds</a>.</p>
+</section>
 
 <section id="failed">
 <h2>A take failed</h2>
-<p>When a take fails, the line under the toolbar says so. Click Output (⇧⌘M) to see everything the test and its build printed: the reason is there, as your test tool gave it. It's also saved with the take, in <code>output.log</code>.</p>
+<p>The flow or test failed, so TapCap marks the take Failed. You still get its video. To find out why, choose View ▸ Show Output (⇧⌘M) and read what the automation printed. It's also saved in the take's folder, in <code>output.log</code>.</p>
+<p>Sometimes there's no take at all:</p>
 <ul>
-<li><strong>Stopped while building, or while the test was starting up:</strong> recording hadn't begun, so there's no take.</li>
-<li><strong>The test ended before it began:</strong> nothing was recorded, and its output says why. If the test did run, the wording TapCap waits for from the test tool may have changed: please <a href="#issues">report it</a>.</li>
+<li><strong>You stopped it</strong> while the automation was still building or starting up, before recording began.</li>
+<li><strong>The automation ended before it began.</strong> The output usually says why. For a Maestro flow, check that your app is installed on the device.</li>
 </ul>
+<p>If the output shows that the automation did run, please <a href="#issues">report it</a>. TapCap waits for certain words from Maestro or Xcode before it starts recording, and a new version may have changed them.</p>
 </section>
 
 <section id="leftover">
 <h2>Something is already running on this device</h2>
-<p>A Maestro driver left running on a simulator, from Maestro Studio, the Maestro MCP or an earlier run, makes a Maestro take fail with "iOS driver not ready in time", and stops a UI test from running at all. TapCap checks before each take, and asks. Click Stop It and Record to stop the driver and start the take.</p>
+<p>Maestro keeps a helper running on the simulator after it's finished. If one is left over from Maestro Studio, Maestro's MCP server or an earlier run, your take would fail, so TapCap checks first.</p>
+<p>Click Stop It and Record to stop it and start your take. If you're using Maestro Studio or an AI agent on that simulator right now, this ends its session, so finish there first.</p>
 </section>
 
 <section id="google-play">
 <h2>Android tests show no touches</h2>
-<p>Espresso and UI Automator tests need an emulator with a <strong>Google APIs</strong> system image. A Google Play image doesn't show their touches to anyone, and TapCap says so. In Android Studio's Device Manager, make an emulator whose system image is a Google APIs one.</p>
-<p>Maestro flows work on either.</p>
-<p>Android only says what a UI test touched once the test is over, so during the take the live view shows no touches. They're in the videos.</p>
+<p><strong>While the test runs,</strong> that's normal. Android doesn't say what a UI test touched until it's over. The touches are in the finished video.</p>
+<p><strong>If TapCap says Android doesn't show the test's touches,</strong> your emulator has a Google Play system image, which keeps them hidden. Make one that doesn't:</p>
+<ol>
+<li>In Android Studio, open the Device Manager and create a virtual device.</li>
+<li>When you choose the system image, pick one that says <strong>Google APIs</strong>, not Google Play.</li>
+<li>Start it, and choose it in TapCap's device menu.</li>
+</ol>
+<p>This only affects Espresso and UI Automator tests.</p>
+</section>
+
+<section id="no-screen">
+<h2>An emulator can't be recorded</h2>
+<p>If TapCap says the emulator is running without its gRPC server, it was started from Terminal with <code>-port</code>, which turns off the connection TapCap records through. Start it without <code>-port</code>, or add <code>-grpc 8554</code>. Emulators you start from Android Studio aren't affected.</p>
 </section>
 
 <section id="compose">
 <h2>Compose tests aren't supported</h2>
-<p><strong>Apps built with Jetpack Compose work.</strong> Tests written with Compose's own test tools (<code>createComposeRule</code>, <code>performClick</code>, <code>performTouchInput</code>) don't, for two reasons:</p>
+<p><strong>Apps built with Jetpack Compose work fine.</strong> It's tests written with Compose's own test tools (<code>createComposeRule</code>, <code>performClick</code> and <code>performTouchInput</code>) that can't be recorded:</p>
 <ul>
-<li><strong>They don't run in real time.</strong> Compose runs them on a simulated clock, as fast as it can. A 1.5-second drag is over in under a tenth of a second, so there's nothing to watch.</li>
-<li><strong>Their touches can't be seen.</strong> They go straight to the app's view instead of through Android, so nothing outside the app knows about them.</li>
+<li><strong>They don't run in real time.</strong> Compose runs them on a simulated clock, as fast as it can. A drag that should take a second and a half is over in under a tenth of a second, so there's nothing to watch.</li>
+<li><strong>Nobody can see their touches.</strong> They go straight to your app instead of through Android.</li>
 </ul>
-<p>To record a Compose app, write a separate script for the video:</p>
+<p>To record a Compose app, write one of these for the video:</p>
 <ul>
-<li><strong>Maestro:</strong> a flow file. Nothing is added to your project.</li>
-<li><strong>UI Automator:</strong> a test that can sit beside your Compose tests. To find elements by their <code>testTag</code>, set <code>testTagsAsResourceId</code> near the top of your UI:</li>
+<li><strong>A Maestro flow.</strong> You don't have to add anything to your app.</li>
+<li><strong>A UI Automator test.</strong> It can sit beside your Compose tests. To find elements by their <code>testTag</code>, add this near the top of your UI:</li>
 </ul>
 <pre><code>Modifier.semantics { testTagsAsResourceId = true }</code></pre>
-<p>TapCap never edits your source code to work around this.</p>
 </section>
 
 <section id="live">
 <h2>Touches look late in the live view</h2>
-<p>Touches reach TapCap a moment after they happen, so during a take the live view can draw them a little late, or cut short taps. Your videos aren't affected: they're rendered from the finished recording, with every touch exactly when and where it happened.</p>
-<p>If it bothers you, set a delay in TapCap ▸ Settings… ▸ Live view delay, and raise it until touches look right. See <a href="recording.html#settings">Settings</a>.</p>
+<p><strong>Your videos aren't affected.</strong> They're made from the finished recording, with every touch where and when it happened.</p>
+<p>While you watch a take, each touch reaches TapCap a moment after it happens. On a slow or busy Mac, that can be enough to notice, and short taps can be cut off. To fix it, choose TapCap ▸ Settings…, click Live View and raise the live view delay a little at a time. The live view then runs that far behind the device, which gives the touches time to arrive.</p>
 </section>
 
-<section id="versions">
-<h2>"TapCap hasn't been tested with…"</h2>
-<p>TapCap reads what your test tool and the simulator or emulator write to their logs, and their wording can change from one version to the next. When you record with a version of Maestro, Xcode or the Android tools that TapCap hasn&#39;t been tested with, it warns you, and records anyway. If touches are missing or wrong, please <a href="#issues">report it</a> with the version.</p>
+<section id="no-touches">
+<h2>"No touches were found"</h2>
+<p>The automation finished, but TapCap didn't see any touches. If yours doesn't touch the screen, that's fine.</p>
+<p>If it does, an update to Maestro, Xcode or the Android Emulator may be the reason. TapCap finds touches by reading what those tools write to their logs, and an update can change the wording. Choose TapCap ▸ Check for Updates… to see if there's a new version of TapCap. If that doesn't fix it, please <a href="#issues">report it</a>.</p>
 </section>
 
 <section id="takes">
-<h2>Takes that can't be read</h2>
-<p>A take TapCap can't read stays in the list, with the reason:</p>
+<h2>Can't read this take</h2>
+<p>TapCap keeps a take it can't read in the list, and says why:</p>
 <ul>
-<li><strong>Made by a newer version of TapCap:</strong> update TapCap.</li>
-<li><strong>Interrupted before TapCap saved it:</strong> its touches weren't recorded.</li>
-<li><strong>Its record is damaged:</strong> <code>.take.json</code> in its folder can't be read.</li>
+<li><strong>It was made by a newer version of TapCap.</strong> Update TapCap to use it.</li>
+<li><strong>It was interrupted before TapCap saved it.</strong> The touches weren't saved, so record it again.</li>
+<li><strong>Its record is damaged.</strong> The <code>.take.json</code> file in its folder can't be read.</li>
 </ul>
-<p>Right-click it to show it in the Finder or move it to the Trash.</p>
+<p>Its videos may still be fine. Right-click the take and choose Show in Finder to look, or Move to Trash to get rid of it.</p>
 </section>
 
 <section id="cli">
-<h2>Installing the TapCap CLI</h2>
+<h2>The TapCap CLI won't install</h2>
 <ul>
-<li><strong>"To install it, copy TapCap to your Applications folder first":</strong> TapCap is running from its disk image, or from where macOS put it to open it there. The link would disappear with it.</li>
-<li><strong>"Something else is already at /usr/local/bin/tapcap. Remove it to install TapCap's.":</strong> TapCap won't replace a file that isn't its own link. Remove it, then install again.</li>
-<li><strong>"Runs another copy of TapCap":</strong> Use This Copy… points the CLI at the copy you're running.</li>
+<li><strong>"To install it, copy TapCap to your Applications folder first."</strong> TapCap isn't in your Applications folder yet. Drag it there, open it and try again.</li>
+<li><strong>"Something else is already at /usr/local/bin/tapcap."</strong> TapCap won't replace a file it didn't put there. Remove that file, then install again.</li>
+<li><strong>"Runs another copy of TapCap."</strong> You have two copies of the app. Choose Help ▸ Welcome to TapCap and click Use This Copy… to use the one you have open.</li>
 </ul>
 </section>
 
 <section id="permissions">
 <h2>macOS asks for permissions after every build</h2>
-<p>Only when you build TapCap yourself: an ad hoc build is new to macOS each time. Sign your builds as yourself, as <a href="getting-started.html#install">Get Started</a> describes.</p>
+<p>This only happens if you build TapCap yourself. macOS treats each build as a new app unless you sign it with your own team. <a href="https://github.com/AdeptusAstartes/TapCap#build-from-source">Build from source</a> in the README has the steps.</p>
 </section>
 
 <section id="issues">
-<h2>Reporting a problem</h2>
-<p>Open an issue on <a href="https://github.com/AdeptusAstartes/TapCap/issues">GitHub</a>. Say what you recorded with (Maestro, XCUITest, Espresso or UI Automator, or by hand), on what device, and the versions of TapCap and your test tool. Attach the take's <code>output.log</code> if a take failed. Leave out anything private: your app's real name or bundle ID isn't needed.</p>
+<h2>Report a problem</h2>
+<p>Open an issue on <a href="https://github.com/AdeptusAstartes/TapCap/issues">GitHub</a> and include:</p>
+<ul>
+<li>what you were recording: a Maestro flow, a UI test (say which kind) or your own touches</li>
+<li>the simulator or emulator, and its version of iOS or Android</li>
+<li>your versions of TapCap and of Maestro, Xcode or Android Studio</li>
+<li>the take's <code>output.log</code>, if a take failed</li>
+</ul>
+<p>Issues are public. Take anything private out of the log first, such as your app's name or bundle ID.</p>
 </section>
 </main>
 </div>

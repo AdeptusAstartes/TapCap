@@ -20,10 +20,10 @@
 
 <section id="install">
 <h2>Install it</h2>
-<p>The CLI comes with the app, so you only have to turn it on.</p>
+<p>The CLI comes with the app, so there's nothing else to download.</p>
 <ol>
 <li>Move TapCap to your Applications folder.</li>
-<li>Open it and choose TapCap ▸ Install Command Line Tool….</li>
+<li>Open it, and click Install… beside TapCap CLI in the welcome window. If you've already closed that window, choose Help ▸ Welcome to TapCap.</li>
 <li>Check that it worked:
 <pre><code>tapcap --help</code></pre></li>
 </ol>
@@ -32,14 +32,14 @@
 
 <section id="take">
 <h2>tapcap take</h2>
-<p>Records a flow or test on the running simulator or emulator and draws its touches. It makes <code>recording.mov</code>, <code>touch-overlay.mov</code> and <code>combined.mp4</code> in a new take folder, plus the project's <a href="outputs.html#sizes">outputs</a>. Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.</p>
+<p>Records a flow or test on the running simulator or emulator and draws its touches. It makes <code>recording.mov</code>, <code>touch-overlay.mov</code> and <code>combined.mp4</code> in a new take folder, plus the project's <a href="outputs.html#sizes">outputs</a>. UI tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.</p>
 <p class="caption">A Maestro flow:</p>
 <pre><code>tapcap take path/to/flow.yaml</code></pre>
 <p class="caption">An XCUITest: a test, a class or a whole target:</p>
 <pre><code>tapcap take App.xcodeproj --scheme App --test AppUITests/PreviewTests/testPreview</code></pre>
 <p class="caption">An Android UI test: a test or a class:</p>
 <pre><code>tapcap take path/to/android-project --module :app --variant debug --test com.example.app.JourneyTest#journey</code></pre>
-<p class="caption">A project file: runs the test picked last:</p>
+<p class="caption">A project file: runs the automation picked last:</p>
 <pre><code>tapcap take MyApp.tapcap</code></pre>
 <p class="caption">The last one used, again:</p>
 <pre><code>tapcap take</code></pre>
@@ -51,6 +51,7 @@
 <tr><td><code>--test</code></td><td>For a project: the test to run.</td></tr>
 <tr><td><code>--device</code></td><td>The device to record, if more than one is running: a simulator's UDID or an emulator's serial number.</td></tr>
 <tr><td><code>--settings</code></td><td>The project file to use, created there if it's missing.</td></tr>
+<tr><td><code>--fps</code></td><td>Frames per second for this take's videos: <code>30</code> or <code>60</code>. Without it, TapCap uses what you chose in the app's <a href="interface.html#settings">settings</a>, which is 60 unless you turned it off. App Store previews are always 30.</td></tr>
 </table>
 <p>A project has one project file, shared with the app. If it has none yet, your first take creates one beside the flow or Xcode project, or in the Android project's folder. Use <code>--settings</code> to put it somewhere else.</p>
 <p>If you move the project file, give its new path to <code>take</code>, <code>overlay</code>, <code>list</code> and <code>show</code>, such as <code>tapcap overlay path/to/MyApp.tapcap</code>. Otherwise they look for it in the old place.</p>
@@ -75,6 +76,14 @@
 <p class="caption">A take folder, or the newest take of a project file or flow:</p>
 <pre><code>tapcap overlay path/to/take</code></pre>
 <pre><code>tapcap overlay MyApp.tapcap</code></pre>
+<p>Drawing a take again replaces its finished videos. To keep one take in several styles, save a copy of each. TapCap never replaces a file that's already there.</p>
+<p class="caption">Draw the newest take again and save a copy of <code>combined.mp4</code>:</p>
+<pre><code>tapcap overlay --save-copy ~/Desktop/onboarding-radar.mp4</code></pre>
+<p class="caption">Copy the App Store preview instead. The project has to make that output already:</p>
+<pre><code>tapcap overlay --save-copy ~/Desktop/preview-radar.mp4 --output appStorePreview</code></pre>
+<p>The other outputs are <code>square</code> and <code>widescreen</code>.</p>
+<p class="caption">Draw it again at 30 frames per second, whatever the app's settings say:</p>
+<pre><code>tapcap overlay --fps 30</code></pre>
 </section>
 
 <section id="style">
@@ -127,8 +136,8 @@
 
 <section id="mcp">
 <h2>tapcap mcp</h2>
-<p>Lets an AI app use TapCap, through the Model Context Protocol (MCP). You don't run this yourself: the AI app starts it. It can find your devices and tests, record a take, change the style, render a take again and look at frames of the video. It can't delete takes.</p>
-<p>See <a href="ai-agents.html">AI Agents</a> for using TapCap with an agent.</p>
+<p>Lets an AI agent use TapCap, through the Model Context Protocol (MCP). You don't run this yourself: the agent starts it. It can find your devices, flows and tests, record a take, change the style, render a take again and look at frames of the video. It can't delete takes.</p>
+<p>See <a href="ai-agents.html">AI Agents</a> to add it to Claude, ChatGPT, Codex or Claude Code.</p>
 </section>
 </main>
 </div>
