@@ -82,6 +82,12 @@
 <p>While you watch a take, each touch reaches TapCap a moment after it happens. On a slow or busy Mac, that can be enough to notice, and short taps can be cut off. To fix it, choose TapCap ▸ Settings…, click Live View, and raise the live view delay a little at a time. The live view then runs that far behind the device, which gives the touches time to arrive.</p>
 </section>
 
+<section id="still">
+<h2>The live view shows a still picture of the simulator</h2>
+<p>TapCap reads the simulator's screen through CoreSimulator, a private Apple framework, so a new version of Xcode can break the live view. When TapCap can't show the screen live, it shows a screenshot instead. You can still record takes, because the recording is made with Apple's own <code>simctl</code> tool.</p>
+<p>If it happens to you, choose TapCap ▸ Check for Updates… to see if there's a new version of TapCap. If there isn't one, please <a href="#issues">report it</a>.</p>
+</section>
+
 <section id="no-touches">
 <h2>"No touches were found"</h2>
 <p>The automation finished, but TapCap didn't see any touches. If yours doesn't touch the screen, that's fine.</p>
