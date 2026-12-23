@@ -63,11 +63,27 @@ sign "${APP}/Contents/Helpers/tapcap"
 sign "${APP}"
 /usr/bin/codesign --verify --deep --strict "${APP}"
 
-# People drag the app onto the Applications folder beside it.
+# People drag the app onto the Applications folder beside it. make-disk-image-layout.py makes the window's layout.
 ln -s /Applications "${OUTPUT}/DiskImage/Applications"
+mkdir "${OUTPUT}/DiskImage/.background"
+cp Scripts/DiskImage/Background.tiff "${OUTPUT}/DiskImage/.background/"
+cp Scripts/DiskImage/DS_Store "${OUTPUT}/DiskImage/.DS_Store"
+cp "${APP}/Contents/Resources/TapCap-Icon.icns" "${OUTPUT}/DiskImage/.VolumeIcon.icns"
+
 VERSION="$(/usr/bin/plutil -extract CFBundleShortVersionString raw "${APP}/Contents/Info.plist")"
 DISK_IMAGE="${OUTPUT}/TapCap-${VERSION}.dmg"
-/usr/bin/hdiutil create -volname TapCap -srcfolder "${OUTPUT}/DiskImage" -format UDZO -ov -quiet "${DISK_IMAGE}"
+WRITABLE="${OUTPUT}/Writable.dmg"
+MOUNT="${OUTPUT}/Mount"
+/usr/bin/hdiutil create -volname TapCap -srcfolder "${OUTPUT}/DiskImage" -format UDRW -ov -quiet "${WRITABLE}"
+
+# The disk only shows its icon once it's marked as having one, which can only be done while it's open.
+mkdir -p "${MOUNT}"
+/usr/bin/hdiutil attach "${WRITABLE}" -nobrowse -mountpoint "${MOUNT}" -quiet
+/usr/bin/xcrun SetFile -a C "${MOUNT}"
+/usr/bin/hdiutil detach "${MOUNT}" -quiet
+
+/usr/bin/hdiutil convert "${WRITABLE}" -format UDZO -ov -quiet -o "${DISK_IMAGE}"
+rm "${WRITABLE}"
 /usr/bin/codesign --force --timestamp --sign "${IDENTITY}" "${DISK_IMAGE}"
 
 echo "${DISK_IMAGE}"
