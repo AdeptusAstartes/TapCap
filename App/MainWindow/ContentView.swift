@@ -21,7 +21,7 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, takesViewModel: self.takes)
+            SidebarView(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, layoutViewModel: self.viewModel.centerLayout, takesViewModel: self.takes)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             // The style panel beside the center: a plain view of a fixed width, shown and hidden from the toolbar,

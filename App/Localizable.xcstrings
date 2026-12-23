@@ -1407,6 +1407,18 @@
         }
       }
     },
+    "menu.playPause" : {
+      "comment" : "Take menu item, with the spacebar as its shortcut. Plays or pauses the video showing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play/Pause"
+          }
+        }
+      }
+    },
     "menu.projectSettings" : {
       "comment" : "File menu item. Opens the open project's settings.",
       "extractionState" : "manual",

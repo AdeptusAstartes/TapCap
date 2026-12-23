@@ -107,6 +107,13 @@ struct TapCapCommands: Commands {
 
             Divider()
 
+            // Never disabled: SwiftUI turns a menu item back on only once its menu is opened, and until then the
+            // spacebar would do nothing.
+            Button(.menuPlayPause) {
+                self.takesViewModel.playOrPause(mode: self.centerLayoutViewModel.mode)
+            }
+            .keyboardShortcut(.space, modifiers: [])
+
             Button(.takeRerender) {
                 self.takesViewModel.render()
             }

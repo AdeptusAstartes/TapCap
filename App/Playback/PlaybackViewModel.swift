@@ -65,6 +65,18 @@ final class PlaybackViewModel {
         }
     }
 
+    func playOrPause() {
+        guard let player = self.player else {
+            return
+        }
+
+        if player.rate == 0 {
+            player.playFromStartIfEnded()
+        } else {
+            player.pause()
+        }
+    }
+
     /// Loads the video again, after a render has replaced it.
     func reload() {
         self.load(folder: self.folder, video: self.video)

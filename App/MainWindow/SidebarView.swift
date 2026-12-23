@@ -12,6 +12,7 @@ import SwiftUI
 struct SidebarView: View {
     let documentViewModel: DocumentViewModel
     let devicesViewModel: DevicesViewModel
+    let layoutViewModel: CenterLayoutViewModel
     @Bindable var takesViewModel: TakesViewModel
 
     var body: some View {
@@ -33,6 +34,11 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        // With the focus, as after picking a take, the list keeps the spacebar from Take ▸ Play/Pause.
+        .onKeyPress(.space) {
+            self.takesViewModel.playOrPause(mode: self.layoutViewModel.mode)
+            return .handled
+        }
         .onDeleteCommand {
             Task {
                 await self.takesViewModel.deleteSelectedTakes()

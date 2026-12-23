@@ -112,6 +112,23 @@ final class TakesViewModel {
         return !rendered.rendersSameAs(other: current)
     }
 
+    /// Plays or pauses the video the center shows, if it shows one (Take ▸ Play/Pause, the spacebar).
+    func playOrPause(mode: CenterLayoutViewModel.Mode) {
+        switch mode {
+        case .device:
+            break
+
+        case .rendered:
+            self.playback.playOrPause()
+
+        case .preview:
+            // With no style changes, there's a message in place of the preview.
+            if self.hasStyleChanges {
+                self.takePreview.playOrPause()
+            }
+        }
+    }
+
     var canRender: Bool {
         return self.playingID != nil && !self.recording.isBusy
     }
