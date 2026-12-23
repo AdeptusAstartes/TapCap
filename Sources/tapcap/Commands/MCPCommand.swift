@@ -12,9 +12,9 @@ import MCP
 struct MCPCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "mcp",
-        abstract: "Let an AI app use TapCap, through the Model Context Protocol.",
+        abstract: "Let an AI agent use TapCap, through the Model Context Protocol.",
         discussion: """
-        The AI app starts this itself and talks to it over standard input and output. Add it to the app's MCP \
+        The AI agent starts this itself and talks to it over standard input and output. Add it to the agent's MCP \
         servers, with the full path of tapcap as the command and mcp as its only argument.
         """
     )

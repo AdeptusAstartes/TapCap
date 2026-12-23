@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The welcome sheet: what TapCap does in a line, the `tapcap` command, with a way to install it, and what AI apps
+/// The welcome sheet: what TapCap does in a line, the `tapcap` command, with a way to install it, and what AI agents
 /// need to use TapCap.
 struct WelcomeView: View {
     let viewModel: WelcomeViewModel

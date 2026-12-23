@@ -7,7 +7,7 @@
 
 import AppKit
 
-/// Adding TapCap to AI apps: in the welcome sheet, and in Settings. Each has its own, so an error shows only where the
+/// Adding TapCap to AI agents: in the welcome sheet, and in Settings. Each has its own, so an error shows only where the
 /// button was clicked.
 @MainActor
 @Observable

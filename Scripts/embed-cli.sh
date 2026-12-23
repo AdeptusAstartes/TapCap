@@ -10,7 +10,7 @@
 #  first launch links /usr/local/bin/tapcap to it. Not Contents/MacOS: on a case-insensitive disk
 #  "tapcap" would replace the app's own executable, "TapCap".
 #
-#  It also copies in what the app gives AI apps: the skill that teaches agents to use tapcap, and the extension for
+#  It also copies in what the app gives AI agents: the skill that teaches agents to use tapcap, and the extension for
 #  Claude Desktop.
 
 set -eu

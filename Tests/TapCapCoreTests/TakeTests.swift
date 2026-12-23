@@ -68,7 +68,7 @@ struct TakeTests {
             try await session.run(renderer: nil) { event in
             }
         }
-        #expect(error?.description == "Pixel is an Android emulator, and this test only runs on an iOS simulator.")
+        #expect(error?.description == "Pixel is an Android emulator, and this automation only runs on an iOS simulator.")
     }
 
     // Takes from before Android don't say which platform they were recorded on.

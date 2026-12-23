@@ -43,7 +43,7 @@ enum TakeTools {
     /// The most pictures in one answer: more would be a lot for an AI to read.
     private static let mostFrames = 8
 
-    private static let takeDescription = "The full path of a take's folder, or of a .tapcap project file for the newest take of the test it recorded last. Without it, that of the last project used."
+    private static let takeDescription = "The full path of a take's folder, or of a .tapcap project file for the newest take of the flow or test it recorded last. Without it, that of the last project used."
 
     private static let frameRateSchema: Value = [
         "type": "integer",
@@ -57,18 +57,18 @@ enum TakeTools {
         await server.addTool(Tool(
             name: "record_take",
             description: """
-            Record a test on a running simulator or emulator, with its touches drawn on the video. Xcode and Android tests \
+            Record a flow or test on a running simulator or emulator, with its touches drawn on the video. Xcode and Android tests \
             are built first. Answers when it's finished or after about 40 seconds, whichever is first; then follow it with \
             check_progress. The first take of a project makes its .tapcap project file beside the flow or Xcode project, or \
             in the Android project's folder: tell the person it's there. Don't use the device while it records.
             """,
             inputSchema: MCPServer.schema(properties: [
-                "target": MCPServer.text(description: "The full path of a Maestro flow (.yaml), an .xcodeproj or .xcworkspace, an Android project's folder, or a .tapcap project file. Without it, the last test recorded runs again."),
+                "target": MCPServer.text(description: "The full path of a Maestro flow (.yaml), an .xcodeproj or .xcworkspace, an Android project's folder, or a .tapcap project file. Without it, the last flow or test recorded runs again."),
                 "scheme": MCPServer.text(description: "For an Xcode project: the scheme."),
                 "module": MCPServer.text(description: "For an Android project: the Gradle module, like :app."),
                 "variant": MCPServer.text(description: "For an Android project: the build variant, like debug."),
                 "test": MCPServer.text(description: "For an Xcode or Android project: the test, as list_tests gives it."),
-                "projectFile": MCPServer.text(description: "Where to make or find the project file, ending in .tapcap, instead of beside the test."),
+                "projectFile": MCPServer.text(description: "Where to make or find the project file, ending in .tapcap, instead of beside the flow or test."),
                 "device": MCPServer.text(description: "The device's ID from list_devices. Needed if more than one is running."),
                 "frameRate": self.frameRateSchema,
                 "stopRunningDriver": ["type": "boolean", "description": "Stop what's already running on the device, if this tool said something is. It ends someone's session, so ask the person first."]
@@ -105,7 +105,7 @@ enum TakeTools {
 
         await server.addTool(Tool(
             name: "list_takes",
-            description: "List the takes of the test a project recorded last, newest first, with their folders. Each test's takes are in a folder of their own, beside the others'.",
+            description: "List the takes of the flow or test a project recorded last, newest first, with their folders. Each one's takes are in a folder of their own, beside the others'.",
             inputSchema: MCPServer.schema(properties: [
                 "project": MCPServer.text(description: "The full path of a .tapcap project file or a Maestro flow. Without it, the last project used.")
             ]),
@@ -255,7 +255,7 @@ enum TakeTools {
 
     private static func result(of take: Take) -> String {
         return take.record.passed.map { passed in
-            return passed ? "the test passed" : "the test failed"
+            return passed ? "the automation passed" : "the automation failed"
         } ?? "stopped early"
     }
 

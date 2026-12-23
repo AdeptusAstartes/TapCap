@@ -8,7 +8,7 @@
 import AppKit
 import TapCapCore
 
-/// An AI app that TapCap can add itself to.
+/// An AI agent that TapCap can add itself to.
 enum AIApp: CaseIterable {
     case claudeDesktop
 
@@ -17,10 +17,10 @@ enum AIApp: CaseIterable {
     case claudeCode
 }
 
-/// What TapCap gives an AI app.
+/// What TapCap gives an AI agent.
 enum AIAppPart: CaseIterable {
 
-    /// `tapcap mcp`, which the AI app runs and uses TapCap through.
+    /// `tapcap mcp`, which the AI agent runs and uses TapCap through.
     case server
 
     /// Instructions for using the `tapcap` command.
@@ -38,7 +38,7 @@ enum AIAppPart: CaseIterable {
     }
 }
 
-/// Adds TapCap to AI apps, and takes it out again. TapCap never edits their settings itself:
+/// Adds TapCap to AI agents, and takes it out again. TapCap never edits their settings itself:
 /// - Codex and Claude Code have commands that add an MCP server.
 /// - Claude Desktop installs extensions. TapCap opens one in it, and the person clicks Install there.
 /// - A skill is a link in an app's skills folder to the copy inside this app, so updating TapCap updates the skill.

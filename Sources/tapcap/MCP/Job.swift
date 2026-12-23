@@ -9,7 +9,7 @@ import TapCapCore
 import Foundation
 import Synchronization
 
-/// Work that can outlast one call from an AI app, which gives up on a tool after a minute or so: a take, a
+/// Work that can outlast one call from an AI agent, which gives up on a tool after a minute or so: a take, a
 /// render, or a build to list tests. It goes on between calls, and `check_progress` says how it's going.
 final class Job: Sendable {
     private struct State {
@@ -72,7 +72,7 @@ final class Job: Sendable {
         }
     }
 
-    /// Waits for it to end, for as long as an AI app surely waits for an answer, then says how it's going.
+    /// Waits for it to end, for as long as an AI agent surely waits for an answer, then says how it's going.
     /// Throws what it threw.
     func wait(seconds: Double = 40) async throws -> String {
         let deadline = ContinuousClock.now + .seconds(seconds)

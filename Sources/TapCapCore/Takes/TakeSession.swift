@@ -30,16 +30,16 @@ public enum TakeSessionError: Error, CustomStringConvertible {
             return problem
 
         case .wrongDevice(let name, let platform, let needed):
-            return "\(name) is an \(platform.deviceKind), and this test only runs on an \(DevicePlatform.deviceKinds(of: needed))."
+            return "\(name) is an \(platform.deviceKind), and this automation only runs on an \(DevicePlatform.deviceKinds(of: needed))."
 
         case .stoppedWhileBuilding:
             return "Stopped while building, before recording started, so there's no take."
 
         case .stoppedBeforeRecording:
-            return "Stopped while the test was starting up, before recording started, so there's no take."
+            return "Stopped while the automation was starting up, before recording started, so there's no take."
 
         case .testNeverBegan:
-            return "The test ended before it began, so nothing was recorded. Its output says why. If it did run, the wording TapCap waits for may have changed."
+            return "The automation ended before it began, so nothing was recorded. Its output says why. If it did run, the wording TapCap waits for may have changed."
         }
     }
 }

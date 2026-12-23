@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// In the welcome sheet: TapCap's MCP server or its skill, with a button for each AI app on this Mac. A checkmark takes
+/// In the welcome sheet: TapCap's MCP server or its skill, with a button for each AI agent on this Mac. A checkmark takes
 /// a button's place once it's been clicked; Settings is where TapCap is removed.
 struct AIAppsRow: View {
     let viewModel: AIAppsViewModel

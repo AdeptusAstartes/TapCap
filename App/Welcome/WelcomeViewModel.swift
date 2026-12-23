@@ -8,7 +8,7 @@
 import Foundation
 
 /// The welcome sheet: shown at every launch until Get Started is clicked, and from Help ▸ Welcome to TapCap. It says
-/// what TapCap does, and offers the `tapcap` command, and TapCap for AI apps. It checks for nothing else: whatever a project needs (Maestro, say) is
+/// what TapCap does, and offers the `tapcap` command, and TapCap for AI agents. It checks for nothing else: whatever a project needs (Maestro, say) is
 /// checked when that project is open, where it matters.
 @MainActor
 @Observable

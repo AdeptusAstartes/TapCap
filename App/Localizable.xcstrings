@@ -50,7 +50,7 @@
       }
     },
     "aiApps.add" : {
-      "comment" : "Button in Settings, beside an AI app's name. Adds TapCap to it.",
+      "comment" : "Button in Settings, beside an AI agent's name. Adds TapCap to it.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -62,7 +62,7 @@
       }
     },
     "aiApps.addTo" : {
-      "comment" : "Button in the welcome sheet. %(app)@ is an AI app's name.",
+      "comment" : "Button in the welcome sheet. %(app)@ is an AI agent's name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -74,7 +74,7 @@
       }
     },
     "aiApps.added" : {
-      "comment" : "In Settings, beside an AI app's name: it has TapCap. Also what VoiceOver says for the checkmark in the welcome sheet.",
+      "comment" : "In Settings, beside an AI agent's name: it has TapCap. Also what VoiceOver says for the checkmark in the welcome sheet.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -110,7 +110,7 @@
       }
     },
     "aiApps.claudeCode" : {
-      "comment" : "In \"Add to…\" buttons and in Settings: an AI app. A product name.",
+      "comment" : "In \"Add to…\" buttons and in Settings: an AI agent. A product name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -122,7 +122,7 @@
       }
     },
     "aiApps.claudeDesktop" : {
-      "comment" : "In \"Add to…\" buttons and in Settings: an AI app. A product name.",
+      "comment" : "In \"Add to…\" buttons and in Settings: an AI agent. A product name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -134,7 +134,7 @@
       }
     },
     "aiApps.copyConfiguration" : {
-      "comment" : "Button in Settings. Copies the text that adds TapCap to an AI app it can't add itself to.",
+      "comment" : "Button in Settings. Copies the text that adds TapCap to an AI agent it can't add itself to.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -146,7 +146,7 @@
       }
     },
     "aiApps.error.notInstalled" : {
-      "comment" : "Error: the AI app was removed since the window opened.",
+      "comment" : "Error: the AI agent was removed since the window opened.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -194,7 +194,7 @@
       }
     },
     "aiApps.newSession" : {
-      "comment" : "Under the description, after adding TapCap to an AI app. %(app)@ is its name.",
+      "comment" : "Under the description, after adding TapCap to an AI agent. %(app)@ is its name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -206,19 +206,19 @@
       }
     },
     "aiApps.other" : {
-      "comment" : "Label in Settings, beside Copy Configuration: AI apps that aren't listed.",
+      "comment" : "Label in Settings, beside Copy Configuration: AI agents that aren't listed.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Other AI apps"
+            "value" : "Other AI agents"
           }
         }
       }
     },
     "aiApps.remove" : {
-      "comment" : "Button in Settings, beside an AI app that has TapCap. Takes TapCap out of it.",
+      "comment" : "Button in Settings, beside an AI agent that has TapCap. Takes TapCap out of it.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -266,7 +266,7 @@
       }
     },
     "aiApps.server" : {
-      "comment" : "Heading in the welcome sheet and Settings: what lets AI apps use TapCap. MCP is a standard; keep the name.",
+      "comment" : "Heading in the welcome sheet and Settings: what lets AI agents use TapCap. MCP is a standard; keep the name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -296,13 +296,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The best way to use TapCap from AI apps. They can record your tests, change how touches look, and check the videos."
+            "value" : "The best way to use TapCap from AI agents. They can record your flows and tests, change how touches look, and check the videos."
           }
         }
       }
     },
     "aiApps.server.noApps" : {
-      "comment" : "Instead of the buttons, when none of the AI apps are on this Mac.",
+      "comment" : "Instead of the buttons, when none of the AI agents are on this Mac.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -326,7 +326,7 @@
       }
     },
     "aiApps.skill" : {
-      "comment" : "Heading in the welcome sheet and Settings: instructions that teach AI agents to use TapCap. \"Skill\" is what the AI apps call it.",
+      "comment" : "Heading in the welcome sheet and Settings: instructions that teach AI agents to use TapCap. \"Skill\" is what the AI agents call it.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -362,7 +362,7 @@
       }
     },
     "aiApps.skill.noApps" : {
-      "comment" : "Instead of the buttons, when none of the AI apps that take skills are on this Mac.",
+      "comment" : "Instead of the buttons, when none of the AI agents that take skills are on this Mac.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -676,7 +676,7 @@
       }
     },
     "choosing.test.title" : {
-      "comment" : "In the center of the window, with a project open and nothing picked in the sidebar yet.",
+      "comment" : "In the center of the window, with an Xcode or Android project's UI tests listed and none picked in the sidebar yet.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -820,13 +820,13 @@
       }
     },
     "common.theTest" : {
-      "comment" : "Stands in for a test's name when it isn't known, inside record.status.running.",
+      "comment" : "Stands in for the name of a flow or test when it isn't known, inside record.status.running.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "the test"
+            "value" : "the automation"
           }
         }
       }
@@ -1264,25 +1264,25 @@
       }
     },
     "menu.addServer" : {
-      "comment" : "App menu item. Opens Settings where TapCap's MCP server is added to AI apps.",
+      "comment" : "App menu item. Opens Settings where TapCap's MCP server is added to AI agents.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add MCP Server to AI Apps…"
+            "value" : "Add MCP Server to AI Agents…"
           }
         }
       }
     },
     "menu.addSkill" : {
-      "comment" : "App menu item. Opens Settings where TapCap's skill is added to AI apps.",
+      "comment" : "App menu item. Opens Settings where TapCap's skill is added to AI agents.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Skill to AI Apps…"
+            "value" : "Add Skill to AI Agents…"
           }
         }
       }
@@ -1486,7 +1486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the test prints shows here, live during a take, and for the take selected."
+            "value" : "What the automation prints shows here, live during a take, and for the take selected."
           }
         }
       }
@@ -2146,7 +2146,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This project has more than one kind of test. Only the kind you choose is listed."
+            "value" : "This project has more than one kind of automation. Only the kind you choose is listed."
           }
         }
       }
@@ -2224,7 +2224,7 @@
       }
     },
     "record.status.running" : {
-      "comment" : "In the status bar while the test runs. The test's name, or common.theTest.",
+      "comment" : "In the status bar while a flow or test runs. Its name, or common.theTest.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3544,13 +3544,13 @@
       }
     },
     "settings.aiApps.title" : {
-      "comment" : "Tab in Settings, for using TapCap from AI apps.",
+      "comment" : "Tab in Settings, for using TapCap from AI agents.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI Apps"
+            "value" : "AI Agents"
           }
         }
       }
@@ -4571,7 +4571,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The test failed"
+            "value" : "The automation failed"
           }
         }
       }
@@ -4655,7 +4655,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The test passed"
+            "value" : "The automation passed"
           }
         }
       }
@@ -4751,7 +4751,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopped before the test finished"
+            "value" : "Stopped before the automation finished"
           }
         }
       }

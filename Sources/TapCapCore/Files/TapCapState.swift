@@ -30,7 +30,7 @@ public struct TapCapState: Codable, Sendable {
     public var takesFolder: String?
 
     /// Whether videos are rendered at 60 frames a second, which they are unless it's been turned off. It's set in the
-    /// app's Settings, and it's here rather than in the app's preferences so that `tapcap`, and AI apps through it,
+    /// app's Settings, and it's here rather than in the app's preferences so that `tapcap`, and AI agents through it,
     /// render the same way.
     public var rendersAt60: Bool?
 

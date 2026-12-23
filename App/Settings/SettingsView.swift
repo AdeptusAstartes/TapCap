@@ -171,7 +171,7 @@ private struct RecordingSettings: View {
     }
 }
 
-/// TapCap in AI apps.
+/// TapCap in AI agents.
 private struct AIAppsSettings: View {
     @Bindable var viewModel: AIAppsViewModel
 
@@ -246,7 +246,7 @@ private struct LiveViewDelayHelp: View {
     SettingsView(viewModel: SettingsViewModel(), updatesViewModel: UpdatesViewModel())
 }
 
-#Preview("AI Apps") {
+#Preview("AI Agents") {
     let viewModel = SettingsViewModel()
     viewModel.tab = .aiApps
     return SettingsView(viewModel: viewModel, updatesViewModel: UpdatesViewModel())
