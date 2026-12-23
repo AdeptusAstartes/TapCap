@@ -121,7 +121,8 @@ public final class TakeSession: @unchecked Sendable {
             throw TakeSessionError.leftover(problem)
         }
 
-        let versions = try await self.checkVersions(event: event)
+        let runnerTool = try await self.runner.toolVersion(device: self.device)
+        let deviceTool = try await self.device.toolVersion()
 
         // Built before recording, so the build isn't in the video.
         if self.runner.builds {
@@ -172,12 +173,12 @@ public final class TakeSession: @unchecked Sendable {
         let info = try await VideoInfo.load(url: recording.url)
         let reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
         await self.runner.cleanUp(device: self.device)
-        self.warn(about: reading, passed: passed, runner: versions.runner, event: event)
+        self.warn(about: reading, passed: passed, runner: runnerTool, event: event)
 
         let record = TakeRecord(tapCapFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
                                 test: self.file.settings.test.isEmpty ? nil : self.file.settings.test, device: TakeDevice(device: self.device), scale: scale,
                                 recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
-                                runnerVersion: versions.runner.version, deviceToolVersion: versions.device.version, tapCapVersion: TapCapVersion.current,
+                                runnerVersion: runnerTool.version, deviceToolVersion: deviceTool.version, tapCapVersion: TapCapVersion.current,
                                 settings: self.file.settings)
         var take = Take(folder: folder, record: record)
         try self.saveOutput(take: take)
@@ -209,21 +210,6 @@ public final class TakeSession: @unchecked Sendable {
     }
 
     // MARK: - Steps
-    /// The versions of what runs the test and of the device's tool, with a warning for each that TapCap
-    /// hasn't been tested with. They can be one and the same (Xcode, for a UI test).
-    private func checkVersions(event: (TakeEvent) -> Void) async throws -> (runner: ToolVersion, device: ToolVersion) {
-        let runner = try await self.runner.toolVersion(device: self.device)
-        let device = try await self.device.toolVersion()
-
-        for tool in runner == device ? [runner] : [runner, device] {
-            if let warning = tool.warning {
-                event(.warning(warning))
-            }
-        }
-
-        return (runner, device)
-    }
-
     /// Builds the test, in a task `stop()` can cancel.
     private func build(event: @escaping @Sendable (TakeEvent) -> Void) async throws {
         event(.phase(.building))
@@ -379,7 +365,7 @@ public final class TakeSession: @unchecked Sendable {
         if let problem = reading.problem {
             event(.warning(problem))
         } else if reading.touches.isEmpty && passed != nil {
-            event(.warning("No touches were found. TapCap was tested with \(runner.title) \(runner.testedList); this is \(runner.version)."))
+            event(.warning("No touches were found. If the automation did touch the screen, an update to \(runner.title) may have changed what TapCap reads. Check for a new version of TapCap."))
         }
     }
 

@@ -14,9 +14,6 @@ public enum TapCapVersion {
     /// A `tapcap` built by itself, with `swift build`, isn't a release and has no number.
     public static let current = Self.appVersion(executable: Bundle.main.executableURL) ?? "development build"
 
-    /// The Xcode versions TapCap has been tested with. Others get a warning but still run.
-    public static let testedXcodeVersions = ["27.2"]
-
     /// The version of the app an executable is in: `TapCap.app/Contents/MacOS/TapCap` or
     /// `TapCap.app/Contents/Helpers/tapcap`, which may be run through a symlink such as `/usr/local/bin/tapcap`.
     static func appVersion(executable: URL?) -> String? {

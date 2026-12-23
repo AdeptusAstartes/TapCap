@@ -22,7 +22,7 @@ public struct MaestroRunner: TestRunner {
     }
 
     public func toolVersion(device: any Device) async throws -> ToolVersion {
-        return ToolVersion(title: "Maestro", version: try await Maestro.version(), tested: Maestro.testedVersions)
+        return ToolVersion(title: "Maestro", version: try await Maestro.version())
     }
 
     public func leftoverProblem(device: any Device) async -> String? {

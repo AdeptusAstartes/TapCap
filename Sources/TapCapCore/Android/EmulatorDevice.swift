@@ -25,9 +25,6 @@ public enum EmulatorError: Error, CustomStringConvertible {
 /// A running Android emulator.
 public struct EmulatorDevice: Device, Equatable {
 
-    /// The versions of the Android emulator TapCap has been tested with.
-    static let testedVersions = ["37.2.13"]
-
     /// The adb serial number: "emulator-5554".
     public var serial: String
 
@@ -62,7 +59,7 @@ public struct EmulatorDevice: Device, Equatable {
     }
 
     public func toolVersion() async throws -> ToolVersion {
-        return ToolVersion(title: "Android Emulator", version: try await AndroidSDK.emulatorVersion(), tested: Self.testedVersions)
+        return ToolVersion(title: "Android Emulator", version: try await AndroidSDK.emulatorVersion())
     }
 
     public func makeRecording(to url: URL) -> any ScreenRecording {

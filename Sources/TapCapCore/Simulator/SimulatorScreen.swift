@@ -22,7 +22,7 @@ public enum SimulatorScreenError: Error, CustomStringConvertible {
             return "Couldn't load \(path), so the simulator can't be shown live."
 
         case .unsupported(let what):
-            return "This Xcode's simulator doesn't work the way TapCap expects (\(what)), so the simulator can't be shown live. TapCap has been tested with Xcode \(TapCapVersion.testedXcodeVersions.joined(separator: ", "))."
+            return "This Xcode's simulator doesn't work the way TapCap expects (\(what)), so the simulator can't be shown live."
 
         case .deviceNotFound(let udid):
             return "No simulator has the UDID \(udid)."

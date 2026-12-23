@@ -34,9 +34,6 @@ public struct MaestroDriver: Equatable, Sendable {
 /// Finds and runs Maestro. TapCap never redirects Maestro's output or installs Maestro.
 public enum Maestro {
 
-    /// The Maestro versions TapCap has been tested with. Others get a warning but still run.
-    public static let testedVersions = ["2.14.0"]
-
     /// The `maestro` executable, on the PATH or in `~/.maestro/bin`.
     public static func executable() throws -> String {
         guard let path = Shell.find(executable: "maestro") else {

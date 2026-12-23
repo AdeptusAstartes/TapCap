@@ -34,7 +34,7 @@ public struct SimulatorDevice: Device, Equatable {
     }
 
     public func toolVersion() async throws -> ToolVersion {
-        return ToolVersion(title: "Xcode", version: await TapCapVersion.xcode(), tested: TapCapVersion.testedXcodeVersions)
+        return ToolVersion(title: "Xcode", version: await TapCapVersion.xcode())
     }
 
     public func makeRecording(to url: URL) -> any ScreenRecording {
