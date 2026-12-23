@@ -16,12 +16,19 @@ struct StylePreviewStrip: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(.touchPreviewTitle)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+            HStack {
+                Text(.touchPreviewTitle)
+
+                Spacer()
+
+                if self.viewModel.gesture != .off {
+                    PauseButton(viewModel: self.viewModel)
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(height: 26)
+            .padding(.horizontal, 12)
 
             if self.viewModel.gesture != .off {
                 MetalView(source: self.viewModel)
@@ -70,6 +77,28 @@ struct StylePreviewStrip: View {
         case .white:
             return .white
         }
+    }
+}
+
+/// Freezes the gesture where it is, or plays it again.
+private struct PauseButton: View {
+    let viewModel: StylePreviewViewModel
+
+    var body: some View {
+        Button {
+            self.viewModel.togglePause()
+        } label: {
+            Image(systemName: self.viewModel.isPaused ? "play.fill" : "pause.fill")
+                .frame(width: 20, height: 26)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help(self.title)
+        .accessibilityLabel(self.title)
+    }
+
+    private var title: LocalizedStringResource {
+        return self.viewModel.isPaused ? .touchPreviewPlay : .touchPreviewPause
     }
 }
 

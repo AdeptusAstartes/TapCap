@@ -4912,6 +4912,30 @@
         }
       }
     },
+    "touchPreview.pause" : {
+      "comment" : "Tooltip of the pause button above the touch preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause the preview"
+          }
+        }
+      }
+    },
+    "touchPreview.play" : {
+      "comment" : "Tooltip of the play button above the touch preview, while it's paused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play the preview"
+          }
+        }
+      }
+    },
     "touchPreview.swipe" : {
       "comment" : "A gesture in the touch preview. As short as possible.",
       "extractionState" : "manual",

@@ -68,6 +68,7 @@ final class StylePreviewViewModel: FrameSource {
     /// The gesture repeating in the box, or off.
     var gesture: Gesture = .tap {
         didSet {
+            self.pausedAt = nil
             self.cycleStart = CACurrentMediaTime()
         }
     }
@@ -76,6 +77,11 @@ final class StylePreviewViewModel: FrameSource {
         didSet {
             self.makeBackground()
         }
+    }
+
+    /// Whether the gesture is frozen where it was. Changes to the style still show.
+    var isPaused: Bool {
+        return self.pausedAt != nil
     }
 
     /// The box's size in video pixels, drawn scaled down to fit the panel.
@@ -91,6 +97,9 @@ final class StylePreviewViewModel: FrameSource {
     // When the gesture showing now started.
     @ObservationIgnored private var cycleStart = CACurrentMediaTime()
 
+    // When it was paused, or nil while it plays.
+    private var pausedAt: CFTimeInterval?
+
     init(editor: StyleEditorViewModel) {
         self.editor = editor
         self.makeBackground()
@@ -98,6 +107,18 @@ final class StylePreviewViewModel: FrameSource {
 
     func select(backdrop: Backdrop) {
         self.backdrop = backdrop
+    }
+
+    /// Freezes the gesture, or carries on from where it was frozen.
+    func togglePause() {
+        let now = CACurrentMediaTime()
+
+        if let pausedAt = self.pausedAt {
+            self.cycleStart += now - pausedAt
+            self.pausedAt = nil
+        } else {
+            self.pausedAt = now
+        }
     }
 
     func currentFrame() -> CVPixelBuffer? {
@@ -116,6 +137,11 @@ final class StylePreviewViewModel: FrameSource {
         }
 
         let overlay = TouchOverlay(touches: [touch], style: self.editor.style)
+
+        if let pausedAt = self.pausedAt {
+            return overlay.frame(at: pausedAt - self.cycleStart)
+        }
+
         let period = overlay.composer.endTime(of: touch) + PreviewGesture.pause
         let now = CACurrentMediaTime()
 
