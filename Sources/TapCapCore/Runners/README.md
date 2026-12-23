@@ -29,7 +29,7 @@ Drivers are found by the simulator's UDID, so one on another simulator is left a
 
 ## Adding a runner
 
-1. One file conforming to `TestRunner`, with the `platforms` it runs on if that isn't all of them. If it's a single command, `ProcessTestRun` runs it.
-2. A case in `RunnerKind`, the settings it needs in `TapCapSettings`, and its checks in
-   `TapCapFile.validate`.
+1. One file conforming to `TestRunner`. If it's a single command, `ProcessTestRun` runs it.
+2. A case in `RunnerKind` with the platforms it can record on, the settings it needs in
+   `TapCapSettings`, and its checks in `TapCapFile.validate`.
 3. Its touch source on each kind of device, in that device's `makeTouchSource(for:)`.

@@ -14,10 +14,6 @@ import Foundation
 public struct XCUITestRunner: TestRunner {
     public let file: TapCapFile
 
-    public var platforms: [DevicePlatform] {
-        return RunnerKind.xcuitest.platforms
-    }
-
     public var builds: Bool {
         return true
     }

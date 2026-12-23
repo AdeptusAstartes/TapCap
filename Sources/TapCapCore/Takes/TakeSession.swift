@@ -113,8 +113,10 @@ public final class TakeSession: @unchecked Sendable {
 
         try self.runner.checkTarget()
 
-        guard self.runner.platforms.contains(self.device.platform) else {
-            throw TakeSessionError.wrongDevice(name: self.device.name, platform: self.device.platform, needed: self.runner.platforms)
+        let platforms = self.file.settings.runner.platforms
+
+        guard platforms.contains(self.device.platform) else {
+            throw TakeSessionError.wrongDevice(name: self.device.name, platform: self.device.platform, needed: platforms)
         }
 
         if let problem = await self.runner.leftoverProblem(device: self.device) {

@@ -131,7 +131,7 @@ final class AppViewModel {
     private func connect() {
         self.document.fileOpened = { [weak self] in
             self?.updateStatusBar()
-            self?.devices.offer(platforms: self?.document.file?.runner.platforms ?? DevicePlatform.allCases)
+            self?.devices.offer(platforms: self?.document.file?.settings.runner.platforms ?? DevicePlatform.allCases)
 
             Task {
                 await self?.takes.refresh()

@@ -37,10 +37,6 @@ public final class InstrumentedTestRunner: TestRunner, @unchecked Sendable {
     private let lock = NSLock()
     private var instrumentation: Instrumentation?
 
-    public var platforms: [DevicePlatform] {
-        return RunnerKind.instrumented.platforms
-    }
-
     public var builds: Bool {
         return true
     }

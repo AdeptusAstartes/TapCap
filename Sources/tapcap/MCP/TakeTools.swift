@@ -162,7 +162,7 @@ enum TakeTools {
         let file = try Choosing.tapCapFile(argument: arguments.target, options: options, create: true, output: output)
         try file.runner.checkTarget()
         Choosing.remember(file: file)
-        let device = try await Choosing.device(id: arguments.device, platforms: file.runner.platforms, output: output)
+        let device = try await Choosing.device(id: arguments.device, platforms: file.settings.runner.platforms, output: output)
 
         if let problem = await file.runner.leftoverProblem(device: device) {
             guard arguments.stopRunningDriver == true else {

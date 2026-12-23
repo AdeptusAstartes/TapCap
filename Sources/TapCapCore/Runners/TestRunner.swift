@@ -11,9 +11,6 @@ import Foundation
 /// check, start, stop, and clean up after its tool.
 public protocol TestRunner: Sendable {
 
-    /// What the runner's tests can run on.
-    var platforms: [DevicePlatform] { get }
-
     /// Checks that what's to be run exists, throwing an error that says what's wrong.
     func checkTarget() throws
 
@@ -42,10 +39,6 @@ public protocol TestRunner: Sendable {
 }
 
 extension TestRunner {
-    public var platforms: [DevicePlatform] {
-        return DevicePlatform.allCases
-    }
-
     public var builds: Bool {
         return false
     }

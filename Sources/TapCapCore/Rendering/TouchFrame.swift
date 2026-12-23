@@ -32,7 +32,15 @@ public struct TouchFrame: Equatable, Sendable {
         }
 
         bytes.append(contentsOf: [UInt8](repeating: 0, count: MemoryLayout<Draw>.stride - bytes.count))
-        self.append(distortion: effect, bytes: ArraySlice(bytes))
+
+        if let index = self.distortions.firstIndex(where: { batch in
+            return batch.effect == effect
+        }) {
+            self.distortions[index].bytes.append(contentsOf: bytes)
+            self.distortions[index].count += 1
+        } else {
+            self.distortions.append(DistortionBatch(effect: effect, bytes: bytes, count: 1, stride: bytes.count))
+        }
     }
 
     /// A distortion's draws, as their GPU struct.
@@ -47,38 +55,6 @@ public struct TouchFrame: Equatable, Sendable {
             return batch.bytes.withUnsafeBytes { bytes in
                 return bytes.loadUnaligned(fromByteOffset: index * batch.stride, as: Draw.self)
             }
-        }
-    }
-
-    private mutating func append(distortion effect: Effect, bytes: ArraySlice<UInt8>) {
-        if let index = self.distortions.firstIndex(where: { batch in
-            return batch.effect == effect
-        }) {
-            self.distortions[index].bytes.append(contentsOf: bytes)
-            self.distortions[index].count += 1
-            return
-        }
-
-        self.distortions.append(DistortionBatch(effect: effect, bytes: Array(bytes), count: 1, stride: bytes.count))
-    }
-
-    /// Adds another frame's drawing on top of this one's.
-    public mutating func append(contentsOf other: TouchFrame) {
-        let offset = UInt32(self.trailPoints.count)
-
-        for batch in other.distortions {
-            for index in 0..<batch.count {
-                self.append(distortion: batch.effect, bytes: batch.bytes[index * batch.stride..<(index + 1) * batch.stride])
-            }
-        }
-
-        self.shapes.append(contentsOf: other.shapes)
-        self.fires.append(contentsOf: other.fires)
-        self.trailPoints.append(contentsOf: other.trailPoints)
-
-        for var trail in other.fireTrails {
-            trail.first += offset
-            self.fireTrails.append(trail)
         }
     }
 }

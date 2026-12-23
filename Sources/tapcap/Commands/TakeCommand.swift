@@ -67,7 +67,7 @@ struct TakeCommand: AsyncParsableCommand {
             try file.runner.checkTarget()
             Choosing.remember(file: file)
 
-            let device = try await Choosing.device(id: self.device, platforms: file.runner.platforms, output: output)
+            let device = try await Choosing.device(id: self.device, platforms: file.settings.runner.platforms, output: output)
             try await self.stopLeftover(runner: file.runner, device: device, output: output)
 
             let renderer = try TouchRenderer()
