@@ -340,20 +340,20 @@ enum TapCapApp {
         popUp.menuItems[item].click()
     }
 
-    /// The TapCap file the app saved, in its own home folder: there's only one in these tests.
+    /// The open project's TapCap file, as the app saved it.
     static func tapCapFile(app: XCUIApplication) throws -> [String: Any] {
-        let data = try Data(contentsOf: try Self.tapCapFileURL(app: app))
-        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        return try Self.json(url: try Self.tapCapFileURL(app: app))
     }
 
+    /// Where the app says it is, in what it remembers in its home folder. Not found by looking for one: the test beds
+    /// may have project files of their own.
     static func tapCapFileURL(app: XCUIApplication) throws -> URL {
-        let files = FileManager.default.enumerator(at: Self.home(app: app), includingPropertiesForKeys: nil)?.compactMap { item in
-            return item as? URL
-        }.filter { url in
-            return url.lastPathComponent.hasSuffix(".tapcap")
-        } ?? []
-        XCTAssertEqual(files.count, 1)
-        return try XCTUnwrap(files.first)
+        let state = try Self.json(url: Self.home(app: app).appendingPathComponent("Library/Application Support/TapCap/state.json"))
+        return URL(fileURLWithPath: try XCTUnwrap(state["lastFile"] as? String, "The app has no project open"))
+    }
+
+    private static func json(url: URL) throws -> [String: Any] {
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: try Data(contentsOf: url)) as? [String: Any])
     }
 
     /// The flow Record Take would record, by its file's name: the left panel shows takes only once a test is
