@@ -96,6 +96,9 @@ final class DocumentViewModel {
     // What can be undone, as it was last saved: the start of the next change's undo.
     @ObservationIgnored private var saved: UndoableSettings?
 
+    // Says when the open project's flows may have changed.
+    @ObservationIgnored private var flowWatcher: FileWatcher?
+
     // The file's modification date as of the last read or write, to notice edits made elsewhere.
     @ObservationIgnored private var knownDate: Date?
 
@@ -332,6 +335,11 @@ final class DocumentViewModel {
         let runner = contents.runners.contains(file.settings.runner) ? file.settings.runner : contents.runners.first ?? .maestro
         let file = file.choosing(runner: runner)
         self.list(runner: runner, contents: contents)
+
+        if runner == .maestro && !TapCapFile.isFlow(url: project) {
+            self.watchFlows(project: project)
+        }
+
         self.rememberOpened(url: project, place: project)
 
         if let only = self.onlyFlow(project: project, contents: contents) {
@@ -412,9 +420,29 @@ final class DocumentViewModel {
     /// Lists the chosen kind of test in a project, and only that kind: listing UI tests builds them. With
     /// no contents, nothing is listed.
     private func list(runner: RunnerKind = .maestro, contents: ProjectContents = ProjectContents()) {
+        self.flowWatcher = nil
         self.workspaces = runner == .maestro ? contents.workspaces : []
         self.uiTests.load(projects: runner == .xcuitest ? contents.xcodeProjects : [])
         self.androidTests.load(projects: runner == .instrumented ? contents.androidProjects : [])
+    }
+
+    /// Lists the project's flows again whenever something in its folder changes: flows added, renamed, or
+    /// deleted, or a `config.yaml` that picks others.
+    private func watchFlows(project: URL) {
+        self.flowWatcher = FileWatcher(paths: [project], since: FileWatcher.now) { [weak self] in
+            self?.refreshFlows(project: project)
+        }
+
+        // They were first read before the watching began, and the setup sheet may have been open since.
+        self.refreshFlows(project: project)
+    }
+
+    private func refreshFlows(project: URL) {
+        let workspaces = MaestroWorkspace.find(in: project)
+
+        if workspaces != self.workspaces {
+            self.workspaces = workspaces
+        }
     }
 
     /// Whether the test a file runs is in the project that's open.
