@@ -78,7 +78,6 @@ struct OverlayCommand: AsyncParsableCommand {
                 output.warn(text: warning)
             }
 
-            output.emit(event: .rendered)
             output.say(text: "Wrote the touch overlay and combined video in \(exported.folderNames.joined(separator: ", ")).")
 
             if let copy {

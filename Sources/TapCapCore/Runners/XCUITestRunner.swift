@@ -42,28 +42,8 @@ public struct XCUITestRunner: TestRunner {
     }
 
     public func build(device: any Device, line: @escaping @Sendable (String) -> Void) async throws {
-        let build = StreamingProcess(executable: "/usr/bin/xcrun", arguments: ["xcodebuild", "build-for-testing", "-quiet"]
-                                     + XcodeProjectManager.arguments(project: self.file.projectURL, scheme: self.file.settings.scheme)
-                                     + ["-destination", "id=\(device.id)"])
-        let output = OutputTail()
-
-        try build.start { text in
-            output.add(line: text)
-            line(text)
-        }
-
-        // Stopping the take while it builds stops the build.
-        let status = await withTaskCancellationHandler {
-            return await build.wait()
-        } onCancel: {
-            build.interrupt()
-        }
-
-        try Task.checkCancellation()
-
-        if status != 0 {
-            throw XcodeProjectError.buildFailed(output.text())
-        }
+        try await XcodeProjectManager.buildForTesting(project: self.file.projectURL, scheme: self.file.settings.scheme, device: device,
+                                                      options: ["-quiet"], line: line)
     }
 
     public func makeRun(device: any Device) throws -> any TestRun {

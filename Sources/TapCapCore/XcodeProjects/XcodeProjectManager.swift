@@ -154,7 +154,7 @@ public struct XcodeProjectManager: Sendable {
 
         do {
             record.tests = try await self.tests(project: project, scheme: scheme, device: chosen, step: step)
-        } catch {
+        } catch let error where !(error is CancellationError) {
             // The fix can be anywhere in the project, not just in its tests.
             record.fingerprint = stamp
             record.failure = String(describing: error)
@@ -174,20 +174,13 @@ public struct XcodeProjectManager: Sendable {
     public func tests(project: URL, scheme: String, device: any Device,
                       step: @escaping @Sendable (String) -> Void) async throws -> [String] {
         let common = Self.arguments(project: project, scheme: scheme) + ["-destination", "id=\(device.id)"]
-        let build = StreamingProcess(executable: "/usr/bin/xcrun", arguments: ["xcodebuild", "build-for-testing"] + common)
         let output = OutputTail()
 
-        try build.start { line in
-            output.add(line: line)
-
+        try await Self.buildForTesting(project: project, scheme: scheme, device: device, output: output) { line in
             // Reported only when it changes: xcodebuild prints some tasks more than once.
             if let described = BuildStep.describe(line: line), output.isNew(step: described) {
                 step(described)
             }
-        }
-
-        if await build.wait() != 0 {
-            throw XcodeProjectError.buildFailed(output.text())
         }
 
         // Written to a file: on standard output the list is mixed with xcodebuild's own messages.
@@ -203,6 +196,34 @@ public struct XcodeProjectManager: Sendable {
         ] + common)
 
         return try self.tests(enumeration: String(decoding: try Data(contentsOf: listFile), as: UTF8.self))
+    }
+
+    /// Builds a scheme's tests, to list them or to run one. Canceling the task stops the build.
+    ///
+    /// - Parameters:
+    ///   - output: keeps the end of the build's output, for the error if it fails.
+    ///   - line: each line xcodebuild prints.
+    static func buildForTesting(project: URL, scheme: String, device: any Device, options: [String] = [], output: OutputTail = OutputTail(),
+                                line: @escaping @Sendable (String) -> Void) async throws {
+        let build = StreamingProcess(executable: "/usr/bin/xcrun", arguments: ["xcodebuild", "build-for-testing"] + options
+                                     + self.arguments(project: project, scheme: scheme) + ["-destination", "id=\(device.id)"])
+
+        try build.start { text in
+            output.add(line: text)
+            line(text)
+        }
+
+        let status = await withTaskCancellationHandler {
+            return await build.wait()
+        } onCancel: {
+            build.interrupt()
+        }
+
+        try Task.checkCancellation()
+
+        if status != 0 {
+            throw XcodeProjectError.buildFailed(output.text())
+        }
     }
 
     /// The tests in `-enumerate-tests` JSON (hierarchical).

@@ -89,12 +89,3 @@ public enum RunnerKind: String, Codable, Sendable {
         }
     }
 }
-
-extension TapCapSettings {
-
-    /// Whether two sets of settings draw touches the same way (only the style does; the flow,
-    /// folder, and scale don't change how a take renders).
-    public func rendersSameAs(other: TapCapSettings) -> Bool {
-        return self.style.drawsLike(other: other.style)
-    }
-}

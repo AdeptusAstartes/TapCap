@@ -7,24 +7,18 @@
 
 import Foundation
 
-/// A main touch source with a backup: the backup's touches are used when the main source can't
-/// start or reads nothing (an Xcode whose log wording TapCap doesn't know yet). Both watch during
-/// the take, but only the one in use is shown live.
+/// A Maestro take's touches on a simulator: from the simulator's touch log (every touch with its real path),
+/// with Maestro's driver log as the backup when that can't start or reads nothing (an Xcode whose log wording
+/// TapCap doesn't know yet). Both watch during the take, but only the one in use is shown live.
 public final class FallbackTouchSource: TouchSource, @unchecked Sendable {
-    public let main: any TouchSource
-    public let backup: any TouchSource
-
-    /// For warnings: "the simulator's touch log", "Maestro's driver log".
-    private let mainName: String
-    private let backupName: String
+    private let main: RecapTouchSource
+    private let backup: MaestroLogSource
     private let lock = NSLock()
     private var mainFailure: String?
 
-    public init(main: any TouchSource, mainName: String, backup: any TouchSource, backupName: String) {
-        self.main = main
-        self.mainName = mainName
-        self.backup = backup
-        self.backupName = backupName
+    public init(udid: String, display: DeviceDisplay) {
+        self.main = RecapTouchSource(udid: udid, display: display)
+        self.backup = MaestroLogSource(udid: udid, display: display)
     }
 
     public func prepare() async throws {
@@ -33,8 +27,6 @@ public final class FallbackTouchSource: TouchSource, @unchecked Sendable {
         } catch {
             self.keep(failure: String(describing: error))
         }
-
-        try await self.backup.prepare()
     }
 
     public func watch(recordingStart: Date, scale: Double, touch: @escaping @Sendable (Int, Touch) -> Void) async {
@@ -64,7 +56,7 @@ public final class FallbackTouchSource: TouchSource, @unchecked Sendable {
 
         if let failure = self.failure() {
             var reading = backupReading
-            reading.warnings.append("Couldn't read \(self.mainName) (\(failure)), so touches come from \(self.backupName).")
+            reading.warnings.append("Couldn't read the simulator's touch log (\(failure)), so touches come from Maestro's driver log.")
             return reading
         }
 
@@ -72,7 +64,7 @@ public final class FallbackTouchSource: TouchSource, @unchecked Sendable {
 
         if mainReading.touches.isEmpty && !backupReading.touches.isEmpty {
             var reading = backupReading
-            reading.warnings.append("\(self.mainName.prefix(1).uppercased() + self.mainName.dropFirst()) had no touches, so they come from \(self.backupName). TapCap may not know this Xcode's log wording yet.")
+            reading.warnings.append("The simulator's touch log had no touches, so they come from Maestro's driver log. TapCap may not know this Xcode's log wording yet.")
             return reading
         }
 
@@ -81,7 +73,6 @@ public final class FallbackTouchSource: TouchSource, @unchecked Sendable {
 
     public func stop() {
         self.main.stop()
-        self.backup.stop()
     }
 
     private func keep(failure: String) {

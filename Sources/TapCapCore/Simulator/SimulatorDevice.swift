@@ -78,17 +78,12 @@ public struct SimulatorDevice: Device, Equatable {
         return try? await Maestro.driver(udid: self.udid)
     }
 
-    /// The simulator's touch log (every touch with its real path), with Maestro's driver log as
-    /// the backup when that can't be read.
+    /// The simulator's touch log needs the screen's size. Without it, there's only Maestro's driver log.
     private func makeMaestroTouchSource() async -> any TouchSource {
-        let display = try? await self.display()
-        let driverLog = MaestroLogSource(udid: self.udid, display: display)
-
-        guard let display else {
-            return driverLog
+        guard let display = try? await self.display() else {
+            return MaestroLogSource(udid: self.udid, display: nil)
         }
 
-        return FallbackTouchSource(main: RecapTouchSource(udid: self.udid, display: display), mainName: "the simulator's touch log",
-                                   backup: driverLog, backupName: "Maestro's driver log")
+        return FallbackTouchSource(udid: self.udid, display: display)
     }
 }

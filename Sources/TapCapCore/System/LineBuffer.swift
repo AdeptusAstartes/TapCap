@@ -19,13 +19,16 @@ public struct LineBuffer: Sendable {
     /// The lines completed by more data.
     public mutating func lines(adding data: Data) -> [String] {
         self.partial.append(data)
-        var lines: [String] = []
 
-        while let newline = self.partial.firstIndex(of: 10) {
-            lines.append(String(decoding: self.partial[self.partial.startIndex..<newline], as: UTF8.self))
-            self.partial.removeSubrange(self.partial.startIndex...newline)
+        guard let lastNewline = self.partial.lastIndex(of: 10) else {
+            return []
         }
 
+        let lines = self.partial[..<lastNewline].split(separator: 10, omittingEmptySubsequences: false).map { line in
+            return String(decoding: line, as: UTF8.self)
+        }
+
+        self.partial.removeSubrange(...lastNewline)
         return lines
     }
 

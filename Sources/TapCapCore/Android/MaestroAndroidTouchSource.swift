@@ -56,8 +56,8 @@ public final class MaestroAndroidTouchSource: TouchSource, @unchecked Sendable {
         var id = 0
 
         while !Task.isCancelled {
-            for line in tail.newLines().split(whereSeparator: \.isNewline) {
-                for next in log.touches(line: String(line)) {
+            for line in tail.newLines() {
+                for next in log.touches(line: line) {
                     touch(id, next)
                     id += 1
                 }

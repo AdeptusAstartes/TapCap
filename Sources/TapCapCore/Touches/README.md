@@ -36,8 +36,7 @@ No single log is enough, so each **touch source** picks its own:
 - `BackBoardTouchSource`, for touches made by hand. It would see a test's touches too, so it's only
   used when nothing else is touching the screen.
 - `MaestroLogSource`: Maestro's driver log.
-- `FallbackTouchSource`: one source with another behind it. Maestro takes use the recap log, backed by
-  the driver log, so an Xcode that rewords its log makes a take less exact instead of empty.
+- `FallbackTouchSource`, for Maestro's takes: the recap log, backed by the driver log, so an Xcode that rewords its log makes a take less exact instead of empty.
 
 There's nowhere better to look. The Mac's side of the simulator (Device Hub and CoreSimulator) logs no
 positions at all, for tests or for mouse clicks.

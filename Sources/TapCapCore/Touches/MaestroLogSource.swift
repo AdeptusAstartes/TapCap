@@ -59,10 +59,10 @@ public final class MaestroLogSource: TouchSource, @unchecked Sendable {
         var reported = 0
 
         while !Task.isCancelled {
-            let text = tail.newLines()
+            let lines = tail.newLines()
 
-            if !text.isEmpty {
-                events += DriverLog.events(in: text)
+            if !lines.isEmpty {
+                events += DriverLog.events(in: lines.joined(separator: "\n"))
                 let touches = Touch.touches(from: events, recordingStart: recordingStart, duration: .greatestFiniteMagnitude,
                                             scale: scale, screen: self.screen)
 
@@ -120,9 +120,7 @@ public final class MaestroLogSource: TouchSource, @unchecked Sendable {
 /// Reads what's been added to a growing file, whole lines at a time.
 final class LogTail {
     private let handle: FileHandle
-
-    // The end of the last read, when it stopped partway through a line.
-    private var partial = Data()
+    private var buffer = LineBuffer()
 
     init?(url: URL) {
         guard let handle = try? FileHandle(forReadingFrom: url) else {
@@ -136,21 +134,12 @@ final class LogTail {
         try? self.handle.close()
     }
 
-    /// The complete lines added since the last call (all of the file, the first time).
-    func newLines() -> String {
-        guard let data = try? self.handle.readToEnd(), !data.isEmpty else {
-            return ""
+    /// The complete lines added since the last call (all of the file's, the first time).
+    func newLines() -> [String] {
+        guard let data = try? self.handle.readToEnd() else {
+            return []
         }
 
-        self.partial.append(data)
-
-        guard let lastNewline = self.partial.lastIndex(of: 10) else {
-            return ""
-        }
-
-        let complete = self.partial[self.partial.startIndex...lastNewline]
-        let text = String(decoding: complete, as: UTF8.self)
-        self.partial.removeSubrange(self.partial.startIndex...lastNewline)
-        return text
+        return self.buffer.lines(adding: data)
     }
 }

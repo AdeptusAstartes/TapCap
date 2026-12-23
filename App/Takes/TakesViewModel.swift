@@ -82,26 +82,26 @@ final class TakesViewModel {
         return take.exportedSettings?.style
     }
 
-    /// Whether the playing take's videos were rendered in a different style than the current one.
-    var isPlayingOutOfDate: Bool {
-        guard let take = self.playing, take.isExported, let rendered = take.exportedSettings,
-              let current = self.document.file?.settings else {
-            return false
+    // Whether the playing take was rendered in the current style, or nil with nothing to compare: it was never
+    // rendered, or its style wasn't saved.
+    private var isRenderedInCurrentStyle: Bool? {
+        guard let rendered = self.playingRenderedStyle, let current = self.document.file?.settings.style else {
+            return nil
         }
 
-        return !rendered.rendersSameAs(other: current)
+        return rendered.drawsLike(other: current)
     }
 
-    /// Whether the current style differs from the one the playing take was rendered in, so a preview would
-    /// show something its rendered video doesn't. A take never rendered (or whose style wasn't saved) always
-    /// counts as different: there's nothing to compare.
-    var hasStyleChanges: Bool {
-        guard let take = self.playing, take.isExported, let rendered = take.exportedSettings,
-              let current = self.document.file?.settings else {
-            return true
-        }
+    /// Whether the playing take's videos were rendered in a different style than the current one. Not with nothing
+    /// to compare.
+    var isPlayingOutOfDate: Bool {
+        return self.isRenderedInCurrentStyle == false
+    }
 
-        return !rendered.rendersSameAs(other: current)
+    /// Whether a preview in the current style would show something the take's rendered video doesn't. With nothing
+    /// to compare, it would.
+    var hasStyleChanges: Bool {
+        return self.isRenderedInCurrentStyle != true
     }
 
     /// Plays or pauses the video the center shows, if it shows one (Take ▸ Play/Pause, the spacebar).

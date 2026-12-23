@@ -53,9 +53,7 @@ final class Output: @unchecked Sendable {
     }
 
     func fail(text: String) {
-        if let collect = self.collect {
-            collect("Error: \(text)")
-        } else if self.json {
+        if self.json {
             self.emit(event: .error(text))
         } else {
             self.write(text: "Error: \(text)\n", to: .standardError)
@@ -64,10 +62,6 @@ final class Output: @unchecked Sendable {
 
     /// A rendering progress line that rewrites itself.
     func progress(label: String, fraction: Double) {
-        if self.collect != nil {
-            return
-        }
-
         let percent = Int((fraction * 100).rounded(.down))
         let changed = self.lock.withLock {
             let changed = percent != self.lastPercent || !self.progressShown
