@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-[![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml) [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/nativitymobile)
+[![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml)
 
 <table>
 <tr>
@@ -188,7 +188,9 @@ Read the code and judge for yourself.
 
 ## Support TapCap
 
-TapCap is free, and it always will be. If it saved you some time, you can [buy me a coffee](https://buymeacoffee.com/nativitymobile).
+If TapCap helped you make your App Store preview, I'd love to hear about it. Donations are welcome too.
+
+<a href="https://buymeacoffee.com/nativitymobile"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="270" alt="Buy me a coffee"></a>
 
 ## Contributing
 
