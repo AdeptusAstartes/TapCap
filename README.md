@@ -21,9 +21,17 @@ Claude wrote the code. I designed it, directed it, and reviewed it.<br><br>
 drawn in. Start with one of the great-looking presets, then adjust its color, size, timing, and effects until it's
 just right.**
 
+https://github.com/user-attachments/assets/b9860ca7-bcb6-4fee-a1d3-87ee2dad6f19
+
 Recording an app by hand is a performance. Every tap and swipe has to be timed just right, and if you fumble one,
 you start over. With TapCap, a UI automation does the performing. You decide what happens, and it plays out the
-same way in every take. When your design changes, run it again.
+same way in every take.
+
+**Write it once, and record it for every release.** The automation stays in your project. When a new version of your
+app is ready, run it again, or change it first if something moved, and you have a new video.
+
+It works for other languages too. Set your app to another language, record the same automation, and that App Store
+listing gets a preview of its own.
 
 A UI automation is anything that drives your app for you, whether that's a Maestro flow, an XCUITest, or an
 Espresso or UI Automator test. It doesn't have to test anything. If you've never made one, an AI agent can write
