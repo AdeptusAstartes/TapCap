@@ -1,0 +1,123 @@
+# Makes a release from a version tag, like 1.0.0: set the version and build number in Xcode, commit, and push a tag
+# with the same version. It builds and signs TapCap, has Apple
+# notarize it, and leaves a draft release on GitHub to try and then publish. Nobody gets it until it's published:
+# the app looks for updates in the latest published release.
+#
+# The secrets are in the "release" environment, which only version tags can use, and only once the maintainer approves
+# the run. For the same reason this uses no caches and no actions but GitHub's own.
+
+name: Release
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: xcode-27
+    environment: release
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Use the newest released Xcode
+        run: |
+          # Released ones only: betas and release candidates are left out.
+          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
+            | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+          sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
+          xcodebuild -version
+
+      # Sparkle compares build numbers, not versions: with the same one, nobody would be offered the update.
+      - name: Check the version and build number
+        run: |
+          settings=$(xcodebuild -project TapCap.xcodeproj -scheme TapCap -configuration Release -showBuildSettings -json)
+          version=$(echo "$settings" | jq -r '.[0].buildSettings.MARKETING_VERSION')
+          build=$(echo "$settings" | jq -r '.[0].buildSettings.CURRENT_PROJECT_VERSION')
+          last=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/appcast.xml" \
+            | sed -nE 's#.*<sparkle:version>([0-9]+)</sparkle:version>.*#\1#p' | head -1 || true)
+          echo "Version $version, build $build. The last release was build ${last:-none}."
+
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in Xcode is $version."
+            exit 1
+          fi
+
+          if [ "$build" -le "${last:-0}" ]; then
+            echo "::error::The build number in Xcode is $build. It has to be higher than the last release's, $last."
+            exit 1
+          fi
+
+      # In a keychain of its own, which goes when the machine does.
+      - name: Get the certificate
+        env:
+          CERTIFICATE: ${{ secrets.DEVELOPER_ID_CERTIFICATE }}
+          PASSWORD: ${{ secrets.DEVELOPER_ID_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          keychain_password=$(uuidgen)
+          echo -n "$CERTIFICATE" | base64 --decode -o "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$PASSWORD" -T /usr/bin/codesign -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/certificate.p12"
+
+      - name: Build, sign and make the disk image
+        env:
+          SIGNING_IDENTITY: Developer ID Application
+        run: |
+          Scripts/make-release.sh
+          mkdir "$RUNNER_TEMP/release"
+          mv ".build/distribution/TapCap-$GITHUB_REF_NAME.dmg" "$RUNNER_TEMP/release/"
+
+      # Apple's check, which macOS looks for before it opens a download. Stapling puts the result in the disk image.
+      - name: Notarize
+        env:
+          KEY: ${{ secrets.NOTARY_KEY }}
+          KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          ISSUER: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          disk_image="$RUNNER_TEMP/release/TapCap-$GITHUB_REF_NAME.dmg"
+          echo "$KEY" > "$RUNNER_TEMP/notary.p8"
+          account=(--key "$RUNNER_TEMP/notary.p8" --key-id "$KEY_ID" --issuer "$ISSUER")
+          xcrun notarytool submit "$disk_image" "${account[@]}" --wait --timeout 1h --output-format json | tee "$RUNNER_TEMP/notary.json"
+
+          # When Apple says no, its log says why.
+          if [ "$(jq -r .status "$RUNNER_TEMP/notary.json")" != "Accepted" ]; then
+            xcrun notarytool log "$(jq -r .id "$RUNNER_TEMP/notary.json")" "${account[@]}"
+            exit 1
+          fi
+
+          rm "$RUNNER_TEMP/notary.p8"
+          xcrun stapler staple "$disk_image"
+          spctl --assess --type open --context context:primary-signature --verbose "$disk_image"
+
+      # The list of versions the app reads, signed with the key it checks updates against. Last, because it signs the
+      # finished disk image.
+      - name: Make the update feed
+        env:
+          SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          echo "$SPARKLE_KEY" | .build/distribution/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast \
+            --ed-key-file - \
+            --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/" \
+            --full-release-notes-url "https://github.com/$GITHUB_REPOSITORY/releases" \
+            "$RUNNER_TEMP/release"
+
+          # With the wrong key it only warns, and leaves out the signature: TapCap would then refuse the update.
+          grep -q "sparkle:edSignature" "$RUNNER_TEMP/release/appcast.xml"
+
+      - name: Leave a draft release
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes --title "TapCap $GITHUB_REF_NAME" \
+            "$RUNNER_TEMP/release/TapCap-$GITHUB_REF_NAME.dmg" "$RUNNER_TEMP/release/appcast.xml"
+          shasum -a 256 "$RUNNER_TEMP/release/"*.dmg
