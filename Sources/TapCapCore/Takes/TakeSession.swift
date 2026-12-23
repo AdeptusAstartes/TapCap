@@ -60,7 +60,7 @@ public final class TakeSession: @unchecked Sendable {
 
     /// How long an app takes to fade in over its launch screen, once it has something to show: 0.2 to 0.35 s on
     /// a simulator and an emulator, and a little more to be safe.
-    private static let openingFade = 0.4
+    static let openingFade = 0.4
 
     // What the test printed and what TapCap warned about, saved with the take.
     private var output: [String] = []
@@ -364,16 +364,27 @@ public final class TakeSession: @unchecked Sendable {
     }
 
     /// How many seconds of the recording go by before the app the test opens is on screen, if they're to be left
-    /// out. Nil if anything was touched first: the app opening is then part of what the test shows. Nor is it left
-    /// out of a take by hand, where the person chose what to record.
+    /// out. They aren't for a take by hand, where the person chose what to record.
     private func opening(recordingStart: Date, duration: Double, touches: [Touch]) async -> Double? {
         guard self.file.settings.startWhenAppIsOpen, self.file.settings.runner != .manual,
-              let opened = await self.device.appOpened(after: recordingStart)?.timeIntervalSince(recordingStart) else {
+              let opened = await self.device.appOpened(after: recordingStart) else {
             return nil
         }
 
-        let firstTouch = touches.map(\.start).min() ?? duration
-        return opened < firstTouch ? min(opened + Self.openingFade, firstTouch) : nil
+        return Self.opening(appOpened: opened.timeIntervalSince(recordingStart), firstTouch: touches.map(\.start).min(), duration: duration)
+    }
+
+    /// How much to leave out, in seconds: until the app has faded in, or until the first touch if that's sooner.
+    /// Nil if anything was touched before the app opened, which makes its opening part of what the test shows, or if
+    /// nothing would be left of the recording.
+    static func opening(appOpened: Double, firstTouch: Double?, duration: Double) -> Double? {
+        let faded = appOpened + Self.openingFade
+
+        guard let firstTouch else {
+            return faded < duration ? faded : nil
+        }
+
+        return appOpened < firstTouch ? min(faded, firstTouch) : nil
     }
 
     /// Starts recording, and returns the moment it began.

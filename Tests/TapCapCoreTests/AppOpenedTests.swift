@@ -44,6 +44,22 @@ struct AppOpenedTests {
         #expect(DisplayedLog.appOpened(log: log, bootedAt: bootedAt, after: bootedAt.addingTimeInterval(50)) == nil)
     }
 
+    /// The app's opening is left out until it has faded in, but never a touch, however soon after opening it comes.
+    @Test func theOpeningIsLeftOutButNeverATouch() {
+        let faded = 5 + TakeSession.openingFade
+        let duringFade = 5 + TakeSession.openingFade / 2
+
+        #expect(TakeSession.opening(appOpened: 5, firstTouch: 8, duration: 20) == faded)
+        #expect(TakeSession.opening(appOpened: 5, firstTouch: duringFade, duration: 20) == duringFade)
+
+        // Something was touched before the app opened, so its opening is part of the test.
+        #expect(TakeSession.opening(appOpened: 5, firstTouch: 3, duration: 20) == nil)
+
+        // With no touches, it's left out unless that's all there is: the take was stopped as the app opened.
+        #expect(TakeSession.opening(appOpened: 5, firstTouch: nil, duration: 20) == faded)
+        #expect(TakeSession.opening(appOpened: 5, firstTouch: nil, duration: duringFade) == nil)
+    }
+
     /// Every picture after the cut keeps its place, or touches would be drawn at the wrong time. The frames are
     /// uneven, as the simulator records them (only when the screen changes), each a different gray. The cut is
     /// between two of them, where there's no frame to start from.
