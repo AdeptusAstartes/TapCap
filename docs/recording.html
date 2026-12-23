@@ -45,8 +45,10 @@
 <li><strong>It checks the device.</strong> If something is already running that would make the take fail, TapCap tells you what it is. Click Stop It and Record to stop it and go on.</li>
 <li><strong>It builds UI tests.</strong> This happens before recording starts, so the wait isn't in your video. The time a flow or test takes to start up isn't either.</li>
 <li><strong>It records</strong> while the flow or test runs. Leave the device alone until it's done.</li>
+<li><strong>It leaves out the launch.</strong> The video starts when your app's first screen appears, without the home screen or the launch screen. If your app then shows its own splash animation or loading screen, that's still in the video.</li>
 <li><strong>It draws the touches</strong> and opens the finished video in the center.</li>
 </ol>
+<p>To keep the launch in the video, choose File ▸ Project Settings…, turn off "Start the video once the app is open", and record again. Nothing is left out if your flow or test touches something before the app opens, if TapCap can't tell when the app opened, or if you're recording by hand.</p>
 <p>To end a take early, click Stop, or press ⌘. (Command-period). You keep what was recorded up to then.</p>
 </section>
 
