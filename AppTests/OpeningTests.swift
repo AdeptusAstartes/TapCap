@@ -322,7 +322,7 @@ struct OpeningTests {
         let document = self.makeDocument()
 
         document.open(url: flow)
-        try document.projectSettings?.save()
+        document.projectSettings?.save()
         #expect(document.flowURL?.path == flow.path)
         #expect(document.workspaces.isEmpty)
     }
