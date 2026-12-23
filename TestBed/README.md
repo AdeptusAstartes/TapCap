@@ -104,6 +104,8 @@ each one against what the app says it was touched with (below):
   app got it.
 - **Something is drawn** where each touch is, in the take's overlay.
 - **The recording is the device's full size.**
+- **The recording starts with the app open,** not with the home screen or the app's launch screen. Takes by hand
+  aren't checked for this: they start wherever the person started them.
 
 | Platform | Takes |
 |---|---|

@@ -99,5 +99,10 @@ struct AndroidTakeTests {
         #expect(take.record.passed == (during == nil ? passed : nil))
         TakeCheck.check(take: take, expected: expected, counts: counts)
         try await TakeCheck.checkDrawing(take: take, display: try await device.display())
+
+        // A take by hand starts wherever the person started it.
+        if during == nil {
+            try await TakeCheck.checkStart(take: take)
+        }
     }
 }

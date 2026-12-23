@@ -111,6 +111,22 @@ enum TakeCheck {
         }
     }
 
+    /// Checks that the recording starts with the app open, not with the home screen or the app's launch screen: its
+    /// first frame looks like the one just before the first touch, when the app has been waiting on that screen.
+    static func checkStart(take: Take) async throws {
+        let firstTouch = try #require(take.record.touches.map(\.start).min(), "The take has no touches")
+        let recording = FrameReader(url: take.recordingURL)
+        let first = try await recording.thumbnail(time: 0)
+        let settled = try await recording.thumbnail(time: max(firstTouch - 0.05, 0))
+
+        let different = zip(first, settled).filter { one, other in
+            return abs(Int(one) - Int(other)) > 40
+        }.count
+
+        // A clock that ticks changes far less than this, and even a plain launch screen lacks the big heart button.
+        #expect(Double(different) / Double(first.count) < 0.01, "The recording in \(take.folder.path) doesn't start with the app open")
+    }
+
     /// Where the finger is a moment after a touch starts: along its path, or straight from start to end.
     private static func point(touch: Touch, after time: Double) -> VideoPoint {
         if let path = touch.path, let last = path.last(where: { point in
@@ -140,18 +156,34 @@ private struct FrameReader {
 
     /// The pixels in a square around a point, as RGBA bytes.
     func pixels(around point: VideoPoint, time: Double) async throws -> [UInt8] {
+        let image = try await self.image(time: time)
+        let side = 120
+
+        // Core Graphics counts up from the bottom, and the touch goes in the middle.
+        return Self.bytes(of: image, width: side, height: side,
+                          drawnIn: CGRect(x: Double(side) / 2 - point.x, y: Double(side) / 2 - (Double(image.height) - point.y),
+                                          width: Double(image.width), height: Double(image.height)))
+    }
+
+    /// The whole frame, small, as RGBA bytes.
+    func thumbnail(time: Double) async throws -> [UInt8] {
+        let width = 60
+        let height = 120
+        return Self.bytes(of: try await self.image(time: time), width: width, height: height, drawnIn: CGRect(x: 0, y: 0, width: width, height: height))
+    }
+
+    private func image(time: Double) async throws -> CGImage {
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: self.url))
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
-        let image = try await generator.image(at: CMTime(seconds: time, preferredTimescale: 90_000)).image
-        let side = 120
-        var bytes = [UInt8](repeating: 0, count: side * side * 4)
-        let context = CGContext(data: &bytes, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        return try await generator.image(at: CMTime(seconds: time, preferredTimescale: 90_000)).image
+    }
 
-        // Core Graphics counts up from the bottom, and the touch goes in the middle.
-        context?.draw(image, in: CGRect(x: Double(side) / 2 - point.x, y: Double(side) / 2 - (Double(image.height) - point.y),
-                                        width: Double(image.width), height: Double(image.height)))
+    private static func bytes(of image: CGImage, width: Int, height: Int, drawnIn rect: CGRect) -> [UInt8] {
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        context?.draw(image, in: rect)
         return bytes
     }
 }
