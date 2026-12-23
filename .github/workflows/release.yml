@@ -1,5 +1,5 @@
-# Makes a release from a version tag, like 1.0.0: set the version and build number in Xcode, commit, and push a tag
-# with the same version. It builds and signs TapCap, has Apple
+# Makes a release from a version tag, like 1.0.0: set the version and build number in Xcode, commit, push,
+# and once the tests pass, push a tag with the same version. It builds and signs TapCap, has Apple
 # notarize it, and leaves a draft release on GitHub to try and then publish. Nobody gets it until it's published:
 # the app looks for updates in the latest published release.
 #
@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  checks: read
 
 jobs:
   release:
@@ -25,6 +26,18 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
+
+      # Green means this code was tested: a push that skips its tests only does if what's there already passed them.
+      - name: Check that the tests passed
+        run: |
+          result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Tests" \
+            --jq '.check_runs[0] | .conclusion // .status // "none"')
+          echo "Tests: $result"
+
+          if [ "$result" != "success" ]; then
+            echo "::error::The Tests check on this commit isn't green ($result). Once it is, run this again."
+            exit 1
+          fi
 
       - name: Use the newest released Xcode
         run: |
