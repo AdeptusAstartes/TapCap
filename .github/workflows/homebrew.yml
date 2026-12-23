@@ -1,0 +1,63 @@
+# Tells Homebrew about a release once the maintainer publishes it: puts its version and its disk image's checksum in
+# the cask in AdeptusAstartes/homebrew-apps, which is what `brew install --cask adeptusastartes/apps/tapcap` reads.
+#
+# The key can only write to that repository. It's in the "homebrew" environment, which only version tags can use.
+
+name: Homebrew
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency: homebrew
+
+jobs:
+  cask:
+    name: Update the cask
+    runs-on: ubuntu-latest
+    environment: homebrew
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: AdeptusAstartes/homebrew-apps
+          ssh-key: ${{ secrets.HOMEBREW_DEPLOY_KEY }}
+
+      - name: Update the cask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Publishing an older version again, or a pre-release, shouldn't move everyone to it.
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+
+          if [ "$latest" != "$GITHUB_REF_NAME" ]; then
+            echo "$GITHUB_REF_NAME isn't the latest release ($latest is), so the cask stays as it is."
+            exit 0
+          fi
+
+          # The public download, as Homebrew gets it.
+          disk_image="$RUNNER_TEMP/TapCap.dmg"
+          curl -fsSL --retry 5 --retry-all-errors -o "$disk_image" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/TapCap-$GITHUB_REF_NAME.dmg"
+          checksum=$(shasum -a 256 "$disk_image" | cut -d ' ' -f 1)
+
+          cask=Casks/tapcap.rb
+          perl -pi -e "s/^  version \".*\"/  version \"$GITHUB_REF_NAME\"/; s/^  sha256 \".*\"/  sha256 \"$checksum\"/" "$cask"
+
+          if ! grep -q "^  version \"$GITHUB_REF_NAME\"$" "$cask" || ! grep -q "^  sha256 \"$checksum\"$" "$cask"; then
+            echo "::error::Couldn't find the version and checksum to change in $cask."
+            exit 1
+          fi
+
+          if git diff --quiet; then
+            echo "The cask is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --message "TapCap $GITHUB_REF_NAME" -- "$cask"
+          git push
