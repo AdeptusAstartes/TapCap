@@ -52,7 +52,7 @@ public struct TapCapSettings: Equatable, Codable, Sendable {
 
     /// Whether the device's status bar is overridden during takes (and while the app has the project open):
     /// a fixed time, full battery and signal, as in screenshots and app previews. The real one comes back after.
-    public var overrideStatusBar: Bool = true
+    public var overrideStatusBar: Bool = false
 
     /// The videos each take makes besides its own, at sizes made for where they're going (see `VideoOutput`).
     public var outputs: [VideoOutput] = []
