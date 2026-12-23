@@ -34,18 +34,21 @@ struct PaneHeader<Trailing: View>: View {
                 }
             }
             .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: self.sideWidth, alignment: .leading)
 
+            // A plain spacer gives way to what's beside it; one with a frame, even an empty one, doesn't.
             if self.middleWidth > 0 {
                 Spacer()
                     .frame(width: self.middleWidth)
+            } else {
+                Spacer()
             }
 
             HStack(spacing: 10) {
                 self.trailing
             }
             .lineLimit(1)
-            .frame(maxWidth: self.middleWidth > 0 ? .infinity : nil, alignment: .trailing)
+            .frame(maxWidth: self.sideWidth, alignment: .trailing)
             .buttonStyle(.bordered)
             .controlSize(.large)
             .labelStyle(.titleAndIcon)
@@ -56,6 +59,12 @@ struct PaneHeader<Trailing: View>: View {
         .overlay(alignment: .bottom) {
             Divider()
         }
+    }
+
+    // With the middle kept free, both sides are the same width, so it's in the center. Otherwise each is as wide as
+    // what's in it.
+    private var sideWidth: CGFloat? {
+        return self.middleWidth > 0 ? .infinity : nil
     }
 }
 
@@ -70,6 +79,17 @@ extension PaneHeader where Trailing == EmptyView {
 #Preview("Pane headers") {
     VStack(spacing: 0) {
         PaneHeader(title: "iPhone 18 Pro")
+
+        // The style panel's, at its width.
+        PaneHeader(title: "Style Editor") {
+            Text(.styleDifferent)
+                .foregroundStyle(.orange)
+
+            Button(.styleReset) {
+            }
+            .buttonStyle(.link)
+        }
+        .frame(width: 420)
 
         // As wide as the center gets in a small window, and in a narrower one than it can be.
         ForEach([760.0, 500.0, 400.0], id: \.self) { width in
