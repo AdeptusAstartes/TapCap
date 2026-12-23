@@ -99,7 +99,7 @@ public struct UITestInputs: Equatable, Sendable {
         return UITestInputs(files: [], folders: [project.deletingLastPathComponent()], isPrecise: false)
     }
 
-    /// A quick stamp of the inputs' paths, sizes and dates, without reading them. It's only for
+    /// A quick stamp of the inputs' paths, sizes, and dates, without reading them. It's only for
     /// noticing that something changed since a failure, where a needless retry does no harm.
     func stamp(xcodeVersion: String) -> String {
         var lines: [String] = []
@@ -117,7 +117,7 @@ public struct UITestInputs: Equatable, Sendable {
         }.joined()
     }
 
-    /// The single files and every file in the folders (hidden files, build output and Xcode's own
+    /// The single files and every file in the folders (hidden files, build output, and Xcode's own
     /// record of what each person has open left out; that last one changes all the time).
     func allFiles() -> [URL] {
         var all = self.files.filter { file in
@@ -292,7 +292,7 @@ public struct UITestInputs: Equatable, Sendable {
     }
 }
 
-/// A file's size, modification date and content hash, so it's only read again when it changes.
+/// A file's size, modification date, and content hash, so it's only read again when it changes.
 public struct FileHash: Codable, Equatable, Sendable {
     public var size: Int
     public var modified: Date

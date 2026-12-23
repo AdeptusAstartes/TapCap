@@ -9,7 +9,7 @@ import Foundation
 
 /// Reads touches from a Perfetto trace, Android's system-wide recorder. Its
 /// `android.input.inputevent` data source has every touch Android's input dispatcher handles, every
-/// finger, whoever made it: Maestro, an instrumented test or a person. Only Google APIs emulator
+/// finger, whoever made it: Maestro, an instrumented test, or a person. Only Google APIs emulator
 /// images offer that data source; Google Play images don't.
 ///
 /// Positions are in the upright screen's pixels, however the screen is turned.

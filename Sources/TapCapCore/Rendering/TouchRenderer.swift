@@ -33,7 +33,7 @@ public enum TouchRendererError: Error, CustomStringConvertible {
 ///
 /// Output is premultiplied alpha, BGRA, 8 bits per channel.
 ///
-/// Sendable because everything it holds is set once and thread-safe: Metal's device, queue and
+/// Sendable because everything it holds is set once and thread-safe: Metal's device, queue, and
 /// pipeline state, and the CoreVideo texture cache.
 public final class TouchRenderer: @unchecked Sendable {
     public let device: MTLDevice

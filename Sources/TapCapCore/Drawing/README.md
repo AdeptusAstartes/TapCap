@@ -3,7 +3,7 @@
 How a touch becomes pixels. Four folders share the work, and this is the map of all of them.
 
 The thing to understand first: **a frame is a function of time.** Nothing here animates, remembers the
-last frame or runs a timer. Ask what a touch looks like at 3.217 s and you get the same answer every
+last frame, or runs a timer. Ask what a touch looks like at 3.217 s and you get the same answer every
 time, whether it's for a video being written or the live view. That's what keeps the preview and the
 exported video the same, and makes the drawing testable.
 
@@ -37,7 +37,7 @@ folder. `AGENTS.md` has the steps.
 ## Lighting and distortion
 
 Most effects only add light on top, so the overlay video stays a transparent layer. A **distortion**
-(Ripple, Glass, Dent and the like) redraws the app's own pixels, bent. It needs the recording to read
+(Ripple, Glass, Dent, and the like) redraws the app's own pixels, bent. It needs the recording to read
 from, and the overlay then carries a copy of the app under each touch. Two things follow:
 
 - Distortions are drawn first, under everything. Only one can be on.

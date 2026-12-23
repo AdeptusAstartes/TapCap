@@ -110,7 +110,7 @@ struct AndroidTouchTests {
 
     // MARK: - Maestro's log
 
-    /// Every way Maestro 2.14.0 taps, swipes and scrolls, then landscape right and upside down.
+    /// Every way Maestro 2.14.0 taps, swipes, and scrolls, then landscape right and upside down.
     @Test func readsEveryKindOfMaestroTouch() throws {
         let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 17, hour: 12, minute: 23)))
         var log = MaestroAndroidLog(recordingStart: start, screen: self.screen)

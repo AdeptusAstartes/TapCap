@@ -129,7 +129,7 @@ struct AndroidProjectTests {
 
     // MARK: - Reading projects
 
-    /// Makes a project with an app, a library and a module without device tests. Its `gradlew` leaves a
+    /// Makes a project with an app, a library, and a module without device tests. Its `gradlew` leaves a
     /// file behind if anything runs it.
     func makeProject() throws -> URL {
         let project = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

@@ -5,7 +5,7 @@
 //  Created on 12/16/26.
 //
 
-/// The Neon effect: outlines, pulses and line trails are drawn as tubes of light, white-hot
+/// The Neon effect: outlines, pulses, and line trails are drawn as tubes of light, white-hot
 /// along their middle, that bloom out into the surrounding screen and flicker on like a neon
 /// sign. Replaces the soft glow while it's on.
 public struct Neon: TouchEffect {

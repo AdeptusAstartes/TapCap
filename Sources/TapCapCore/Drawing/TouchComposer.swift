@@ -46,7 +46,7 @@ public struct TouchComposer: Sendable {
     }
 
     /// Appends what to draw for one touch at a moment in the video, back to front: the trail,
-    /// pulse and glow every style shares, what the effects draw under the indicator, the
+    /// pulse, and glow every style shares, what the effects draw under the indicator, the
     /// indicator, and what they draw over it. Then the color's opacity and the effects' finishing
     /// touches apply to every shape the touch drew.
     public func draw(touch: Touch, at now: Double, into frame: inout TouchFrame) {

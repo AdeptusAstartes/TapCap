@@ -88,7 +88,7 @@ public struct TouchMoment {
         return Self.flicker(age: age, effects: self.effects)
     }
 
-    /// An outline, pulse or line trail, lit by the first effect that lights outlines (Neon
+    /// An outline, pulse, or line trail, lit by the first effect that lights outlines (Neon
     /// before Plasma); unchanged (flat) if none does.
     public func lit(outline: ShapeDraw) -> ShapeDraw {
         for effect in self.effects {

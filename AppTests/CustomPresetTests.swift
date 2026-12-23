@@ -21,7 +21,7 @@ final class CustomPresetTests {
         return PresetManager(folder: self.folder.appendingPathComponent("Presets"))
     }
 
-    /// Bold with a setting, the color, the size and an effect changed.
+    /// Bold with a setting, the color, the size, and an effect changed.
     private var changedBold: TouchStyle {
         var style = Self.builtIn(name: "Bold").applied(keeping: TouchStyle()).turning(effect: .neon, on: true)
         style.color = "#FF0000"
@@ -205,7 +205,7 @@ final class CustomPresetTests {
     }
 
     // MARK: - Picking
-    /// The person's own preset brings its color, size and effects. A built-in one leaves them as they are.
+    /// The person's own preset brings its color, size, and effects. A built-in one leaves them as they are.
     @Test func pickingAPresetLoadsWhatItHolds() throws {
         let preset = try self.manager.add(style: self.changedBold, name: "Mine")
         let editor = StyleEditorViewModel(presetManager: self.manager)
@@ -277,7 +277,7 @@ final class CustomPresetTests {
         #expect(editor.differences.differs(setting: \.fillOpacity))
         #expect(!editor.differences.differs(setting: \.outlineWidth))
 
-        // A take from another preset, in the same color, size and effects.
+        // A take from another preset, in the same color, size, and effects.
         editor.style = preset.style
         editor.takeStyle = {
             return Self.builtIn(name: "Outline").applied(keeping: preset.style)

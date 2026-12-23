@@ -27,10 +27,10 @@ public enum AndroidProjectError: Error, CustomStringConvertible {
     }
 }
 
-/// Everything TapCap knows about Android projects: which ones are in a folder, and their modules, tests and
+/// Everything TapCap knows about Android projects: which ones are in a folder, and their modules, tests, and
 /// build variants. It keeps no state, so it isn't a singleton. Running a test is `InstrumentedTestRunner`'s job.
 ///
-/// Projects, modules and tests come from the project's files alone. That relies on the Android standard:
+/// Projects, modules, and tests come from the project's files alone. That relies on the Android standard:
 /// instrumented tests are JUnit 4 functions marked `@Test`, in a module's `src/androidTest` folder, or
 /// `src/androidTest<Variant>` for one variant.
 ///

@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// The bar under the panes. Clicking it opens or closes the output drawer. During a take
-/// or a render it shows what's happening, the touch count and the output's newest line; after a failed
+/// or a render it shows what's happening, the touch count, and the output's newest line; after a failed
 /// take, that it failed, and after one with warnings, what they are.
 struct StatusLine: View {
     let viewModel: RecordingViewModel

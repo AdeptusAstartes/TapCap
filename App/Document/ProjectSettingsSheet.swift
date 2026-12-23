@@ -9,7 +9,7 @@ import TapCapCore
 import SwiftUI
 
 /// Sets up a new project or manual recording: its name (manual only), which kind of test to record if
-/// there's more than one, its outputs and takes folder. Its file's place is asked last, in a Save panel.
+/// there's more than one, its outputs, and takes folder. Its file's place is asked last, in a Save panel.
 /// From Project Settings…, it moves the file too.
 struct ProjectSettingsSheet: View {
     @Bindable var viewModel: ProjectSettingsViewModel

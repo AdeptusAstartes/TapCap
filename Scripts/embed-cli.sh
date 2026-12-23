@@ -21,7 +21,7 @@ else
     SWIFT_CONFIGURATION=debug
 fi
 
-# Xcode's build settings (SDKROOT, toolchain paths and so on) confuse SwiftPM, so it gets a
+# Xcode's build settings (SDKROOT, toolchain paths, and so on) confuse SwiftPM, so it gets a
 # clean environment.
 env -i HOME="${HOME}" PATH="/usr/bin:/bin:/usr/sbin:/sbin" DEVELOPER_DIR="${DEVELOPER_DIR}" \
     /usr/bin/xcrun swift build --package-path "${SRCROOT}" --configuration "${SWIFT_CONFIGURATION}" --product tapcap

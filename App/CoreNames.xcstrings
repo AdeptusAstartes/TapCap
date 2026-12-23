@@ -794,7 +794,7 @@
       }
     },
     "Opacity" : {
-      "comment" : "A setting in the advanced settings: how solid the pulse, the trail or the Radiant effect's light is.",
+      "comment" : "A setting in the advanced settings: how solid the pulse, the trail, or the Radiant effect's light is.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

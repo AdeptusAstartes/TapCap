@@ -46,7 +46,7 @@ public protocol TouchEffect: Codable, Equatable, Sendable {
     /// the style would be.
     func endTime(of touch: Touch, in composer: TouchComposer) -> Double?
 
-    /// Light for the style's outlines, pulses and line trails (Neon, Plasma), if it lights them.
+    /// Light for the style's outlines, pulses, and line trails (Neon, Plasma), if it lights them.
     func outlineLight(touchSize: Double) -> OutlineLight?
 
     /// How brightly the style shows this many seconds in, as it switches on (1 is fully).

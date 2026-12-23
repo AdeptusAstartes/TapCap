@@ -64,7 +64,7 @@ public struct ShapeDraw: Equatable, Sendable {
     public var time: Float = 0
 
     /// Prism: how much the color turns through the rainbow (0 is not at all; the shape must be
-    /// painted pure red, see the shader), how fast (turns a second) and how many rainbows go
+    /// painted pure red, see the shader), how fast (turns a second), and how many rainbows go
     /// around the shape.
     public var prism: Float = 0
     public var prismSpeed: Float = 0

@@ -79,7 +79,7 @@ public struct StyleChange: Equatable, Sendable {
         return effects.isEmpty ? "none" : effects.map(\.rawValue).joined(separator: ", ")
     }
 
-    /// A style with the change made. As in the app, a built-in preset keeps the style's color, size and effects,
+    /// A style with the change made. As in the app, a built-in preset keeps the style's color, size, and effects,
     /// and one the person saved brings its own.
     public func applied(to style: TouchStyle, customPresets: [CustomPreset]) throws -> TouchStyle {
         var style = try self.preset.map { name in

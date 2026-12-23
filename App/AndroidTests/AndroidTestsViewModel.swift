@@ -8,7 +8,7 @@
 import TapCapCore
 import Foundation
 
-/// The Android tests that can be recorded: the open Android projects, and their modules, build variants and
+/// The Android tests that can be recorded: the open Android projects, and their modules, build variants, and
 /// tests. Modules and tests are read from the project's files, again whenever a test file changes. Only
 /// Gradle knows the variants, so it's asked once for each module that's shown.
 @MainActor

@@ -55,7 +55,7 @@ final class AppViewModel {
         self.connect()
     }
 
-    /// The app's window appeared: welcomes someone new, reopens what was open last and finds the
+    /// The app's window appeared: welcomes someone new, reopens what was open last, and finds the
     /// running devices.
     func start() async {
         self.welcome.showIfNeeded()

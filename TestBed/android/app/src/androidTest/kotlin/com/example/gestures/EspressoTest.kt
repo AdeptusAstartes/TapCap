@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * A tap, a long press and a swipe with Espresso, whose touches go through the system's input dispatcher. Espresso
+ * A tap, a long press, and a swipe with Espresso, whose touches go through the system's input dispatcher. Espresso
  * can't find Compose's elements, so they're made on the whole screen, whose middle is the like button.
  */
 @RunWith(AndroidJUnit4::class)

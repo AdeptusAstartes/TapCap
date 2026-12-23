@@ -7,7 +7,7 @@
 
 /// The Glass effect: a lens under the finger that magnifies the app and bends it strongly
 /// near its rim, where colors fringe a little, with light along the rim. It follows the finger,
-/// appears and fades with the indicator.
+/// and appears and fades with the indicator.
 public struct Glass: Distortion {
     public var enabled: Bool = false
 

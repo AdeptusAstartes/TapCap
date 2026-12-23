@@ -136,7 +136,7 @@ enum Choosing {
         return answer == "y" || answer == "yes"
     }
 
-    /// The TapCap file for a flow, Xcode project or Android project, with the test asked for picked.
+    /// The TapCap file for a flow, Xcode project, or Android project, with the test asked for picked.
     private static func projectFile(target: URL, options: TestOptions, create: Bool, output: Output) throws -> TapCapFile {
         if MaestroWorkspace.isConfig(url: target) {
             throw TapCapFileError.workspaceConfig(target)

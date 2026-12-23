@@ -60,7 +60,7 @@ settles it is knowing exactly which files decide the list, and noticing when the
 
 App code isn't on the list, so editing the app never rebuilds the tests.
 
-Projects, workspaces and schemes are read with [XcodeProj](https://github.com/tuist/XcodeProj), not
+Projects, workspaces, and schemes are read with [XcodeProj](https://github.com/tuist/XcodeProj), not
 by hand. Xcode's formats change (Xcode 27.2 introduced a JSON `project.xcproj`), and the library
 keeps up with them. Test plans are small JSON files that TapCap decodes itself.
 

@@ -51,7 +51,7 @@ enum CLIError: Error, CustomStringConvertible {
             return "To run a UI test in \(url.lastPathComponent), give --scheme and --test (like AppUITests/PreviewTests/testPreview). `tapcap tests \(url.lastPathComponent) --scheme <scheme>` lists them."
 
         case .needsModuleVariantAndTest(let url):
-            return "To run an Android test in \(url.lastPathComponent), give --module, --variant and --test (like :app, debug and com.example.app.JourneyTest#journey). `tapcap tests \(url.lastPathComponent)` lists them."
+            return "To run an Android test in \(url.lastPathComponent), give --module, --variant, and --test (like :app, debug, and com.example.app.JourneyTest#journey). `tapcap tests \(url.lastPathComponent)` lists them."
 
         case .unknownOutput(let name):
             return "There's no output \"\(name)\". The outputs: \(VideoOutput.allCases.map(\.rawValue).joined(separator: ", "))."

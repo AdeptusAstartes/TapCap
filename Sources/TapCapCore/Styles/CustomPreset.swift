@@ -8,7 +8,7 @@
 import Foundation
 
 /// A preset someone saved. The built-in ones are code (`StylePreset`); this is a file with every value of a
-/// style, including the color, size and effects that are on, which built-in presets leave alone. It's always a
+/// style, including the color, size, and effects that are on, which built-in presets leave alone. It's always a
 /// version of a built-in preset, whose settings the editor shows for it. `PresetManager` reads and saves them.
 public struct CustomPreset: Equatable, Sendable {
     public let url: URL
@@ -50,7 +50,7 @@ public struct CustomPreset: Equatable, Sendable {
         return original
     }
 
-    /// Whether a style is this preset with nothing changed, its color, size and effects included.
+    /// Whether a style is this preset with nothing changed, its color, size, and effects included.
     public func matches(style: TouchStyle) -> Bool {
         let hasSameEffects = Effect.allCases.allSatisfy { effect in
             return self.style.isOn(effect: effect) == style.isOn(effect: effect)

@@ -34,7 +34,7 @@ extension StyleEditorViewModel {
         return !preset.matches(style: self.style)
     }
 
-    /// Whether anything a new preset would save has been changed: the settings from the preset, or the color, size and
+    /// Whether anything a new preset would save has been changed: the settings from the preset, or the color, size, and
     /// effects. Built-in presets don't have those, so they're compared with how the style starts out.
     var canSaveNewPreset: Bool {
         if self.customPreset != nil {

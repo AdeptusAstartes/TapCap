@@ -33,7 +33,7 @@ public struct ProjectFileManager: Sendable {
     }
 
     // MARK: - Finding
-    /// The TapCap file of a project (the folder, Xcode project or flow opened), if it has one and it's
+    /// The TapCap file of a project (the folder, Xcode project, or flow opened), if it has one and it's
     /// still where it was.
     public func file(for project: URL) -> URL? {
         return TapCapState.load(from: self.stateURL).tapCapFiles?[Self.key(project: project)].map { path in

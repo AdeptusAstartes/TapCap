@@ -9,7 +9,7 @@ import Foundation
 import Testing
 
 /// The tests run the app on a home folder of their own, so they never see or change the person's projects,
-/// settings and takes. The scheme sets `CFFIXED_USER_HOME`.
+/// settings, and takes. The scheme sets `CFFIXED_USER_HOME`.
 struct AppHomeTests {
 
     @Test func theAppUsesItsOwnHomeFolder() {

@@ -1,7 +1,7 @@
 # The Mac app
 
 The thing to understand first: **the app is a face on the command-line tool.** Recording, rendering,
-listing and deleting takes all run the `tapcap` command bundled inside the app. The two can't drift
+listing, and deleting takes all run the `tapcap` command bundled inside the app. The two can't drift
 apart, because there's only one implementation.
 
 Drawing is the exception. The style editor and the live view call TapCapCore directly, because a style
@@ -22,7 +22,7 @@ than in either of them.
 | `Welcome/` | The welcome sheet: shown at every launch until Get Started is clicked, and from Help. It says what TapCap does, installs the `tapcap` command (`CommandLineToolManager`), and adds TapCap to AI agents. |
 | `AIApps/` | Adding TapCap's MCP server and skill to AI agents (`AIAppManager`), shown in the welcome sheet and in Settings. What Claude Desktop installs is in `claude-extension/`, at the top of the repository. |
 | `About/` | The About window. `Credits.rtf` is its list of libraries and licenses: add to it with each new library. |
-| `MainWindow/` | The window: sidebar, center and panes. |
+| `MainWindow/` | The window: sidebar, center, and panes. |
 | `Document/` | What's open, and opening it. |
 | `Recording/` | Choosing a simulator or emulator, recording a take, and following it. |
 | `Takes/` | The list of takes and what can be done with them. |
@@ -52,7 +52,7 @@ All of it is in `Localizable.xcstrings`; there's none in the code. Each string h
 A project is a folder of flows and tests, an Xcode project, or a single flow, made with File ▸ New Project….
 It has one TapCap file, with the style all its tests share and the test that was picked last, and File ▸ Open
 Project… opens it again from that file. Choosing a place that's already a project offers to open it rather
-than make a second. A new project gets a sheet asking which kind of test to record if it has more than one, its outputs and
+than make a second. A new project gets a sheet asking which kind of test to record if it has more than one, its outputs, and
 its takes folder (`ProjectSettingsSheet`), then a Save panel for its file, starting beside what it records.
 File ▸ Project Settings… changes all of it, and moves the file. Only the chosen
 kind is loaded, so opening a repository never builds something nobody asked for. Nothing else ever asks, least of all Record Take.

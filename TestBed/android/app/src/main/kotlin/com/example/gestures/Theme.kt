@@ -55,7 +55,7 @@ object Palette {
     }
 }
 
-/** A screen's title block: a colored kicker, a title and a hint, with the dark/light button. */
+/** A screen's title block: a colored kicker, a title, and a hint, with the dark/light button. */
 @Composable
 fun ScreenHeader(kicker: String, title: String, hint: String, tint: Color, modifier: Modifier = Modifier) {
     Box(modifier = modifier) {

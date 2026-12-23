@@ -1,7 +1,7 @@
 # Takes
 
 A take is one recording: a folder with `.take.json` (the touches made during it, what made them, and what
-TapCap warned about), `output.log` (everything the test and its build printed, as they printed it) and its
+TapCap warned about), `output.log` (everything the test and its build printed, as they printed it), and its
 videos. `Original` holds the recording and the two videos rendered from it, at the size they were recorded;
 each output the project asks for (`Video/VideoOutput.swift`) adds a folder with the same three at its size,
 (`Video/OutputWriter.swift`). Making a take and reading it back both live here.
@@ -29,7 +29,7 @@ drawn at the wrong time. That's why takes save it to the millisecond.
 ```
 
 What runs the test (`Runners/`) and what it runs on (`Devices/`) are protocols, so this order is the
-same for Maestro, XCUITest and recording by hand, on any device.
+same for Maestro, XCUITest, and recording by hand, on any device.
 
 **Stopping early** can happen at any step. The recording stops at once, not after the test has shut
 down, and what was recorded is still saved and rendered. `simctl` must get SIGINT, once: any other

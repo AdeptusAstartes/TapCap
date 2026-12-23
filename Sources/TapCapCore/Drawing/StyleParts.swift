@@ -144,7 +144,7 @@ enum StyleParts {
     }
 
     // A glowing streak, white-hot near the finger and tapering behind it, shedding sparkles that
-    // drift off it, twinkle and fade.
+    // drift off it, twinkle, and fade.
     private static func drawComet(moment: TouchMoment, tailTime: Double, into shapes: inout [ShapeDraw]) {
         let trail = moment.style.trail
         let touch = moment.touch

@@ -36,7 +36,7 @@ enum StyleTools {
             description: """
             Change how a project's touches look and which extra videos its takes make. Changes the project file, which every \
             later take uses; call render_take to draw an existing take again. What you leave out stays as it is, and with \
-            nothing to change, this shows the current style. A built-in preset keeps the color, size and effects there are.
+            nothing to change, this shows the current style. A built-in preset keeps the color, size, and effects there are.
             """,
             inputSchema: MCPServer.schema(properties: [
                 "project": MCPServer.text(description: "The full path of a .tapcap project file or a Maestro flow. Without it, the last project used."),

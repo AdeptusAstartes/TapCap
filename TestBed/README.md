@@ -59,7 +59,7 @@ The test uses UiAutomator rather than Compose's own testing APIs. UiAutomator's 
 
 Two more tests show how the other common libraries behave:
 
-- **`EspressoTest`:** a tap, a long press and a swipe. Espresso's touches go through the input dispatcher too, so TapCap sees them.
+- **`EspressoTest`:** a tap, a long press, and a swipe. Espresso's touches go through the input dispatcher too, so TapCap sees them.
 - **`FailingTest`:** fails on purpose, after two taps, for TapCap's test of a failed take. Running all of the app's
   tests runs it too, and it fails.
 - **`ComposeJourneyTest`:** the portrait half of the journey with Compose's testing APIs. Nothing outside the app sees its touches. It also isn't worth recording: those APIs run the app on a simulated clock, so 5.3 seconds of gestures play in about one, and a 1.5-second drag is over in a frame or two.
@@ -93,7 +93,7 @@ xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapUIT
 ```
 
 The UI tests only check the window is wired up: they open TestBed through the menu, record one take, and move
-the takes. Both run the app on a home folder of its own, so they never see your projects, settings or takes.
+the takes. Both run the app on a home folder of its own, so they never see your projects, settings, or takes.
 
 ## Checking TapCap against the apps
 

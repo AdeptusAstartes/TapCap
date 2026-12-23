@@ -1,5 +1,5 @@
 # Runs every test that doesn't need a running emulator, on every pull request and every push to master.
-# GitHub's Xcode 27 image has what the tests that skip elsewhere need: Java, the Android SDK and iOS
+# GitHub's Xcode 27 image has what the tests that skip elsewhere need: Java, the Android SDK, and iOS
 # simulators. The take tests (Scripts/test-takes.sh) and the UI tests still need a person's Mac: Android
 # emulators don't run on these Apple-silicon machines.
 #

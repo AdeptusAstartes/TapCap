@@ -22,7 +22,7 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     /// The Maestro flow's path, or for a UI test, the project's path.
     public var flow: String
 
-    /// For a UI test: the test, class or target run.
+    /// For a UI test: the test, class, or target run.
     public var test: String?
 
     public var device: TakeDevice

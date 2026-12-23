@@ -9,7 +9,7 @@ import Foundation
 
 /// Runs an XCUITest. The tests are built first (`xcodebuild build-for-testing`), before recording
 /// starts, so the build isn't in the video; then `xcodebuild test-without-building` runs only the
-/// chosen test, class or target, and exits when it's done, leaving nothing to clean up.
+/// chosen test, class, or target, and exits when it's done, leaving nothing to clean up.
 /// Builds use Xcode's usual DerivedData, so they're as quick as building in Xcode.
 public struct XCUITestRunner: TestRunner {
     public let file: TapCapFile
@@ -42,7 +42,7 @@ public struct XCUITestRunner: TestRunner {
             return nil
         }
 
-        return "An XCTest runner is already running on \(device.name): Maestro's driver (from Maestro Studio, the Maestro MCP or an earlier run) or another test. The UI test can't run until it's stopped."
+        return "An XCTest runner is already running on \(device.name): Maestro's driver (from Maestro Studio, the Maestro MCP, or an earlier run) or another test. The UI test can't run until it's stopped."
     }
 
     public func build(device: any Device, line: @escaping @Sendable (String) -> Void) async throws {

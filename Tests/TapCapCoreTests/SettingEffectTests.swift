@@ -11,7 +11,7 @@ import Testing
 @testable import TapCapCore
 
 /// Every setting the editor shows has to do something: for each preset, moving each of its controls must change at
-/// least one pixel of a tap, a long press or a swipe. A failure names the preset and the control: take the control
+/// least one pixel of a tap, a long press, or a swipe. A failure names the preset and the control: take the control
 /// out of the preset's `settings`, or give it a `when`.
 struct SettingEffectTests {
 

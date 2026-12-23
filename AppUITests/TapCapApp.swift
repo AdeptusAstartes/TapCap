@@ -288,7 +288,7 @@ enum TapCapApp {
         return Self.texts(in: Self.sidebarOutline(app: app))
     }
 
-    /// The text, buttons and pop-up choices in an element, in order, read in one pass.
+    /// The text, buttons, and pop-up choices in an element, in order, read in one pass.
     static func texts(in element: XCUIElement) -> [String] {
         guard let snapshot = try? element.snapshot() else {
             return []

@@ -8,8 +8,8 @@
 import AVFoundation
 import XCTest
 
-/// That the window is wired to the app: what's found, chosen and recorded is checked by the fast tests
-/// (AppTests) and the take tests (Tests/DeviceTests); these check that the menus, panels, sheets and
+/// That the window is wired to the app: what's found, chosen, and recorded is checked by the fast tests
+/// (AppTests) and the take tests (Tests/DeviceTests); these check that the menus, panels, sheets, and
 /// buttons reach it. They take the Mac's mouse and keyboard for about two minutes.
 @MainActor
 final class WiringTests: XCTestCase {
@@ -27,7 +27,7 @@ final class WiringTests: XCTestCase {
         XCTAssertTrue(TapCapApp.waitForSidebar(row: "like.yaml", app: app, timeout: 15), "\(TapCapApp.sidebar(app: app))")
     }
 
-    /// File ▸ New Project…, the Open panel and the setup sheet start a project, and picking a flow in the
+    /// File ▸ New Project…, the Open panel, and the setup sheet start a project, and picking a flow in the
     /// left panel picks it.
     func testOpeningAProjectAndPickingAFlow() throws {
         let app = TapCapApp.launch(test: self)
@@ -103,7 +103,7 @@ final class WiringTests: XCTestCase {
         XCTAssertEqual(size, CGSize(width: 1080, height: 1080))
     }
 
-    /// File ▸ Project Settings…, its Change… button, the Open panel and the question about the takes move
+    /// File ▸ Project Settings…, its Change… button, the Open panel, and the question about the takes move
     /// them.
     func testMovingTheTakesFolder() throws {
         let app = TapCapApp.launch(test: self)

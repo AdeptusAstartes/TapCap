@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// The Sparks effect: sparks thrown out from the touch that slow down, drop a little and fade.
+/// The Sparks effect: sparks thrown out from the touch that slow down, drop a little, and fade.
 /// From a tap or long press as the finger lands; from a dot (Ring's Pop, say) as it opens.
 public struct Sparks: TouchEffect {
     public var enabled: Bool = false
@@ -128,7 +128,7 @@ extension Sparks {
         }
     }
 
-    // One spark: a short streak that slows down, drops a little and fades, white-hot at first
+    // One spark: a short streak that slows down, drops a little, and fades, white-hot at first
     // and cooling to the style's color.
     private func drawSpark(moment: TouchMoment, center: VideoPoint, angle: Double, speed: Double, progress: Double, into shapes: inout [ShapeDraw]) {
         if progress <= 0 || progress >= 1 {

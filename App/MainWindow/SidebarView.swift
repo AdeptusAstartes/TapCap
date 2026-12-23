@@ -8,7 +8,7 @@
 import TapCapCore
 import SwiftUI
 
-/// The open project's flows, UI tests or Android tests, and the takes of the one picked.
+/// The open project's flows, UI tests, or Android tests, and the takes of the one picked.
 struct SidebarView: View {
     let documentViewModel: DocumentViewModel
     let devicesViewModel: DevicesViewModel

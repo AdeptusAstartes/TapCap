@@ -89,7 +89,7 @@ public struct TapCapFile: Equatable, Sendable {
         }
     }
 
-    /// The project: the folder, Xcode project or flow that was opened. Nil for a file that only has one
+    /// The project: the folder, Xcode project, or flow that was opened. Nil for a file that only has one
     /// thing to run.
     public var workspaceURL: URL? {
         if self.settings.workspace.isEmpty {

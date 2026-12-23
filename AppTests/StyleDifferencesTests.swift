@@ -11,7 +11,7 @@ import Testing
 @testable import TapCap
 
 /// What the style editor marks as changed: from the playing take's style, or with no take, from the preset. A take
-/// from another style or preset marks only that, and settings are then compared with the preset. Color, size and
+/// from another style or preset marks only that, and settings are then compared with the preset. Color, size, and
 /// effects are compared with a take at every level.
 @MainActor
 struct StyleDifferencesTests {
@@ -142,7 +142,7 @@ struct StyleDifferencesTests {
         }
     }
 
-    // MARK: - Color, size and effects, at every level
+    // MARK: - Color, size, and effects, at every level
     @Test func colorSizeAndEffectsAreMarkedAtEveryLevel() {
         let levels: [(style: TouchStyle, reference: TouchStyle)] = [
             (Self.preset(kind: .disc, name: nil), Self.preset(kind: .ring, name: "Bold")),
@@ -206,7 +206,7 @@ struct StyleDifferencesTests {
         #expect(!editor.differences.presetDiffers)
     }
 
-    /// Reset Preset goes back to the preset that's picked as it comes, its color, size and effects included, and not
+    /// Reset Preset goes back to the preset that's picked as it comes, its color, size, and effects included, and not
     /// to the style's default or the selected take.
     @Test func reloadingAPresetPutsBackEverything() throws {
         #expect(TouchStyle.tuned(kind: .ring).startingPreset?.name != "Pop", "This needs a preset that isn't the default")
@@ -237,7 +237,7 @@ struct StyleDifferencesTests {
     }
 
     // MARK: - The person's own presets
-    /// Their presets hold the color, size and effects too, so with no take those are compared as well.
+    /// Their presets hold the color, size, and effects too, so with no take those are compared as well.
     @Test func withNoTakeACustomPresetIsComparedWithInFull() throws {
         let (editor, folder) = Self.editorWithOwnPreset()
         defer {
@@ -266,7 +266,7 @@ struct StyleDifferencesTests {
         #expect(!editor.isOn(effect: .sparks))
     }
 
-    /// Their own preset holds the color, size and effects, so those go back too, whatever the selected take has.
+    /// Their own preset holds the color, size, and effects, so those go back too, whatever the selected take has.
     @Test func reloadingACustomPresetPutsBackEverything() throws {
         let (editor, folder) = Self.editorWithOwnPreset()
         defer {
@@ -288,7 +288,7 @@ struct StyleDifferencesTests {
         #expect(editor.customPreset == preset)
     }
 
-    /// There's something to save once anything a preset holds is changed, the color, size and effects included.
+    /// There's something to save once anything a preset holds is changed, the color, size, and effects included.
     @Test func aNewPresetCanBeSavedOnceSomethingHasChanged() {
         let editor = StyleEditorViewModel()
 

@@ -28,7 +28,7 @@ public protocol Indicator {
     /// Seconds into a tap when the style looks most like itself: the moment its picture in the editor shows.
     static var pictureTime: Double { get }
 
-    /// Whether the trail, pulse, glow and effects every style shares are drawn (Fire draws all
+    /// Whether the trail, pulse, glow, and effects every style shares are drawn (Fire draws all
     /// of itself).
     static var drawsSharedParts: Bool { get }
 

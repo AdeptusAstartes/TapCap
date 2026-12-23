@@ -8,7 +8,7 @@
 import TapCapCore
 import SwiftUI
 
-/// A take: when it was recorded, whether its test passed, how long it is, its touches and its device.
+/// A take: when it was recorded, whether its test passed, how long it is, its touches, and its device.
 struct TakeRow: View {
     let take: TakeSummary
 

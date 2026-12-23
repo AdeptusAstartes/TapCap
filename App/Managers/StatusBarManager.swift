@@ -7,7 +7,7 @@
 
 import TapCapCore
 
-/// Overrides the chosen device's status bar (a fixed time, full battery and signal) for as long as the open
+/// Overrides the chosen device's status bar (a fixed time, full battery, and signal) for as long as the open
 /// project asks for it, so the Live Simulator shows what a take will record. It puts back only what it
 /// changed: when the box is unchecked, another device is chosen, the project is closed, or TapCap quits.
 ///

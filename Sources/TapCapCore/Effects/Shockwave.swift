@@ -34,7 +34,7 @@ struct ShockwaveDraw: Equatable {
     var radius: Float
     var opacity: Float
 
-    /// The ring's distance from the center, its thickness and how hard it squeezes (pixels), and
+    /// The ring's distance from the center, its thickness, and how hard it squeezes (pixels), and
     /// how much its edge splits into colors.
     var front: Float
     var width: Float

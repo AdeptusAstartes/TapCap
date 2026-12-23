@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// How a touch appears, holds and leaves.
+/// How a touch appears, holds, and leaves.
 public struct Timing: Equatable, Codable, Sendable {
 
     /// Seconds to grow in, from `startScale` of full size.
@@ -98,7 +98,7 @@ public struct TouchStyle: Equatable, Codable, Sendable {
     public var customPresetID: String = ""
 
     /// The touch's own size: the diameter of the area the finger covers, in video pixels.
-    /// Pulses, rings and flames can reach beyond it.
+    /// Pulses, rings, and flames can reach beyond it.
     public var touchSize: Double = 117
 
     /// "#RRGGBB", or "#RRGGBBAA" when it isn't fully opaque. A string, so the TapCap file stays

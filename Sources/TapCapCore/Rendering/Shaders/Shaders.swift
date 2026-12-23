@@ -15,7 +15,7 @@
 ///   Swift structs byte for byte.
 /// - Each lighting effect's own code (`TouchEffect.shaderSource`, in its file), which the shapes
 ///   call.
-/// - `shapes` (ShapeShaders.swift): discs, rings and lines, flat or lit.
+/// - `shapes` (ShapeShaders.swift): discs, rings, and lines, flat or lit.
 /// - `lenses` (LensShaders.swift): what every distortion shares.
 /// - Each distortion's own code: its draw struct and its pipeline's functions.
 /// - `fire` (FireShaders.swift): rings of fire and their swipe trails.

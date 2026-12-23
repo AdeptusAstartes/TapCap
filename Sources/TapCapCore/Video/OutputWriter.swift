@@ -115,7 +115,7 @@ enum OutputWriter {
         }
     }
 
-    /// Turns the picture upright, scales and centers it where the output places it, at a steady frame rate.
+    /// Turns the picture upright, scales, and centers it where the output places it, at a steady frame rate.
     private static func composition(track: AVAssetTrack, duration: CMTime, output: VideoOutput, size: CGSize, fps: Int, format: Format,
                                     background: RGBColor) async throws -> AVVideoComposition {
         let stored = try await track.load(.naturalSize)

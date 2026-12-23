@@ -14,7 +14,7 @@ public enum UITestChoice: Equatable, Identifiable, Sendable {
     case test(String)
 
     /// What `xcodebuild -only-testing` and the TapCap file's `test` call it: "Target",
-    /// "Target/Class" or "Target/Class/testMethod".
+    /// "Target/Class", or "Target/Class/testMethod".
     public var id: String {
         switch self {
         case .target(let name):

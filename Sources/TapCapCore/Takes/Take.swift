@@ -51,7 +51,7 @@ public struct UnreadableTake: Codable, Equatable, Identifiable, Sendable {
 
 /// A take: a folder holding `.take.json` and the take's videos (see `TakeVideo`). They're in `Original`, at the
 /// size they were recorded, and in a folder for each output the project asks for (see `VideoOutput`), at that
-/// output's size. Each folder has all three: the recording, the touch overlay and the combined video.
+/// output's size. Each folder has all three: the recording, the touch overlay, and the combined video.
 public struct Take: Equatable, Sendable {
     public static let recordFileName = ".take.json"
 

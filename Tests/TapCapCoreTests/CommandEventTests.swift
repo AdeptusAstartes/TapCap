@@ -42,7 +42,7 @@ struct CommandEventTests {
         #expect(id == 7)
     }
 
-    // Stopped, passed and failed are three different things.
+    // Stopped, passed, and failed are three different things.
     @Test func stoppedTakeHasNoResult() throws {
         let folder = URL(fileURLWithPath: "/takes/2026-12-17 10.00.00")
 

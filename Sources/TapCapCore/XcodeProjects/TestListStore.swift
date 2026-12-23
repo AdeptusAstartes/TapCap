@@ -25,7 +25,7 @@ public struct TestListRecord: Codable, Equatable, Sendable {
     /// project's whole folder: the mistake can be anywhere in what's built, app code included.
     public var fingerprint: String
 
-    /// Each input file's size, date and hash, by path, so the next check only reads changed files.
+    /// Each input file's size, date, and hash, by path, so the next check only reads changed files.
     public var hashes: [String: FileHash]
     public var listed: Date
 

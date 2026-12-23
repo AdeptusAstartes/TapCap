@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// A named look within a style: every setting except color, size and effects, which stay as the
+/// A named look within a style: every setting except color, size, and effects, which stay as the
 /// person set them when a preset is picked. A preset also tunes each effect for its look, used
 /// when that effect is on. Each preset is one type, in its own file beside its style's, and named after both (`RingPopPreset`).
 public protocol StylePreset: Sendable {
@@ -30,7 +30,7 @@ extension StylePreset {
         return EffectSettings()
     }
 
-    /// The preset's look, keeping another style's color, size and effects. Effects that are on
+    /// The preset's look, keeping another style's color, size, and effects. Effects that are on
     /// get this preset's tuning.
     public func applied(keeping current: TouchStyle) -> TouchStyle {
         var style = self.style
@@ -52,7 +52,7 @@ extension StylePreset {
         return style
     }
 
-    /// Whether a style is this preset, whatever its color, size and effects.
+    /// Whether a style is this preset, whatever its color, size, and effects.
     public func matches(style: TouchStyle) -> Bool {
         var preset = self.applied(keeping: style)
         preset.effects = style.effects
@@ -78,7 +78,7 @@ extension TouchStyle {
         return kind.indicator.presets
     }
 
-    /// The preset this style is (ignoring color, size and effects), or nil if it's been customized.
+    /// The preset this style is (ignoring color, size, and effects), or nil if it's been customized.
     public var preset: (any StylePreset)? {
         return Self.presets(kind: self.indicator).first { preset in
             return preset.matches(style: self)

@@ -17,7 +17,7 @@ struct ProtobufFields: Sequence, IteratorProtocol {
         case fixed32(UInt32)
         case fixed64(UInt64)
 
-        // Text, raw bytes or another message: the format doesn't say which.
+        // Text, raw bytes, or another message: the format doesn't say which.
         case bytes(Data)
     }
 

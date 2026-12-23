@@ -15,11 +15,11 @@ struct TakeCommand: AsyncParsableCommand {
         abstract: "Record a flow or test and draw its touches.",
         discussion: """
         Records the running simulator or emulator while Maestro runs the flow (or Xcode or Gradle runs the test), \
-        then writes recording.mov, touch-overlay.mov and combined.mp4 into a new take folder. \
+        then writes recording.mov, touch-overlay.mov, and combined.mp4 into a new take folder. \
         Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.
 
         Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, an Android \
-        project's folder with --module, --variant and --test, or a project file (.tapcap), which \
+        project's folder with --module, --variant, and --test, or a project file (.tapcap), which \
         runs the test picked last. A project has one TapCap file, shared with the app. If it has none \
         yet, one is made beside the flow or Xcode project, or in the Android project's folder, or where \
         --settings says. With nothing given, the last one used runs again.

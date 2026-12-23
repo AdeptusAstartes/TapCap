@@ -13,7 +13,7 @@ whole folder.
 
 ```
  log line ──► parser ──► FingerSample ──► FingerTracker ──► Touch
-              (RecapLog,   one finger,      samples of one     tap, long press or swipe,
+              (RecapLog,   one finger,      samples of one     tap, long press, or swipe,
                BackBoardLog) one moment     finger, joined     in video pixels and seconds
 ```
 
@@ -28,7 +28,7 @@ reported again as it grows, so a long swipe can be drawn live while it's still h
 | Recap (`com.apple.recap`) | `RecapLog` | Every touch a test makes, about every 16 ms | Any finger but the first; mouse clicks |
 | XCTest's gesture steps (`com.apple.dt.xctest`) | `XCTestActionLog` | Every finger of a multi-finger gesture | Swipes |
 | backboardd (`com.apple.BackBoard`) | `BackBoardLog` | Every touch iOS handles, every finger | Who made it |
-| Maestro's driver log (a file) | `DriverLog` | Maestro's taps, long presses and swipes | The path a swipe really took |
+| Maestro's driver log (a file) | `DriverLog` | Maestro's taps, long presses, and swipes | The path a swipe really took |
 
 No single log is enough, so each **touch source** picks its own:
 
@@ -51,7 +51,7 @@ needs no conversion, and adding one would put every touch in the wrong place.
 The exception is Maestro's driver log. It logs taps upright like the rest, but swipes in the turned
 screen's coordinates, so those do have to be turned back.
 
-The logs also disagree on units (fractions of the screen, points or pixels). Each parser's comments say
+The logs also disagree on units (fractions of the screen, points, or pixels). Each parser's comments say
 which it reads. By the time a position is in a `FingerSample`, it's in video pixels.
 
 ## Time

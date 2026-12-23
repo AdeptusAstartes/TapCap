@@ -24,7 +24,7 @@ final class PresetManagerTests {
         try? FileManager.default.removeItem(at: self.folder)
     }
 
-    /// Pop, with a setting, the color, the size and an effect changed.
+    /// Pop, with a setting, the color, the size, and an effect changed.
     private func changedPop() throws -> TouchStyle {
         let pop = try #require(TouchStyle.presets(kind: .ring).first { preset in
             return preset.name == "Pop"

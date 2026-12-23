@@ -14,13 +14,13 @@ public struct TapCapSettings: Equatable, Codable, Sendable {
     /// The file format's version.
     public var tapcap: Int = TapCapFile.formatVersion
 
-    /// The project these settings are for: the folder, Xcode project or flow that was opened. The settings
+    /// The project these settings are for: the folder, Xcode project, or flow that was opened. The settings
     /// from `runner` to `variant` are then the kind of test chosen for it, and the test picked last. Empty
     /// in a file for only one test.
     public var workspace: String = ""
 
     /// What runs the take: "maestro" (a flow), "xcuitest" (a UI test), "instrumented" (an
-    /// Android test) or "manual" (touches made by hand).
+    /// Android test), or "manual" (touches made by hand).
     public var runner: RunnerKind = .maestro
 
     /// For Maestro: the flow to run. Paths in this file are relative to it, or full paths.
@@ -34,7 +34,7 @@ public struct TapCapSettings: Equatable, Codable, Sendable {
     public var scheme: String = ""
 
     /// For XCUITest: what to run, as xcodebuild's -only-testing takes it: a test
-    /// ("AppUITests/PreviewTests/testPreview"), a class or a whole test target.
+    /// ("AppUITests/PreviewTests/testPreview"), a class, or a whole test target.
     /// For an Android test, the test ("com.example.app.JourneyTest#journey") or its class.
     public var test: String = ""
 
@@ -51,7 +51,7 @@ public struct TapCapSettings: Equatable, Codable, Sendable {
     public var scale: Double = 0
 
     /// Whether the device's status bar is overridden during takes (and while the app has the project open):
-    /// a fixed time, full battery and signal, as in screenshots and app previews. The real one comes back after.
+    /// a fixed time, full battery, and signal, as in screenshots and app previews. The real one comes back after.
     public var overrideStatusBar: Bool = false
 
     /// The videos each take makes besides its own, at sizes made for where they're going (see `VideoOutput`).
@@ -93,7 +93,7 @@ public enum RunnerKind: String, Codable, Sendable {
 extension TapCapSettings {
 
     /// Whether two sets of settings draw touches the same way (only the style does; the flow,
-    /// folder and scale don't change how a take renders).
+    /// folder, and scale don't change how a take renders).
     public func rendersSameAs(other: TapCapSettings) -> Bool {
         return self.style.drawsLike(other: other.style)
     }

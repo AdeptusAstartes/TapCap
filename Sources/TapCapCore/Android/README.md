@@ -67,7 +67,7 @@ Apps built with Compose are fine. Tests written with Compose's own test tools ca
 - **They run on a simulated clock.** The journey in `TestBed/` has 5.3 seconds of gestures, and as a Compose
   test it plays in about one.
 - **Their touches never reach Android.** The test library calls the view's `dispatchTouchEvent` itself, so
-  Perfetto, `getevent` and even the app's activity don't see them.
+  Perfetto, `getevent`, and even the app's activity don't see them.
 
 Seeing those touches would mean adding code to people's tests, and TapCap never edits their source code. It
 wouldn't fix the clock either. UI Automator and Espresso send real input in real time, so they work.
@@ -93,7 +93,7 @@ Those are the parsers alone. Matching the clocks adds about 1 ms. In a recording
 ### How well it finds tests
 
 The same reading of 284 test files, from `TestBed/` and five public projects (DuckDuckGo, Signal, Wikipedia,
-Now in Android and Google's testing samples), found all 1,072 tests marked `@Test`, each in its class
+Now in Android, and Google's testing samples), found all 1,072 tests marked `@Test`, each in its class
 (December 2026).
 
 ## What hasn't been tried
@@ -105,6 +105,6 @@ Now in Android and Google's testing samples), found all 1,072 tests marked `@Tes
   project can change. Gradle then says there's no such module.
 - **Modules with nothing but tests** (the `com.android.test` plugin) aren't supported: their tests are in
   `src/main`. Neither is JUnit 5, which needs an add-on on Android.
-- **Foldables, tablets and emulators with more than one display.** Only the main display is read.
+- **Foldables, tablets, and emulators with more than one display.** Only the main display is read.
 - **An app that turns the screen itself during a Maestro take.** Maestro logs only the turns it makes, so
   the touches shown live (and kept, on a Google Play image) would be in the wrong place.

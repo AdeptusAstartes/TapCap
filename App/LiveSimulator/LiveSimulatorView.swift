@@ -99,7 +99,7 @@ struct LiveSimulatorView: View {
         .padding(10)
     }
 
-    /// Mouse down, drag and up, passed to the view model as touches.
+    /// Mouse down, drag, and up, passed to the view model as touches.
     private func pressGesture(viewSize: CGSize) -> some Gesture {
         return DragGesture(minimumDistance: 0)
             .onChanged { value in

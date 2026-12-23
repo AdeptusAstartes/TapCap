@@ -25,7 +25,7 @@ final class StyleEditorViewModel {
     /// Why a preset couldn't be saved or read, shown in an alert.
     var errorMessage: String?
 
-    /// Whether every setting is showing, not just the style, preset, color and size.
+    /// Whether every setting is showing, not just the style, preset, color, and size.
     var showsAdvanced = false
 
     /// Called after every edit, so the open TapCap file can be saved.
@@ -98,7 +98,7 @@ final class StyleEditorViewModel {
     }
 
     /// Puts what the preset decides back to the take's or, with no take, the preset's. That's everything for the
-    /// person's own preset; a built-in one leaves color, size and which effects are on.
+    /// person's own preset; a built-in one leaves color, size, and which effects are on.
     func resetPreset() {
         if self.takeStyle() == nil, let customPreset = self.customPreset {
             self.style = customPreset.style
@@ -341,7 +341,7 @@ final class StyleEditorViewModel {
         self.style = self.style.turning(effect: effect, on: on, tuning: self.customPreset?.effects)
     }
 
-    /// Puts everything back to how the preset comes, whatever the selected take has: color, size and effects too,
+    /// Puts everything back to how the preset comes, whatever the selected take has: color, size, and effects too,
     /// which picking a built-in preset keeps.
     func reloadPreset() {
         if let customPreset = self.customPreset {

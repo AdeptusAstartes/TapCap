@@ -13,7 +13,7 @@ public enum MaestroError: Error, CustomStringConvertible {
     public var description: String {
         switch self {
         case .notInstalled:
-            return "TapCap can't find Maestro. It looked on the PATH, in Homebrew's folders and in ~/.maestro/bin."
+            return "TapCap can't find Maestro. It looked on the PATH, in Homebrew's folders, and in ~/.maestro/bin."
         }
     }
 }

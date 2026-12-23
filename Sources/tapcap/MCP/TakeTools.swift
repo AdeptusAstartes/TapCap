@@ -9,7 +9,7 @@ import TapCapCore
 import Foundation
 import MCP
 
-/// The tools that record takes, follow them, draw them again and look at them.
+/// The tools that record takes, follow them, draw them again, and look at them.
 enum TakeTools {
     struct RecordArguments: Decodable, Sendable {
         var target: String?
@@ -83,7 +83,7 @@ enum TakeTools {
 
         await server.addTool(Tool(
             name: "check_progress",
-            description: "Follow the take, render or test listing that's running. Waits up to about 40 seconds for it to finish, then says how it's going. Once it's finished, gives its result.",
+            description: "Follow the take, render, or test listing that's running. Waits up to about 40 seconds for it to finish, then says how it's going. Once it's finished, gives its result.",
             title: "Check progress",
             annotations: [.readOnly]
         )) { arguments, context in

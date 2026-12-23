@@ -39,7 +39,7 @@ struct DocumentManager: Sendable {
         // An Xcode project or workspace, to pick one of its UI tests.
         case project
 
-        // A folder of flows, Xcode projects or Android projects.
+        // A folder of flows, Xcode projects, or Android projects.
         case folder
 
         // A single flow or TapCap file.

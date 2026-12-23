@@ -12,7 +12,7 @@ import Testing
 struct RecapLogTests {
 
     // Real `log stream --style ndjson` lines from a Maestro 2.14.0 take on an iPhone 18 Pro
-    // simulator (Xcode 27.2, iOS 27.2): the stream's first line, a tap, a typed character and a
+    // simulator (Xcode 27.2, iOS 27.2): the stream's first line, a tap, a typed character, and a
     // short sideways swipe.
     var sampleLines: [String] {
         get throws {

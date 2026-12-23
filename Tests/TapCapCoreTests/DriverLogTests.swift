@@ -11,7 +11,7 @@ import Testing
 
 struct DriverLogTests {
 
-    // Real lines from a Maestro 2.14.0 run: a swipe, a tap, typing and an erase, with the
+    // Real lines from a Maestro 2.14.0 run: a swipe, a tap, typing, and an erase, with the
     // untimestamped "t = ..." duplicates and other noise around them.
     var sampleEvents: [DriverLogEvent] {
         get throws {

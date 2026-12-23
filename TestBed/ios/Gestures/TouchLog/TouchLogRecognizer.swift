@@ -9,7 +9,7 @@
 import os
 import UIKit
 
-/// Sees every touch in the window without ever recognizing, delaying or blocking anything.
+/// Sees every touch in the window without ever recognizing, delaying, or blocking anything.
 final class TouchLogRecognizer: UIGestureRecognizer, UIGestureRecognizerDelegate {
     private static let logger = Logger(subsystem: "com.example.gestures", category: "Touches")
 

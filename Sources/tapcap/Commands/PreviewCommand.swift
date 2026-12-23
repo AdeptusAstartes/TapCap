@@ -18,7 +18,7 @@ struct PreviewCommand: AsyncParsableCommand {
         shouldDisplay: false
     )
 
-    @Option(help: "The style: ring, disc or fire.")
+    @Option(help: "The style: ring, disc, or fire.")
     var style: String?
 
     @Option(help: "The preset, by name. Defaults to the style's own look.")
@@ -27,7 +27,7 @@ struct PreviewCommand: AsyncParsableCommand {
     @Option(help: "An effect to turn on, such as neon; repeat for more.")
     var effect: [String] = []
 
-    @Option(help: "A gesture to show, in order: tap, longPress or swipe; repeat for more. Defaults to a tap, then a swipe.")
+    @Option(help: "A gesture to show, in order: tap, longPress, or swipe; repeat for more. Defaults to a tap, then a swipe.")
     var gesture: [String] = []
 
     @Option(help: "Where to write the video (.mp4).")
@@ -111,7 +111,7 @@ struct PreviewCommand: AsyncParsableCommand {
 
         return try self.gesture.map { name in
             guard let gesture = PreviewGesture(rawValue: name) else {
-                throw ValidationError("No gesture \(name): tap, longPress or swipe.")
+                throw ValidationError("No gesture \(name): tap, longPress, or swipe.")
             }
 
             return gesture

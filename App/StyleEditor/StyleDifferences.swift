@@ -19,7 +19,7 @@ import TapCapCore
 ///   Preset is marked as different from the take. Below that, settings are compared with the preset, as if no take
 ///   were selected.
 ///
-/// Color, size and which effects are on aren't part of a built-in preset, and carry over when the style or preset
+/// Color, size, and which effects are on aren't part of a built-in preset, and carry over when the style or preset
 /// changes. So they're compared with the take, or with none, the person's own preset, which does have them.
 struct StyleDifferences {
     let style: TouchStyle
@@ -41,11 +41,11 @@ struct StyleDifferences {
             return customPreset.original(for: self.style)
         }
 
-        // Keeping the color, size and effects that are on leaves only what the preset decides to differ.
+        // Keeping the color, size, and effects that are on leaves only what the preset decides to differ.
         return self.style.startingPreset?.applied(keeping: self.style)
     }
 
-    /// What color, size and which effects are on are compared with, or nil if nothing decides them.
+    /// What color, size, and which effects are on are compared with, or nil if nothing decides them.
     var originalExtras: TouchStyle? {
         return self.reference ?? self.customPreset?.style
     }

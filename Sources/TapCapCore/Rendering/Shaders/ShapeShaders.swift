@@ -5,7 +5,7 @@
 //  Created on 12/15/26.
 //
 
-/// Discs, rings and lines: every style but Fire, and the shapes effects add, flat or lit. Lit
+/// Discs, rings, and lines: every style but Fire, and the shapes effects add, flat or lit. Lit
 /// shapes are tubes of light that bloom into the screen around them. A shape can also be a
 /// radiant light (Radiant's `radiantColor`), and lit rings can flow with plasma (Plasma's
 /// `plasmaFlow`), both defined in those effects' files. Each shape is drawn as a rectangle just

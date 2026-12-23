@@ -8,7 +8,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// Hands files to the rest of the Mac: the Finder, their default apps and the pasteboard, and asks
+/// Hands files to the rest of the Mac: the Finder, their default apps, and the pasteboard, and asks
 /// where to put them with the standard panels. Not a
 /// singleton: it keeps no state.
 @MainActor

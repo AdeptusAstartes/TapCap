@@ -16,7 +16,7 @@ struct TapCapApp: App {
         // One window: TapCap has no documents to open side by side, and no tabs.
         Window(Text(.appName), id: "main") {
             ContentView(viewModel: self.viewModel)
-                // Room for the sidebar, both panes and the fixed-width style panel; the window
+                // Room for the sidebar, both panes, and the fixed-width style panel; the window
                 // can't be made narrower (windowResizability below), so nothing is cut off.
                 .frame(minWidth: 1180, minHeight: 680)
                 .task {

@@ -30,7 +30,7 @@ public struct MaestroRunner: TestRunner {
             return nil
         }
 
-        return "A Maestro driver is already running on \(device.name) (from Maestro Studio, the Maestro MCP or an earlier run). The take would fail with \"iOS driver not ready in time\" until it's stopped."
+        return "A Maestro driver is already running on \(device.name) (from Maestro Studio, the Maestro MCP, or an earlier run). The take would fail with \"iOS driver not ready in time\" until it's stopped."
     }
 
     public func makeRun(device: any Device) throws -> any TestRun {

@@ -10,7 +10,7 @@ import class AppKit.NSEvent
 import Foundation
 import UniformTypeIdentifiers
 
-/// What's open: a project (a folder of flows and tests, an Xcode project or a single flow) and its TapCap
+/// What's open: a project (a folder of flows and tests, an Xcode project, or a single flow) and its TapCap
 /// file, which says which of its tests is picked and how touches look. The style editor edits that style,
 /// and every change is saved to the file (in full, like every TapCap file), so the CLI sees the same
 /// settings.
@@ -229,7 +229,7 @@ final class DocumentViewModel {
         }
     }
 
-    /// Sets up a new project for a folder, an Xcode project or a single flow. One that's already a project
+    /// Sets up a new project for a folder, an Xcode project, or a single flow. One that's already a project
     /// isn't made a second time: TapCap asks whether to open it instead (`existingProject`).
     func newProject(url: URL) {
         do {
@@ -260,7 +260,7 @@ final class DocumentViewModel {
     }
 
     // MARK: - Opening
-    /// Opens anything TapCap can: a folder, an Xcode project, a flow or a TapCap file. A project that's
+    /// Opens anything TapCap can: a folder, an Xcode project, a flow, or a TapCap file. A project that's
     /// opened for the first time is set up first.
     func open(url: URL) {
         self.saveNow()
@@ -493,7 +493,7 @@ final class DocumentViewModel {
         self.loadRecentPlaces()
     }
 
-    /// Whether the device's status bar is overridden (a fixed time, full battery and signal) while this project
+    /// Whether the device's status bar is overridden (a fixed time, full battery, and signal) while this project
     /// is open, and in its takes. Saved in the TapCap file, so `tapcap take` does the same. False with nothing open.
     var overridesStatusBar: Bool {
         return self.openFile?.settings.overrideStatusBar ?? false

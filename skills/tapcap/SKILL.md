@@ -1,6 +1,6 @@
 ---
 name: tapcap
-description: Records iOS Simulator and Android emulator videos with every tap, swipe, long press and pinch drawn in, using the tapcap command-line tool. Use when someone wants an App Store preview, a product demo or any screen recording of their app that shows the touches, wants a Maestro flow, XCUITest or Android UI test recorded as a video, or wants to restyle or re-render a TapCap take.
+description: Records iOS Simulator and Android emulator videos with every tap, swipe, long press, and pinch drawn in, using the tapcap command-line tool. Use when someone wants an App Store preview, a product demo, or any screen recording of their app that shows the touches, wants a Maestro flow, XCUITest, or Android UI test recorded as a video, or wants to restyle or re-render a TapCap take.
 ---
 
 # TapCap
@@ -23,7 +23,7 @@ TapCap records what a test does. If there's no test for what the person wants to
 # A Maestro flow
 tapcap take path/to/flow.yaml
 
-# An XCUITest: a test, a class or a whole target
+# An XCUITest: a test, a class, or a whole target
 tapcap take App.xcodeproj --scheme App --test AppUITests/PreviewTests/testPreview
 
 # An Android UI test: a test or a class
@@ -78,15 +78,15 @@ Drawing a take again replaces its videos. To keep one take in several styles, sa
 
 Videos are rendered at 60 frames a second, unless the person turned that off in TapCap's Settings. `--fps 30` or `--fps 60`, on `tapcap take` or `tapcap overlay`, changes it for one render. App Store previews are always 30.
 
-**If the project file has been moved,** give its new path to every command: `tapcap overlay path/to/name.tapcap`, and the same for `take`, `style`, `list` and `show`. Without it they look in the old place, and a take folder is drawn in the style saved when it was recorded.
+**If the project file has been moved,** give its new path to every command: `tapcap overlay path/to/name.tapcap`, and the same for `take`, `style`, `list`, and `show`. Without it they look in the old place, and a take folder is drawn in the style saved when it was recorded.
 
 | Option of `tapcap style` | Values |
 |---|---|
-| `--preset` | A preset, like `ring.Filled`, or one the person saved, like `"saved.My Pop"`. A built-in one keeps the color, size and effects there are. |
+| `--preset` | A preset, like `ring.Filled`, or one the person saved, like `"saved.My Pop"`. A built-in one keeps the color, size, and effects there are. |
 | `--color` | `"#RRGGBB"` |
 | `--size` | The touch's size in video pixels, 30 to 200 |
 | `--effects` | All the effects to have on, like `neon,ripple`, or `none`. Any others are turned off. |
-| `--outputs` | All the extra videos to make: any of `appStorePreview`, `square` and `widescreen`, or `none` |
+| `--outputs` | All the extra videos to make: any of `appStorePreview`, `square`, and `widescreen`, or `none` |
 
 `tapcap style --list` shows every preset, and the effects each style offers. With no options, `tapcap style` shows the style as it is.
 
@@ -103,7 +103,7 @@ For anything else, edit the project file, which is JSON. `tapcap show` prints it
 - It's for iPhone and iPad only. Android takes skip it.
 - Apple takes previews 15 to 30 seconds long, and `tapcap overlay` warns when one isn't. Trimming the home screen or loading off either end makes it shorter still, so aim for a few seconds more than 15.
 - If it's too short, give the person the video, say plainly that App Store Connect won't take it, and offer to write a longer test. Don't change the one they have.
-- TapCap isn't a video editor. For titles, music or cuts, the person needs one.
+- TapCap isn't a video editor. For titles, music, or cuts, the person needs one.
 
 ## Rules
 

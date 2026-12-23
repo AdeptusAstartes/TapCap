@@ -8,7 +8,7 @@
 import Foundation
 
 /// What runs the test during a take: Maestro, XCUITest, or nobody (touches made by hand). Each runner is one file that knows how to
-/// check, start, stop and clean up after its tool.
+/// check, start, stop, and clean up after its tool.
 public protocol TestRunner: Sendable {
 
     /// What the runner's tests can run on.

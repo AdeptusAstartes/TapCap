@@ -308,7 +308,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Desktop, ChatGPT, Codex and Claude Code aren't on this Mac."
+            "value" : "Claude Desktop, ChatGPT, Codex, and Claude Code aren't on this Mac."
           }
         }
       }
@@ -368,7 +368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT, Codex and Claude Code aren't on this Mac."
+            "value" : "ChatGPT, Codex, and Claude Code aren't on this Mac."
           }
         }
       }
@@ -416,7 +416,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read the project's modules, variants and tests again"
+            "value" : "Read the project's modules, variants, and tests again"
           }
         }
       }
@@ -490,7 +490,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Android emulator, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+            "value" : "The Android emulator, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe, and hold for a long press, to try the style on touches of your own."
           }
         }
       }
@@ -502,7 +502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The iOS simulator, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+            "value" : "The iOS simulator, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe, and hold for a long press, to try the style on touches of your own."
           }
         }
       }
@@ -514,7 +514,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The device, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe and hold for a long press, to try the style on touches of your own."
+            "value" : "The device, live, as a take will record it, with touches drawn in the current style. Click to tap, drag to swipe, and hold for a long press, to try the style on touches of your own."
           }
         }
       }
@@ -724,7 +724,7 @@
       }
     },
     "common.newProject" : {
-      "comment" : "Button and File menu item. Opens a panel to choose the folder, Xcode project or flow to record.",
+      "comment" : "Button and File menu item. Opens a panel to choose the folder, Xcode project, or flow to record.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1444,7 +1444,7 @@
       }
     },
     "menu.take" : {
-      "comment" : "Title of the menu with Record Take, Stop and Re-render. A noun: a take is one recording of a test or of touches made by hand, as in film.",
+      "comment" : "Title of the menu with Record Take, Stop, and Re-render. A noun: a take is one recording of a test or of touches made by hand, as in film.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1606,7 +1606,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recording, the touch layer and the two combined, at the size they were recorded. Always made."
+            "value" : "The recording, the touch layer, and the two combined, at the size they were recorded. Always made."
           }
         }
       }
@@ -3862,7 +3862,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can also drop a project's TapCap file onto this window, or a folder, Xcode project or flow to make a new one."
+            "value" : "You can also drop a project's TapCap file onto this window, or a folder, Xcode project, or flow to make a new one."
           }
         }
       }
@@ -3916,7 +3916,7 @@
       }
     },
     "start.test.description" : {
-      "comment" : "On the start screen, under \"Record a Flow or Test\". Maestro, Maestro Studio, Xcode and Android are product names.",
+      "comment" : "On the start screen, under \"Record a Flow or Test\". Maestro, Maestro Studio, Xcode, and Android are product names.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3952,7 +3952,7 @@
       }
     },
     "statusBar.override" : {
-      "comment" : "Checkbox above the device's screen. Shows the device's status bar with a fixed time, full battery and full signal.",
+      "comment" : "Checkbox above the device's screen. Shows the device's status bar with a fixed time, full battery, and full signal.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3970,7 +3970,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replaces the device's real status bar with the kind you see in screenshots and app previews: a fixed time, full battery and full signal. On an iOS simulator that's 9:41, the time in Apple's own screenshots, with no carrier name. On an Android emulator it's 12:00 with full Wi-Fi, through Android's demo mode.\n\nIt changes the simulator or emulator itself, right away, so TapCap shows it live and your takes record it. Only what's drawn changes: the device's real time, battery and network are untouched, and so is your app.\n\nThe real status bar comes back when you turn this off, close the project or quit TapCap. On a simulator whose status bar you've overridden yourself, TapCap leaves yours as it is.\n\nIt's saved with the project, so tapcap take in Terminal does the same."
+            "value" : "Replaces the device's real status bar with the kind you see in screenshots and app previews: a fixed time, full battery, and full signal. On an iOS simulator that's 9:41, the time in Apple's own screenshots, with no carrier name. On an Android emulator it's 12:00 with full Wi-Fi, through Android's demo mode.\n\nIt changes the simulator or emulator itself, right away, so TapCap shows it live and your takes record it. Only what's drawn changes: the device's real time, battery, and network are untouched, and so is your app.\n\nThe real status bar comes back when you turn this off, close the project, or quit TapCap. On a simulator whose status bar you've overridden yourself, TapCap leaves yours as it is.\n\nIt's saved with the project, so tapcap take in Terminal does the same."
           }
         }
       }
@@ -4048,7 +4048,7 @@
       }
     },
     "style.color.hex.format" : {
-      "comment" : "Shown in the empty hex field: red, green, blue and alpha digits. Not translated.",
+      "comment" : "Shown in the empty hex field: red, green, blue, and alpha digits. Not translated.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -4901,7 +4901,7 @@
       }
     },
     "touchPreview.off" : {
-      "comment" : "No gesture in the touch preview. In a row with Tap, Long press and Swipe: as short as possible.",
+      "comment" : "No gesture in the touch preview. In a row with Tap, Long press, and Swipe: as short as possible.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// One color: its swatch, name, hex value and number.
+/// One color: its swatch, name, hex value, and number.
 struct SwatchRow: View {
     let swatch: Swatch
 

@@ -1,6 +1,6 @@
 # Test projects
 
-Small projects that are set up in ways `TestBed/` isn't, to check that TapCap finds, builds and runs the right
+Small projects that are set up in ways `TestBed/` isn't, to check that TapCap finds, builds, and runs the right
 test in them. Each is as small as it can be: one screen, one button, and tests that tap it once. Whether TapCap
 draws gestures correctly is `TestBed/`'s job.
 

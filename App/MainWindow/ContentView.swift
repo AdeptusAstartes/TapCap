@@ -8,7 +8,7 @@
 import AppKit
 import SwiftUI
 
-/// The app's window: the sidebar, the center and the style panel, with what opens over them.
+/// The app's window: the sidebar, the center, and the style panel, with what opens over them.
 struct ContentView: View {
     let viewModel: AppViewModel
     @Bindable private var document: DocumentViewModel
@@ -69,7 +69,7 @@ struct ContentView: View {
         .toolbar {
             self.toolbarItems
         }
-        // Drop a TapCap file anywhere on the window to open its project, or a folder, Xcode project or flow to
+        // Drop a TapCap file anywhere on the window to open its project, or a folder, Xcode project, or flow to
         // make one. A preset is added to the person's own.
         .dropDestination(for: URL.self) { urls, location in
             return self.viewModel.opened(urls: urls)

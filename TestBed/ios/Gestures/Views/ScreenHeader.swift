@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A screen's title block: a colored kicker, a title and a hint, with the dark/light button.
+/// A screen's title block: a colored kicker, a title, and a hint, with the dark/light button.
 struct ScreenHeader: View {
     let kicker: String
     let title: String

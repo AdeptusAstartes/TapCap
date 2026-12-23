@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// What a pane of the center shows when it has nothing to show: a symbol, a title and what to do about it.
+/// What a pane of the center shows when it has nothing to show: a symbol, a title, and what to do about it.
 struct EmptyStage: View {
     let title: LocalizedStringResource
     let systemImage: String

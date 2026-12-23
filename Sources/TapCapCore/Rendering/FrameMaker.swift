@@ -98,7 +98,7 @@ public enum FrameMaker {
 
             context.strokePath()
 
-            // Rows like a settings list: an icon, a title and a shorter subtitle.
+            // Rows like a settings list: an icon, a title, and a shorter subtitle.
             let rowHeight = 70.0
 
             for (index, top) in stride(from: 20.0, to: Double(height) - rowHeight, by: rowHeight + 12).enumerated() {

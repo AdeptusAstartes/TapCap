@@ -40,7 +40,7 @@ through the others.
   Pop's, give it a different range.
 - **The app knows nothing about any one setting.** It draws whatever the preset lists, so a new preset needs
   no code in the app.
-- **You can start by copying a file.** Copy the preset closest to yours, rename it and change it. There's
+- **You can start by copying a file.** Copy the preset closest to yours, rename it, and change it. There's
   nothing else to learn first.
 
 The cost is that changing a setting everywhere means changing several files. We think that's a fair price for
@@ -49,12 +49,12 @@ list per style, and it meant looking in two files to understand one preset.
 
 Two things are written once, because they aren't about any one preset:
 
-- **Drawing.** Trails, pulses and glows are drawn the same way for every style that has them, in `StyleParts`.
+- **Drawing.** Trails, pulses, and glows are drawn the same way for every style that has them, in `StyleParts`.
 - **Where values are saved.** Fill opacity is one value in a TapCap file, whichever preset is picked.
 
 ## Settings
 
-Each line in a preset's `settings` says which control the setting gets, its name, the value it changes and
+Each line in a preset's `settings` says which control the setting gets, its name, the value it changes, and
 its range:
 
 ```swift
@@ -76,7 +76,7 @@ explanation. Neither can tell when a setting works but its name is misleading, s
 A preset someone saves from the editor (`CustomPreset`) isn't code. It's a `.tapcappreset` file in
 `~/Library/Application Support/TapCap/Presets/`, read and saved by `PresetManager`.
 
-- **It holds every value,** color, size and effects included. Built-in presets leave those as they are.
+- **It holds every value,** color, size, and effects included. Built-in presets leave those as they are.
 - **It holds no controls.** It's a version of a built-in preset, named in its `presetName`, and shows that
   one's settings.
 - **Projects don't depend on it.** A project keeps a full copy of its style, and the preset's ID in
