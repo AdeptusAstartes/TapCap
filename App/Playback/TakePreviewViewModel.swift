@@ -10,9 +10,9 @@ import AVFoundation
 import CoreVideo
 import QuartzCore
 
-/// Backs the center's Preview: the selected take's recording, playing, with its own touches drawn live in the
-/// style being edited, so a change shows at once on the take's real touches, with nothing rendered. It plays
-/// only while it's showing.
+/// Backs the center's Preview: the selected take's recording, with its own touches drawn live in the style being
+/// edited, so a change shows at once on the take's real touches, with nothing rendered. It plays when asked to,
+/// and pauses when it goes off screen.
 @MainActor
 @Observable
 final class TakePreviewViewModel: FrameSource {
@@ -34,9 +34,6 @@ final class TakePreviewViewModel: FrameSource {
     /// The recording's size in pixels, so it can be shown at its own shape.
     private(set) var videoSize = CGSize(width: 1, height: 1)
 
-    // Whether it's on screen: a take loaded while it is starts playing.
-    @ObservationIgnored private var isShown = false
-
     private let editor: StyleEditorViewModel
     @ObservationIgnored private var folder: URL?
     @ObservationIgnored private var touches: [Touch] = []
@@ -57,7 +54,7 @@ final class TakePreviewViewModel: FrameSource {
         self.editor = editor
     }
 
-    /// Loads the selected take, or nothing. The same take again keeps playing where it is.
+    /// Loads the selected take, or nothing. The same take again stays where it is.
     func load(folder: URL?) {
         if folder == self.folder {
             return
@@ -102,30 +99,16 @@ final class TakePreviewViewModel: FrameSource {
         }
 
         if self.isPlaying {
-            player.pause()
+            self.pause()
         } else {
-            player.play()
+            player.playFromStartIfEnded()
+            self.isPlaying = true
         }
-
-        self.isPlaying.toggle()
     }
 
     func pause() {
         self.player?.pause()
         self.isPlaying = false
-    }
-
-    /// It came on screen: it plays, from where it was.
-    func show() {
-        self.isShown = true
-        self.player?.play()
-        self.isPlaying = self.player != nil
-    }
-
-    /// It went off screen: it pauses.
-    func hide() {
-        self.isShown = false
-        self.pause()
     }
 
     /// Moves playback to a moment, exactly, so the touches drawn match the frame.
@@ -170,7 +153,6 @@ final class TakePreviewViewModel: FrameSource {
 
         let player = AVPlayer(playerItem: item)
         player.isMuted = true
-        player.actionAtItemEnd = .none
 
         // The scrubber follows playback.
         self.timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 20), queue: .main) { [weak self] time in
@@ -179,19 +161,16 @@ final class TakePreviewViewModel: FrameSource {
             }
         }
 
-        // It loops: back to the start at the end, still playing.
+        // It stops at the end, on the last moment.
         self.endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item,
-                                                                  queue: .main) { [weak player] _ in
-            player?.seek(to: .zero)
+                                                                  queue: .main) { [weak self] notification in
+            MainActor.assumeIsolated {
+                self?.isPlaying = false
+            }
         }
 
         self.player = player
         self.output = output
-
-        if self.isShown {
-            self.player?.play()
-            self.isPlaying = true
-        }
     }
 
     private func unload() {

@@ -43,11 +43,8 @@ struct TakePreviewView: View {
             .padding(.vertical, 8)
             .background(.bar)
         }
-        .onAppear {
-            self.viewModel.show()
-        }
         .onDisappear {
-            self.viewModel.hide()
+            self.viewModel.pause()
         }
     }
 
