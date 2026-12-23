@@ -40,7 +40,7 @@
 
 <section id="leftover">
 <h2>Something is already running on this device</h2>
-<p>Maestro keeps a helper running on the simulator after it's finished. If one is left over from Maestro Studio, Maestro's MCP server or an earlier run, your take would fail, so TapCap checks first.</p>
+<p>Maestro keeps a helper running on the simulator after it's finished. If one is left over from Maestro Studio, Maestro's MCP server, or an earlier run, your take would fail, so TapCap checks first.</p>
 <p>Click Stop It and Record to stop it and start your take. If you're using Maestro Studio or an AI agent on that simulator right now, this ends its session, so finish there first.</p>
 </section>
 
@@ -63,7 +63,7 @@
 
 <section id="compose">
 <h2>Compose tests aren't supported</h2>
-<p><strong>Apps built with Jetpack Compose work fine.</strong> It's tests written with Compose's own test tools (<code>createComposeRule</code>, <code>performClick</code> and <code>performTouchInput</code>) that can't be recorded:</p>
+<p><strong>Apps built with Jetpack Compose work fine.</strong> It's tests written with Compose's own test tools (<code>createComposeRule</code>, <code>performClick</code>, and <code>performTouchInput</code>) that can't be recorded:</p>
 <ul>
 <li><strong>They don't run in real time.</strong> Compose runs them on a simulated clock, as fast as it can. A drag that should take a second and a half is over in under a tenth of a second, so there's nothing to watch.</li>
 <li><strong>Nobody can see their touches.</strong> They go straight to your app instead of through Android.</li>
@@ -79,13 +79,13 @@
 <section id="live">
 <h2>Touches look late in the live view</h2>
 <p><strong>Your videos aren't affected.</strong> They're made from the finished recording, with every touch where and when it happened.</p>
-<p>While you watch a take, each touch reaches TapCap a moment after it happens. On a slow or busy Mac, that can be enough to notice, and short taps can be cut off. To fix it, choose TapCap ▸ Settings…, click Live View and raise the live view delay a little at a time. The live view then runs that far behind the device, which gives the touches time to arrive.</p>
+<p>While you watch a take, each touch reaches TapCap a moment after it happens. On a slow or busy Mac, that can be enough to notice, and short taps can be cut off. To fix it, choose TapCap ▸ Settings…, click Live View, and raise the live view delay a little at a time. The live view then runs that far behind the device, which gives the touches time to arrive.</p>
 </section>
 
 <section id="no-touches">
 <h2>"No touches were found"</h2>
 <p>The automation finished, but TapCap didn't see any touches. If yours doesn't touch the screen, that's fine.</p>
-<p>If it does, an update to Maestro, Xcode or the Android Emulator may be the reason. TapCap finds touches by reading what those tools write to their logs, and an update can change the wording. Choose TapCap ▸ Check for Updates… to see if there's a new version of TapCap. If that doesn't fix it, please <a href="#issues">report it</a>.</p>
+<p>If it does, an update to Maestro, Xcode, or the Android Emulator may be the reason. TapCap finds touches by reading what those tools write to their logs, and an update can change the wording. Choose TapCap ▸ Check for Updates… to see if there's a new version of TapCap. If that doesn't fix it, please <a href="#issues">report it</a>.</p>
 </section>
 
 <section id="takes">
@@ -102,7 +102,7 @@
 <section id="cli">
 <h2>The TapCap CLI won't install</h2>
 <ul>
-<li><strong>"To install it, copy TapCap to your Applications folder first."</strong> TapCap isn't in your Applications folder yet. Drag it there, open it and try again.</li>
+<li><strong>"To install it, copy TapCap to your Applications folder first."</strong> TapCap isn't in your Applications folder yet. Drag it there, open it, and try again.</li>
 <li><strong>"Something else is already at /usr/local/bin/tapcap."</strong> TapCap won't replace a file it didn't put there. Remove that file, then install again.</li>
 <li><strong>"Runs another copy of TapCap."</strong> You have two copies of the app. Choose Help ▸ Welcome to TapCap and click Use This Copy… to use the one you have open.</li>
 </ul>
@@ -117,9 +117,9 @@
 <h2>Report a problem</h2>
 <p>Open an issue on <a href="https://github.com/AdeptusAstartes/TapCap/issues">GitHub</a> and include:</p>
 <ul>
-<li>what you were recording: a Maestro flow, a UI test (say which kind) or your own touches</li>
+<li>what you were recording: a Maestro flow, a UI test (say which kind), or your own touches</li>
 <li>the simulator or emulator, and its version of iOS or Android</li>
-<li>your versions of TapCap and of Maestro, Xcode or Android Studio</li>
+<li>your versions of TapCap and of Maestro, Xcode, or Android Studio</li>
 <li>the take's <code>output.log</code>, if a take failed</li>
 </ul>
 <p>Issues are public. Take anything private out of the log first, such as your app's name or bundle ID.</p>

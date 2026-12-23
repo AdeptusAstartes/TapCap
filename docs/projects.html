@@ -23,7 +23,7 @@
 <li>Choose File ▸ New Project… (⌘N) and select your app's root folder. You can also select an Xcode project or workspace, or a single Maestro flow, or drag any of them onto TapCap's window.</li>
 <li>Check the settings in the window that opens. You can leave them as they are and change them later:
 <ul>
-<li><strong>What to Record</strong> is only there if TapCap found more than one kind of automation: Maestro flows, iOS UI tests or Android UI tests. The sidebar lists the kind you choose.</li>
+<li><strong>What to Record</strong> is only there if TapCap found more than one kind of automation: Maestro flows, iOS UI tests, or Android UI tests. The sidebar lists the kind you choose.</li>
 <li><strong>What Each Take Makes</strong> adds other sizes to each take, such as one for an App Store preview. See <a href="outputs.html#sizes">Outputs</a>.</li>
 <li><strong>Takes Folder</strong> is where your recordings go. The first time, TapCap suggests a folder in <code>~/Movies/TapCap</code> named after your project.</li>
 </ul></li>
@@ -94,7 +94,7 @@
 
 <section id="file">
 <h2>The project file</h2>
-<p>Each project has one project file, ending in <code>.tapcap</code>. It holds the style, the outputs, where the takes go and which automation you picked last. Your changes are saved as you make them.</p>
+<p>Each project has one project file, ending in <code>.tapcap</code>. It holds the style, the outputs, where the takes go, and which automation you picked last. Your changes are saved as you make them.</p>
 <p>It starts out beside your app, and you can save it anywhere. If you keep it in your repository, everyone on your team gets the same look, and it works on their Macs too. Paths inside the project file's folder are relative, and paths in your home folder start with <code>~</code>, so your user name isn't in it.</p>
 <p>Your takes aren't in the project file. They're large videos, so they stay in the takes folder and out of your repository.</p>
 <p>The app and the <a href="command-line.html">TapCap CLI</a> use the same file. A style you choose in the app is the one <code>tapcap take</code> uses. It's plain JSON with every setting written out, so you can also edit it by hand, and TapCap picks up your changes when you go back to the app.</p>

@@ -53,7 +53,7 @@
 <section id="automation">
 <h2>If you don't have an automation yet</h2>
 <p>You don't have to write one yourself. Open your app's folder in an AI agent such as Claude Code or Codex, describe what you want to happen in the video, and ask for a Maestro flow.</p>
-<p>Agents can write XCUITests and Android UI tests too, but Maestro is the easiest place to start. A flow is a short text file with a list of steps, such as launching the app, tapping a button and swiping up. It's separate from your app's code, and you can read it and change it yourself. If you give your agent Maestro's MCP server, it can also look at the simulator, run the flow and fix it until it works.</p>
+<p>Agents can write XCUITests and Android UI tests too, but Maestro is the easiest place to start. A flow is a short text file with a list of steps, such as launching the app, tapping a button, and swiping up. It's separate from your app's code, and you can read it and change it yourself. If you give your agent Maestro's MCP server, it can also look at the simulator, run the flow, and fix it until it works.</p>
 <p>Tell the agent that the flow is for a video. Flows written for testing go as fast as they can, which is hard to follow when you're watching. Ask it to pause for a moment on each screen.</p>
 <p>An agent can record it for you too. See <a href="ai-agents.html">AI Agents</a>.</p>
 </section>
@@ -62,12 +62,12 @@
 <h2>Create a project</h2>
 <p>A project tells TapCap where your app is and how you want its touches to look. You create one for each app.</p>
 <ol>
-<li>Choose File ▸ New Project… and select your app's root folder. TapCap automatically finds your Maestro flows, iOS UI tests and Android UI tests.</li>
+<li>Choose File ▸ New Project… and select your app's root folder. TapCap automatically finds your Maestro flows, iOS UI tests, and Android UI tests.</li>
 <li>A window opens with the project's settings. You can leave them as they are and change them later. If TapCap found more than one kind of automation, choose which to record.</li>
 <li>Click Create… and choose where to save the project file. It's small, and you can keep it in your repository.</li>
 </ol>
 <p>You don't have to add anything to your app or change your automations.</p>
-<p>TapCap looks in the folder you choose and the folders directly inside it. If your automations are deeper than that, as they can be in a monorepo, choose the folder that has your flows, your Xcode project or <code>gradlew</code> in it.</p>
+<p>TapCap looks in the folder you choose and the folders directly inside it. If your automations are deeper than that, as they can be in a monorepo, choose the folder that has your flows, your Xcode project, or <code>gradlew</code> in it.</p>
 </section>
 
 <section id="record">
@@ -114,7 +114,7 @@
 │   ├── touch-overlay.mov
 │   └── combined.mp4
 └── output.log</code></pre>
-<p>Use <code>combined.mp4</code> if you just want a video with the touches in it. If you're going to edit, import <code>recording.mov</code> and <code>touch-overlay.mov</code> and put the overlay on the track above the recording. <a href="outputs.html">Outputs</a> explains all three, and how to get App Store, square and 16:9 versions.</p>
+<p>Use <code>combined.mp4</code> if you just want a video with the touches in it. If you're going to edit, import <code>recording.mov</code> and <code>touch-overlay.mov</code> and put the overlay on the track above the recording. <a href="outputs.html">Outputs</a> explains all three, and how to get App Store, square, and 16:9 versions.</p>
 <p>Takes are saved in <code>~/Movies/TapCap</code> unless you chose another folder when you made the project.</p>
 </section>
 
@@ -123,11 +123,11 @@
 <p>You don't have to record again to try a different look.</p>
 <ol>
 <li>Select your take in the sidebar.</li>
-<li>In the Style Editor on the right, choose another style, preset or color.</li>
+<li>In the Style Editor on the right, choose another style, preset, or color.</li>
 <li>Click Preview at the top of the window and press play. The take plays with the new style.</li>
 <li>When you like it, choose Take ▸ Re-render. TapCap makes the touch overlay and the combined video again.</li>
 </ol>
-<p>The new style is saved with the project, so your next take will use it too. See <a href="styles.html">Styles</a> for examples of every style, preset and effect, and <a href="customizing.html">Customizing</a> for the settings.</p>
+<p>The new style is saved with the project, so your next take will use it too. See <a href="styles.html">Styles</a> for examples of every style, preset, and effect, and <a href="customizing.html">Customizing</a> for the settings.</p>
 </section>
 
 <section id="trouble">

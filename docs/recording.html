@@ -15,7 +15,7 @@
 <aside class="toc" aria-label="Contents"></aside>
 <main class="doc">
 <h1>Recording</h1>
-<p class="lede">Record a flow, a test or your own touches.</p>
+<p class="lede">Record a flow, a test, or your own touches.</p>
 
 <section id="drivers">
 <h2>What you can record</h2>
@@ -27,7 +27,7 @@
 <tr><td>Compose tests</td><td>Android emulator</td><td>No, but <a href="help.html#compose">there's another way</a></td></tr>
 <tr><td>Your own touches</td><td>iOS simulator or Android emulator</td><td>Yes</td></tr>
 </table>
-<p>TapCap draws taps, long presses, swipes and pinches. A pinch is drawn as two touches, one for each finger. Maestro has no command for pinching, so use a UI test if you need one.</p>
+<p>TapCap draws taps, long presses, swipes, and pinches. A pinch is drawn as two touches, one for each finger. Maestro has no command for pinching, so use a UI test if you need one.</p>
 <p>Compose tests are the ones written with Jetpack Compose's own test tools, such as <code>createComposeRule</code>. Apps built with Compose are fine.</p>
 <p>Espresso and UI Automator tests need an emulator with a Google APIs system image. See <a href="help.html#google-play">Android tests show no touches</a>.</p>
 </section>
@@ -55,7 +55,7 @@
 <p>You can record your own touches when you don't have an automation for what you want to show.</p>
 <ol>
 <li>Run your app on a simulator or emulator.</li>
-<li>In TapCap, choose File ▸ New Manual Recording… (⇧⌘N), type a name and save it.</li>
+<li>In TapCap, choose File ▸ New Manual Recording… (⇧⌘N), type a name, and save it.</li>
 <li>Click Record Take, and wait until the status line says "Recording."</li>
 <li>Use your app in the simulator's or emulator's <strong>own window</strong>. Click to tap, drag to swipe, and hold the mouse button down for a long press.</li>
 <li>Go back to TapCap and click Stop.</li>
@@ -71,7 +71,7 @@
 <li><strong>On an iOS simulator</strong>, it shows 9:41 with full battery and signal, like Apple's own screenshots.</li>
 <li><strong>On an Android emulator</strong>, it shows 12:00 with full battery and Wi-Fi.</li>
 </ul>
-<p>The device's own status bar comes back when you turn this off, close the project or quit TapCap. The setting is saved with the project, so <code>tapcap take</code> uses it too.</p>
+<p>The device's own status bar comes back when you turn this off, close the project, or quit TapCap. The setting is saved with the project, so <code>tapcap take</code> uses it too.</p>
 </section>
 </main>
 </div>

@@ -29,10 +29,10 @@
 <table>
 <tr><th>File</th><th>What it is</th><th>What it's for</th></tr>
 <tr><td><code>recording.mov</code></td><td>The simulator's or emulator's own recording, untouched.</td><td>The source. Edit it when you want the app on its own.</td></tr>
-<tr><td><code>touch-overlay.mov</code></td><td>The touches alone, on a transparent background (ProRes 4444 with alpha).</td><td>A track above the recording in a video editor, where you can move, retime, fade or recolor the touches. <a href="#distortion">Distortion effects</a> are different.</td></tr>
+<tr><td><code>touch-overlay.mov</code></td><td>The touches alone, on a transparent background (ProRes 4444 with alpha).</td><td>A track above the recording in a video editor, where you can move, retime, fade, or recolor the touches. <a href="#distortion">Distortion effects</a> are different.</td></tr>
 <tr><td><code>combined.mp4</code></td><td>The two together.</td><td>Uploading or sharing as it is, without an editor.</td></tr>
 </table>
-<p>They're three files because people finish videos differently. Some upload <code>combined.mp4</code> straight away. Others edit, and an editor needs the app and the touches apart: once touches are drawn into the picture, they can't be moved, retimed or taken out. The touch layer lines up with the recording exactly, frame for frame.</p>
+<p>They're three files because people finish videos differently. Some upload <code>combined.mp4</code> straight away. Others edit, and an editor needs the app and the touches apart: once touches are drawn into the picture, they can't be moved, retimed, or taken out. The touch layer lines up with the recording exactly, frame for frame.</p>
 </section>
 
 <section id="sizes">
@@ -56,18 +56,18 @@
 
 <section id="editor">
 <h2>In a video editor</h2>
-<p>TapCap isn't a video editor. To add title cards, labels, music or transitions, bring its videos into one.</p>
-<p>Put <code>recording.mov</code> on one track and <code>touch-overlay.mov</code> on the track above it, both starting at the same frame. Final Cut Pro, Premiere, DaVinci Resolve and other editors that read ProRes 4444 keep its transparency, so you see your app through it.</p>
+<p>TapCap isn't a video editor. To add title cards, labels, music, or transitions, bring its videos into one.</p>
+<p>Put <code>recording.mov</code> on one track and <code>touch-overlay.mov</code> on the track above it, both starting at the same frame. Final Cut Pro, Premiere, DaVinci Resolve, and other editors that read ProRes 4444 keep its transparency, so you see your app through it.</p>
 <!-- Screenshot: the two tracks in an editor's timeline. -->
 </section>
 
 <section id="distortion">
 <h2>Editing with a distortion effect</h2>
-<p>If your style uses Ripple, Glass, Dent, Shockwave, Smear or Glitch, the touch overlay needs different handling. These effects bend the app itself, so the overlay can't hold only the touch. It also holds pixels from your recording, already bent, around each touch. The rest of the overlay is still transparent.</p>
+<p>If your style uses Ripple, Glass, Dent, Shockwave, Smear, or Glitch, the touch overlay needs different handling. These effects bend the app itself, so the overlay can't hold only the touch. It also holds pixels from your recording, already bent, around each touch. The rest of the overlay is still transparent.</p>
 <p>Those pixels have to match the recording underneath:</p>
 <ul>
-<li><strong>Keep the two lined up.</strong> Don't move, resize or retime the overlay on its own. If you zoom, crop, cut or change the speed, do it to both, or group them first.</li>
-<li><strong>Color them together.</strong> Any grade, filter or color correction on the recording has to go on the overlay too, or you'll see a patch of the old color around each touch.</li>
+<li><strong>Keep the two lined up.</strong> Don't move, resize, or retime the overlay on its own. If you zoom, crop, cut, or change the speed, do it to both, or group them first.</li>
+<li><strong>Color them together.</strong> Any grade, filter, or color correction on the recording has to go on the overlay too, or you'll see a patch of the old color around each touch.</li>
 <li><strong>Only use it over its own recording.</strong> Over another video or a plain background, you'll see pieces of your app around the touches.</li>
 <li><strong>Don't fade it partway.</strong> The bent app and the real one would both show through.</li>
 </ul>

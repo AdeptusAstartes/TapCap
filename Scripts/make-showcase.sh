@@ -95,7 +95,7 @@ describe() {
         plasma) echo "Turbulent energy flowing around the ring." ;;
         radiant) echo "A light source at the finger, with a slow shimmer." ;;
         prism) echo "The color turns through the rainbow, around the touch and over time." ;;
-        sparks) echo "Sparks thrown out from the touch, slowing, dropping and fading." ;;
+        sparks) echo "Sparks thrown out from the touch, slowing, dropping, and fading." ;;
         charge) echo "Light fills the touch while the finger is down, then flashes out: brighter the longer it was held." ;;
         glint) echo "A star twinkles on the ring's edge, like light catching glass." ;;
         ripple) echo "A water ripple spreads out through the app." ;;
@@ -183,7 +183,7 @@ cat > "$PAGE" <<'EOF'
 <aside class="toc" aria-label="Contents"></aside>
 <main>
 <h1>Styles and effects</h1>
-<p class="lede">A style is the kind of touch: a ring, a disc or fire. A preset is a finished look within a style, and effects go on top. Each clip shows a tap, then a swipe, and a long press where it looks different. Click one to play it.</p>
+<p class="lede">A style is the kind of touch: a ring, a disc, or fire. A preset is a finished look within a style, and effects go on top. Each clip shows a tap, then a swipe, and a long press where it looks different. Click one to play it.</p>
 <p class="lede">They're on black here so they're easy to see. In a take they're drawn over your app, in the color you choose. These are the presets as they come. You can change their settings in the Style Editor, then save the result as <a href="customizing.html#your-presets">a preset of your own</a>.</p>
 EOF
 

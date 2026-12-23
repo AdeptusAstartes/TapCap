@@ -10,16 +10,15 @@
 <table>
 <tr>
 <td align="center" width="2000">
-<h3>Vibe-coded with ❤️ by Claude Code</h3>
-Designed, directed and reviewed by a professional software developer.<br>
-TapCap is a well-thought-out piece of software. It is not slop.<br><br>
+<h3>Vibe-coded with ❤️ by Claude Code, and a professional software developer</h3>
+Claude wrote the code. I designed it, directed it, and reviewed it.<br><br>
 <b><a href="#how-tapcap-was-made">Here's how it was made.</a></b><br><br>
 </td>
 </tr>
 </table>
 
-**TapCap makes App Store previews, product demos and other videos of your app, with every touch drawn in. Start
-with one of the great-looking presets, then adjust its color, size, timing and effects until it's just right.**
+**TapCap makes App Store previews, product demos, and other videos of your app, with every touch drawn in. Start
+with one of the great-looking presets, then adjust its color, size, timing, and effects until it's just right.**
 
 Recording an app by hand is a performance. Every tap and swipe has to be timed just right, and if you fumble one,
 you start over. With TapCap, a UI automation does the performing. You decide what happens, and it plays out the
@@ -30,12 +29,12 @@ Espresso or UI Automator test. It doesn't have to test anything. If you've never
 you a Maestro flow in minutes.
 
 *What a recording of an automation doesn't show is the touches.* Buttons press themselves and lists scroll on their
-own. TapCap draws every tap, swipe and long press, in the right place at the right moment.
+own. TapCap draws every tap, swipe, and long press, in the right place at the right moment.
 
 And they can look like almost anything. Start with one of the built-in styles and presets, from a clean ring to a ring
-of fire. Light it up with neon, plasma or a shower of sparks. Send a ripple through your app as if the screen were
+of fire. Light it up with neon, plasma, or a shower of sparks. Send a ripple through your app as if the screen were
 water, or put a glass lens under the finger that magnifies what it touches. Then make it your own: the color, size,
-timing, trails and glow can all be adjusted, and you see each change as you make it.
+timing, trails, and glow can all be adjusted, and you see each change as you make it.
 
 That control is why TapCap exists. Other tools can show you where a touch happened, but they don't give you nearly
 enough say in what it looks like.
@@ -48,14 +47,14 @@ enough say in what it looks like.
 
 <table><tr><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#neon-ring-filled-burst"><img src="docs/Media/Effects/neon-ring-filled-burst.png" width="160"></a><br>Neon</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#plasma-ring-filled-burst"><img src="docs/Media/Effects/plasma-ring-filled-burst.png" width="160"></a><br>Plasma</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#sparks-ring-filled-burst"><img src="docs/Media/Effects/sparks-ring-filled-burst.png" width="160"></a><br>Sparks</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#glass-ring-filled-burst"><img src="docs/Media/Effects/glass-ring-filled-burst.png" width="160"></a><br>Glass</td><td align="center"><a href="https://adeptusastartes.github.io/TapCap/styles.html#ripple-ring-filled-burst"><img src="docs/Media/Effects/ripple-ring-filled-burst.png" width="160"></a><br>Ripple</td></tr></table>
 
-See [Styles](https://adeptusastartes.github.io/TapCap/styles.html) in the docs for examples of every style, preset and effect.
+See [Styles](https://adeptusastartes.github.io/TapCap/styles.html) in the docs for examples of every style, preset, and effect.
 
 ## What you can do with it
 
 - **Record the automations you already have.** Choose your app's root folder and TapCap automatically finds the
-  Maestro flows, iOS UI tests and Android UI tests in it. Your app and your automations stay as they are.
+  Maestro flows, iOS UI tests, and Android UI tests in it. Your app and your automations stay as they are.
 - **Or record by hand.** Use your app in the simulator or emulator yourself while TapCap records your touches. You get
-  the same styles, effects and settings as you do with an automation, and you can change the look afterward.
+  the same styles, effects, and settings as you do with an automation, and you can change the look afterward.
 - **Record on iOS and Android.** TapCap works with iOS simulators and Android emulators.
 - **Watch it happen.** The simulator or emulator is shown live in TapCap's window while it records.
 - **Design your touches.** Mix and match as many lighting effects as you like on a style, and add one distortion effect
@@ -64,11 +63,11 @@ See [Styles](https://adeptusastartes.github.io/TapCap/styles.html) in the docs f
 - **Change your mind later.** Pick a different style, preview it on a recording you already have, and render it
   again. You don't have to run the automation again.
 - **Edit it your way.** You get a finished video, and also the touches by themselves on a transparent background
-  to layer over the recording in Final Cut Pro, Premiere or DaVinci Resolve. TapCap isn't a video editor, so that's
-  where to add title cards, labels and music.
+  to layer over the recording in Final Cut Pro, Premiere, or DaVinci Resolve. TapCap isn't a video editor, so that's
+  where to add title cards, labels, and music.
 - **Get the sizes you need.** TapCap can also make every recording as a square video, a 16:9 video and, for iOS, an
   App Store preview.
-- **Clean up the status bar.** TapCap can set the time, battery and signal to what you see in Apple's own
+- **Clean up the status bar.** TapCap can set the time, battery, and signal to what you see in Apple's own
   screenshots.
 - **Script it.** The TapCap CLI records and renders from Terminal with the same project and style as the app.
 
@@ -106,7 +105,7 @@ TapCap tells you when there's a new version and can install it for you. You can 
 ## Get started
 
 1. **Create a project.** Choose File ▸ New Project… and select your app's root folder. TapCap automatically finds
-   your Maestro flows, iOS UI tests and Android UI tests.
+   your Maestro flows, iOS UI tests, and Android UI tests.
 2. **Start a simulator or emulator.** For a Maestro flow, make sure your app is installed on it.
 3. **Record.** Click a flow or test in the sidebar, then click Record Take.
 
@@ -124,11 +123,11 @@ tapcap take path/to/flow.yaml
 - [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html): what you need, installing TapCap, and recording your app
 - [App Store Previews](https://adeptusastartes.github.io/TapCap/app-store-previews.html): making one, from planning it to uploading it
 - [Projects](https://adeptusastartes.github.io/TapCap/projects.html): what TapCap finds in your folder, and the project file
-- [The Interface](https://adeptusastartes.github.io/TapCap/interface.html): the window, the live view, your takes and Settings
+- [The Interface](https://adeptusastartes.github.io/TapCap/interface.html): the window, the live view, your takes, and Settings
 - [Recording](https://adeptusastartes.github.io/TapCap/recording.html): what you can record, recording a take, and recording by hand
-- [Customizing](https://adeptusastartes.github.io/TapCap/customizing.html): color, presets, effects and Advanced
-- [Outputs](https://adeptusastartes.github.io/TapCap/outputs.html): the three videos, App Store previews, square and 16:9
-- [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html): let Claude, ChatGPT or Codex make the video for you
+- [Customizing](https://adeptusastartes.github.io/TapCap/customizing.html): color, presets, effects, and Advanced
+- [Outputs](https://adeptusastartes.github.io/TapCap/outputs.html): the three videos, App Store previews, square, and 16:9
+- [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html): let Claude, ChatGPT, or Codex make the video for you
 - [TapCap CLI](https://adeptusastartes.github.io/TapCap/command-line.html): every command, with examples
 - [Help](https://adeptusastartes.github.io/TapCap/help.html): limits, and what to do when a take fails
 
@@ -148,11 +147,10 @@ The TapCap CLI builds on its own with `swift build`, and runs with `swift run ta
 
 ## How TapCap was made
 
-Claude wrote all of the code. I'm a professional software developer, and I did the rest: I designed the features,
-planned the architecture, set the coding rules and oversaw the code as it was written.
+Yes, Claude wrote all of the code and helped with some of the visual design. But that's all it did. I've been a professional software developer for about 30 years, and I did the rest: I designed the features, planned the architecture, set the coding rules, and oversaw the code before, during, and after it was written.
 
 Vibe coding has a reputation for slop, and a lot of it is earned. TapCap isn't that. It's a well-thought-out piece
-of software, down to all the small details I could think of, because they're the difference between a professional
+of software, down to the smallest details, because they're the difference between a professional
 app and a demo of "look at this cool thing I can do with an LLM."
 
 **In the app:**
@@ -163,9 +161,9 @@ app and a demo of "look at this cool thing I can do with an LLM."
 - Anything you've changed since the take was rendered is marked, and you can put it back one setting at a time or
   all at once. Undo works too.
 - Every advanced touch style setting has a **?** button that says what it does.
-- An AI agent can use TapCap too. It comes with an MCP server, so you can ask Claude, ChatGPT or Codex for an App
+- An AI agent can use TapCap too. It comes with an MCP server, so you can ask Claude, ChatGPT, or Codex for an App
   Store preview and get one. See [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html).
-- I tuned every style, preset and effect by eye until it looked good, and each effect is only offered on the
+- I tuned every style, preset, and effect by eye until it looked good, and each effect is only offered on the
   styles it suits.
 - UI tests are built before recording starts, so you don't have to cut the wait out of your video.
 - The status bar can show 9:41 with full battery and signal, and your simulator's own comes back afterward.
@@ -176,7 +174,7 @@ app and a demo of "look at this cool thing I can do with an LLM."
 
 - It's extensively documented, with step-by-step guides and examples. I know how to use TapCap because I built it,
   but I'm not leaving you to figure it out on your own.
-- Every style, preset and effect has a clip in the docs, so you can see what it looks like before you try it.
+- Every style, preset, and effect has a clip in the docs, so you can see what it looks like before you try it.
 - You can install it with Homebrew or download it yourself, and updates are built in.
 - Tests run on every pull request, and a separate set records real takes on a simulator and an emulator and checks
   every touch.
@@ -194,11 +192,11 @@ If TapCap helped you make your App Store preview, I'd love to hear about it. Don
 
 ## Contributing
 
-This is version 1, and it's built to be extended. If there's a feature you want, add it and send me a pull request.
+This app is built to be extended. If there's a bug you find that you can fix or a feature you want, add it and put up a pull request.
 That goes for anything in TapCap. A new preset is the easiest place to start. Each one is a single Swift file with
 everything about it, so you can copy the closest one and change it.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the steps for adding a preset, style or effect, along with building, the tests and
+[CONTRIBUTING.md](CONTRIBUTING.md) has the steps for adding a preset, style, or effect, along with building, the tests, and
 pull requests.
 
 ## License
