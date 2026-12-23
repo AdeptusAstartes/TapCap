@@ -13,6 +13,10 @@ import SwiftUI
 /// tooltip that explains it in full. Every option can always be picked: when there's nothing to show yet, the
 /// center says what to do.
 struct CenterModePicker: View {
+
+    /// The room the header under it keeps free for it: a little more than its width.
+    static let reservedWidth: CGFloat = 156
+
     let layoutViewModel: CenterLayoutViewModel
     let devicesViewModel: DevicesViewModel
 

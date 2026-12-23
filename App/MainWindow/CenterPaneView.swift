@@ -42,7 +42,7 @@ struct CenterPaneView: View {
 
     private var devicePane: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: self.viewModel.liveSimulator.deviceName) {
+            PaneHeader(title: self.viewModel.liveSimulator.deviceName, middleWidth: CenterModePicker.reservedWidth) {
                 HStack(spacing: 4) {
                     Toggle(.statusBarOverride, isOn: self.overridesStatusBar)
                         .toggleStyle(.checkbox)
@@ -75,7 +75,7 @@ struct CenterPaneView: View {
 
     private var renderedPane: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: self.takesViewModel.playingDescription) {
+            PaneHeader(title: self.takesViewModel.playingDate, subtitle: self.takesViewModel.playingVideoTitle, middleWidth: CenterModePicker.reservedWidth) {
                 self.renderButton
             }
 
@@ -85,7 +85,7 @@ struct CenterPaneView: View {
 
     private var previewPane: some View {
         VStack(spacing: 0) {
-            PaneHeader(title: self.takesViewModel.previewDescription) {
+            PaneHeader(title: self.takesViewModel.playingDate, subtitle: self.takesViewModel.previewTitle, middleWidth: CenterModePicker.reservedWidth) {
                 self.renderButton
             }
 

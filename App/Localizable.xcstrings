@@ -4589,7 +4589,7 @@
       }
     },
     "take.inCurrentStyle" : {
-      "comment" : "In the preview's title, after when the take was recorded: its touches are drawn in the style set now, not the one it was rendered in.",
+      "comment" : "Under the preview's title, which is when the take was recorded: its touches are drawn in the style set now, not the one it was rendered in.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

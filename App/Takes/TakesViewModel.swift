@@ -58,27 +58,19 @@ final class TakesViewModel {
         }
     }
 
-    /// What the player is playing, as "Dec 16, 2026 at 10:35:26 AM · Combined", or nil.
-    var playingDescription: String? {
-        guard let when = self.playingWhen else {
-            return nil
-        }
-
-        return "\(when) · \(String(localized: .core(name: self.playingVideo.title)))"
-    }
-
-    /// What the preview is playing, as "Dec 16, 2026 at 10:35:26 AM · In the current style", or nil.
-    var previewDescription: String? {
-        guard let when = self.playingWhen else {
-            return nil
-        }
-
-        return "\(when) · \(String(localized: .takeInCurrentStyle))"
-    }
-
-    // When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM".
-    private var playingWhen: String? {
+    /// When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM", or nil.
+    var playingDate: String? {
         return self.playing?.recordingStart.formatted(date: .abbreviated, time: .standard)
+    }
+
+    /// Which of the take's videos the player is playing: "Combined", or nil.
+    var playingVideoTitle: String? {
+        return self.playing == nil ? nil : String(localized: .core(name: self.playingVideo.title))
+    }
+
+    /// What the preview shows of the take: "In the current style", or nil.
+    var previewTitle: String? {
+        return self.playing == nil ? nil : String(localized: .takeInCurrentStyle)
     }
 
     /// The style the playing take's videos were rendered in, or nil if it hasn't been rendered.
