@@ -103,8 +103,8 @@ struct UndoTests {
         app.document.open(url: project.url)
         try #require(app.document.projectSettings).save()
         let file = try #require(app.document.file)
-        let first = try self.makeTake(file: file, flow: flow, name: "2026-12-17 10.00.00")
-        let second = try self.makeTake(file: file, flow: flow, name: "2026-12-17 11.00.00")
+        let first = try project.makeTake(file: file, flow: flow, name: "2026-12-17 10.00.00")
+        let second = try project.makeTake(file: file, flow: flow, name: "2026-12-17 11.00.00")
         await app.takes.refresh()
 
         await app.takes.delete(takes: app.takes.takes)
@@ -154,29 +154,5 @@ struct UndoTests {
         }
 
         #expect(condition())
-    }
-
-    /// Makes a take of a flow, as `tapcap take` leaves it, without its videos.
-    private func makeTake(file: TapCapFile, flow: URL, name: String) throws -> URL {
-        let folder = file.picking(flow: flow).takesFolderURL.appendingPathComponent(name)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let record = """
-            {
-              "tapCapFile": "\(file.url.path)",
-              "tapCapVersion": "development build",
-              "device": { "deviceType": "iPhone", "name": "iPhone", "platform": "iOS", "udid": "test" },
-              "deviceToolVersion": "27.2",
-              "flow": "\(flow.path)",
-              "format": 4,
-              "passed": true,
-              "recordingStart": "2026-12-17T15:00:00.000Z",
-              "runner": "maestro",
-              "runnerVersion": "2.14.0",
-              "scale": 3,
-              "touches": []
-            }
-            """
-        try record.write(to: folder.appendingPathComponent(Take.recordFileName), atomically: true, encoding: .utf8)
-        return folder
     }
 }

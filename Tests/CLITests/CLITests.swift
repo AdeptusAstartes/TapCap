@@ -256,6 +256,21 @@ struct CLITests {
         #expect(try TapCapFile.load(url: file.url).settings.overrideStatusBar)
     }
 
+    /// An AI agent can only delete takes it recorded itself, so it can't lose the person's own.
+    @Test func mcpWontDeleteATakeItDidntRecord() async throws {
+        let file = try await self.makeFile()
+        let take = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 1, passed: true)
+        let meta = #""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}"#
+
+        let delete = try await self.tapcap(arguments: ["mcp"], input: [
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"delete_takes","arguments":{"takes":["\#(take.folder.path)"]},\#(meta)}}"#
+        ], answers: 1)
+
+        // The reason too, so that a request that failed some other way doesn't pass.
+        #expect(delete.output.contains("Nothing was moved."), "\(delete.output)")
+        #expect(FileManager.default.fileExists(atPath: take.folder.appendingPathComponent(Take.recordFileName).path))
+    }
+
     @Test func deleteMovesTakesToTheTrash() async throws {
         let file = try await self.makeFile()
         let first = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 0, passed: true)

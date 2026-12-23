@@ -51,4 +51,30 @@ struct TestProject {
         try text.write(to: file, atomically: true, encoding: .utf8)
         return file
     }
+
+    /// Makes a take of a flow, as `tapcap take` leaves it, without its videos. It's named after when it was recorded.
+    @discardableResult
+    func makeTake(file: TapCapFile, flow: URL, name: String = "2026-12-17 10.00.00") throws -> URL {
+        let folder = file.picking(flow: flow).takesFolderURL.appendingPathComponent(name)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let recordingStart = name.replacing(" ", with: "T").replacing(".", with: ":") + ".000Z"
+        let record = """
+            {
+              "tapCapFile": "\(file.url.path)",
+              "tapCapVersion": "development build",
+              "device": { "deviceType": "iPhone", "name": "iPhone", "platform": "iOS", "udid": "test" },
+              "deviceToolVersion": "27.2",
+              "flow": "\(flow.path)",
+              "format": 4,
+              "passed": true,
+              "recordingStart": "\(recordingStart)",
+              "runner": "maestro",
+              "runnerVersion": "2.14.0",
+              "scale": 3,
+              "touches": []
+            }
+            """
+        try record.write(to: folder.appendingPathComponent(Take.recordFileName), atomically: true, encoding: .utf8)
+        return folder
+    }
 }

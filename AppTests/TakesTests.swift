@@ -29,7 +29,7 @@ struct TakesTests {
         let file = try self.open(project: project, takesFolder: link, app: app)
         #expect(app.document.flowURL?.path == flow.path)
 
-        let take = try self.makeTake(file: file, flow: flow)
+        let take = try project.makeTake(file: file, flow: flow)
         await app.takes.takeEnded(folder: take)
         #expect(app.takes.takes.map(\.folder) == [take.path])
         #expect(app.takes.selection == [take.path])
@@ -44,7 +44,7 @@ struct TakesTests {
         _ = try self.open(project: project, takesFolder: nil, app: app)
 
         app.document.open(flow: login)
-        let loginTake = try self.makeTake(file: try #require(app.document.file), flow: login)
+        let loginTake = try project.makeTake(file: try #require(app.document.file), flow: login)
         await app.takes.refresh()
         #expect(app.takes.takes.map(\.folder) == [loginTake.path])
 
@@ -59,7 +59,7 @@ struct TakesTests {
         let flow = try project.addFlow(path: "journey.yaml")
         let app = AppViewModel()
         let file = try self.open(project: project, takesFolder: nil, app: app)
-        let take = try self.makeTake(file: file, flow: flow)
+        let take = try project.makeTake(file: file, flow: flow)
         await app.takes.refresh()
         let summary = try #require(app.takes.takes.first)
 
@@ -74,7 +74,7 @@ struct TakesTests {
         let flow = try project.addFlow(path: "journey.yaml")
         let app = AppViewModel()
         let file = try self.open(project: project, takesFolder: nil, app: app)
-        let take = try self.makeTake(file: file, flow: flow)
+        let take = try project.makeTake(file: file, flow: flow)
         await app.takes.refresh()
         let summary = try #require(app.takes.takes.first)
 
@@ -89,8 +89,8 @@ struct TakesTests {
         let flow = try project.addFlow(path: "journey.yaml")
         let app = AppViewModel()
         let file = try self.open(project: project, takesFolder: nil, app: app)
-        let first = try self.makeTake(file: file, flow: flow, name: "2026-12-17 10.00.00")
-        let second = try self.makeTake(file: file, flow: flow, name: "2026-12-17 11.00.00")
+        let first = try project.makeTake(file: file, flow: flow, name: "2026-12-17 10.00.00")
+        let second = try project.makeTake(file: file, flow: flow, name: "2026-12-17 11.00.00")
         await app.takes.refresh()
         #expect(app.takes.takes.count == 2)
 
@@ -117,29 +117,5 @@ struct TakesTests {
         }
 
         return try app.document.file ?? TapCapFile.load(url: url)
-    }
-
-    /// Makes a take of a flow, as `tapcap take` leaves it, without its videos.
-    private func makeTake(file: TapCapFile, flow: URL, name: String = "2026-12-17 10.00.00") throws -> URL {
-        let folder = file.picking(flow: flow).takesFolderURL.appendingPathComponent(name)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let record = """
-            {
-              "tapCapFile": "\(file.url.path)",
-              "tapCapVersion": "development build",
-              "device": { "deviceType": "iPhone", "name": "iPhone", "platform": "iOS", "udid": "test" },
-              "deviceToolVersion": "27.2",
-              "flow": "\(flow.path)",
-              "format": 4,
-              "passed": true,
-              "recordingStart": "2026-12-17T15:00:00.000Z",
-              "runner": "maestro",
-              "runnerVersion": "2.14.0",
-              "scale": 3,
-              "touches": []
-            }
-            """
-        try record.write(to: folder.appendingPathComponent(".take.json"), atomically: true, encoding: .utf8)
-        return folder
     }
 }

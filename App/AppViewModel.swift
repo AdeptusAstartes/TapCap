@@ -84,8 +84,9 @@ final class AppViewModel {
         await self.showAgentWork()
     }
 
-    /// Shows the take or render an AI agent has started, in place of whatever was open.
-    private func showAgentWork() async {
+    /// Shows the take or render an AI agent has started, in place of whatever was open. Not private, so tests can
+    /// call it without the rest of `start`.
+    func showAgentWork() async {
         // Taken even while recording, so it isn't shown late.
         let preview = AgentPreview.next()
 
