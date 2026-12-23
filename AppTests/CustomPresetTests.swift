@@ -58,7 +58,8 @@ final class CustomPresetTests {
             #expect(app.styleEditor.errorMessage != nil)
         }
 
-        try await self.waitForSave()
+        // Had anything changed, this would write it.
+        app.document.saveNow()
         #expect(app.document.file?.url == url)
         #expect(app.document.projectSettings == nil)
         #expect(app.styleEditor.style == style)
@@ -75,7 +76,7 @@ final class CustomPresetTests {
         let url = try self.openProject(document: document)
         editor.style = self.changedBold
         editor.saveNewPreset(name: "Mine")
-        try await self.waitForSave()
+        document.saveNow()
         let style = editor.style
 
         let reopened = self.reopen(url: url)
@@ -103,7 +104,7 @@ final class CustomPresetTests {
         let first = try self.openProject(document: document)
         editor.style = self.changedBold
         editor.saveNewPreset(name: "Mine")
-        try await self.waitForSave()
+        document.saveNow()
         let style = editor.style
         let contents = try Data(contentsOf: first)
 
@@ -111,7 +112,7 @@ final class CustomPresetTests {
         editor.presetID = try #require(self.manager.presets().first).id
         editor.style.touchSize = 90
         editor.updatePreset()
-        try await self.waitForSave()
+        document.saveNow()
         #expect(self.manager.presets().first?.style.touchSize == 90)
 
         #expect(try Data(contentsOf: first) == contents)
@@ -131,7 +132,7 @@ final class CustomPresetTests {
         let original = editor.style
 
         editor.importPresets(from: [file])
-        try await self.waitForSave()
+        document.saveNow()
         let imported = editor.style
         #expect(editor.customPreset?.name == "Mine")
         #expect(try TapCapFile.load(url: url).settings.style == imported)
@@ -163,12 +164,12 @@ final class CustomPresetTests {
 
         undo.beginUndoGrouping()
         editor.style = self.changedBold
-        try await self.waitForSave()
+        document.saveNow()
         undo.endUndoGrouping()
 
         undo.beginUndoGrouping()
         editor.saveNewPreset(name: "Mine")
-        try await self.waitForSave()
+        document.saveNow()
         undo.endUndoGrouping()
         #expect(editor.customPreset?.name == "Mine")
 
@@ -251,7 +252,7 @@ final class CustomPresetTests {
         #expect(editor.presetID == Self.builtIn(name: "Bold").id)
         #expect(editor.differences.presetDiffers)
 
-        try await self.waitForSave()
+        document.saveNow()
         #expect(try TapCapFile.load(url: url).settings.style == self.changedBold)
         _ = document
     }
@@ -323,10 +324,5 @@ final class CustomPresetTests {
         let editor = StyleEditorViewModel(presetManager: self.manager)
         DocumentViewModel(editor: editor).open(url: url)
         return editor
-    }
-
-    /// Waits past the style's save, which comes 0.4 s after the last edit.
-    private func waitForSave() async throws {
-        try await Task.sleep(for: .milliseconds(700))
     }
 }

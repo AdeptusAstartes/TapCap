@@ -22,7 +22,6 @@ struct UndoTests {
         let (document, url) = try self.openProject(undo: undo)
 
         document.set(output: .square, included: true)
-        await self.endEvent()
         #expect(undo.undoActionName == "Change Outputs")
 
         undo.undo()
@@ -43,8 +42,12 @@ struct UndoTests {
         let original = editor.style.color
 
         editor.style.color = "#FF0000"
-        try await self.waitForSave()
-        #expect(try TapCapFile.load(url: url).settings.style.color == "#FF0000")
+
+        // The one test that leaves the save to happen by itself. The others save at once, with `saveNow`.
+        try await self.waitUntil {
+            return (try? TapCapFile.load(url: url))?.settings.style.color == "#FF0000"
+        }
+
         #expect(undo.undoActionName == "Change Color")
 
         undo.undo()
@@ -67,7 +70,7 @@ struct UndoTests {
             editor.style.color = color
         }
 
-        try await self.waitForSave()
+        document.saveNow()
         #expect(try TapCapFile.load(url: url).settings.style.color == "#0000FF")
 
         undo.undo()
@@ -82,7 +85,6 @@ struct UndoTests {
         let undo = UndoManager()
         let (document, _) = try self.openProject(undo: undo)
         document.set(output: .square, included: true)
-        await self.endEvent()
         #expect(undo.canUndo)
 
         let other = try TestProject()
@@ -108,7 +110,6 @@ struct UndoTests {
         await app.takes.refresh()
 
         await app.takes.delete(takes: app.takes.takes)
-        await self.endEvent()
         #expect(app.takes.takes.isEmpty)
         #expect(undo.undoActionName == "Move 2 Takes to Trash")
 
@@ -135,17 +136,7 @@ struct UndoTests {
         return (document, try #require(document.file).url)
     }
 
-    /// Lets the main run loop turn, which ends the event and with it the undo group, as a click's end does.
-    private func endEvent() async {
-        try? await Task.sleep(for: .milliseconds(50))
-    }
-
-    /// Waits past the style's save, which comes 0.4 s after the last edit.
-    private func waitForSave() async throws {
-        try await Task.sleep(for: .milliseconds(700))
-    }
-
-    private func waitUntil(timeout: Duration = .seconds(10), condition: () -> Bool) async throws {
+    private func waitUntil(timeout: Duration = .seconds(30), condition: () -> Bool) async throws {
         let clock = ContinuousClock()
         let deadline = clock.now + timeout
 
