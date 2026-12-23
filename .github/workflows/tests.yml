@@ -86,13 +86,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Use the newest released Xcode
-        run: |
-          # Released ones only: betas and release candidates are left out.
-          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
-            | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
-          sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
-          echo "XCODE=$newest" >> "$GITHUB_ENV"
-          xcodebuild -version
+        run: Scripts/select-xcode.sh
 
       # The package's dependencies, downloaded and built, for this Xcode: another one can't use what it built.
       # Our own code is always rebuilt: checking out gives every file a new date.
@@ -124,13 +118,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Use the newest released Xcode
-        run: |
-          # Released ones only: betas and release candidates are left out.
-          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
-            | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
-          sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
-          echo "XCODE=$newest" >> "$GITHUB_ENV"
-          xcodebuild -version
+        run: Scripts/select-xcode.sh
 
       # The same as the package job's: building the app builds the TapCap CLI there too (embed-cli.sh).
       - name: Cache the package's build
