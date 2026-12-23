@@ -21,14 +21,17 @@ jobs:
     name: Release
     runs-on: xcode-27
     environment: release
-    timeout-minutes: 90
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 120
     steps:
+      # GitHub's token can write to the repository, so only the steps that need it get it, and it isn't left on disk.
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       # Green means this code was tested: a push that skips its tests only does if what's there already passed them.
       - name: Check that the tests passed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Tests" \
             --jq '.check_runs[0] | .conclusion // .status // "none"')
@@ -40,12 +43,7 @@ jobs:
           fi
 
       - name: Use the newest released Xcode
-        run: |
-          # Released ones only: betas and release candidates are left out.
-          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' \
-            | sed -E 's#.*/Xcode_(.*)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
-          sudo xcode-select --switch "/Applications/Xcode_${newest}.app"
-          xcodebuild -version
+        run: Scripts/select-xcode.sh
 
       # Sparkle compares build numbers, not versions: with the same one, nobody would be offered the update.
       - name: Check the version and build number
@@ -67,7 +65,11 @@ jobs:
             exit 1
           fi
 
-      # In a keychain of its own, which goes when the machine does.
+      - name: Build
+        run: Scripts/make-release.sh build
+
+      # In a keychain of its own, which goes when the machine does. After the build, so nothing that runs during it
+      # can sign with the certificate.
       - name: Get the certificate
         env:
           CERTIFICATE: ${{ secrets.DEVELOPER_ID_CERTIFICATE }}
@@ -84,11 +86,11 @@ jobs:
           security list-keychains -d user -s "$keychain" login.keychain-db
           rm "$RUNNER_TEMP/certificate.p12"
 
-      - name: Build, sign and make the disk image
+      - name: Sign and make the disk image
         env:
           SIGNING_IDENTITY: Developer ID Application
         run: |
-          Scripts/make-release.sh
+          Scripts/make-release.sh sign
           mkdir "$RUNNER_TEMP/release"
           mv ".build/distribution/TapCap-$GITHUB_REF_NAME.dmg" "$RUNNER_TEMP/release/"
 
@@ -112,7 +114,19 @@ jobs:
 
           rm "$RUNNER_TEMP/notary.p8"
           xcrun stapler staple "$disk_image"
+          xcrun stapler validate "$disk_image"
           spctl --assess --type open --context context:primary-signature --verbose "$disk_image"
+
+      # Apple may only have been slow. It finishes anyway, and this is the disk image it will have approved. Only on
+      # failure, because anyone signed in to GitHub can download it.
+      - name: Keep the disk image if that failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-disk-image
+          path: ${{ runner.temp }}/release/*.dmg
+          if-no-files-found: ignore
+          retention-days: 7
 
       # The list of versions the app reads, signed with the key it checks updates against. Last, because it signs the
       # finished disk image.
@@ -130,7 +144,14 @@ jobs:
           grep -q "sparkle:edSignature" "$RUNNER_TEMP/release/appcast.xml"
 
       - name: Leave a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes --title "TapCap $GITHUB_REF_NAME" \
+          # From an earlier run for this tag. Only a draft: a published release is never replaced.
+          if [ "$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft || true)" = "true" ]; then
+            gh release delete "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --yes
+          fi
+
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes --title "TapCap $GITHUB_REF_NAME" \
             "$RUNNER_TEMP/release/TapCap-$GITHUB_REF_NAME.dmg" "$RUNNER_TEMP/release/appcast.xml"
           shasum -a 256 "$RUNNER_TEMP/release/"*.dmg

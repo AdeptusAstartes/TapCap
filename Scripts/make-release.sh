@@ -11,12 +11,19 @@
 #
 #    SIGNING_IDENTITY="Developer ID Application" Scripts/make-release.sh
 #
+#  `make-release.sh build` and then `make-release.sh sign` do the same in two steps, for the workflow, so the
+#  certificate isn't there during the build.
+#
 #  To try it without that certificate, use any identity `security find-identity -v -p codesigning` lists. What it
 #  makes then runs on this Mac, but macOS stops other people from opening it.
 
 set -eu
 
-IDENTITY="${SIGNING_IDENTITY:?Set SIGNING_IDENTITY to the certificate to sign with}"
+STEP="${1:-all}"
+
+if [ "${STEP}" != "build" ]; then
+    IDENTITY="${SIGNING_IDENTITY:?Set SIGNING_IDENTITY to the certificate to sign with}"
+fi
 
 cd "$(dirname "$0")/.."
 
@@ -24,10 +31,16 @@ cd "$(dirname "$0")/.."
 OUTPUT="$PWD/.build/distribution"
 APP="${OUTPUT}/DiskImage/TapCap.app"
 
-# Built to run on this Mac only (ad hoc), and signed below.
-xcodebuild -project TapCap.xcodeproj -scheme TapCap -configuration Release -destination "generic/platform=macOS" \
-    -derivedDataPath "${OUTPUT}/DerivedData" -quiet build \
-    CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
+if [ "${STEP}" != "sign" ]; then
+    # Built to run on this Mac only (ad hoc), and signed below.
+    xcodebuild -project TapCap.xcodeproj -scheme TapCap -configuration Release -destination "generic/platform=macOS" \
+        -derivedDataPath "${OUTPUT}/DerivedData" -quiet build \
+        CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
+fi
+
+if [ "${STEP}" = "build" ]; then
+    exit 0
+fi
 
 rm -rf "${OUTPUT}/DiskImage"
 mkdir -p "${OUTPUT}/DiskImage"
