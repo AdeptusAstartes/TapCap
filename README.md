@@ -11,7 +11,7 @@
 <tr>
 <td align="center" width="2000">
 <h3>Vibe-coded with ❤️ by Claude Code, and a professional software developer</h3>
-Claude wrote the code. I designed it, directed it, and reviewed it.<br><br>
+Claude wrote every line of code. I fussed over every detail.<br><br>
 <b><a href="#how-tapcap-was-made">Here's how it was made.</a></b><br><br>
 </td>
 </tr>
@@ -156,11 +156,12 @@ The TapCap CLI builds on its own with `swift build`, and runs with `swift run ta
 
 ## How TapCap was made
 
-Yes, Claude wrote all of the code and helped with some of the visual design. But that's all it did. I've been a professional software developer for about 30 years, and I did the rest: I designed the features, planned the architecture, set the coding rules, and oversaw the code before, during, and after it was written.
+Claude wrote every line of code in TapCap. I've been a professional software developer for about 30 years, and I
+fussed over every detail. I designed the features, planned the architecture, set the coding rules, and oversaw the
+code before, during, and after it was written. Claude did the visual design as well, and I was just as picky about
+that.
 
-Vibe coding has a reputation for slop, and a lot of it is earned. TapCap isn't that. It's a well-thought-out piece
-of software, down to the smallest details, because they're the difference between a professional
-app and a demo of "look at this cool thing I can do with an LLM."
+A lot of vibe-coded software is slop, and I didn't want TapCap to be. Here are some of the details I cared about.
 
 **In the app:**
 
@@ -172,8 +173,7 @@ app and a demo of "look at this cool thing I can do with an LLM."
 - Every advanced touch style setting has a **?** button that says what it does.
 - An AI agent can use TapCap too. It comes with an MCP server, so you can ask Claude, ChatGPT, or Codex for an App
   Store preview and get one. See [AI Agents](https://adeptusastartes.github.io/TapCap/ai-agents.html).
-- I tuned every style, preset, and effect by eye until it looked good, and each effect is only offered on the
-  styles it suits.
+- Each effect is only offered on the styles it suits.
 - UI tests are built before recording starts, so you don't have to cut the wait out of your video.
 - The status bar can show 9:41 with full battery and signal, and your simulator's own comes back afterward.
 - An App Store preview comes out at a size Apple accepts, with the silent audio track App Store Connect wants.
@@ -190,8 +190,6 @@ app and a demo of "look at this cool thing I can do with an LLM."
 - The architecture and coding rules are written down in [AGENTS.md](AGENTS.md), and all of the code has to follow
   them.
 - It has a logo and an icon that got as much attention as everything else.
-
-Read the code and judge for yourself.
 
 ## Support TapCap
 
