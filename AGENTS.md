@@ -138,9 +138,10 @@ Each style is one folder and each effect is one file, holding everything about i
 
 - `swift test`: the package's tests. Fast, and they need no devices.
 - `Scripts/test-takes.sh`: records real takes of `TestBed/`'s apps on a running simulator and emulator, and checks every touch against what the apps say they got.
-- `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapTests`: the app's ViewModels, with no window, in seconds. They open the test beds (`TestBed/`, `TestProjects/`) every way a person can and check the app finds exactly what's in them, in the form the left panel shows it. This is where the app's behavior is tested.
+- `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapTests`: the app's ViewModels, with no window, in seconds. They open the test beds (`TestBed/`, `TestProjects/`) every way a person can and check the app finds what's in them, in the form the left panel shows it. This is where the app's behavior is tested.
 - `xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapUITests`: that the window is wired up (menus, the Open panel, sheets, Record Take). They take a few minutes and take over the mouse and keyboard, so they need the Mac to themselves. Keep them few: whatever can be checked without the window goes in `TapCapTests`. In Xcode, ⌘U runs both.
-- **Changing a test bed means changing the tests that use it, in the same change:** the fast tests' expected lists, the take tests' touch counts, and the test bed's README.
+- **`TestBed/` is used for more than tests, so no test may depend on what else is in it:** adding a flow, a test, or a project file there must not break one. `TestProjects/` is only for tests, so its lists are exact.
+- **Changing something a test uses in a test bed means changing the test, in the same change:** the fast tests' expected lists, the take tests' touch counts, and the test bed's README.
 - Tests check that TapCap works, never how it looks: no tests of layout, sizes, or design.
 - The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `TapCapApp.launch`), so they never see or change anyone's projects or takes. That doesn't move preferences, so the tests also run the Testing build configuration, whose bundle ID is its own (`com.nativitymobile.tapcap.tests`): they never see or change anyone's settings either. The Testing configuration is only for tests; build and run the app with Debug.
 

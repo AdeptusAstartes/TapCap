@@ -84,8 +84,8 @@ The folder is laid out like a real project's, to check how TapCap lists flows:
 ## Checking the app opens them right
 
 The Mac app's fast tests (`AppTests/TestBedListTests.swift`) open this test bed, its folders, and `TestProjects/`
-every way a person can, and check the app finds exactly what's here, in the form the left panel shows it. Change
-what's in here, and change those tests with it.
+every way a person can, and check the app finds what's here, in the form the left panel shows it.
+Adding something here is fine. If you rename or remove something those tests list, change them with it.
 
 ```bash
 xcodebuild -project TapCap.xcodeproj -scheme TapCap test -only-testing:TapCapTests     # seconds; no window
