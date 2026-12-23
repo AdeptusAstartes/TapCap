@@ -22,7 +22,7 @@ struct ColorRow: View {
         SettingRow(title: .styleColor, isChanged: self.viewModel.differences.colorDiffers) {
             self.viewModel.reset(extra: \.color)
         } control: {
-            ColorSelector(nsColor: self.$viewModel.pickerColor, arrowEdge: .bottom, footer: {
+            ColorSelector(nsColor: self.$viewModel.pickerColor, arrowEdge: .leading, footer: {
                 HexField(viewModel: self.viewModel)
             })
             .showsAlpha(true)
