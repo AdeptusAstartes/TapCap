@@ -144,6 +144,15 @@ Each style is one folder and each effect is one file, holding everything about i
 - Tests check that TapCap works, never how it looks: no tests of layout, sizes, or design.
 - The app's tests run it on a home folder of its own (`CFFIXED_USER_HOME`, set in the scheme and by `TapCapApp.launch`), so they never see or change anyone's projects or takes. That doesn't move preferences, so the tests also run the Testing build configuration, whose bundle ID is its own (`com.nativitymobile.tapcap.tests`): they never see or change anyone's settings either. The Testing configuration is only for tests; build and run the app with Debug.
 
+## Release notes
+
+Each version has a file, `ReleaseNotes/<version>.md`, which TapCap's update window and the GitHub release both show. A release stops without one. To write it:
+
+- Look at every commit since the last version's tag (`git log <last tag>..HEAD`), and at the changes themselves where a message doesn't make clear what's different for someone using TapCap.
+- Include only what they'd notice: new features, changes, and fixes. Leave out refactoring, tests, CI, and code comments.
+- Write a short bulleted list, most important first, in plain words. Say what TapCap does now, not how the code changed. No heading: the version is already shown above it.
+- The maintainer reads it before it's committed.
+
 ## Things to keep in mind
 
 - Log wording isn't a stable API: Maestro's driver log (`DriverLog.swift`), the simulator's recap log (`RecapLog.swift`), XCTest's gesture steps (`XCTestActionLog.swift`), and backboardd's touches (`BackBoardLog.swift`). Everything that depends on each lives in its one file, with tests built from real log lines.

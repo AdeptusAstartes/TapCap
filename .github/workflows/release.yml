@@ -1,7 +1,7 @@
-# Makes a release from a version tag, like 1.0.0: set the version and build number in Xcode, commit, push,
-# and once the tests pass, push a tag with the same version. It builds and signs TapCap, has Apple
-# notarize it, and leaves a draft release on GitHub to try and then publish. Nobody gets it until it's published:
-# the app looks for updates in the latest published release.
+# Makes a release from a version tag, like 1.0.0: set the version and build number in Xcode, write what's new in
+# ReleaseNotes/1.0.0.md, commit, push, and once the tests pass, push a tag with the same version. It builds and
+# signs TapCap, has Apple notarize it, and leaves a draft release on GitHub to try and then publish. Nobody gets it
+# until it's published: the app looks for updates in the latest published release.
 #
 # The secrets are in the "release" environment, which only version tags can use, and only once the maintainer approves
 # the run. For the same reason this uses no caches and no actions but GitHub's own.
@@ -27,6 +27,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+
+      # TapCap's update window and the GitHub release both show them.
+      - name: Check that there are release notes
+        run: |
+          if [ ! -s "ReleaseNotes/$GITHUB_REF_NAME.md" ]; then
+            echo "::error::Write what's new in ReleaseNotes/$GITHUB_REF_NAME.md, and tag the commit that has it."
+            exit 1
+          fi
 
       # Green means this code was tested: a push that skips its tests only does if what's there already passed them.
       - name: Check that the tests passed
@@ -148,8 +156,12 @@ jobs:
         env:
           SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
+          # Named after the disk image, so the feed takes them as that version's notes.
+          cp "ReleaseNotes/$GITHUB_REF_NAME.md" "$RUNNER_TEMP/release/TapCap-$GITHUB_REF_NAME.md"
+
           echo "$SPARKLE_KEY" | .build/distribution/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast \
             --ed-key-file - \
+            --embed-release-notes \
             --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/" \
             --full-release-notes-url "https://github.com/$GITHUB_REPOSITORY/releases" \
             "$RUNNER_TEMP/release"
@@ -166,6 +178,7 @@ jobs:
             gh release delete "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --yes
           fi
 
-          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes --title "TapCap $GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft --title "TapCap $GITHUB_REF_NAME" \
+            --notes-file "ReleaseNotes/$GITHUB_REF_NAME.md" \
             "$RUNNER_TEMP/release/TapCap-$GITHUB_REF_NAME.dmg" "$RUNNER_TEMP/release/appcast.xml"
           shasum -a 256 "$RUNNER_TEMP/release/"*.dmg

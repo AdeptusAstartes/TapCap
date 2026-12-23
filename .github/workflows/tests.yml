@@ -62,14 +62,14 @@ jobs:
           code=true
 
           if changed=$(git diff --name-only "$BASE" "$GITHUB_SHA" 2>/dev/null); then
-            files=$(echo "$changed" | grep -vE '^(docs/|README\.md$|CONTRIBUTING\.md$)' || true)
+            files=$(echo "$changed" | grep -vE '^(docs/|ReleaseNotes/|README\.md$|CONTRIBUTING\.md$)' || true)
 
             # The project's changed lines, other than the version and build number.
             project=$(git diff --unified=0 "$BASE" "$GITHUB_SHA" -- TapCap.xcodeproj/project.xcproj | grep -E '^[-+]' \
               | grep -vE '^(---|\+\+\+) |^[-+] *"(MARKETING_VERSION|CURRENT_PROJECT_VERSION)": "[0-9.]+",?$' || true)
 
             if [ -z "$files" ] || { [ "$files" = "TapCap.xcodeproj/project.xcproj" ] && [ -z "$project" ]; }; then
-              echo "Only the docs or the version changed, so the tests are skipped."
+              echo "Only the docs, the release notes, or the version changed, so the tests are skipped."
               code=false
             fi
           fi
