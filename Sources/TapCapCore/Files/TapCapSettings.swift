@@ -54,6 +54,10 @@ public struct TapCapSettings: Equatable, Codable, Sendable {
     /// a fixed time, full battery, and signal, as in screenshots and app previews. The real one comes back after.
     public var overrideStatusBar: Bool = false
 
+    /// Whether a take's video starts once the app is open, leaving out the home screen and the app launching. Only
+    /// for an app the test opens before it touches anything.
+    public var startWhenAppIsOpen: Bool = true
+
     /// The videos each take makes besides its own, at sizes made for where they're going (see `VideoOutput`).
     public var outputs: [VideoOutput] = []
 

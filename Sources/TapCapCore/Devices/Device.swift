@@ -43,6 +43,10 @@ public protocol Device: Sendable {
     /// A test driver already running on the device, if there is one that would make a take fail.
     func runningDriver() async -> MaestroDriver?
 
+    /// When an app first replaced its launch screen with its own content after a moment, on the Mac's clock,
+    /// whatever opened it. Nil if none did, or the device's log doesn't say.
+    func appOpened(after start: Date) async -> Date?
+
     /// Overrides the status bar with the kind shown in screenshots and app previews: a fixed time, full battery
     /// and signal. Each platform picks its own time (9:41 on iOS, as in Apple's own). Returns false if it
     /// changed nothing: the device can't, or its status bar was overridden by hand already.

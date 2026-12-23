@@ -57,6 +57,17 @@ struct ProjectSettingsSheet: View {
                     .foregroundStyle(.secondary)
             }
 
+            if self.viewModel.asksWhereToStart {
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle(.projectStartWhenOpen, isOn: self.$viewModel.startsWhenAppIsOpen)
+
+                    Text(.projectStartWhenOpenExplanation)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
             if !self.viewModel.isNew {
                 LocationRow(title: .projectFile, url: self.viewModel.locations.settingsFile,
                             explanation: .projectFileExplanation) {
@@ -158,6 +169,12 @@ private struct LocationRow: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
+}
+
+#Preview("Project settings") {
+    ProjectSettingsSheet(viewModel: ProjectSettingsViewModel(purpose: .change(TapCapFile(url: URL(fileURLWithPath: "/tmp/HikingApp.tapcap"),
+                                                                                        settings: TapCapSettings()), ProjectContents())) { file in
+    })
 }
 
 #Preview("New project") {

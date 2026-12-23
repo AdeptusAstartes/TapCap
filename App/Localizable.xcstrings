@@ -2115,6 +2115,30 @@
         }
       }
     },
+    "project.startWhenOpen" : {
+      "comment" : "Checkbox in Project Settings. On leaves the app launching out of each take's video.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the video once the app is open"
+          }
+        }
+      }
+    },
+    "project.startWhenOpen.explanation" : {
+      "comment" : "Under that checkbox. \"Takes\" are recordings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaves out the home screen and the app launching. Changes new takes, not ones you already have."
+          }
+        }
+      }
+    },
     "project.takesFolder" : {
       "comment" : "Heading above the folder recordings are saved in.",
       "extractionState" : "manual",

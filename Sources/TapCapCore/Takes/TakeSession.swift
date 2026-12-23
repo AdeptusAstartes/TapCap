@@ -58,6 +58,10 @@ public final class TakeSession: @unchecked Sendable {
     private var recording: (any ScreenRecording)?
     private var report: (@Sendable (TakeEvent) -> Void)?
 
+    /// How long an app takes to fade in over its launch screen, once it has something to show: 0.2 to 0.35 s on
+    /// a simulator and an emulator, and a little more to be safe.
+    private static let openingFade = 0.4
+
     // What the test printed and what TapCap warned about, saved with the take.
     private var output: [String] = []
     private var warnings: [String] = []
@@ -140,7 +144,7 @@ public final class TakeSession: @unchecked Sendable {
         self.keep(event: event)
 
         let overrodeStatusBar = await self.overrideStatusBar(event: event)
-        let recordingStart: Date
+        var recordingStart: Date
         let passed: Bool?
 
         do {
@@ -172,10 +176,25 @@ public final class TakeSession: @unchecked Sendable {
 
         await recording.stop()
         await self.restoreStatusBar(overridden: overrodeStatusBar)
-        let info = try await VideoInfo.load(url: recording.url)
-        let reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
+        var info = try await VideoInfo.load(url: recording.url)
+        var reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
         await self.runner.cleanUp(device: self.device)
         self.warn(about: reading, passed: passed, runner: runnerTool, event: event)
+
+        // From here on, the take is as if recording had begun when the app opened.
+        if let opening = await self.opening(recordingStart: recordingStart, duration: info.duration, touches: reading.touches) {
+            do {
+                let cut = try await RecordingStart.cut(seconds: opening, from: recording.url)
+                recordingStart.addTimeInterval(cut)
+                info = try await VideoInfo.load(url: recording.url)
+
+                for index in reading.touches.indices {
+                    reading.touches[index].start -= cut
+                }
+            } catch {
+                event(.warning("Couldn't leave the app opening out of the video, so it's still there: \(error)"))
+            }
+        }
 
         let record = TakeRecord(tapCapFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
                                 test: self.file.settings.test.isEmpty ? nil : self.file.settings.test, device: TakeDevice(device: self.device), scale: scale,
@@ -342,6 +361,19 @@ public final class TakeSession: @unchecked Sendable {
         watcher.cancel()
         await watcher.value
         return (recordingStart, self.wasStopped ? nil : passed)
+    }
+
+    /// How many seconds of the recording go by before the app the test opens is on screen, if they're to be left
+    /// out. Nil if anything was touched first: the app opening is then part of what the test shows. Nor is it left
+    /// out of a take by hand, where the person chose what to record.
+    private func opening(recordingStart: Date, duration: Double, touches: [Touch]) async -> Double? {
+        guard self.file.settings.startWhenAppIsOpen, self.file.settings.runner != .manual,
+              let opened = await self.device.appOpened(after: recordingStart)?.timeIntervalSince(recordingStart) else {
+            return nil
+        }
+
+        let firstTouch = touches.map(\.start).min() ?? duration
+        return opened < firstTouch ? min(opened + Self.openingFade, firstTouch) : nil
     }
 
     /// Starts recording, and returns the moment it began.

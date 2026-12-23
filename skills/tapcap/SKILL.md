@@ -101,11 +101,11 @@ For anything else, edit the project file, which is JSON. `tapcap show` prints it
 3. Send the person `App Store/combined.mp4` from the take's folder. It's a size App Store Connect accepts.
 
 - It's for iPhone and iPad only. Android takes skip it.
-- Apple takes previews 15 to 30 seconds long, and `tapcap overlay` warns when one isn't. Trimming the home screen or loading off either end makes it shorter still, so aim for a few seconds more than 15.
+- Apple takes previews 15 to 30 seconds long, and `tapcap overlay` warns when one isn't. The app opening at the start of a test is left out and doesn't count, so aim for a few seconds more than 15.
 - If it's too short, give the person the video, say plainly that App Store Connect won't take it, and offer to write a longer test. Don't change the one they have.
 - TapCap isn't a video editor. For titles, music, or cuts, the person needs one.
 
 ## Rules
 
 - Never change the person's app or its existing tests to get a better recording without asking.
-- Check the result before saying it's done. The test passed, and the number of touches is about what the test makes: none means something went wrong. Then look at some frames, if you can. A recording can start or end on the home screen, or show the app loading, and the person may need to trim that in a video editor.
+- Check the result before saying it's done. The test passed, and the number of touches is about what the test makes: none means something went wrong. Then look at some frames, if you can. A video starts once the app is open, but it can still show the app loading, or end on the home screen, and the person may need to trim that in a video editor. To keep the app opening in the video, set `startWhenAppIsOpen` to `false` in the project file and record again.

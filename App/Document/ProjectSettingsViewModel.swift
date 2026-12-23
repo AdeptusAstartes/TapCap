@@ -39,6 +39,9 @@ final class ProjectSettingsViewModel: Identifiable {
     /// The videos each take makes besides its own. Asked here so everyone sees there's a choice.
     var outputs: Set<VideoOutput> = []
 
+    /// Whether each take's video starts once the app is open.
+    var startsWhenAppIsOpen = true
+
     /// Set when the takes folder changed and there are takes in the old one, to ask about them.
     var isAskingToMoveTakes = false
 
@@ -97,6 +100,12 @@ final class ProjectSettingsViewModel: Identifiable {
         }
     }
 
+    /// Whether to ask where the video starts. Not for a new project, which has enough to ask, or by hand, where no test
+    /// opens the app.
+    var asksWhereToStart: Bool {
+        return !self.isNew && self.runner != .manual
+    }
+
     var canSave: Bool {
         return !self.asksForName || !self.trimmedName.isEmpty
     }
@@ -122,6 +131,7 @@ final class ProjectSettingsViewModel: Identifiable {
             self.locations = ProjectLocations(settingsFile: file.url, takesFolder: file.allTakesFolderURL)
             self.runner = file.settings.runner
             self.outputs = Set(file.settings.outputs)
+            self.startsWhenAppIsOpen = file.settings.startWhenAppIsOpen
         }
     }
 
@@ -251,6 +261,7 @@ final class ProjectSettingsViewModel: Identifiable {
 
         var changed = file.choosing(runner: self.runner)
         changed.settings.outputs = VideoOutput.sorted(outputs: self.outputs)
+        changed.settings.startWhenAppIsOpen = self.startsWhenAppIsOpen
 
         self.finish {
             return try self.projectFileManager.move(file: changed, to: self.locations, movingTakes: movingTakes)

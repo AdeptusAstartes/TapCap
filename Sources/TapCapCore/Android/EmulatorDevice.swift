@@ -77,6 +77,10 @@ public struct EmulatorDevice: Device, Equatable {
         try await AndroidSDK.pull(serial: self.serial, from: remote, to: url)
     }
 
+    public func appOpened(after start: Date) async -> Date? {
+        return await DisplayedLog.appOpened(serial: self.serial, after: start)
+    }
+
     /// Android's demo mode, which SystemUI has for screenshots: 12:00 (Android has no time of its own, like
     /// Apple's 9:41), a full battery that isn't charging, full Wi-Fi, and no notification icons. Cellular
     /// isn't shown: demo mode's cellular settings draw a wrong icon on the emulator ("3G", empty bars).

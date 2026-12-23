@@ -24,12 +24,22 @@ drawn at the wrong time. That's why takes save it to the millisecond.
  record       simctl starts; this is recordingStart (other tests start after it)
  run          the test runs, its touches reported live
  stop         recording stops, the touches are read in full, the runner cleans up
+ cut          the start of the recording, up to when the app is on screen
  save         .take.json, and output.log
  render       touch-overlay.mov and combined.mp4, then all three at each output's size
 ```
 
 What runs the test (`Runners/`) and what it runs on (`Devices/`) are protocols, so this order is the
 same for Maestro, XCUITest, and recording by hand, on any device.
+
+**The app opening is cut, not waited for.** Most tests open the app first, so a recording starts with the
+home screen and a launch screen. Recording only once the app was open would be a race: the test doesn't
+wait for TapCap, so its first touch could be missed. Instead everything is recorded, and `RecordingStart`
+cuts the start off `recording.mov` before anything is made from it. `recordingStart` moves by the same
+amount, so nothing after that knows. The device says when the app replaced its launch screen (`appOpened`),
+from its own log. What the test prints is no help: Maestro says it launched the app while the home screen
+is still showing. If the log doesn't say, or something was touched first, nothing is cut. Nor is a take by
+hand. The project's `startWhenAppIsOpen` turns it off.
 
 **Stopping early** can happen at any step. The recording stops at once, not after the test has shut
 down, and what was recorded is still saved and rendered. `simctl` must get SIGINT, once: any other

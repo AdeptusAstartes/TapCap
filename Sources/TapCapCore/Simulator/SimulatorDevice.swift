@@ -49,6 +49,10 @@ public struct SimulatorDevice: Device, Equatable {
         try await Simulator.screenshot(udid: self.udid, to: url)
     }
 
+    public func appOpened(after start: Date) async -> Date? {
+        return await AppOpenedLog.appOpened(udid: self.udid, after: start)
+    }
+
     public func overrideStatusBar() async throws -> Bool {
         return try await Simulator.overrideStatusBar(udid: self.udid)
     }
