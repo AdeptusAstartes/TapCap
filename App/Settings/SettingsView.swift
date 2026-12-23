@@ -163,6 +163,11 @@ private struct RecordingSettings: View {
                 }
             }
 
+            Toggle(isOn: self.$viewModel.showsAgentTakes) {
+                Text(.settingsShowAgentTakes)
+                Text(.settingsShowAgentTakesExplanation)
+            }
+
             Toggle(isOn: self.$viewModel.rendersAt60) {
                 Text(.settingsRender60)
                 Text(.settingsRender60Explanation)

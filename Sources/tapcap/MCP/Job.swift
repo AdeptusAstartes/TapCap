@@ -117,6 +117,7 @@ enum JobError: Error, CustomStringConvertible {
     case busy(String)
     case nothingRunning
     case cannotStop(String)
+    case notRecordedHere(URL)
 
     var description: String {
         switch self {
@@ -131,6 +132,9 @@ enum JobError: Error, CustomStringConvertible {
 
         case .cannotStop(let title):
             return "TapCap is \(title), which can't be stopped. Call check_progress until it's finished."
+
+        case .notRecordedHere(let folder):
+            return "\(folder.path) isn't a take you recorded since TapCap's server started, so only the person can move it to the Trash, in TapCap or the Finder. Nothing was moved."
         }
     }
 }

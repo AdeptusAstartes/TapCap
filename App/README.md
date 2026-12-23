@@ -67,6 +67,12 @@ so the CLI finds the same one.
 per line. That type is in TapCapCore and both sides use it, so a change that breaks one side doesn't
 compile. Stop sends the command what Ctrl-C would.
 
+An AI agent's takes show here too. The MCP server does the work itself, in its own process, and writes the same
+events to a file while it's going on (`AgentWork`, in TapCapCore). `AppViewModel` watches for one, opens its
+project in place of whatever was open, and `RecordingViewModel` follows it as if the app had started it. Stop
+sends the server a signal. When an agent changes the style, the server asks for the Preview instead
+(`AgentPreview`), so nothing is rendered until the person likes the look. `tapcap` in Terminal never opens a window.
+
 ## The live view
 
 The device's `LiveScreen` (TapCapCore) gives its screen as it is now, and `MetalView` draws it with the

@@ -29,6 +29,18 @@ enum TestTools {
             }
         }
 
+        // Some agents can only see the project's folder, so they can't look for Maestro themselves.
+        await server.addTool(Tool(
+            name: "check_maestro",
+            description: "Check whether Maestro is installed on this Mac. TapCap needs it to record a Maestro flow, and doesn't install it.",
+            title: "Check for Maestro",
+            annotations: [.readOnly]
+        )) { arguments, context in
+            return try await MCPServer.answer { output in
+                return "Maestro \(try await Maestro.version()) is installed."
+            }
+        }
+
         await server.addTool(Tool(
             name: "list_tests",
             description: """

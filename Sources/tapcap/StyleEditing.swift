@@ -8,36 +8,47 @@
 import TapCapCore
 import Foundation
 
-/// Changes a project's style and outputs: what `tapcap style` and the MCP server's `change_style` both do.
+/// Changes a project's style, outputs, and status bar: what `tapcap style` and the MCP server's `change_style` both do.
 struct StyleEditing {
     var style = StyleChange()
 
     /// The extra videos to make, by name, replacing the ones there are; nil leaves them.
     var outputs: [String]?
 
-    /// Changes the project file, if there's anything to change, and describes how it is now.
-    func run(file argument: String?, output: Output) throws -> String {
-        let customPresets = PresetManager().presets()
-        let changes = !self.style.isEmpty || self.outputs != nil
+    /// Whether takes are recorded with a clean status bar; nil leaves it.
+    var statusBar: Bool?
+
+    /// Changes the project file, if there's anything to change.
+    ///
+    /// - Returns: the file, as it is now.
+    func run(file argument: String?, output: Output) throws -> TapCapFile {
+        let changes = !self.style.isEmpty || self.outputs != nil || self.statusBar != nil
         var file = try Choosing.tapCapFile(argument: argument, create: changes, output: output)
 
         if changes {
-            file.settings.style = try self.style.applied(to: file.settings.style, customPresets: customPresets)
+            file.settings.style = try self.style.applied(to: file.settings.style, customPresets: PresetManager().presets())
 
             if let outputs = self.outputs {
                 file.settings.outputs = VideoOutput.sorted(outputs: try outputs.map(Self.videoOutput))
             }
 
+            file.settings.overrideStatusBar = self.statusBar ?? file.settings.overrideStatusBar
             try file.validate()
             try file.save()
             Choosing.remember(file: file)
         }
 
+        return file
+    }
+
+    /// Describes a project's style, outputs, and status bar.
+    static func summary(file: TapCapFile) -> String {
         let outputs = file.settings.outputs.map(\.rawValue).joined(separator: ", ")
         return """
         \(file.url.path)
-        Style: \(file.settings.style.summary(customPresets: customPresets))
+        Style: \(file.settings.style.summary(customPresets: PresetManager().presets()))
         Extra videos: \(outputs.isEmpty ? "none" : outputs)
+        Clean status bar: \(file.settings.overrideStatusBar ? "on" : "off")
         """
     }
 

@@ -17,6 +17,7 @@ enum StyleTools {
         var size: Double?
         var effects: [String]?
         var outputs: [String]?
+        var statusBar: Bool?
     }
 
     static func add(to server: Server) async {
@@ -34,8 +35,9 @@ enum StyleTools {
         await server.addTool(Tool(
             name: "change_style",
             description: """
-            Change how a project's touches look and which extra videos its takes make. Changes the project file, which every \
-            later take uses; call render_take to draw an existing take again. What you leave out stays as it is, and with \
+            Change how a project's touches look, which extra videos its takes make, and its status bar. Changes the project file, which every \
+            later take uses. If there's a take, TapCap shows it in the new style right away, in its \
+            Preview, without rendering. Don't call render_take until they're happy with the look. What you leave out stays as it is, and with \
             nothing to change, this shows the current style. A built-in preset keeps the color, size, and effects there are.
             """,
             inputSchema: MCPServer.schema(properties: [
@@ -49,14 +51,26 @@ enum StyleTools {
                 })], "description": "All the effects to have on. Any others are turned off; an empty list turns off all of them."],
                 "outputs": ["type": "array", "items": ["type": "string", "enum": .array(VideoOutput.allCases.map { output in
                     return .string(output.rawValue)
-                })], "description": "All the extra videos to make besides the original size. An empty list makes none. appStorePreview is for iPhone and iPad only."]
+                })], "description": "All the extra videos to make besides the original size. An empty list makes none. appStorePreview is for iPhone and iPad only."],
+                "statusBar": ["type": "boolean", "description": "Whether to record with a clean status bar: 9:41 (12:00 on Android), and full battery and signal. Only changes new takes."]
             ]),
             title: "Change style",
             annotations: [.nonDestructive, .idempotent]
         ), arguments: ChangeArguments.self) { arguments, context in
             return try await MCPServer.answer { output in
                 let change = StyleChange(preset: arguments.preset, color: arguments.color, size: arguments.size, effects: arguments.effects)
-                return try StyleEditing(style: change, outputs: arguments.outputs).run(file: arguments.project, output: output)
+                let file = try StyleEditing(style: change, outputs: arguments.outputs, statusBar: arguments.statusBar).run(file: arguments.project, output: output)
+                let summary = StyleEditing.summary(file: file)
+
+                // With no takes yet, there's nothing to preview the style on.
+                if change.isEmpty || Take.scan(folder: file.takesFolderURL).takes.isEmpty {
+                    return summary
+                }
+
+                let shown = await AgentWindow.preview(file: file)
+                    ? "TapCap is showing the take in this style now, in its Preview."
+                    : "To see the take in this style, the person opens it in TapCap and chooses Preview."
+                return summary + "\n" + shown + " Nothing was rendered: call render_take only once they're happy with the look."
             }
         }
     }

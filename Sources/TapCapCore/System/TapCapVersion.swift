@@ -17,12 +17,19 @@ public enum TapCapVersion {
     /// The version of the app an executable is in: `TapCap.app/Contents/MacOS/TapCap` or
     /// `TapCap.app/Contents/Helpers/tapcap`, which may be run through a symlink such as `/usr/local/bin/tapcap`.
     static func appVersion(executable: URL?) -> String? {
+        return self.app(executable: executable).flatMap { app in
+            return Bundle(url: app)?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        }
+    }
+
+    /// The app an executable is in, or nil if it isn't in one.
+    public static func app(executable: URL? = Bundle.main.executableURL) -> URL? {
         guard let contents = executable?.resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent(),
               contents.lastPathComponent == "Contents" else {
             return nil
         }
 
-        return Bundle(url: contents.deletingLastPathComponent())?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return contents.deletingLastPathComponent()
     }
 
     /// "27.2" from `xcodebuild -version`.

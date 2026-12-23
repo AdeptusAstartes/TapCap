@@ -24,7 +24,7 @@ struct CLITests {
     }
 
     /// The commands `tapcap --help` lists. `preview` is hidden: it only makes the docs' clips.
-    static let commands = ["take", "tests", "overlay", "style", "list", "delete", "edit", "show", "mcp"]
+    static let commands = ["take", "tests", "overlay", "style", "list", "delete", "edit", "show", "guide", "mcp"]
 
     let home: URL
     let repository: URL
@@ -234,6 +234,28 @@ struct CLITests {
         #expect(frames.output.components(separatedBy: "image/jpeg").count - 1 == 2, "\(frames.output.prefix(500))")
     }
 
+    /// An AI agent gets the same guide from the MCP server as from the command its skill runs, and can turn on the
+    /// clean status bar the guide asks for.
+    @Test func mcpGivesTheGuideAndSetsTheStatusBar() async throws {
+        let file = try await self.makeFile()
+        let meta = #""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}"#
+        let mcp = try await self.tapcap(arguments: ["mcp"], input: [
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"preview_guide",\#(meta)}}"#,
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"change_style","arguments":{"project":"\#(file.url.path)","statusBar":true},\#(meta)}}"#
+        ], answers: 2)
+
+        let guide = try await self.tapcap(arguments: ["guide"])
+        #expect(guide.status == 0, "\(guide.errors)")
+
+        let texts = try mcp.output.split(separator: "\n").compactMap { line in
+            let answer = try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
+            let content = (answer?["result"] as? [String: Any])?["content"] as? [[String: Any]]
+            return content?.first?["text"] as? String
+        }
+        #expect(texts.contains(guide.output.trimmingCharacters(in: .newlines)), "\(mcp.output.prefix(500))")
+        #expect(try TapCapFile.load(url: file.url).settings.overrideStatusBar)
+    }
+
     @Test func deleteMovesTakesToTheTrash() async throws {
         let file = try await self.makeFile()
         let first = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 0, passed: true)
@@ -290,7 +312,8 @@ struct CLITests {
     // MARK: - Style
     @Test func styleChangesTheProjectFile() async throws {
         let file = try await self.makeFile()
-        let style = try await self.tapcap(arguments: ["style", file.url.path, "--preset", "pop", "--color", "#ff9500", "--effects", "neon,ripple", "--outputs", "square"])
+        let style = try await self.tapcap(arguments: ["style", file.url.path, "--preset", "pop", "--color", "#ff9500", "--effects", "neon,ripple", "--outputs", "square",
+                                                      "--status-bar"])
         #expect(style.status == 0, "\(style.errors)")
 
         let changed = try TapCapFile.load(url: file.url).settings
@@ -298,6 +321,11 @@ struct CLITests {
         #expect(changed.style.color == "#FF9500")
         #expect(changed.style.isOn(effect: .neon) && changed.style.isOn(effect: .ripple))
         #expect(changed.outputs == [.square])
+        #expect(changed.overrideStatusBar)
+
+        // What isn't given stays as it is.
+        #expect(try await self.tapcap(arguments: ["style", file.url.path, "--size", "\(changed.style.touchSize)"]).status == 0)
+        #expect(try TapCapFile.load(url: file.url).settings == changed)
 
         // A mistake changes nothing.
         let mistake = try await self.tapcap(arguments: ["style", file.url.path, "--color", "#000000", "--effects", "sparkles"])

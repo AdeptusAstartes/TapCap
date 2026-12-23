@@ -276,6 +276,15 @@ final class TakesViewModel {
         }
     }
 
+    /// Lists the takes again, and selects the newest if none is.
+    func selectNewestIfNone() async {
+        await self.refresh()
+
+        if self.playing == nil, let newest = self.takes.first {
+            self.selection = [newest.id]
+        }
+    }
+
     /// A render has replaced the playing take's videos.
     func renderEnded() async {
         await self.refresh()

@@ -122,10 +122,19 @@ final class SettingsViewModel {
         }
     }
 
+    /// Whether what AI agents record is shown in TapCap. Not in the preferences: the MCP server has to see it too.
+    var showsAgentTakes: Bool {
+        didSet {
+            TapCapState.remember(showsAgentTakes: self.showsAgentTakes)
+        }
+    }
+
     init() {
         let saved = UserDefaults.standard.object(forKey: Self.liveViewDelayKey) as? Double
         self.liveViewDelay = saved ?? Self.defaultLiveViewDelay
-        self.rendersAt60 = TapCapState.load().frameRate == 60
+        let state = TapCapState.load()
+        self.rendersAt60 = state.frameRate == 60
+        self.showsAgentTakes = state.showsAgentTakes != false
         self.hidesSimulatorDuringAutomatedTakes = UserDefaults.standard.bool(forKey: Self.hidesSimulatorKey)
         self.appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: Self.appearanceKey) ?? "") ?? .system
         NSApplication.shared.appearance = self.appearance.nsAppearance

@@ -8,23 +8,21 @@
 import TapCapCore
 import Foundation
 
-/// A running `tapcap` command.
-final class CLIRun: @unchecked Sendable {
+/// A running `tapcap` command, or what an AI agent is having `tapcap` do.
+final class CLIRun: Sendable {
 
     /// What the command reports, as it's printed. Ends when the command exits.
     let events: AsyncStream<CommandEvent>
 
-    private let process: Process
+    private let stop: @Sendable () -> Void
 
-    init(events: AsyncStream<CommandEvent>, process: Process) {
+    init(events: AsyncStream<CommandEvent>, stop: @escaping @Sendable () -> Void) {
         self.events = events
-        self.process = process
+        self.stop = stop
     }
 
     /// What Ctrl-C would do: a take stops early and keeps what was recorded.
     func interrupt() {
-        if self.process.isRunning {
-            self.process.interrupt()
-        }
+        self.stop()
     }
 }

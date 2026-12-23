@@ -3855,6 +3855,30 @@
         }
       }
     },
+    "settings.showAgentTakes" : {
+      "comment" : "Switch in Settings, under Recording. AI agents are apps like Claude and Codex, which can record takes with TapCap by themselves.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show what AI agents record"
+          }
+        }
+      }
+    },
+    "settings.showAgentTakes.explanation" : {
+      "comment" : "Under that switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap comes to the front when an agent starts a take, so you can follow along."
+          }
+        }
+      }
+    },
     "settings.tabs" : {
       "comment" : "Names, for VoiceOver, the row of tabs in Settings.",
       "extractionState" : "manual",

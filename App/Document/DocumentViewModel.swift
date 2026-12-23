@@ -295,6 +295,15 @@ final class DocumentViewModel {
         }
     }
 
+    /// Opens the project an AI agent is working on, or picks up what it changed if it's open already.
+    func open(agentFile url: URL) {
+        if self.file?.url.path == url.path {
+            self.reloadIfChanged()
+        } else {
+            self.open(url: url)
+        }
+    }
+
     /// Picks one of the project's flows.
     func open(flow: URL) {
         self.pick { file in

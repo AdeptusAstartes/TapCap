@@ -45,6 +45,29 @@ public enum CommandEvent: Codable, Sendable {
     case warning(String)
     case error(String)
 
+    /// What happened during a take, as an event.
+    public init(event: TakeEvent) {
+        switch event {
+        case .phase(let phase):
+            self = .phase(phase)
+
+        case .recordingStarted(let time):
+            self = .recordingStarted(time)
+
+        case .output(let line):
+            self = .output(line)
+
+        case .touch(let touch, let id):
+            self = .touch(touch, id: id)
+
+        case .warning(let text):
+            self = .warning(text)
+
+        case .progress(let fraction):
+            self = .progress(fraction)
+        }
+    }
+
     /// Dates keep their milliseconds: a recording's start is what its touches are timed from.
     private static let dateFormat = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
 

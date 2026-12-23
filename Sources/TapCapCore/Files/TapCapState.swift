@@ -34,6 +34,10 @@ public struct TapCapState: Codable, Sendable {
     /// render the same way.
     public var rendersAt60: Bool?
 
+    /// Whether the app shows what AI agents record, which it does unless it's been turned off. The MCP server has to
+    /// see it, so it's here too.
+    public var showsAgentTakes: Bool?
+
     /// The frame rate to render at.
     public var frameRate: Int {
         return self.rendersAt60 == false ? 30 : 60
@@ -92,6 +96,12 @@ public struct TapCapState: Codable, Sendable {
     public static func remember(rendersAt60: Bool) {
         var state = Self.load()
         state.rendersAt60 = rendersAt60
+        state.save()
+    }
+
+    public static func remember(showsAgentTakes: Bool) {
+        var state = Self.load()
+        state.showsAgentTakes = showsAgentTakes
         state.save()
     }
 

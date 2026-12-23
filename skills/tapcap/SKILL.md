@@ -15,7 +15,7 @@ TapCap runs on a Mac with Apple silicon. In a cloud session, run these commands 
 2. A simulator (`xcrun simctl list devices booted`) or an emulator (`adb devices`) has to be running already. TapCap doesn't start one.
 3. For a Maestro flow, the app has to be installed on it already, and Maestro on the Mac. Xcode and Android tests are built and installed for you.
 
-TapCap records what a test does. If there's no test for what the person wants to show, write one first. A Maestro flow is the quickest.
+TapCap records what a test does. **If there's no flow or test for what the person wants to show, run `tapcap guide` and follow it.** It says what to ask them, how to write a flow that's good to watch, and what to check.
 
 ## Record a take
 
@@ -87,6 +87,7 @@ Videos are rendered at 60 frames a second, unless the person turned that off in 
 | `--size` | The touch's size in video pixels, 30 to 200 |
 | `--effects` | All the effects to have on, like `neon,ripple`, or `none`. Any others are turned off. |
 | `--outputs` | All the extra videos to make: any of `appStorePreview`, `square`, and `widescreen`, or `none` |
+| `--status-bar` | Records with a clean status bar: 9:41 (12:00 on Android), and full battery and signal. `--no-status-bar` turns it off. Only changes new takes. |
 
 `tapcap style --list` shows every preset, and the effects each style offers. With no options, `tapcap style` shows the style as it is.
 

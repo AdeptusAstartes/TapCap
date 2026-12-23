@@ -24,7 +24,7 @@ struct TapCap: AsyncParsableCommand {
         """,
         version: TapCapVersion.current,
         subcommands: [TakeCommand.self, TestsCommand.self, OverlayCommand.self, StyleCommand.self, ListCommand.self, DeleteCommand.self,
-                      EditCommand.self, ShowCommand.self, MCPCommand.self, PreviewCommand.self]
+                      EditCommand.self, ShowCommand.self, GuideCommand.self, MCPCommand.self, PreviewCommand.self]
     )
 }
 

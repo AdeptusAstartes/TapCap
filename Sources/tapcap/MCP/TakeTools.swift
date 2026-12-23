@@ -34,6 +34,10 @@ enum TakeTools {
         var project: String?
     }
 
+    struct DeleteArguments: Decodable, Sendable {
+        var takes: [String]
+    }
+
     struct FramesArguments: Decodable, Sendable {
         var take: String?
         var output: VideoOutput?
@@ -118,8 +122,21 @@ enum TakeTools {
         }
 
         await server.addTool(Tool(
+            name: "delete_takes",
+            description: "Move takes you recorded to the Trash, like earlier tries once the person is happy with one. Ask them first. Takes you didn't record can't be moved.",
+            inputSchema: MCPServer.schema(properties: [
+                "takes": ["type": "array", "items": ["type": "string"], "minItems": 1, "description": "The full paths of the takes' folders."]
+            ], required: ["takes"]),
+            title: "Move takes to the Trash"
+        ), arguments: DeleteArguments.self) { arguments, context in
+            return try await MCPServer.answer { output in
+                return try await self.delete(takes: arguments.takes, jobs: jobs)
+            }
+        }
+
+        await server.addTool(Tool(
             name: "render_take",
-            description: "Draw a take's touches again in its project's current style, without recording again. Replaces the take's videos, apart from the recording itself: to keep more than one style, save a copy of each.",
+            description: "Draw a take's touches again in its project's current style, without recording again. Not for trying out a look: TapCap's Preview shows style changes without rendering, so call this once, when the person is happy with it. Replaces the take's videos, apart from the recording itself: to keep more than one style, save a copy of each.",
             inputSchema: MCPServer.schema(properties: [
                 "take": MCPServer.text(description: self.takeDescription),
                 "frameRate": self.frameRateSchema,
@@ -179,8 +196,15 @@ enum TakeTools {
         return try await jobs.start(title: "recording \(file.targetName) on \(device.name)", stop: {
             session.stop()
         }, work: { job in
-            let take = try await session.run(renderer: renderer) { event in
-                self.report(event: event, to: job)
+            let take = try await AgentWindow.show(work: AgentWork(kind: .take, file: file.url, device: device.id)) { window in
+                let take = try await session.run(renderer: renderer) { event in
+                    self.report(event: event, to: job)
+                    window?.add(event: CommandEvent(event: event))
+                }
+
+                window?.add(event: .recorded(folder: take.folder, passed: take.record.passed))
+                await jobs.recorded(take: take.folder)
+                return take
             }
 
             return "Finished: \(self.result(of: take)). \(self.rendered(settings: file.settings, frameRate: frameRate))\n\(self.describe(take: take))"
@@ -224,8 +248,12 @@ enum TakeTools {
         return try await jobs.start(title: "rendering \(take.name)") { job in
             job.report(step: "Rendering")
             let frameRate = FrameRate.chosen(given: arguments.frameRate)
-            let exported = try await TakeExporter.export(take: take, settings: settings, frameRate: frameRate, renderer: renderer) { fraction in
-                job.report(progress: fraction)
+            let work = AgentWork(kind: .render, file: URL(filePath: take.record.tapCapFile), take: take.folder.path)
+            let exported = try await AgentWindow.show(work: work) { window in
+                return try await TakeExporter.export(take: take, settings: settings, frameRate: frameRate, renderer: renderer) { fraction in
+                    job.report(progress: fraction)
+                    window?.add(event: .progress(fraction))
+                }
             }
 
             for warning in exported.warnings {
@@ -238,6 +266,23 @@ enum TakeTools {
             } ?? ""
             return "\(self.rendered(settings: settings, frameRate: frameRate))\n\(self.describe(take: take))\(copied)"
         }
+    }
+
+    // MARK: - Deleting
+    /// All of them or none, so a wrong path doesn't leave it half done.
+    private static func delete(takes: [String], jobs: JobManager) async throws -> String {
+        try await jobs.checkFree()
+        let folders = takes.map { take in
+            return URL(argument: take)
+        }
+        try await jobs.checkRecorded(takes: folders)
+
+        for folder in folders {
+            _ = try Take.moveToTrash(folder: folder)
+        }
+
+        AgentWindow.takesChanged()
+        return "Moved to the Trash: " + folders.map(\.lastPathComponent).joined(separator: ", ")
     }
 
     // MARK: - Describing

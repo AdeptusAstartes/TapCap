@@ -37,6 +37,9 @@ struct StyleCommand: AsyncParsableCommand {
     @Option(help: "The extra videos each take makes, separated by commas (appStorePreview, square, widescreen), or none.")
     var outputs: String?
 
+    @Flag(inversion: .prefixedNo, help: "Record with a clean status bar: 9:41 (12:00 on Android), and full battery and signal. Only changes new takes.")
+    var statusBar: Bool?
+
     @Flag(help: "List the presets and effects.")
     var list = false
 
@@ -50,8 +53,8 @@ struct StyleCommand: AsyncParsableCommand {
             }
 
             let editing = StyleEditing(style: StyleChange(preset: self.preset, color: self.color, size: self.size, effects: Self.names(in: self.effects)),
-                                       outputs: Self.names(in: self.outputs))
-            output.say(text: try editing.run(file: self.file, output: output))
+                                       outputs: Self.names(in: self.outputs), statusBar: self.statusBar)
+            output.say(text: StyleEditing.summary(file: try editing.run(file: self.file, output: output)))
         }
     }
 

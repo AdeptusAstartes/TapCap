@@ -28,6 +28,13 @@ final class AppViewModel {
     let updates: UpdatesViewModel
 
     private let statusBarManager = StatusBarManager()
+    private let cliManager = CLIManager()
+
+    /// Says when an AI agent has started something.
+    @ObservationIgnored private var agentWatcher: FileWatcher?
+
+    /// The agent's work shown last, so each is only shown once: its file changes all the while.
+    @ObservationIgnored private var shownAgentWork: UUID?
 
     /// The window's, for Edit ▸ Undo: changes to the project file, and moving takes to the Trash.
     @ObservationIgnored weak var undoManager: UndoManager? {
@@ -65,6 +72,67 @@ final class AppViewModel {
         // With no device running, the Live Simulator shows a blank screen.
         if self.devices.selectedID == nil {
             await self.liveSimulator.show(device: nil)
+        }
+
+        self.agentWatcher = self.cliManager.watchAgents { [weak self] in
+            Task {
+                await self?.showAgentWork()
+            }
+        }
+
+        // An agent's take may be what opened TapCap.
+        await self.showAgentWork()
+    }
+
+    /// Shows the take or render an AI agent has started, in place of whatever was open.
+    private func showAgentWork() async {
+        // Taken even while recording, so it isn't shown late.
+        let preview = AgentPreview.next()
+
+        guard !self.recording.isBusy else {
+            return
+        }
+
+        if let preview {
+            await self.showPreview(file: preview)
+            return
+        }
+
+        // Nothing going on: an agent may have moved takes to the Trash.
+        guard let work = AgentWork.current() else {
+            await self.takes.refresh()
+            return
+        }
+
+        guard work.id != self.shownAgentWork else {
+            return
+        }
+
+        self.shownAgentWork = work.id
+
+        self.document.open(agentFile: work.file)
+        await self.devices.refresh()
+
+        if let device = work.device {
+            self.devices.selectedID = device
+        }
+
+        // A render replaces the videos of a take, which may not be the one that's playing.
+        if let take = work.take {
+            await self.takes.takeEnded(folder: URL(filePath: take))
+        }
+
+        self.recording.show(agentWork: work)
+    }
+
+    /// Shows a project's take in the Preview, in the style an AI agent just gave it.
+    private func showPreview(file: URL) async {
+        self.document.open(agentFile: file)
+        self.styleEditor.refreshPresets()
+        await self.takes.selectNewestIfNone()
+
+        if self.takes.playingID != nil {
+            self.centerLayout.show(mode: .preview)
         }
     }
 

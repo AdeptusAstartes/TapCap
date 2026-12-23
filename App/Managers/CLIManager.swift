@@ -68,6 +68,21 @@ final class CLIManager: Sendable {
         }
     }
 
+    // MARK: - AI agents
+    /// Calls `began` when an AI agent starts having `tapcap` do something, through its MCP server, for as long as the
+    /// watcher is kept.
+    func watchAgents(began: @escaping @MainActor () -> Void) -> FileWatcher {
+        try? FileManager.default.createDirectory(at: AgentWork.folder, withIntermediateDirectories: true)
+        return FileWatcher(paths: [AgentWork.folder], since: FileWatcher.now, latency: 0.2, changed: began)
+    }
+
+    /// Follows what an agent is having `tapcap` do, as if the app had started it.
+    func follow(work: AgentWork) -> CLIRun {
+        return CLIRun(events: work.events()) {
+            work.stop()
+        }
+    }
+
     // MARK: - UI tests
     /// The schemes of an Xcode project or workspace.
     func schemes(project: URL) async throws -> [String] {
@@ -209,6 +224,10 @@ final class CLIManager: Sendable {
             throw CLIError(description: String(localized: .errorCliCantRun(path: self.executable.path, reason: error.localizedDescription)))
         }
 
-        return CLIRun(events: events, process: process)
+        return CLIRun(events: events) {
+            if process.isRunning {
+                process.interrupt()
+            }
+        }
     }
 }

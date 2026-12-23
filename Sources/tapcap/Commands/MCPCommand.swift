@@ -5,6 +5,7 @@
 //  Created on 12/22/26.
 //
 
+import TapCapCore
 import ArgumentParser
 import Foundation
 import MCP
@@ -33,9 +34,17 @@ struct MCPCommand: AsyncParsableCommand {
             }
         }
 
+        // Stop in the app, while it's showing an agent's take.
+        let stops = Interrupts(signal: AgentWork.stopSignal) {
+            Task {
+                _ = try? await jobs.stop()
+            }
+        }
+
         try await server.start(transport: StdioTransport())
         try? await server.waitUntilFinished()
         await jobs.finish()
+        stops.cancel()
 
         for interrupt in interrupts {
             interrupt.cancel()

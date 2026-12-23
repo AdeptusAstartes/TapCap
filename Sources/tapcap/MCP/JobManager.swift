@@ -13,6 +13,10 @@ actor JobManager {
     /// The job that's running or, until the next one starts, the last one to end.
     private var job: Job?
 
+    /// The folders of the takes recorded since the server started: the only ones an agent can move to the Trash. Paths,
+    /// because two URLs of the same folder differ if only one ends in a slash.
+    private var recordedTakes: Set<String> = []
+
     /// Checked before a tool changes or stops anything for a job it's about to start.
     func checkFree() throws {
         if let job = self.job, job.result == nil {
@@ -58,6 +62,17 @@ actor JobManager {
 
         stop()
         return job
+    }
+
+    func recorded(take folder: URL) {
+        self.recordedTakes.insert(folder.standardizedFileURL.path)
+    }
+
+    /// Throws unless all of these takes were recorded since the server started.
+    func checkRecorded(takes folders: [URL]) throws {
+        for folder in folders where !self.recordedTakes.contains(folder.standardizedFileURL.path) {
+            throw JobError.notRecordedHere(folder)
+        }
     }
 
     /// Stops a take that's running and waits for whatever is running to end, before the server exits.

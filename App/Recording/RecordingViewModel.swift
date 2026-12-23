@@ -191,17 +191,21 @@ final class RecordingViewModel {
             return
         }
 
-        self.output = []
-        self.lastTakeFailed = false
-        self.liveTouchIDs = []
-
         guard let run = self.start(state: .taking(phase: .recording), command: {
             return try self.cliManager.take(file: file.url, udid: udid, stoppingLeftover: stoppingLeftover)
         }) else {
             return
         }
 
-        self.takeBegan?(file.settings.runner)
+        self.show(takeRunning: run, runner: file.settings.runner)
+    }
+
+    /// Follows a take that has started, by the app or by an AI agent, to its end.
+    private func show(takeRunning run: CLIRun, runner: RunnerKind) {
+        self.output = []
+        self.lastTakeFailed = false
+        self.liveTouchIDs = []
+        self.takeBegan?(runner)
 
         // Automated takes can hide the Simulator (manual takes need it, and Android ones don't use it).
         if !self.isManual && self.devices.selected?.platform == .iOS && self.settings.hidesSimulatorDuringAutomatedTakes {
@@ -237,11 +241,39 @@ final class RecordingViewModel {
             return
         }
 
+        self.show(renderRunning: run)
+    }
+
+    /// Follows a render that has started, by the app or by an AI agent, to its end.
+    private func show(renderRunning run: CLIRun) {
         self.renderBegan?()
 
         Task {
             await self.follow(run: run)
             self.renderEnded?()
+        }
+    }
+
+    // MARK: - AI agents
+    /// Shows a take or render an AI agent has started, as if it had been started here. Its project has to be open.
+    func show(agentWork work: AgentWork) {
+        guard !self.isBusy, let file = self.document.file else {
+            return
+        }
+
+        self.progress = 0
+        self.warnings = []
+        let run = self.cliManager.follow(work: work)
+        self.run = run
+
+        switch work.kind {
+        case .take:
+            self.viewState = .taking(phase: .recording)
+            self.show(takeRunning: run, runner: file.settings.runner)
+
+        case .render:
+            self.viewState = .rendering
+            self.show(renderRunning: run)
         }
     }
 
