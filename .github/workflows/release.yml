@@ -51,8 +51,22 @@ jobs:
           settings=$(xcodebuild -project TapCap.xcodeproj -scheme TapCap -configuration Release -showBuildSettings -json)
           version=$(echo "$settings" | jq -r '.[0].buildSettings.MARKETING_VERSION')
           build=$(echo "$settings" | jq -r '.[0].buildSettings.CURRENT_PROJECT_VERSION')
-          last=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/appcast.xml" \
-            | sed -nE 's#.*<sparkle:version>([0-9]+)</sparkle:version>.*#\1#p' | head -1 || true)
+
+          # Not found (404) means there's no earlier release. Anything else but the file itself, and it can't be checked.
+          appcast="$RUNNER_TEMP/last-appcast.xml"
+          code=$(curl -sSL --retry 3 -o "$appcast" -w '%{http_code}' \
+            "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/appcast.xml" || true)
+          last=""
+
+          if [ "$code" = "200" ]; then
+            last=$(sed -nE 's#.*<sparkle:version>([0-9]+)</sparkle:version>.*#\1#p' "$appcast" | head -1)
+          fi
+
+          if [ "$code" != "404" ] && [ -z "$last" ]; then
+            echo "::error::Couldn't read the last release's build number from GitHub ($code). Run this again."
+            exit 1
+          fi
+
           echo "Version $version, build $build. The last release was build ${last:-none}."
 
           if [ "$version" != "$GITHUB_REF_NAME" ]; then
