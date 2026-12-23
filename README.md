@@ -17,8 +17,9 @@ Claude wrote the code. I designed it, directed it, and reviewed it.<br><br>
 </tr>
 </table>
 
-**TapCap makes App Store previews, product demos, and other videos of your app, with every touch drawn in. Start
-with one of the great-looking presets, then adjust its color, size, timing, and effects until it's just right.**
+**TapCap turns UI automations into App Store previews, product demos, and other videos of your app, with every touch
+drawn in. Start with one of the great-looking presets, then adjust its color, size, timing, and effects until it's
+just right.**
 
 Recording an app by hand is a performance. Every tap and swipe has to be timed just right, and if you fumble one,
 you start over. With TapCap, a UI automation does the performing. You decide what happens, and it plays out the
