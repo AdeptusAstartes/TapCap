@@ -48,8 +48,10 @@ final class TakePreviewViewModel: FrameSource {
     // The last frame the player gave, shown again until it gives a new one (while paused, for example).
     @ObservationIgnored private var frame: CVPixelBuffer?
 
-    // The recording's time of `frame`: the touches are drawn for exactly that moment.
-    @ObservationIgnored private var frameTime = 0.0
+    // Where playback was when the display last asked for a frame: the touches are drawn for exactly that moment.
+    // Not when `frame` was recorded: the simulator records a frame only when its screen changes, and touches
+    // move while it's still.
+    @ObservationIgnored private var touchTime = 0.0
 
     init(editor: StyleEditorViewModel) {
         self.editor = editor
@@ -143,15 +145,18 @@ final class TakePreviewViewModel: FrameSource {
 
         if output.hasNewPixelBuffer(forItemTime: time), let buffer = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) {
             self.frame = buffer
-            self.frameTime = time.seconds
+        }
+
+        if time.isNumeric {
+            self.touchTime = time.seconds
         }
 
         return self.frame
     }
 
-    /// The take's touches at the frame's moment, in the style as it is right now.
+    /// The take's touches at the moment showing, in the style as it is right now.
     func currentTouches() -> TouchFrame {
-        return TouchOverlay(touches: self.touches, style: self.editor.style).frame(at: self.frameTime)
+        return TouchOverlay(touches: self.touches, style: self.editor.style).frame(at: self.touchTime)
     }
 
     // MARK: - Playing
@@ -205,7 +210,7 @@ final class TakePreviewViewModel: FrameSource {
         self.player = nil
         self.output = nil
         self.frame = nil
-        self.frameTime = 0
+        self.touchTime = 0
         self.touches = []
         self.isPlaying = false
         self.currentTime = 0
