@@ -15,9 +15,44 @@
 <aside class="toc" aria-label="Contents"></aside>
 <main class="doc">
 <h1>AI agents</h1>
-<p class="lede">Add TapCap to Claude, ChatGPT, Codex, or Claude Code, and you can ask for the video you want.</p>
-<p><em>Make me an App Store preview of my onboarding flow, with orange touches.</em></p>
-<p>The agent can find your flows and tests, record one, change the preset, color, size, and effects, and draw the touches again without recording again. It can also look at pictures from the video to check its work.</p>
+<p class="lede">Ask Claude or Codex for an App Store preview, and it does the whole job with you.</p>
+<p><em>Use TapCap to make me an App Store preview.</em></p>
+<p>The agent learns your app, plans the video with you, writes the automation, records it, and changes it until you like it. You don't need to know how to use Maestro, or TapCap.</p>
+
+<section id="how">
+<h2>How it works</h2>
+<p>Claude and Codex already know how to write UI automations, and they can even record the simulator. But the touches don't show up in that recording, so buttons press themselves and lists scroll on their own. And an automation written as a test usually makes a bad video, because it races through the app.</p>
+<p>TapCap's MCP server, which is how an app gives an agent new abilities, takes care of both:</p>
+<ul>
+<li><strong>A guide</strong> that points the agent in the right direction. It has the agent learn your app, go over your choices with you, and write one automation that plays from start to finish, at a pace people can follow.</li>
+<li><strong>Tools</strong> to record that automation with every touch drawn in, design how the touches look, and check the finished video.</li>
+</ul>
+<p>So the agent writes the automation, and it goes straight into TapCap. You don't have to set anything up in between. The server runs on your Mac, and your agent starts it when it needs it.</p>
+</section>
+
+<section id="steps">
+<h2>What happens when you ask</h2>
+<p>Your agent does the work, following TapCap's guide.</p>
+<p><strong>First, your agent gets everything ready:</strong></p>
+<ol>
+<li><strong>Your agent learns your app.</strong> It reads your project, and looks through the app in the simulator if it can.</li>
+<li><strong>Your agent suggests what to show,</strong> and you correct it.</li>
+<li><strong>You choose the kind of automation:</strong>
+<ul>
+<li><strong>A Maestro flow,</strong> which the guide recommends. It's one small file, separate from your app's code. If you don't have Maestro, your agent offers to install it.</li>
+<li><strong>A UI test:</strong> an XCUITest for iOS, or an Espresso or UI Automator test for Android. This is a good choice if your project already has UI tests.</li>
+</ul></li>
+<li><strong>Your agent shows you a plan,</strong> and waits for your OK.</li>
+<li><strong>Your agent writes the automation</strong> and saves it with your project. It's told not to change your app without asking.</li>
+</ol>
+<p><strong>Then it uses TapCap to make the video:</strong></p>
+<ol start="6">
+<li><strong>Your agent picks a look for the touches</strong> that suits your app.</li>
+<li><strong>TapCap records the automation</strong> and draws in every touch. It opens by itself, so you can watch.</li>
+<li><strong>Your agent checks the video,</strong> and fixes what it can.</li>
+<li><strong>You ask for changes.</strong> Your agent changes the style, and TapCap shows you the new look right away.</li>
+</ol>
+</section>
 
 <section id="add">
 <h2>Add TapCap to your agent</h2>
@@ -37,21 +72,15 @@
 <p>Start a new session. TapCap is there in all of your projects.</p>
 </section>
 
-<section id="ask">
-<h2>Ask for a video</h2>
-<p><strong>TapCap doesn't have to be open.</strong> It only has to be installed. Your agent starts the part of it that it needs.</p>
-<ol>
-<li>Start a simulator or emulator. TapCap doesn't start one for you. To record a Maestro flow, your app has to be installed on it already.</li>
-<li>Check that the agent can use TapCap:
-<p><em>Use TapCap to list my running simulators.</em></p></li>
-<li>Tell it what to record and where your project is:
-<p><em>Use TapCap to record the onboarding flow in ~/Developer/MyApp.</em></p></li>
-<li>Leave the simulator or emulator alone until the agent says the take is done.</li>
-</ol>
-<p>Then ask for changes, such as "make the touches bigger" or "try the Radar preset". The agent draws them on the recording you already have.</p>
-<p>Each change replaces the take's finished video. To compare several looks, ask the agent to save a copy of each one.</p>
-<p>The first time it records something, the agent creates a project file beside your flow or Xcode project, or in your Android project's folder. You can open that file in TapCap to see the takes and change the style yourself.</p>
-<p>The agent can move takes it just recorded to the Trash, and it's told to ask you first. It can't delete any others.</p>
+<section id="good-to-know">
+<h2>Good to know</h2>
+<ul>
+<li><strong>Start a simulator or emulator first,</strong> with your app installed and ready to film: signed in, past any permission alerts, and with content that looks good.</li>
+<li><strong>Give your agent your project's folder.</strong> It has to read your code, and save the automation there.</li>
+<li><strong>To let your agent see your iOS app,</strong> add Xcode's MCP server to it. Otherwise, it may only have your code to go by.</li>
+<li><strong>Already have a flow or test?</strong> Just tell your agent which one to record.</li>
+<li><strong>Your agent can move takes it just recorded to the Trash,</strong> and it's told to ask you first. It can't delete any others.</li>
+</ul>
 </section>
 
 <section id="update">
