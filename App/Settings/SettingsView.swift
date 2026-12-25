@@ -10,8 +10,8 @@ import SwiftUI
 /// TapCap ▸ Settings…, in tabs. The window is as tall as its tallest tab, so it stays the same size from tab to
 /// tab, whatever settings they hold.
 ///
-/// The tabs are a picker rather than a TabView: in a Settings window, macOS draws a TabView's selected tab in the
-/// accent color, which nothing in SwiftUI changes.
+/// The tabs are a segmented picker, not the main window's grey `switcherStyle`: macOS draws the selected one in the
+/// Mac's accent color, like the controls under it.
 struct SettingsView: View {
     @Bindable var viewModel: SettingsViewModel
     let updatesViewModel: UpdatesViewModel
@@ -54,7 +54,7 @@ struct SettingsView: View {
         .labelsHidden()
         .controlSize(.large)
         .fixedSize()
-        .switcherStyle()
+        .pickerStyle(.segmented)
     }
 
     private func settings(tab: SettingsViewModel.Tab) -> some View {
