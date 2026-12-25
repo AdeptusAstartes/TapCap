@@ -5,6 +5,8 @@
   </picture>
 </h1>
 
+**[Read the docs](https://adeptusastartes.github.io/TapCap/)** · [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html) · [Install](#install) · [tapcap.dev](https://tapcap.dev)
+
 [![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml)
 
 <table>
@@ -128,6 +130,9 @@ tapcap take path/to/flow.yaml
 ```
 
 ## Docs
+
+**The docs are at [adeptusastartes.github.io/TapCap](https://adeptusastartes.github.io/TapCap/).** They cover everything, from
+installing TapCap to what to do when a take fails.
 
 - [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html): what you need, installing TapCap, and recording your app
 - [App Store Previews](https://adeptusastartes.github.io/TapCap/app-store-previews.html): making one, from planning it to uploading it
