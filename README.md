@@ -107,7 +107,7 @@ TapCap comes from my own Homebrew tap, and Homebrew asks you to trust a tap like
 from it. Using the full name, as above, trusts TapCap and nothing else.
 [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html#install) has more about that.
 
-Or download TapCap from the [Releases](https://github.com/AdeptusAstartes/TapCap/releases) page. Either way,
+Or download TapCap from the [Releases](https://github.com/AdeptusAstartes/TapCap/releases/latest) page. Either way,
 TapCap tells you when there's a new version and can install it for you. You can also
 [build it from source](#build-from-source).
 
