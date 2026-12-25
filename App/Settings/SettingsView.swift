@@ -34,8 +34,6 @@ struct SettingsView: View {
             }
         }
         .frame(width: 600)
-        // Grey controls: raspberry is for the main window.
-        .tint(.gray)
         .task {
             await self.viewModel.aiApps.refresh()
         }
@@ -195,8 +193,6 @@ private struct AIAppsSettings: View {
 
             AIAppsSection(viewModel: self.viewModel, part: .skill)
         }
-        // Settings' grey makes a button's title look turned off.
-        .tint(.primary)
     }
 }
 
