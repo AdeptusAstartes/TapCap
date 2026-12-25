@@ -194,6 +194,11 @@ A lot of vibe-coded software is slop, and I didn't want TapCap to be. Here are s
   every touch.
 - The architecture and coding rules are written down in [AGENTS.md](AGENTS.md), and all of the code has to follow
   them.
+- The main parts of the code each have their own README, sitting right next to the code, that explains how that part
+  works and why. AGENTS.md tells the agent to read it before it touches anything there, so it only loads the rules for
+  the code it's working on, and doesn't have to guess at the pattern from whatever file it opened first. It's the same
+  kind of README I'd want a new developer to read on their first day.
+  [Here's the one for touches](Sources/TapCapCore/Touches/README.md).
 - It has a logo and an icon that got as much attention as everything else.
 
 ## Support TapCap
