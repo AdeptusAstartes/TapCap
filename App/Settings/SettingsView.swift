@@ -35,7 +35,7 @@ struct SettingsView: View {
         }
         .frame(width: 600)
         .task {
-            await self.viewModel.aiApps.refresh()
+            await self.viewModel.aiApps.load()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { notification in
             Task {

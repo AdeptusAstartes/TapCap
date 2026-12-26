@@ -61,7 +61,7 @@ struct WelcomeView: View {
         .frame(width: 700)
         .errorAlert(message: self.$aiApps.errorMessage)
         .task {
-            await self.aiApps.refresh()
+            await self.aiApps.load()
         }
     }
 

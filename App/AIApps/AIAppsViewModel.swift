@@ -51,6 +51,12 @@ final class AIAppsViewModel {
         return (location.path as NSString).abbreviatingWithTildeInPath
     }
 
+    /// The welcome sheet or Settings opened: shows what's installed now, and nothing about what was added the last time.
+    func load() async {
+        self.lastAdded = nil
+        await self.refresh()
+    }
+
     /// Looks again at which apps there are and what they have: they can change it themselves.
     func refresh() async {
         self.installed = AIApp.allCases.filter { app in
