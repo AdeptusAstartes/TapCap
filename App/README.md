@@ -44,6 +44,7 @@ All of it is in `Localizable.xcstrings`; there's none in the code. Each string h
 
 - **To change wording,** edit it in the catalog. The code doesn't change.
 - **To add text,** add it to the catalog by hand first, with a comment. Write whole sentences: ones put together from pieces can't be translated.
+- **Xcode's string extraction is turned off** (Use Compiler to Extract Swift Strings, and Localized String SwiftUI Support), because every string is added by hand. Text written straight into a view still shows, but it never reaches the catalog, so it can't be translated. Leave both off: with only the first one off, Xcode warns about every `Text` with a variable in it.
 - **Names from TapCapCore** (styles, presets, effects, their settings, a take's videos) are shared with the CLI, so they're in English there and looked up in `CoreNames.xcstrings` with `.core(name:)`. A new one needs an entry there.
 - What the CLI reports (errors, warnings, build steps) is shown as it comes, in English.
 

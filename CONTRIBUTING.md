@@ -121,6 +121,7 @@ All the text people see in the Mac app is in `App/Localizable.xcstrings`, none o
 - **To change wording,** edit it in the catalog. The code doesn't change.
 - **To add text,** add it to the catalog by hand first, with a key by feature (`takes.empty`) and a comment
   that tells a translator where it shows. Then use the symbol Xcode makes from the key: `Text(.takesEmpty)`.
+  Xcode won't add it for you: its string extraction is turned off.
 - **Write whole sentences,** not pieces put together in code, and give counts a singular and a plural.
 - **A new style, preset, effect, or setting** in TapCapCore also needs its name in `App/CoreNames.xcstrings`.
 
