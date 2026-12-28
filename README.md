@@ -11,6 +11,7 @@
 [![Latest release](https://img.shields.io/github/v/release/AdeptusAstartes/TapCap)](https://github.com/AdeptusAstartes/TapCap/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/AdeptusAstartes/TapCap)](LICENSE)
 [![macOS 26 or later](https://img.shields.io/badge/macOS-26%2B-blue)](#install)
+[![Vibe coded by a real developer](https://img.shields.io/badge/vibe_coded-by_a_real_developer-brightgreen)](#how-tapcap-was-made)
 
 <table>
 <tr>
