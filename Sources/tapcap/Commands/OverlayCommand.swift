@@ -13,7 +13,7 @@ struct OverlayCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "overlay",
         abstract: "Draw a take's touches again, with the TapCap file's current style.",
-        discussion: "Rewrites touch-overlay.mov and combined.mp4. With no take, the newest take of the last TapCap file used."
+        discussion: "Rewrites touch-overlay.mov and combined.mp4. With no take, the newest take of the last TapCap file used. Ctrl-C stops it, and the take keeps the videos it had."
     )
 
     @Argument(help: "A take folder, or a TapCap file or flow (for its newest take).")
@@ -67,12 +67,26 @@ struct OverlayCommand: AsyncParsableCommand {
             let renderer = try TouchRenderer()
             output.say(text: "Take: \(take.folder.path)")
 
-            let exported = try await TakeExporter.export(take: take, settings: settings, frameRate: FrameRate.chosen(given: self.fps),
-                                                         renderer: renderer) { fraction in
+            let rendering = TakeRender()
+            let interrupts = Interrupts {
+                rendering.stop()
+            }
+
+            defer {
+                interrupts.cancel()
+            }
+
+            let exported = try await rendering.run(take: take, settings: settings, frameRate: FrameRate.chosen(given: self.fps),
+                                                   renderer: renderer) { fraction in
                 output.progress(label: "Rendering", fraction: fraction)
             }
 
             output.endProgress()
+
+            guard let exported else {
+                output.say(text: "Stopped. The take is as it was before.")
+                return
+            }
 
             for warning in exported.warnings {
                 output.warn(text: warning)

@@ -2295,6 +2295,18 @@
         }
       }
     },
+    "record.status.stoppingRender" : {
+      "comment" : "Status line, once Stop has been clicked while a video is being rendered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping…"
+          }
+        }
+      }
+    },
     "record.status.warnings" : {
       "comment" : "In the status bar after a take with several warnings. Clicking it opens the output.",
       "extractionState" : "manual",
@@ -2339,6 +2351,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop the take and keep what was recorded"
+          }
+        }
+      }
+    },
+    "record.stopRender.help" : {
+      "comment" : "Tooltip of the Stop button beside the rendering progress, at the bottom of the window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop rendering. The recording is kept."
           }
         }
       }

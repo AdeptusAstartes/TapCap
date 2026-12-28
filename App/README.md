@@ -66,7 +66,8 @@ so the CLI finds the same one.
 
 `CLIManager` has a method for each command. It runs `tapcap … --json`, which prints one `CommandEvent`
 per line. That type is in TapCapCore and both sides use it, so a change that breaks one side doesn't
-compile. Stop sends the command what Ctrl-C would.
+compile. Stop sends the command what Ctrl-C would: during a take it ends the recording, and during a render, the
+render.
 
 An AI agent's takes show here too. The MCP server does the work itself, in its own process, and writes the same
 events to a file while it's going on (`AgentWork`, in TapCapCore). `AppViewModel` watches for one, opens its

@@ -61,7 +61,13 @@ struct FrameWriter {
         return buffer
     }
 
+    /// Throws if the render has been stopped, which ends the writer's work: every frame comes through here.
     func append(buffer: CVPixelBuffer, at time: CMTime) async throws {
+        if Task.isCancelled {
+            self.writer.cancelWriting()
+            throw CancellationError()
+        }
+
         try await self.writer.waitUntilReady(input: self.input, url: self.url)
 
         guard self.adaptor.append(buffer, withPresentationTime: time) else {

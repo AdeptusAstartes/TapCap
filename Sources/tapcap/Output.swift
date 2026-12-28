@@ -60,7 +60,7 @@ final class Output: @unchecked Sendable {
         }
     }
 
-    /// A rendering progress line that rewrites itself.
+    /// A rendering progress line that rewrites itself. It never gets shorter, so nothing is left behind from the last one.
     func progress(label: String, fraction: Double) {
         let percent = Int((fraction * 100).rounded(.down))
         let changed = self.lock.withLock {
@@ -77,7 +77,7 @@ final class Output: @unchecked Sendable {
         if self.json {
             self.emit(event: .progress(Double(percent) / 100))
         } else {
-            self.write(text: "\r\(label) \(percent)%", to: .standardOutput)
+            self.write(text: "\r\(label) \(percent)% (Ctrl-C to stop)", to: .standardOutput)
         }
     }
 

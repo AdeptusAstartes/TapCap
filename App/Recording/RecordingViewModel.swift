@@ -36,6 +36,9 @@ final class RecordingViewModel {
     /// Rendering progress, 0 to 1.
     private(set) var progress = 0.0
 
+    /// Whether the render has been told to stop, and hasn't yet.
+    private(set) var isStoppingRender = false
+
     /// Warnings from the current or last take or render.
     private(set) var warnings: [String] = []
 
@@ -84,7 +87,7 @@ final class RecordingViewModel {
         return self.document.file != nil && self.devices.selectedID != nil && !self.isBusy
     }
 
-    /// Whether Stop can still do anything: not once the take is stopping or rendering.
+    /// Whether the recording can be stopped: not once the take is stopping or rendering.
     var canStop: Bool {
         return self.viewState == .taking(phase: .recording) || self.viewState == .taking(phase: .running)
     }
@@ -92,6 +95,11 @@ final class RecordingViewModel {
     /// Whether videos are being rendered, so there's progress to show.
     var isRendering: Bool {
         return self.viewState == .rendering || self.viewState == .taking(phase: .rendering)
+    }
+
+    /// Whether the rendering can be stopped.
+    var canStopRender: Bool {
+        return self.isRendering && !self.isStoppingRender
     }
 
     /// How many touches have been read during the current take.
@@ -106,6 +114,10 @@ final class RecordingViewModel {
 
     /// What's happening, for the status line.
     var statusText: String {
+        if self.isStoppingRender {
+            return String(localized: .recordStatusStoppingRender)
+        }
+
         switch self.viewState {
         case .idle:
             return ""
@@ -173,6 +185,16 @@ final class RecordingViewModel {
     /// The person agreed to stop what was already running.
     func startTakeStoppingLeftover() {
         self.beginTake(stoppingLeftover: true)
+    }
+
+    /// Stops the rendering. Only its own button does, never ⌘., which someone may press twice to stop recording. A new take is kept, not rendered; one being rendered again keeps the videos it had.
+    func stopRender() {
+        guard self.canStopRender else {
+            return
+        }
+
+        self.isStoppingRender = true
+        self.run?.interrupt()
     }
 
     /// Stops the take early, as Ctrl-C would. What was recorded is kept and rendered.
@@ -311,6 +333,7 @@ final class RecordingViewModel {
         }
 
         self.run = nil
+        self.isStoppingRender = false
         self.viewState = .idle
         return folder
     }

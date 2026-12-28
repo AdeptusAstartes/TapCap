@@ -26,6 +26,9 @@ final class Job: Sendable {
     /// Stops it early, keeping what there is; nil if it can only be waited for.
     let stop: (@Sendable () -> Void)?
 
+    /// What Stop in the app does: stops the take or, once it's being rendered, the rendering. Nil if there's neither.
+    let interrupt: (@Sendable () -> Void)?
+
     private let state = Mutex(State())
 
     /// How it ended, or nil while it's going.
@@ -35,9 +38,10 @@ final class Job: Sendable {
         }
     }
 
-    init(title: String, stop: (@Sendable () -> Void)?) {
+    init(title: String, stop: (@Sendable () -> Void)?, interrupt: (@Sendable () -> Void)?) {
         self.title = title
         self.stop = stop
+        self.interrupt = interrupt
     }
 
     func report(step: String) {

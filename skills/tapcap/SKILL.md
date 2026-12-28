@@ -39,7 +39,7 @@ An Xcode workspace (`.xcworkspace`) works wherever a project does. To record a p
 
 Find the names of tests with `tapcap tests App.xcodeproj`, then `tapcap tests App.xcodeproj --scheme App`, or `tapcap tests path/to/android-project`.
 
-- **It can take minutes:** it builds the test, runs it, then renders. Run it in the background or with a long timeout. To stop early and keep what was recorded, send it one Ctrl-C (SIGINT). Never kill it.
+- **It can take minutes:** it builds the test, runs it, then renders. Run it in the background or with a long timeout. To stop early and keep what was recorded, send it one Ctrl-C (SIGINT). A second one, once it's rendering, stops that too and leaves the take without its videos. Never kill it.
 - **Read what it prints, not just the exit code.** Look for lines starting with `Warning:`. A take whose test failed still finishes normally. It prints `It passed` or `It failed`, how many touches there were, and `Take:` with the take's folder.
 - **Leave the device alone during a take.** Don't run anything else on it.
 

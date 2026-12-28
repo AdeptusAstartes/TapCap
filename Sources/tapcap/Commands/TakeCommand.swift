@@ -16,7 +16,8 @@ struct TakeCommand: AsyncParsableCommand {
         discussion: """
         Records the running simulator or emulator while Maestro runs the flow (or Xcode or Gradle runs the test), \
         then writes recording.mov, touch-overlay.mov, and combined.mp4 into a new take folder. \
-        Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.
+        Tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded. Once it's \
+        rendering, Ctrl-C stops that: the take is kept, and "tapcap overlay" renders it later.
 
         Give a flow (.yaml), an Xcode project or workspace with --scheme and --test, an Android \
         project's folder with --module, --variant, and --test, or a project file (.tapcap), which \
@@ -75,7 +76,7 @@ struct TakeCommand: AsyncParsableCommand {
             let interrupts = Interrupts {
                 output.endProgress()
                 output.say(text: "Stopping…")
-                session.stop()
+                session.interrupt()
             }
 
             let take = try await session.run(renderer: renderer) { event in
@@ -91,6 +92,10 @@ struct TakeCommand: AsyncParsableCommand {
             output.emit(event: .recorded(folder: take.folder, passed: take.record.passed))
             output.say(text: "\(result). \(take.record.touches.count) touches.")
             output.say(text: "Take: \(take.folder.path)")
+
+            if !take.isExported {
+                output.say(text: "It isn't rendered. To render it: tapcap overlay \"\(take.folder.path)\"")
+            }
         }
     }
 

@@ -32,7 +32,7 @@
 
 <section id="take">
 <h2>tapcap take</h2>
-<p>Records a flow or test on the running simulator or emulator and draws its touches. It makes <code>recording.mov</code>, <code>touch-overlay.mov</code>, and <code>combined.mp4</code> in a new take folder, plus the project's <a href="outputs.html#sizes">outputs</a>. UI tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded.</p>
+<p>Records a flow or test on the running simulator or emulator and draws its touches. It makes <code>recording.mov</code>, <code>touch-overlay.mov</code>, and <code>combined.mp4</code> in a new take folder, plus the project's <a href="outputs.html#sizes">outputs</a>. UI tests are built before recording starts. Ctrl-C stops the take early and keeps what was recorded. Once it's rendering, Ctrl-C stops that instead, and <code>tapcap overlay</code> can render the take later.</p>
 <p class="caption">A Maestro flow:</p>
 <pre><code>tapcap take path/to/flow.yaml</code></pre>
 <p class="caption">An XCUITest: a test, a class, or a whole target:</p>

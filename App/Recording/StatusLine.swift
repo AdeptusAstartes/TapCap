@@ -15,38 +15,25 @@ struct StatusLine: View {
     let layoutViewModel: CenterLayoutViewModel
 
     var body: some View {
+        HStack(spacing: 10) {
+            // Beside the button that shows the output, not in it: a button can't have another inside.
+            if self.viewModel.isRendering {
+                RenderStatus(viewModel: self.viewModel)
+            }
+
+            self.outputButton
+        }
+        .padding(.horizontal, 12)
+        .background(.bar)
+    }
+
+    private var outputButton: some View {
         Button {
             self.layoutViewModel.toggleOutput()
         } label: {
             HStack(spacing: 10) {
-                if self.viewModel.isBusy {
-                    ProgressView()
-                        .controlSize(.small)
-
-                    Text(self.viewModel.statusText)
-                        .fontWeight(.medium)
-
-                    if case .taking = self.viewModel.viewState, self.viewModel.countsLiveTouches {
-                        Text(.takeTouches(count: self.viewModel.liveTouches))
-                            .foregroundStyle(.secondary)
-                    }
-
-                    if self.viewModel.isRendering {
-                        ProgressView(value: self.viewModel.progress)
-                            .tint(.raspberry)
-                            .frame(width: 120)
-                    }
-                } else if self.viewModel.lastTakeFailed {
-                    Label(.recordStatusFailed, systemImage: "xmark.octagon.fill")
-                        .foregroundStyle(.red)
-                } else if let warning = self.viewModel.warningSummary {
-                    Label(warning, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                } else {
-                    Label(.outputTitle, systemImage: "terminal")
-                        .foregroundStyle(.secondary)
+                if !self.viewModel.isRendering {
+                    self.status
                 }
 
                 if self.viewModel.isBusy, let line = self.viewModel.output.last {
@@ -62,12 +49,61 @@ struct StatusLine: View {
                 Image(systemName: self.layoutViewModel.isOutputShown ? "chevron.down" : "chevron.up")
                     .foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .background(.bar)
         .help(self.layoutViewModel.isOutputShown ? .outputHide : .outputShow)
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if self.viewModel.isBusy {
+            ProgressView()
+                .controlSize(.small)
+
+            Text(self.viewModel.statusText)
+                .fontWeight(.medium)
+
+            if self.viewModel.countsLiveTouches {
+                Text(.takeTouches(count: self.viewModel.liveTouches))
+                    .foregroundStyle(.secondary)
+            }
+        } else if self.viewModel.lastTakeFailed {
+            Label(.recordStatusFailed, systemImage: "xmark.octagon.fill")
+                .foregroundStyle(.red)
+        } else if let warning = self.viewModel.warningSummary {
+            Label(warning, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        } else {
+            Label(.outputTitle, systemImage: "terminal")
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// While videos render: how far along they are, and a button to stop.
+private struct RenderStatus: View {
+    let viewModel: RecordingViewModel
+
+    var body: some View {
+        ProgressView()
+            .controlSize(.small)
+
+        Text(self.viewModel.statusText)
+            .fontWeight(.medium)
+
+        ProgressView(value: self.viewModel.progress)
+            .tint(.raspberry)
+            .frame(width: 120)
+
+        Button(.recordStop) {
+            self.viewModel.stopRender()
+        }
+        .controlSize(.small)
+        .disabled(!self.viewModel.canStopRender)
+        .help(.recordStopRenderHelp)
     }
 }

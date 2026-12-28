@@ -25,9 +25,10 @@ actor JobManager {
     }
 
     /// Starts a job and returns it, still running.
-    func start(title: String, stop: (@Sendable () -> Void)? = nil, work: @escaping @Sendable (Job) async throws -> String) throws -> Job {
+    func start(title: String, stop: (@Sendable () -> Void)? = nil, interrupt: (@Sendable () -> Void)? = nil,
+               work: @escaping @Sendable (Job) async throws -> String) throws -> Job {
         try self.checkFree()
-        let job = Job(title: title, stop: stop)
+        let job = Job(title: title, stop: stop, interrupt: interrupt)
         self.job = job
 
         Task.detached {
@@ -62,6 +63,13 @@ actor JobManager {
 
         stop()
         return job
+    }
+
+    /// The person clicked Stop in the app.
+    func interrupt() {
+        if let job = self.job, job.result == nil {
+            job.interrupt?()
+        }
     }
 
     func recorded(take folder: URL) {

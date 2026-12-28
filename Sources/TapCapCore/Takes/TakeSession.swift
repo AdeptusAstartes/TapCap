@@ -51,6 +51,7 @@ public final class TakeSession: @unchecked Sendable {
     public let device: any Device
     public let frameRate: Int
     public let runner: any TestRunner
+    private let rendering = TakeRender()
     private let lock = NSLock()
     private var stopRequested = false
     private var testRun: (any TestRun)?
@@ -81,10 +82,23 @@ public final class TakeSession: @unchecked Sendable {
         self.runner = file.runner
     }
 
-    /// Stops the take early, as Ctrl-C would. The recording stops at once (not after the test
+    /// What Ctrl-C does: stops the recording or, once the take is being rendered, the rendering.
+    public func interrupt() {
+        if self.rendering.hasBegun {
+            self.rendering.stop()
+        } else {
+            self.stop()
+        }
+    }
+
+    /// Stops recording early. Does nothing once the take is being rendered. The recording stops at once (not after the test
     /// has shut down, which can take a second or two), and what was recorded is still saved and
     /// rendered.
     public func stop() {
+        if self.rendering.hasBegun {
+            return
+        }
+
         self.lock.lock()
         let first = !self.stopRequested
         self.stopRequested = true
@@ -108,6 +122,7 @@ public final class TakeSession: @unchecked Sendable {
     /// something there, this throws `TakeSessionError.leftover`.
     ///
     /// - Parameter renderer: renders the touch overlay and combined video at the end; nil skips that.
+    /// - Returns: the take, not rendered (`isExported`) if that was stopped.
     public func run(renderer: TouchRenderer?, event report: @escaping @Sendable (TakeEvent) -> Void) async throws -> Take {
         // Every event passes through here, so the take can keep its output and warnings.
         let event: @Sendable (TakeEvent) -> Void = { [self] taken in
@@ -209,17 +224,17 @@ public final class TakeSession: @unchecked Sendable {
         if let renderer {
             event(.phase(.rendering))
 
-            let exported = try await TakeExporter.export(take: take, settings: self.file.settings, frameRate: self.frameRate,
-                                                         renderer: renderer) { fraction in
+            // Nil if it was stopped: the take is kept, without its videos.
+            let exported = try await self.rendering.run(take: take, settings: self.file.settings, frameRate: self.frameRate, renderer: renderer) { fraction in
                 event(.progress(fraction))
             }
 
-            for warning in exported.warnings {
+            for warning in exported?.warnings ?? [] {
                 event(.warning(warning))
             }
 
             // The export saved the take too; this adds its warnings.
-            if !exported.warnings.isEmpty, let rendered = try? Take.load(folder: folder) {
+            if exported?.warnings.isEmpty == false, let rendered = try? Take.load(folder: folder) {
                 take = rendered
                 take.record.warnings = self.savedWarnings
                 try take.save()

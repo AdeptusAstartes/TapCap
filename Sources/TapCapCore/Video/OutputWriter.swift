@@ -78,6 +78,11 @@ enum OutputWriter {
         writer.startSession(atSourceTime: .zero)
 
         while let frame = frames.copyNextSampleBuffer() {
+            if Task.isCancelled {
+                writer.cancelWriting()
+                throw CancellationError()
+            }
+
             // The writer interleaves the two, so the picture can be held up until the sound catches up with what
             // the encoder is still holding. Then more sound is written, never waiting on it.
             while !video.isReadyForMoreMediaData {

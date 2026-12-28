@@ -45,6 +45,12 @@ hand. The project's `startWhenAppIsOpen` turns it off.
 down, and what was recorded is still saved and rendered. `simctl` must get SIGINT, once: any other
 signal, or a second one, leaves a video that won't play.
 
+**A render can be stopped too,** and never costs a video. The videos are made in a temporary folder, and replace the
+take's only once all of them are done. Stopped or failed, a render leaves the take as it was.
+
+Stop works on a stuck render too. Reading a video's frames waits for macOS, and once, macOS never answered. Code that's
+waiting like that can't notice it's been cancelled, so `TakeExporter` stops waiting for it instead.
+
 ## The parts
 
 | File | What it does |
@@ -54,6 +60,7 @@ signal, or a second one, leaves a video that won't play.
 | `Take.swift` | A take on disk: loading, saving, listing, moving to the Trash. |
 | `TakeRecord.swift` | What's in `.take.json`. |
 | `TakeVideo.swift` | A take's three videos and their file names. |
+| `TakeRender.swift` | One render, which can be stopped from anywhere. |
 | `TakeExporter.swift` | Renders the overlay and the combined video, then the outputs, at the end of a take or again later. |
 
 ## Where takes go

@@ -34,10 +34,10 @@ struct MCPCommand: AsyncParsableCommand {
             }
         }
 
-        // Stop in the app, while it's showing an agent's take.
+        // Stop in the app, while it's showing an agent's take or render.
         let stops = Interrupts(signal: AgentWork.stopSignal) {
             Task {
-                _ = try? await jobs.stop()
+                await jobs.interrupt()
             }
         }
 

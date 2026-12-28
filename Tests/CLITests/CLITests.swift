@@ -161,6 +161,25 @@ struct CLITests {
         }
     }
 
+    // Ctrl-C while a take is rendered again: the videos it had are still there, and nothing half made.
+    @Test func overlayStoppedKeepsTheVideos() async throws {
+        let file = try await self.makeFile()
+        let take = try await self.makeTake(file: file, name: "2026-12-20 09.00.00", touches: 1, passed: true)
+        try await self.makeRecording(url: take.recordingURL, width: 320, height: 640)
+        let first = try await self.tapcap(arguments: ["overlay", take.folder.path])
+        try #require(first.status == 0, "\(first.errors)")
+        let before = try [take.touchOverlayURL, take.combinedURL].map { url in
+            return try Data(contentsOf: url)
+        }
+
+        let stopped = try await self.tapcap(arguments: ["overlay", take.folder.path], interruptAt: "Rendering")
+        #expect(stopped.status == 0, "\(stopped.errors)")
+        #expect(stopped.output.contains("Stopped."), "It wasn't stopped: \(stopped.output)")
+        #expect(try [take.touchOverlayURL, take.combinedURL].map { url in
+            return try Data(contentsOf: url)
+        } == before)
+    }
+
     // Rendering again replaces a take's videos, so a copy is how to keep one in another style.
     @Test func overlaySavesACopyAndNeverReplacesAFile() async throws {
         let file = try await self.makeFile()
@@ -394,7 +413,9 @@ struct CLITests {
     /// - Parameters:
     ///   - input: lines to send it.
     ///   - answers: how many lines to wait for before closing its input, as an app that asked for them does.
-    private func tapcap(arguments: [String], environment: [String: String] = [:], input: [String] = [], answers: Int = 0) async throws -> Run {
+    ///   - interruptAt: press Ctrl-C once it has printed this.
+    private func tapcap(arguments: [String], environment: [String: String] = [:], input: [String] = [], answers: Int = 0,
+                        interruptAt: String? = nil) async throws -> Run {
         let process = Process()
         process.executableURL = Self.executable
         process.arguments = arguments
@@ -442,6 +463,20 @@ struct CLITests {
             }
 
             printed.append(more)
+        }
+
+        if let interruptAt {
+            while !String(decoding: printed, as: UTF8.self).contains(interruptAt) {
+                let more = output.fileHandleForReading.availableData
+
+                if more.isEmpty {
+                    break
+                }
+
+                printed.append(more)
+            }
+
+            process.interrupt()
         }
 
         try sending.fileHandleForWriting.close()

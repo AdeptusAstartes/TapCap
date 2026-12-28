@@ -195,6 +195,8 @@ enum TakeTools {
 
         return try await jobs.start(title: "recording \(file.targetName) on \(device.name)", stop: {
             session.stop()
+        }, interrupt: {
+            session.interrupt()
         }, work: { job in
             let take = try await AgentWindow.show(work: AgentWork(kind: .take, file: file.url, device: device.id)) { window in
                 let take = try await session.run(renderer: renderer) { event in
@@ -205,6 +207,10 @@ enum TakeTools {
                 window?.add(event: .recorded(folder: take.folder, passed: take.record.passed))
                 await jobs.recorded(take: take.folder)
                 return take
+            }
+
+            guard take.isExported else {
+                return "\(self.result(of: take)). The person stopped the rendering in TapCap, so the take has a recording and no finished video. Render it only if they ask.\n\(self.describe(take: take))"
             }
 
             return "Finished: \(self.result(of: take)). \(self.rendered(settings: file.settings, frameRate: frameRate))\n\(self.describe(take: take))"
@@ -244,16 +250,23 @@ enum TakeTools {
         }
         try copy?.check(settings: settings)
         let renderer = try TouchRenderer()
+        let rendering = TakeRender()
 
-        return try await jobs.start(title: "rendering \(take.name)") { job in
+        return try await jobs.start(title: "rendering \(take.name)", interrupt: {
+            rendering.stop()
+        }, work: { job in
             job.report(step: "Rendering")
             let frameRate = FrameRate.chosen(given: arguments.frameRate)
             let work = AgentWork(kind: .render, file: URL(filePath: take.record.tapCapFile), take: take.folder.path)
             let exported = try await AgentWindow.show(work: work) { window in
-                return try await TakeExporter.export(take: take, settings: settings, frameRate: frameRate, renderer: renderer) { fraction in
+                return try await rendering.run(take: take, settings: settings, frameRate: frameRate, renderer: renderer) { fraction in
                     job.report(progress: fraction)
                     window?.add(event: .progress(fraction))
                 }
+            }
+
+            guard let exported else {
+                return "The person stopped the rendering in TapCap. The take is as it was before. Render it again only if they ask."
             }
 
             for warning in exported.warnings {
@@ -265,7 +278,7 @@ enum TakeTools {
                 return "\nCopy: \(copy.destination.path)"
             } ?? ""
             return "\(self.rendered(settings: settings, frameRate: frameRate))\n\(self.describe(take: take))\(copied)"
-        }
+        })
     }
 
     // MARK: - Deleting
