@@ -99,7 +99,7 @@ public enum TakeExporter {
     /// writes to a temporary folder.
     static func waitUnlessCancelled<Value: Sendable>(work: @escaping @Sendable () async throws -> Value) async throws -> Value {
         let (results, sending) = AsyncStream<Result<Value, any Error>>.makeStream()
-        let worker = Task {
+        let worker = Task(executorPreference: RenderExecutor()) {
             return try await work()
         }
 

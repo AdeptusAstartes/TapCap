@@ -91,6 +91,23 @@ struct TakeRenderTests {
         free.finish()
     }
 
+    // MARK: - Several at once
+    /// A bug we had: with as many renders as Swift has threads for async code, macOS had none left to read the videos on.
+    @Test(.timeLimit(.minutes(2)))
+    func moreRendersThanThreadsFinish() async throws {
+        try await withThrowingTaskGroup(of: Bool.self) { group in
+            for _ in 0...ProcessInfo.processInfo.activeProcessorCount {
+                group.addTask {
+                    return try await self.render(take: try await self.makeTake()) != nil
+                }
+            }
+
+            for try await isRendered in group {
+                #expect(isRendered)
+            }
+        }
+    }
+
     // MARK: - Helpers
     private static var settings: TapCapSettings {
         var settings = TapCapSettings()
