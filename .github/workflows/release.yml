@@ -1,4 +1,4 @@
-# Makes a release from a version tag, like 1.0.0: set the version and build number in Xcode, write what's new in
+# Makes a release from a version tag, like 1.0.0: set the version in Xcode, write what's new in
 # ReleaseNotes/1.0.0.md, commit, push, and once the tests pass, push a tag with the same version. It builds and
 # signs TapCap, has Apple notarize it, and leaves a draft release on GitHub to try and then publish. Nobody gets it
 # until it's published: the app looks for updates in the latest published release.
@@ -15,6 +15,11 @@ on:
 permissions:
   contents: write
   checks: read
+
+# How many times this workflow has run, which only goes up. Sparkle compares build numbers, not versions: with the same
+# one, nobody would be offered the update. The one in Xcode stays at 1.
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
 
 jobs:
   release:
@@ -53,12 +58,11 @@ jobs:
       - name: Use the newest released Xcode
         run: Scripts/select-xcode.sh
 
-      # Sparkle compares build numbers, not versions: with the same one, nobody would be offered the update.
+      # GitHub starts its count again if this file is renamed, so the build number is checked, too.
       - name: Check the version and build number
         run: |
           settings=$(xcodebuild -project TapCap.xcodeproj -scheme TapCap -configuration Release -showBuildSettings -json)
           version=$(echo "$settings" | jq -r '.[0].buildSettings.MARKETING_VERSION')
-          build=$(echo "$settings" | jq -r '.[0].buildSettings.CURRENT_PROJECT_VERSION')
 
           # Not found (404) means there's no earlier release. Anything else but the file itself, and it can't be checked.
           appcast="$RUNNER_TEMP/last-appcast.xml"
@@ -75,15 +79,15 @@ jobs:
             exit 1
           fi
 
-          echo "Version $version, build $build. The last release was build ${last:-none}."
+          echo "Version $version, build $BUILD_NUMBER. The last release was build ${last:-none}."
 
           if [ "$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::The tag is $GITHUB_REF_NAME, but the version in Xcode is $version."
             exit 1
           fi
 
-          if [ "$build" -le "${last:-0}" ]; then
-            echo "::error::The build number in Xcode is $build. It has to be higher than the last release's, $last."
+          if [ "$BUILD_NUMBER" -le "${last:-0}" ]; then
+            echo "::error::The build number is $BUILD_NUMBER. It has to be higher than the last release's, $last."
             exit 1
           fi
 

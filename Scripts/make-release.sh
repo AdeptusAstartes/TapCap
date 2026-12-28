@@ -6,7 +6,7 @@
 #  Created on 12/22/26.
 #
 #  Builds TapCap for release, signs it, and puts it in a disk image: .build/distribution/TapCap-<version>.dmg.
-#  The version and build number are the ones set in Xcode.
+#  The version is the one set in Xcode. The build number is BUILD_NUMBER, which the workflow sets, or 1.
 #  The release workflow (.github/workflows/release.yml) runs this, then has Apple notarize the disk image.
 #
 #    SIGNING_IDENTITY="Developer ID Application" Scripts/make-release.sh
@@ -35,7 +35,7 @@ if [ "${STEP}" != "sign" ]; then
     # Built to run on this Mac only (ad hoc), and signed below.
     xcodebuild -project TapCap.xcodeproj -scheme TapCap -configuration Release -destination "generic/platform=macOS" \
         -derivedDataPath "${OUTPUT}/DerivedData" -quiet build \
-        CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
+        CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}"
 fi
 
 if [ "${STEP}" = "build" ]; then
