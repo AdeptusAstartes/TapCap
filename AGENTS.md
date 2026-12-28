@@ -147,12 +147,12 @@ Each style is one folder and each effect is one file, holding everything about i
 
 ## Release notes
 
-Each version has a file, `ReleaseNotes/<version>.md`, which TapCap's update window and the GitHub release both show. A release stops without one. To write it:
+Each version has a file, `ReleaseNotes/<version>.md`, which TapCap's update window and the GitHub release both show. A release stops without one. Add to the next version's file as you go: a commit that changes something people would notice includes its line in the notes. Before the release, the maintainer goes over the whole list, adding and removing things. To write it:
 
-- Look at every commit since the last version's tag (`git log <last tag>..HEAD`), and at the changes themselves where a message doesn't make clear what's different for someone using TapCap.
+- Before that last pass, check the list against every commit since the last version's tag (`git log <last tag>..HEAD`), in case something was missed.
 - Include only what they'd notice: new features, changes, and fixes. Leave out refactoring, tests, CI, and code comments.
 - Write a short bulleted list, most important first, in plain words. Say what TapCap does now, not how the code changed. No heading: the version is already shown above it.
-- The maintainer reads it before it's committed.
+- The maintainer has the last word on it before the release.
 
 ## Things to keep in mind
 
