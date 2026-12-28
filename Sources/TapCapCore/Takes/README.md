@@ -45,6 +45,10 @@ hand. The project's `startWhenAppIsOpen` turns it off.
 down, and what was recorded is still saved and rendered. `simctl` must get SIGINT, once: any other
 signal, or a second one, leaves a video that won't play.
 
+**A preview is a take without the recording.** `TakeSession.preview` checks, builds, listens, and runs in the same
+way, and reports the touches live, with `recordingStart` the moment the test began. It writes no files, so there's
+nothing to delete afterward.
+
 **A render can be stopped too,** and never costs a video. The videos are made in a temporary folder, and replace the
 take's only once all of them are done. Stopped or failed, a render leaves the take as it was.
 

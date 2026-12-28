@@ -48,6 +48,77 @@ struct IOSTakeTests {
         try await self.check(settings: settings, counts: [.tap: 11, .swipe: 9, .longPress: 1])
     }
 
+    /// A preview reports the touches a take would, as they happen, and leaves no files.
+    @Test func preview() async throws {
+        try await TestApps.onSimulator.value
+        let folder = TestDevices.takesFolder.appendingPathComponent(UUID().uuidString)
+        var settings = TapCapSettings()
+        settings.runner = .maestro
+        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/scroll.yaml").path
+        settings.takesFolder = folder.path
+        let file = TapCapFile(url: folder.appendingPathComponent("test.tapcap.json"), settings: settings)
+        let session = TakeSession(file: file, device: try await TestDevices.simulator())
+        let (touches, reported) = AsyncStream<(Int, Touch)>.makeStream()
+
+        let passed = try await session.preview { event in
+            if case .touch(let touch, let id) = event {
+                reported.yield((id, touch))
+            }
+
+            if case .warning(let text) = event {
+                Issue.record("The preview warned: \(text)")
+            }
+        }
+
+        reported.finish()
+        var found: [Int: Touch.Kind] = [:]
+
+        for await (id, touch) in touches {
+            found[id] = touch.kind
+        }
+
+        #expect(passed == true)
+        #expect(Dictionary(grouping: found.values, by: { kind in
+            return kind
+        }).mapValues(\.count) == [.tap: 1, .swipe: 2])
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    /// Paused at its first touch, a preview makes no more until it's resumed, and then finishes.
+    @Test func pausedPreview() async throws {
+        try await TestApps.onSimulator.value
+        let folder = TestDevices.takesFolder.appendingPathComponent(UUID().uuidString)
+        var settings = TapCapSettings()
+        settings.runner = .maestro
+        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/scroll.yaml").path
+        let file = TapCapFile(url: folder.appendingPathComponent("test.tapcap.json"), settings: settings)
+        let session = TakeSession(file: file, device: try await TestDevices.simulator())
+        let (touches, reported) = AsyncStream<Int>.makeStream()
+
+        async let preview = session.preview { event in
+            if case .touch(_, let id) = event {
+                reported.yield(id)
+            }
+        }
+
+        var iterator = touches.makeAsyncIterator()
+        #expect(await iterator.next() == 0)
+        session.pause()
+
+        let resumed = Task {
+            try await Task.sleep(for: .seconds(8))
+            session.resume()
+            return Date()
+        }
+
+        while await iterator.next() == 0 {
+        }
+
+        #expect(Date() > (try await resumed.value))
+        #expect(try await preview == true)
+        reported.finish()
+    }
+
     /// Nothing can click in the simulator by itself, so Maestro makes the touches. A take by hand reads
     /// every touch iOS handles, whoever made it, and doesn't know about Maestro.
     @Test func byHand() async throws {

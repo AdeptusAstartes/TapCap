@@ -99,6 +99,14 @@ struct TapCapCommands: Commands {
             .keyboardShortcut("r")
             .disabled(!self.recordingViewModel.canTake)
 
+            Button(.previewTake) {
+                Task {
+                    await self.recordingViewModel.startPreview()
+                }
+            }
+            .keyboardShortcut("r", modifiers: [.command, .option])
+            .disabled(!self.recordingViewModel.canPreview)
+
             Button(.recordStop) {
                 self.recordingViewModel.stopTake()
             }

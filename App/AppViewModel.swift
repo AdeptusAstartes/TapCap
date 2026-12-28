@@ -179,8 +179,14 @@ final class AppViewModel {
         return true
     }
 
-    /// TapCap is quitting: the device gets its own status bar back.
+    /// TapCap is quitting: a paused preview stops, and the device gets its own status bar back.
     func quitting() async {
+
+        // Held, a preview would wait forever.
+        if self.recording.isPaused {
+            self.recording.stopTake()
+        }
+
         await self.statusBarManager.show(overridden: false, device: nil)
     }
 
@@ -231,9 +237,12 @@ final class AppViewModel {
             self?.centerLayout.show(mode: takeID == nil ? .device : .rendered)
         }
 
-        self.recording.takeBegan = { [weak self] runner in
+        self.recording.takeBegan = { [weak self] runner, isPreview in
             self?.takes.stopPlaying()
-            self?.liveSimulator.beginTake(runner: runner)
+
+            // Also when no take was playing, and the center was on one of a take's views.
+            self?.centerLayout.show(mode: .device)
+            self?.liveSimulator.beginTake(runner: runner, isPreview: isPreview)
         }
 
         self.recording.recordingStarted = { [weak self] time in

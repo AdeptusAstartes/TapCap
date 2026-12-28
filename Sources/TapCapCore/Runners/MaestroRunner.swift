@@ -33,6 +33,10 @@ public struct MaestroRunner: TestRunner {
         return "A Maestro driver is already running on \(device.name) (from Maestro Studio, the Maestro MCP, or an earlier run). The take would fail with \"iOS driver not ready in time\" until it's stopped."
     }
 
+    public var canPause: Bool {
+        return true
+    }
+
     public func makeRun(device: any Device) throws -> any TestRun {
         return try Maestro.test(flow: self.file.flowURL, udid: device.id)
     }

@@ -55,6 +55,15 @@ struct CommandEventTests {
         #expect(passed == nil)
     }
 
+    @Test func stoppedPreviewHasNoResult() throws {
+        guard case .previewed(let passed) = try self.roundTrip(event: .previewed(passed: nil)) else {
+            Issue.record("It came back as another event.")
+            return
+        }
+
+        #expect(passed == nil)
+    }
+
     @Test func outputWithLineBreaksStaysOnOneLine() throws {
         guard case .error(let message) = try self.roundTrip(event: .error("One\nTwo")) else {
             Issue.record("It came back as another event.")

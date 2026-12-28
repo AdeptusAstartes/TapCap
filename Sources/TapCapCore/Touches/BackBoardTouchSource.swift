@@ -46,7 +46,7 @@ public final class BackBoardTouchSource: TouchSource, @unchecked Sendable {
                 touch(id, found)
             }
 
-            try? await Task.sleep(for: .milliseconds(50))
+            try? await Task.sleep(for: Self.watchInterval)
         }
     }
 

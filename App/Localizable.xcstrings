@@ -1084,7 +1084,7 @@
       }
     },
     "live.following.delay" : {
-      "comment" : "Above the device's screen during a take. The delay is a time: \"0.25 s\".",
+      "comment" : "Under the device's screen during a take. The delay is a time: \"0.25 s\".",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1096,7 +1096,7 @@
       }
     },
     "live.following.instrumented" : {
-      "comment" : "Above the device's screen while an Android test is recorded.",
+      "comment" : "Under the device's screen while an Android test is recorded.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1107,8 +1107,20 @@
         }
       }
     },
+    "live.following.instrumentedPreview" : {
+      "comment" : "Under the device's screen while an Android test is previewed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android only says what a test touched once it's over, so a preview can't draw its touches. Record a take to see them."
+          }
+        }
+      }
+    },
     "live.following.manual" : {
-      "comment" : "Above the device's screen while touches made by hand are recorded. The device's name (or common.theDevice), and the delay: \"0.25 s\".",
+      "comment" : "Under the device's screen while touches made by hand are recorded. The device's name (or common.theDevice), and the delay: \"0.25 s\".",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1119,14 +1131,14 @@
         }
       }
     },
-    "live.following.noDelay" : {
-      "comment" : "Above the device's screen during a take, with the live view delay set to none.",
+    "live.following.manualNoDelay" : {
+      "comment" : "Under the device's screen while touches made by hand are recorded, with the live view delay set to none. The device's name, or common.theDevice.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No live view delay: the screen shows as it is, and each touch is drawn when it reaches TapCap, a little after it happened."
+            "value" : "Make your touches in %(device)@'s own window. This view shows them drawn in your style."
           }
         }
       }
@@ -1767,6 +1779,18 @@
         }
       }
     },
+    "preview.leftover.stop" : {
+      "comment" : "Button in the alert with the title record.leftover.title. Stops what's running, then starts the preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop It and Preview"
+          }
+        }
+      }
+    },
     "preview.noTake" : {
       "comment" : "In the Preview view with no take selected.",
       "extractionState" : "manual",
@@ -1775,6 +1799,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select a take to play it here."
+          }
+        }
+      }
+    },
+    "preview.pause" : {
+      "comment" : "Button beside Stop Preview during a preview. Holds the flow before its next step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Preview"
+          }
+        }
+      }
+    },
+    "preview.pause.help" : {
+      "comment" : "Tooltip of Pause and Resume.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold the preview before its next step, or let it go on"
+          }
+        }
+      }
+    },
+    "preview.resume" : {
+      "comment" : "The same button while a preview is paused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Preview"
+          }
+        }
+      }
+    },
+    "preview.status.paused" : {
+      "comment" : "In the status bar and over the device while a preview is paused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Paused"
+          }
+        }
+      }
+    },
+    "preview.status.running" : {
+      "comment" : "In the status bar while a flow or test is previewed. Its name, or common.theTest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previewing %(test)@…"
+          }
+        }
+      }
+    },
+    "preview.status.stopping" : {
+      "comment" : "In the status bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping the preview…"
+          }
+        }
+      }
+    },
+    "preview.stop" : {
+      "comment" : "Button beside Pause Preview during a preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Preview"
+          }
+        }
+      }
+    },
+    "preview.stop.help" : {
+      "comment" : "Tooltip of Stop during a preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the preview"
+          }
+        }
+      }
+    },
+    "preview.take" : {
+      "comment" : "Button beside Record Take, and an item in the Take menu. Runs the flow or test with its touches drawn live, without recording it. A verb.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Take"
+          }
+        }
+      }
+    },
+    "preview.take.byHand" : {
+      "comment" : "Tooltip of Preview Take while it's disabled, because the project is a recording made by hand.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A manual recording has no flow or test to preview"
+          }
+        }
+      }
+    },
+    "preview.take.help" : {
+      "comment" : "Tooltip of Preview Take. \"It\" is the flow or test picked in the sidebar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run it with its touches drawn live, without recording anything"
+          }
+        }
+      }
+    },
+    "preview.take.noDevice" : {
+      "comment" : "Tooltip of Preview Take while it's disabled, because no device is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a simulator or emulator to preview on"
           }
         }
       }
@@ -2236,13 +2404,13 @@
       }
     },
     "record.status.recordingByHand" : {
-      "comment" : "In the status bar while touches made by hand are recorded. The device's name, or common.theDevice. \"Stop\" has to match record.stop.",
+      "comment" : "In the status bar while touches made by hand are recorded. The device's name, or common.theDevice. \"Stop Take\" has to match record.stopTake.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recording. Use %(device)@, then click Stop."
+            "value" : "Recording. Use %(device)@, then click Stop Take."
           }
         }
       }
@@ -2272,13 +2440,25 @@
       }
     },
     "record.status.starting" : {
-      "comment" : "In the status bar.",
+      "comment" : "In the status bar and over the device, as a recording made by hand starts.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starting the recording…"
+          }
+        }
+      }
+    },
+    "record.status.startingTest" : {
+      "comment" : "In the status bar, from when a take or preview is started until its flow or test begins. Its name, or common.theTest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting %(test)@…"
           }
         }
       }
@@ -2332,7 +2512,7 @@
       }
     },
     "record.stop" : {
-      "comment" : "Button and Take menu item. Stops recording.",
+      "comment" : "Take menu item, and the button that stops a render.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2363,6 +2543,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop rendering. The recording is kept."
+          }
+        }
+      }
+    },
+    "record.stopTake" : {
+      "comment" : "What the Record Take button turns into during a take. Stops recording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Take"
           }
         }
       }
@@ -2399,6 +2591,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a simulator or emulator to record"
+          }
+        }
+      }
+    },
+    "record.waiting.test" : {
+      "comment" : "Over the device's screen, for as long as record.status.startingTest shows in the status bar. The name of the flow or test, or common.theTest, is on a line of its own.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting\n%(test)@"
           }
         }
       }

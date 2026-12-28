@@ -58,7 +58,7 @@ struct CenterPaneView: View {
                 }
             }
 
-            LiveSimulatorView(viewModel: self.viewModel.liveSimulator)
+            LiveSimulatorView(viewModel: self.viewModel.liveSimulator, recordingViewModel: self.recordingViewModel)
         }
     }
 

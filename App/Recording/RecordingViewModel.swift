@@ -27,6 +27,13 @@ final class RecordingViewModel {
 
     private(set) var viewState: ViewState = .idle
 
+    /// Whether the take running, or the last one, is only a preview: the test runs and its touches are drawn live,
+    /// but nothing is recorded.
+    private(set) var isPreview = false
+
+    /// Whether the preview running is held before its next step.
+    private(set) var isPaused = false
+
     /// The test's output: live during a take, otherwise the selected take's, as saved with it.
     private(set) var output: [String] = []
 
@@ -52,10 +59,10 @@ final class RecordingViewModel {
     /// What's already running, for that question.
     private(set) var leftoverProblem = ""
 
-    /// Called as a take starts (with what runs it), when its recording starts (with
+    /// Called as a take or a preview starts (with what runs it, and whether it's a preview), when its recording starts (with
     /// the moment), with each touch as it's read, and when it's over (with its folder, if there is
     /// a take).
-    @ObservationIgnored var takeBegan: ((RunnerKind) -> Void)?
+    @ObservationIgnored var takeBegan: ((RunnerKind, Bool) -> Void)?
     @ObservationIgnored var recordingStarted: ((Date) -> Void)?
     @ObservationIgnored var touchArrived: ((Touch, Int) -> Void)?
     @ObservationIgnored var takeEnded: ((URL?) -> Void)?
@@ -87,9 +94,52 @@ final class RecordingViewModel {
         return self.document.file != nil && self.devices.selectedID != nil && !self.isBusy
     }
 
+    /// Whether there's a flow or test to preview. A recording made by hand has none.
+    var canPreview: Bool {
+        return self.canTake && !self.isManual
+    }
+
+    /// Whether a take is being recorded, or its videos rendered.
+    var isTaking: Bool {
+        if case .taking = self.viewState {
+            return !self.isPreview
+        }
+
+        return false
+    }
+
+    /// Whether a preview is running.
+    var isPreviewing: Bool {
+        if case .taking = self.viewState {
+            return self.isPreview
+        }
+
+        return false
+    }
+
+    /// Whether the preview running can be paused, or resumed.
+    var canPause: Bool {
+        return self.isPreview && self.viewState == .taking(phase: .running) && self.document.file?.runner.canPause == true
+    }
+
     /// Whether the recording can be stopped: not once the take is stopping or rendering.
     var canStop: Bool {
-        return self.viewState == .taking(phase: .recording) || self.viewState == .taking(phase: .running)
+        return self.isStarting || self.viewState == .taking(phase: .running)
+    }
+
+    /// Whether the test's tool is starting up, or the recording is.
+    private var isStarting: Bool {
+        return self.viewState == .taking(phase: .starting) || self.viewState == .taking(phase: .recording)
+    }
+
+    /// What to say over the device while a take or preview waits: for its test to begin, or, paused, to go on. Nil
+    /// while it runs.
+    var waitingText: String? {
+        if self.isStarting && !self.isManual {
+            return String(localized: .recordWaitingTest(test: self.document.file?.targetName ?? String(localized: .commonTheTest)))
+        }
+
+        return self.isStarting || self.isPaused || self.viewState == .taking(phase: .building) ? self.statusText : nil
     }
 
     /// Whether videos are being rendered, so there's progress to show.
@@ -125,18 +175,27 @@ final class RecordingViewModel {
         case .taking(.building):
             return String(localized: .recordStatusBuilding)
 
-        case .taking(.recording):
-            return String(localized: .recordStatusStarting)
+        case .taking(.starting), .taking(.recording):
+            if self.isManual {
+                return String(localized: .recordStatusStarting)
+            }
+
+            return String(localized: .recordStatusStartingTest(test: self.document.file?.targetName ?? String(localized: .commonTheTest)))
 
         case .taking(.running):
+            if self.isPaused {
+                return String(localized: .previewStatusPaused)
+            }
+
             if self.isManual {
                 return String(localized: .recordStatusRecordingByHand(device: self.devices.selected?.name ?? String(localized: .commonTheDevice)))
             }
 
-            return String(localized: .recordStatusRunning(test: self.document.file?.targetName ?? String(localized: .commonTheTest)))
+            let test = self.document.file?.targetName ?? String(localized: .commonTheTest)
+            return String(localized: self.isPreview ? .previewStatusRunning(test: test) : .recordStatusRunning(test: test))
 
         case .taking(.stopping):
-            return String(localized: .recordStatusStopping)
+            return String(localized: self.isPreview ? .previewStatusStopping : .recordStatusStopping)
 
         case .taking(.rendering), .taking(.done), .rendering:
             return String(localized: .recordStatusRendering)
@@ -154,7 +213,7 @@ final class RecordingViewModel {
     }
 
     /// Whether the open file's touches are made by hand.
-    private var isManual: Bool {
+    var isManual: Bool {
         return self.document.file?.settings.runner == .manual
     }
 
@@ -169,9 +228,21 @@ final class RecordingViewModel {
     /// Starts a take on the chosen simulator. Something already running there (a Maestro driver)
     /// would make it fail, so that's asked about first.
     func startTake() async {
+        await self.start(previewing: false)
+    }
+
+    /// Runs the chosen flow or test on the chosen device, with its touches drawn in the live view, without
+    /// recording it.
+    func startPreview() async {
+        await self.start(previewing: true)
+    }
+
+    private func start(previewing: Bool) async {
         guard let file = self.document.file, let device = self.devices.selected, !self.isBusy else {
             return
         }
+
+        self.isPreview = previewing
 
         if let problem = await self.simulatorManager.leftoverProblem(runner: file.runner, device: device) {
             self.leftoverProblem = problem
@@ -197,7 +268,7 @@ final class RecordingViewModel {
         self.run?.interrupt()
     }
 
-    /// Stops the take early, as Ctrl-C would. What was recorded is kept and rendered.
+    /// Stops the take or preview early, as Ctrl-C would. What a take recorded is kept and rendered.
     func stopTake() {
         guard self.canStop else {
             return
@@ -208,13 +279,23 @@ final class RecordingViewModel {
         self.run?.interrupt()
     }
 
+    /// Holds the preview before its next step, or lets it go on. A touch being made is finished first.
+    func togglePause() {
+        guard self.canPause else {
+            return
+        }
+
+        self.isPaused.toggle()
+        self.run?.set(paused: self.isPaused)
+    }
+
     private func beginTake(stoppingLeftover: Bool) {
         guard let file = self.document.file, let udid = self.devices.selectedID, !self.isBusy else {
             return
         }
 
-        guard let run = self.start(state: .taking(phase: .recording), command: {
-            return try self.cliManager.take(file: file.url, udid: udid, stoppingLeftover: stoppingLeftover)
+        guard let run = self.start(state: .taking(phase: .starting), command: {
+            return try self.cliManager.take(file: file.url, udid: udid, previewing: self.isPreview, stoppingLeftover: stoppingLeftover)
         }) else {
             return
         }
@@ -227,7 +308,7 @@ final class RecordingViewModel {
         self.output = []
         self.lastTakeFailed = false
         self.liveTouchIDs = []
-        self.takeBegan?(runner)
+        self.takeBegan?(runner, self.isPreview)
 
         // Automated takes can hide the Simulator (manual takes need it, and Android ones don't use it).
         if !self.isManual && self.devices.selected?.platform == .iOS && self.settings.hidesSimulatorDuringAutomatedTakes {
@@ -290,7 +371,8 @@ final class RecordingViewModel {
 
         switch work.kind {
         case .take:
-            self.viewState = .taking(phase: .recording)
+            self.isPreview = false
+            self.viewState = .taking(phase: .starting)
             self.show(takeRunning: run, runner: file.settings.runner)
 
         case .render:
@@ -329,11 +411,16 @@ final class RecordingViewModel {
                 self.lastTakeFailed = passed == false
             }
 
+            if case .previewed(let passed) = event {
+                self.lastTakeFailed = passed == false
+            }
+
             self.handle(event: event)
         }
 
         self.run = nil
         self.isStoppingRender = false
+        self.isPaused = false
         self.viewState = .idle
         return folder
     }
@@ -371,7 +458,7 @@ final class RecordingViewModel {
     private func show(phase: TakePhase) {
         let isEnding = self.viewState == .taking(phase: .stopping) || self.viewState == .taking(phase: .rendering)
 
-        if isEnding && (phase == .recording || phase == .running) {
+        if isEnding && (phase == .starting || phase == .recording || phase == .running) {
             return
         }
 

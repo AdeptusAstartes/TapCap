@@ -108,7 +108,7 @@ struct ContentView: View {
         .errorAlert(message: self.$takes.errorMessage)
         .errorAlert(message: self.$styleEditor.errorMessage)
         .alert(.recordLeftoverTitle, isPresented: self.$recording.isAskingToStopLeftover) {
-            Button(.recordLeftoverStop) {
+            Button(self.recording.isPreview ? .previewLeftoverStop : .recordLeftoverStop) {
                 self.recording.startTakeStoppingLeftover()
             }
 
@@ -181,7 +181,11 @@ struct ContentView: View {
             // doesn't separate items at the leading end.)
             ToolbarItem(placement: .navigation) {
                 RecordTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
-                    .buttonStyle(.glass)
+            }
+            .sharedBackgroundVisibility(.hidden)
+
+            ToolbarItem(placement: .navigation) {
+                PreviewTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
             }
             .sharedBackgroundVisibility(.hidden)
         }

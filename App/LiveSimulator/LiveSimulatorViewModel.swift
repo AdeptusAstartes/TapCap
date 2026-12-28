@@ -66,6 +66,9 @@ final class LiveSimulatorViewModel: FrameSource {
     /// What runs the take being followed.
     private var takeRunner = RunnerKind.maestro
 
+    /// Whether the take being followed is only a preview, which has no videos.
+    private var isPreview = false
+
     @ObservationIgnored private var history: ScreenHistory?
     @ObservationIgnored private var recordingStart: Date?
     @ObservationIgnored private var takeTouches: [Touch] = []
@@ -108,18 +111,19 @@ final class LiveSimulatorViewModel: FrameSource {
         return String(localized: .commonSeconds(number: self.delay.formatted(.number.precision(.fractionLength(0...2)))))
     }
 
-    /// How the view relates to the simulator during a take.
-    var followingText: String {
+    /// What to know about the view during a take or a preview: empty when it simply shows the device as it is.
+    private var followingText: String {
         if self.takeRunner == .instrumented {
-            return String(localized: .liveFollowingInstrumented)
-        }
-
-        if self.delay == 0 {
-            return String(localized: .liveFollowingNoDelay)
+            return String(localized: self.isPreview ? .liveFollowingInstrumentedPreview : .liveFollowingInstrumented)
         }
 
         if self.takeRunner == .manual {
-            return String(localized: .liveFollowingManual(device: self.device?.name ?? String(localized: .commonTheDevice), delay: self.delayText))
+            let device = self.device?.name ?? String(localized: .commonTheDevice)
+            return String(localized: self.delay == 0 ? .liveFollowingManualNoDelay(device: device) : .liveFollowingManual(device: device, delay: self.delayText))
+        }
+
+        if self.delay == 0 {
+            return ""
         }
 
         return String(localized: .liveFollowingDelay(delay: self.delayText))
@@ -140,7 +144,7 @@ final class LiveSimulatorViewModel: FrameSource {
             return String(localized: .liveStatusLoading)
 
         case .ready(_, let live):
-            let instructions = String(localized: .liveStatusInstructions)
+            let instructions = self.isFollowingTake ? self.followingText : String(localized: .liveStatusInstructions)
 
             if live {
                 return instructions
@@ -207,9 +211,10 @@ final class LiveSimulatorViewModel: FrameSource {
     }
 
     // MARK: - Following a take
-    /// A take is starting: from now on the view runs behind the simulator.
-    func beginTake(runner: RunnerKind) {
+    /// A take or a preview is starting: from now on the view runs behind the simulator.
+    func beginTake(runner: RunnerKind, isPreview: Bool) {
         self.isFollowingTake = true
+        self.isPreview = isPreview
         self.takeRunner = runner
         self.delay = self.settings.liveViewDelay
         self.lateTouches = 0

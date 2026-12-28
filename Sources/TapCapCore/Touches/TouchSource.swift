@@ -31,6 +31,13 @@ public protocol TouchSource: AnyObject, Sendable {
 }
 
 extension TouchSource {
+
+    /// How often a source checks for new samples while it watches. Often enough that a swipe moves on every frame
+    /// of the live view: a finger's position is logged about 60 times a second.
+    static var watchInterval: Duration {
+        return .milliseconds(10)
+    }
+
     public func prepare() async throws {
     }
 

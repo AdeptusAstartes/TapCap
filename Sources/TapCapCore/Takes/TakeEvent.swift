@@ -9,6 +9,9 @@ import Foundation
 
 public enum TakePhase: String, Codable, Sendable {
     case building
+
+    /// The test's tool is starting up, which can take several seconds. The test hasn't begun.
+    case starting
     case recording
     case running
     case stopping

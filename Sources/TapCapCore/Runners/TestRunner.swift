@@ -34,11 +34,19 @@ public protocol TestRunner: Sendable {
     /// The test, ready to start on a device.
     func makeRun(device: any Device) throws -> any TestRun
 
+    /// Whether a run can be paused. Only if its steps come from the Mac one at a time: a test that runs on the
+    /// device goes on without the tool that started it.
+    var canPause: Bool { get }
+
     /// Cleans up what the test left running on the device, after its touches are read.
     func cleanUp(device: any Device) async
 }
 
 extension TestRunner {
+    public var canPause: Bool {
+        return false
+    }
+
     public var builds: Bool {
         return false
     }
@@ -78,6 +86,10 @@ public protocol TestRun: Sendable {
     /// Stops the test, as Ctrl-C would.
     func interrupt()
 
+    /// Holds the test before its next step, if its runner can (`TestRunner.canPause`), until `resume`.
+    func pause()
+    func resume()
+
     /// Waits for the test to end; true if it passed.
     func wait() async -> Bool
 }
@@ -89,6 +101,12 @@ extension TestRun {
 
     public func saysTestBegan(line: String) -> Bool {
         return false
+    }
+
+    public func pause() {
+    }
+
+    public func resume() {
     }
 }
 
@@ -118,6 +136,14 @@ public final class ProcessTestRun: TestRun {
 
     public func interrupt() {
         self.process.interrupt()
+    }
+
+    public func pause() {
+        self.process.pause()
+    }
+
+    public func resume() {
+        self.process.resume()
     }
 
     public func wait() async -> Bool {
