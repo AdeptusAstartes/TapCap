@@ -8,6 +8,9 @@
 **[Read the docs](https://adeptusastartes.github.io/TapCap/)** · [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html) · [Install](#install) · [tapcap.dev](https://tapcap.dev)
 
 [![Tests](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml/badge.svg)](https://github.com/AdeptusAstartes/TapCap/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/AdeptusAstartes/TapCap)](https://github.com/AdeptusAstartes/TapCap/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/AdeptusAstartes/TapCap)](LICENSE)
+[![macOS 26 or later](https://img.shields.io/badge/macOS-26%2B-blue)](#install)
 
 <table>
 <tr>
