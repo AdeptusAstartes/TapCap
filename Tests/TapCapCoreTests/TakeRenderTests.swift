@@ -69,11 +69,15 @@ struct TakeRenderTests {
     /// A bug we had: macOS never handed over a video's next frame, and the render waited for it forever.
     @Test(.timeLimit(.minutes(1)))
     func aStuckRenderCanBeStopped() async throws {
-        // Waits as reading a frame does then: without noticing it's been cancelled.
-        let stuck = DispatchSemaphore(value: 0)
+        // Waits as reading a frame does then, without noticing it's been cancelled, but holds no thread: on a Mac with few
+        // cores, that would stop every other test, too.
+        let (stuck, free) = AsyncStream<Void>.makeStream()
         let render = Task {
             try await TakeExporter.waitUnlessCancelled {
-                self.wait(for: stuck)
+                await Task.detached {
+                    for await _ in stuck {
+                    }
+                }.value
             }
         }
 
@@ -84,15 +88,10 @@ struct TakeRenderTests {
             try await render.value
         }
 
-        // Lets it go, so the test leaves no thread waiting.
-        stuck.signal()
+        free.finish()
     }
 
     // MARK: - Helpers
-    private func wait(for semaphore: DispatchSemaphore) {
-        semaphore.wait()
-    }
-
     private static var settings: TapCapSettings {
         var settings = TapCapSettings()
         settings.outputs = [.square]
