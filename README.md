@@ -122,7 +122,8 @@ TapCap tells you when there's a new version and can install it for you. You can 
 1. **Create a project.** Choose File ▸ New Project… and select your app's root folder. TapCap automatically finds
    your Maestro flows, iOS UI tests, and Android UI tests.
 2. **Start a simulator or emulator.** For a Maestro flow, make sure your app is installed on it.
-3. **Record.** Click a flow or test in the sidebar, then click Record Take.
+3. **Record.** Click a flow or test in the sidebar, then click Record Take. To see how it will look
+   first, click Preview Take, which runs it with its touches drawn in but doesn't record anything.
 
 When it's done, the video opens in TapCap. Right-click it in the sidebar and choose Show in Finder to get the
 files. [Get Started](https://adeptusastartes.github.io/TapCap/getting-started.html) goes through it in detail.
