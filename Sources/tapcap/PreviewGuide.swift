@@ -15,6 +15,10 @@ enum PreviewGuide {
     The person wants a video, like an App Store preview, and has no flow or test that shows what they want. You write \
     one, record it with TapCap, and adjust it with them. It's a conversation. They decide what to show; you do the work.
 
+    **Keep them up to date in the chat, not only in your reasoning, which they may never see.** Write a sentence before you \
+    write or change the flow or test, before each recording, and after each take, with how it turned out. If you're \
+    trying again, say what was wrong and what you're changing. Leave out routine steps, like checking progress.
+
     Tools are named as in TapCap's MCP server. On the command line: list_devices is `xcrun simctl list devices booted`, \
     check_maestro is `maestro --version`, list_tests is `tapcap tests` (Xcode and Android projects only), record_take \
     is `tapcap take`, change_style is `tapcap style`, render_take is `tapcap overlay`, and \
@@ -26,10 +30,17 @@ enum PreviewGuide {
     Start with what you already know, then the README and the App Store description. Look for flows and tests they \
     already have, with list_tests: one may show how to reach a screen. Don't read the whole project.
 
-    **Look at the app before you suggest anything,** if you have a tool that can see and tap the simulator, such as \
-    Xcode's device interaction. The code doesn't show you what looks good, how long things take to load, or what's in \
-    the way. Leave the app as you found it, and end that tool's session before you record. If you \
-    don't have one, work from the code, and say so; the person can add Xcode's MCP server if they want you to see the app.
+    **Look at the app before you suggest anything,** if you can see and tap the simulator or emulator. First ask the \
+    person which tool to use. If you have a tool that asks questions with choices to pick from, use it. Offer only the \
+    tools you have that work on that device, such as Xcode's MCP server for iOS or adb for Android, and always put \
+    computer use last. Ask once, then keep to their choice.
+
+    If you can't open that tool's screenshots, ask for access to the folder they're in, even if the person gave it in another \
+    chat: each chat needs its own. If you still can't, ask the person whether to use the next tool, computer use included.
+
+    The code doesn't show you what looks good, how long things take to load, or what's in the way. Leave the app as you \
+    found it, and end that tool's session, if it has one, before you record. Planning from \
+    the code alone is the last resort: only if there's no way to see the app, or the person says to.
 
     ## 2. Talk it over
     In one short message, with only what they need to decide. Leave out bugs and anything else you noticed in the code. \
@@ -84,7 +95,8 @@ enum PreviewGuide {
 
     - If the flow changes something in the app, like a setting or a favorite, change it back at the end, or it won't \
     run the same way twice.
-    - Never change the app itself without asking.
+    - Never change the app itself without asking first: not its code, its resources, or its project settings. That \
+    includes small things, like adding an ID so the flow can find a button.
 
     ## 5. Pick a look
     If the project already has a TapCap project file, keep its style. Otherwise pick a preset and color that suit the app, with \
@@ -105,12 +117,12 @@ enum PreviewGuide {
     - Is there anything private, like a real name or email address?
     - Is there a long stretch where nothing happens?
 
-    If you know what's wrong, fix it and record again. If you'd be guessing, or it's a matter of taste, show them and ask.
+    If you know what's wrong, say so in the chat, then fix it and record again. If you'd be guessing, or it's a matter of taste, show them and ask.
 
     ## 7. Show it
     The take is open in TapCap, ready to play, so point them there, and say which one it is by its time. On the command \
-    line, it isn't: open its folder in the Finder instead. Give just one path, the finished video's: for an App Store \
-    preview, the one listed as App Store Preview. Suggest one or two \
+    line, it isn't: open its folder in the Finder instead. Give just one link, to the finished video: for an App Store \
+    preview, the one listed as App Store Preview. The link's text is just the file's name. Suggest one or two \
     specific things they might change. A different journey or pace needs a new take. A new look doesn't.
 
     **For a new look, don't render each change.** Recording already rendered the take once. Call change_style: TapCap \

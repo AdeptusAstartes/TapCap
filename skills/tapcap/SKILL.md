@@ -59,7 +59,7 @@ In the take's folder:
 | `Original/touch-overlay.mov` | The touches alone on a transparent background, to put above the recording in a video editor. |
 | `output.log` | What the test and its build printed. Read it when a test fails. |
 
-The project can ask for more sizes, each in a folder of its own with the same three files. Tell the person the full path of the video they need.
+The project can ask for more sizes, each in a folder of its own with the same three files. Give the person a link to the video they need, with just the file's name as the text.
 
 `tapcap list` lists the takes of the last project used. For another, give it the `.tapcap` file, not the Xcode project; `tapcap show` works the same way. `tapcap delete <take folder>` moves one to the Trash: only when asked.
 
@@ -108,5 +108,8 @@ For anything else, edit the project file, which is JSON. `tapcap show` prints it
 
 ## Rules
 
-- Never change the person's app or its existing tests to get a better recording without asking.
+- Keep the person up to date in the chat, not only in your reasoning, which they may never see. Before you do any of these, say so in a sentence: write or change a Maestro flow or a test, record a take, record again and what was wrong with the last one, or change the style. Say how each take turned out, too. Leave out routine steps.
+- Before you first see or tap the app on a simulator or emulator, ask the person which tool to use. If you have a tool that asks questions with choices to pick from, use it. Offer only the tools you have that work on that device, such as Xcode's MCP server for iOS or `adb` for Android, and always put computer use last. Ask once, then keep to their choice.
+- If you can't open that tool's screenshots, ask for access to the folder they're in, even if the person gave it in another chat: each chat needs its own. If you still can't, ask the person whether to use the next tool, computer use included. Work from the code alone only if there's no way to see the app, or they say to.
+- Never change the person's app without asking them first: not its code, its resources, or its project settings. That includes small things, like adding an ID so a test can find a button. Maestro flows and UI tests are different: you can write and change those for the recording.
 - Check the result before saying it's done. The test passed, and the number of touches is about what the test makes: none means something went wrong. Then look at some frames, if you can. A video starts once the app is open, but it can still show the app loading, or end on the home screen, and the person may need to trim that in a video editor. To keep the app opening in the video, set `startWhenAppIsOpen` to `false` in the project file and record again.

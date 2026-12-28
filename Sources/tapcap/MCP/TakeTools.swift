@@ -64,7 +64,9 @@ enum TakeTools {
             Record a flow or test on a running simulator or emulator, with its touches drawn on the video. Xcode and Android tests \
             are built first. Answers when it's finished or after about 40 seconds, whichever is first; then follow it with \
             check_progress. The first take of a project makes its .tapcap project file beside the flow or Xcode project, or \
-            in the Android project's folder: tell the person it's there. Don't use the device while it records.
+            in the Android project's folder: tell the person it's there. Don't use the device while it records. Before every \
+            call, write the person a sentence in the chat, not only in your reasoning: that you're recording or, if it's \
+            another try, what was wrong with the last take and what you changed.
             """,
             inputSchema: MCPServer.schema(properties: [
                 "target": MCPServer.text(description: "The full path of a Maestro flow (.yaml), an .xcodeproj or .xcworkspace, an Android project's folder, or a .tapcap project file. Without it, the last flow or test recorded runs again."),
@@ -213,7 +215,8 @@ enum TakeTools {
                 return "\(self.result(of: take)). The person stopped the rendering in TapCap, so the take has a recording and no finished video. Render it only if they ask.\n\(self.describe(take: take))"
             }
 
-            return "Finished: \(self.result(of: take)). \(self.rendered(settings: file.settings, frameRate: frameRate))\n\(self.describe(take: take))"
+            return "Finished: \(self.result(of: take)). \(self.rendered(settings: file.settings, frameRate: frameRate))\n\(self.describe(take: take))\n" +
+                "Tell the person in the chat how it turned out. If you're going to record again, first say what was wrong and what you'll change."
         })
     }
 
