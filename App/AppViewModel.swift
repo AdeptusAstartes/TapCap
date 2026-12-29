@@ -137,8 +137,8 @@ final class AppViewModel {
         }
     }
 
-    /// The app came to the front: picks up edits made to the TapCap file elsewhere, and devices started or
-    /// shut down.
+    /// The app came to the front: picks up edits made to the TapCap file elsewhere, devices started or shut down, and
+    /// takes duplicated or deleted in the Finder.
     func becameActive() {
         self.document.reloadIfChanged()
         self.styleEditor.refreshPresets()
@@ -146,6 +146,13 @@ final class AppViewModel {
 
         Task {
             await self.refreshDevices()
+        }
+
+        // A take being made lists them when it ends.
+        if !self.recording.isBusy {
+            Task {
+                await self.takes.refresh()
+            }
         }
     }
 
@@ -235,6 +242,10 @@ final class AppViewModel {
         // The style panel marks how the style differs from the take playing.
         self.styleEditor.takeStyle = { [weak self] in
             return self?.takes.playingRenderedStyle
+        }
+
+        self.takes.customPresets = { [weak self] in
+            return self?.styleEditor.customPresets ?? []
         }
 
         self.styleEditor.isLocked = { [weak self] in

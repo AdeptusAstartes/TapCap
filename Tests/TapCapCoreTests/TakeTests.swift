@@ -160,6 +160,32 @@ struct TakeTests {
         #expect(unreadable[1].reason.contains("interrupted"))
     }
 
+    // A take and its copies are told apart by when they were put in the folder, whatever the folders are called.
+    @Test func copiesAreNumberedUnderTheirOriginal() throws {
+        let takesFolder = try self.makeFolder()
+        let original = takesFolder.appendingPathComponent("renamed original")
+        let copy = takesFolder.appendingPathComponent("a better name")
+        let secondCopy = takesFolder.appendingPathComponent("2026-12-16 09.00.00 copy")
+        let newer = takesFolder.appendingPathComponent("newer")
+        var record = TakeRecord(tapCapFile: "/a.tapcap.json", flow: "/a.yaml",
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
+                                recordingStart: Date(timeIntervalSince1970: 1_000_000.389), driverLog: nil, touches: [], passed: true,
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", tapCapVersion: "0.1.0", settings: TapCapSettings())
+
+        try FileManager.default.createDirectory(at: original, withIntermediateDirectories: true)
+        try Take(folder: original, record: record).save()
+        try FileManager.default.copyItem(at: original, to: copy)
+        try FileManager.default.copyItem(at: copy, to: secondCopy)
+
+        record.recordingStart = Date(timeIntervalSince1970: 1_000_001.389)
+        try FileManager.default.createDirectory(at: newer, withIntermediateDirectories: true)
+        try Take(folder: newer, record: record).save()
+
+        let takes = Take.scan(folder: takesFolder).takes
+        #expect(takes.map(\.name) == ["newer", "renamed original", "a better name", "2026-12-16 09.00.00 copy"])
+        #expect(takes.map(\.copyNumber) == [nil, nil, 1, 2])
+    }
+
     // Format 1 takes' rendered videos are renamed to the current names when they're read.
     @Test func formatOneVideosAreRenamed() throws {
         let folder = try self.makeFolder()

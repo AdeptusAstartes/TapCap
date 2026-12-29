@@ -4852,6 +4852,18 @@
         }
       }
     },
+    "take.copy" : {
+      "comment" : "A copy of a take, under the original in the sidebar, and after the date above its video. Its number, from 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy %(number)lld"
+          }
+        }
+      }
+    },
     "take.copyPath" : {
       "comment" : "Menu item. Copies a file's or folder's path.",
       "extractionState" : "manual",
@@ -4860,6 +4872,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy Path"
+          }
+        }
+      }
+    },
+    "take.duplicate" : {
+      "comment" : "Menu item for one take, and its name in Edit ▸ Undo. Use macOS's own wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        }
+      }
+    },
+    "take.error.duplicate" : {
+      "comment" : "Error when duplicating a take. The reason is a sentence from macOS.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't duplicate it: %(reason)@"
           }
         }
       }

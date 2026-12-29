@@ -14,6 +14,9 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     public var folder: String
     public var recordingStart: Date
 
+    /// Which copy of another take this is, from 1; nil for an original.
+    public var copyNumber: Int?
+
     /// In seconds; nil for takes from before it was saved.
     public var duration: Double?
 
@@ -39,6 +42,7 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     public init(take: Take) {
         self.folder = take.folder.path
         self.recordingStart = take.record.recordingStart
+        self.copyNumber = take.copyNumber
         self.duration = take.record.duration
         self.device = take.record.device.name
         self.passed = take.record.passed

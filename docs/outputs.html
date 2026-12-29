@@ -61,6 +61,18 @@
 <!-- Screenshot: the two tracks in an editor's timeline. -->
 </section>
 
+<section id="two-styles">
+<h2>Two styles in one video</h2>
+<p>To switch from one touch style to another partway through a video, use two copies of the same take:</p>
+<ol>
+<li>Right-click the take and choose Duplicate.</li>
+<li>With the copy selected, change the style and click Re-render.</li>
+<li>In your editor, put the take's <code>recording.mov</code> on the bottom track, and the <code>touch-overlay.mov</code> from each of the two above it, all starting at the same frame.</li>
+<li>Cut from one overlay to the other between touches.</li>
+</ol>
+<p>The touches line up because both copies come from one recording. Recording the automation a second time won't work, because its timing is never exactly the same twice.</p>
+</section>
+
 <section id="distortion">
 <h2>Editing with a distortion effect</h2>
 <p>If your style uses Ripple, Glass, Dent, Shockwave, Smear, or Glitch, the touch overlay needs different handling. These effects bend the app itself, so the overlay can't hold only the touch. It also holds pixels from your recording, already bent, around each touch. The rest of the overlay is still transparent.</p>

@@ -68,6 +68,29 @@ struct TakesTests {
         #expect(!FileManager.default.fileExists(atPath: take.path))
     }
 
+    /// A duplicate is a take of its own, under the original and selected, and deleting it leaves the original.
+    @Test func duplicatingATake() async throws {
+        let project = try TestProject()
+        let flow = try project.addFlow(path: "journey.yaml")
+        let app = AppViewModel()
+        let file = try self.open(project: project, takesFolder: nil, app: app)
+        let take = try project.makeTake(file: file, flow: flow)
+        await app.takes.refresh()
+        let summary = try #require(app.takes.takes.first)
+
+        await app.takes.duplicate(take: summary)
+        await app.takes.duplicate(take: summary)
+        #expect(app.takes.takes.map(\.folder) == [take.path, "\(take.path) copy", "\(take.path) copy 2"])
+        #expect(app.takes.takes.map(\.copyNumber) == [nil, 1, 2])
+        #expect(app.takes.originalTakes.map(\.folder) == [take.path])
+        #expect(app.takes.copies(of: summary).map(\.copyNumber) == [1, 2])
+        #expect(app.takes.expandedTakes.contains(take.path))
+        #expect(app.takes.selection == ["\(take.path) copy 2"])
+
+        await app.takes.deleteSelectedTakes()
+        #expect(app.takes.takes.map(\.folder) == [take.path, "\(take.path) copy"])
+    }
+
     /// Selecting one of a take's videos plays that take, with that video.
     @Test func selectingATakesVideoPlaysItsTake() async throws {
         let project = try TestProject()

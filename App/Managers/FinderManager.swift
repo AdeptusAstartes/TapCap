@@ -74,6 +74,29 @@ final class FinderManager {
         return folder
     }
 
+    /// Copies a folder beside itself, named as the Finder would: "… copy", then "… copy 2". Not on the main thread: on
+    /// a disk that can't share the files' contents between copies, a take's videos take a while.
+    ///
+    /// - Returns: the copy.
+    @concurrent
+    nonisolated func duplicate(folder: URL) async throws -> URL {
+        let name = folder.lastPathComponent
+        let original = name.range(of: " copy").map { range in
+            return String(name[..<range.lowerBound])
+        } ?? name
+
+        var copy = folder.deletingLastPathComponent().appendingPathComponent("\(original) copy")
+        var number = 2
+
+        while FileManager.default.fileExists(atPath: copy.path) {
+            copy = folder.deletingLastPathComponent().appendingPathComponent("\(original) copy \(number)")
+            number += 1
+        }
+
+        try FileManager.default.copyItem(at: folder, to: copy)
+        return copy
+    }
+
     /// Puts something back from the Trash where it was (Undo of Move to Trash).
     func putBack(from trashed: URL, to place: URL) throws {
         try FileManager.default.moveItem(at: trashed, to: place)

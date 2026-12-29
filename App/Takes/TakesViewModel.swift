@@ -41,6 +41,11 @@ final class TakesViewModel {
     /// Called when another take starts playing, or none (with its ID, or nil).
     @ObservationIgnored var playingChanged: ((String?) -> Void)?
 
+    /// The presets people made, for the names of the styles copies were rendered in. Set by the app.
+    @ObservationIgnored var customPresets: () -> [CustomPreset] = {
+        return []
+    }
+
     private let document: DocumentViewModel
     private let playback: PlaybackViewModel
     private let takePreview: TakePreviewViewModel
@@ -51,6 +56,13 @@ final class TakesViewModel {
     /// The window's, for Edit ▸ Undo of Move to Trash. Set by the app.
     @ObservationIgnored weak var undoManager: UndoManager?
 
+    /// The takes that aren't copies of another, newest first.
+    var originalTakes: [TakeSummary] {
+        return self.takes.filter { take in
+            return take.copyNumber == nil
+        }
+    }
+
     /// The take playing.
     var playing: TakeSummary? {
         return self.takes.first { take in
@@ -58,9 +70,9 @@ final class TakesViewModel {
         }
     }
 
-    /// When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM", or nil.
+    /// When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM", and whether it's a copy, or nil.
     var playingDate: String? {
-        return self.playing?.recordingStart.formatted(date: .abbreviated, time: .standard)
+        return self.playing?.title
     }
 
     /// Which of the take's videos the player is playing: "Combined", or nil.
@@ -296,6 +308,46 @@ final class TakesViewModel {
         self.playback.reload()
     }
 
+    // MARK: - Copies
+    /// A take's copies, oldest first. A copy has none: a copy of it is another of the original's.
+    func copies(of take: TakeSummary) -> [TakeSummary] {
+        guard take.copyNumber == nil else {
+            return []
+        }
+
+        return self.takes.filter { other in
+            return other.copyNumber != nil && other.recordingStart == take.recordingStart
+        }
+    }
+
+    /// The style a take was rendered in, "Disc, Pop · #FF0000 · Ripple", or that it hasn't been. Nil if it has, but
+    /// its style wasn't saved.
+    func styleTitle(of take: TakeSummary) -> String? {
+        guard take.isExported else {
+            return String(localized: .takeNotRendered)
+        }
+
+        guard let style = take.exportedSettings?.style else {
+            return nil
+        }
+
+        let customPreset = self.customPresets().first { preset in
+            return preset.id == style.customPresetID
+        }
+        let builtInName = style.startingPreset.map { preset in
+            return String(localized: .core(name: preset.name))
+        }
+        let look = [style.indicator.localizedTitle, customPreset?.name ?? builtInName].compactMap { name in
+            return name
+        }.joined(separator: ", ")
+
+        let effects = Effect.allCases.filter { effect in
+            return style.isOn(effect: effect)
+        }.map(\.localizedTitle)
+
+        return ([look] + (style.usesColor ? [style.color] : []) + effects).joined(separator: " · ")
+    }
+
     // MARK: - The sidebar's menus
     func setExpanded(take: TakeSummary, expanded: Bool) {
         if expanded {
@@ -344,6 +396,41 @@ final class TakesViewModel {
         await self.delete(folders: takes.map { take in
             return take.folder
         })
+    }
+
+    /// Makes a copy of a take, with its recording, touches, and videos, and selects it. Rendered again in another
+    /// style, it leaves the original as it was.
+    func duplicate(take: TakeSummary) async {
+        guard self.canChangeTakes else {
+            return
+        }
+
+        do {
+            let copy = try await self.finderManager.duplicate(folder: take.folderURL)
+            await self.refresh()
+
+            // The copy is listed under the original, which may be closed.
+            let original = self.originalTakes.first { other in
+                return other.recordingStart == take.recordingStart
+            }
+
+            if let original {
+                self.setExpanded(take: original, expanded: true)
+            }
+
+            self.selection = [copy.path]
+
+            self.undoManager?.registerUndo(withTarget: self) { target in
+                Task {
+                    target.stopPlaying()
+                    await target.delete(folders: [copy.path])
+                }
+            }
+
+            self.undoManager?.setActionName(String(localized: .takeDuplicate))
+        } catch {
+            self.errorMessage = String(localized: .takeErrorDuplicate(reason: error.localizedDescription))
+        }
     }
 
     /// Moves a take that can't be read to the Trash.
