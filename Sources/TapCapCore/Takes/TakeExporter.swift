@@ -205,9 +205,8 @@ public enum TakeExporter {
 
             outputs.append((output, size))
 
-            if output == .appStorePreview && !(15...30).contains(info.duration) {
-                warnings.append(String(format: "The App Store preview is %.1f seconds long. App Store Connect only takes previews 15 to 30 seconds long.",
-                                       info.duration))
+            if let warning = output.lengthWarning(duration: info.duration) {
+                warnings.append(warning)
             }
         }
 

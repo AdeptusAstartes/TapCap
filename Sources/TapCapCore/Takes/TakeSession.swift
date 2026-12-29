@@ -233,13 +233,6 @@ public final class TakeSession: @unchecked Sendable {
             for warning in exported?.warnings ?? [] {
                 event(.warning(warning))
             }
-
-            // The export saved the take too; this adds its warnings.
-            if exported?.warnings.isEmpty == false, let rendered = try? Take.load(folder: folder) {
-                take = rendered
-                take.record.warnings = self.savedWarnings
-                try take.save()
-            }
         }
 
         event(.phase(.done))

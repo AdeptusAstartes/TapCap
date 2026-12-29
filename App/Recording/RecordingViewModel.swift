@@ -34,6 +34,10 @@ final class RecordingViewModel {
     /// Whether the preview running is held before its next step.
     private(set) var isPaused = false
 
+    /// How long the take has been recording, or the preview running. Nil until it is, and for a finished take being
+    /// rendered again.
+    private(set) var clock: TakeClock?
+
     /// The test's output: live during a take, otherwise the selected take's, as saved with it.
     private(set) var output: [String] = []
 
@@ -202,16 +206,6 @@ final class RecordingViewModel {
         }
     }
 
-    /// The warnings on one line, for the status line, or nil if there are none. The output drawer has
-    /// them in full.
-    var warningSummary: String? {
-        if self.warnings.count > 1 {
-            return String(localized: .recordStatusWarnings(count: self.warnings.count))
-        }
-
-        return self.warnings.first
-    }
-
     /// Whether the open file's touches are made by hand.
     var isManual: Bool {
         return self.document.file?.settings.runner == .manual
@@ -276,6 +270,7 @@ final class RecordingViewModel {
 
         // Shown at once: the CLI's own report takes a moment to arrive.
         self.viewState = .taking(phase: .stopping)
+        self.clock?.stop()
         self.run?.interrupt()
     }
 
@@ -287,6 +282,12 @@ final class RecordingViewModel {
 
         self.isPaused.toggle()
         self.run?.set(paused: self.isPaused)
+
+        if self.isPaused {
+            self.clock?.stop()
+        } else {
+            self.clock?.resume()
+        }
     }
 
     private func beginTake(stoppingLeftover: Bool) {
@@ -308,6 +309,7 @@ final class RecordingViewModel {
         self.output = []
         self.lastTakeFailed = false
         self.liveTouchIDs = []
+        self.clock = nil
         self.takeBegan?(runner, self.isPreview)
 
         // Automated takes can hide the Simulator (manual takes need it, and Android ones don't use it).
@@ -349,6 +351,7 @@ final class RecordingViewModel {
 
     /// Follows a render that has started, by the app or by an AI agent, to its end.
     private func show(renderRunning run: CLIRun) {
+        self.clock = nil
         self.renderBegan?()
 
         Task {
@@ -431,6 +434,13 @@ final class RecordingViewModel {
             self.show(phase: phase)
 
         case .recordingStarted(let time):
+            self.clock = TakeClock(start: time)
+
+            // Stopped before this arrived.
+            if self.viewState == .taking(phase: .stopping) {
+                self.clock?.stop()
+            }
+
             self.recordingStarted?(time)
 
         case .output(let line):
@@ -460,6 +470,10 @@ final class RecordingViewModel {
 
         if isEnding && (phase == .starting || phase == .recording || phase == .running) {
             return
+        }
+
+        if phase == .stopping || phase == .rendering {
+            self.clock?.stop()
         }
 
         self.viewState = .taking(phase: phase)

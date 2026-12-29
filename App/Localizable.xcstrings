@@ -2500,7 +2500,7 @@
       }
     },
     "record.status.warnings" : {
-      "comment" : "In the status bar after a take with several warnings. Clicking it opens the output.",
+      "comment" : "In the status bar after a take with warnings. Clicking it opens the output, which lists them.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2509,13 +2509,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%(count)lld warning. Show the output to read it."
+                  "value" : "%(count)lld warning"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%(count)lld warnings. Show the output to read them."
+                  "value" : "%(count)lld warnings"
                 }
               }
             }

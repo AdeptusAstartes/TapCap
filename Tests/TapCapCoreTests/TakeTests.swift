@@ -186,6 +186,39 @@ struct TakeTests {
         #expect(takes.map(\.copyNumber) == [nil, nil, 1, 2])
     }
 
+    // The App Store's length limit is checked when a take is read, so what's said is about the videos it has now,
+    // whatever was saved with it.
+    @Test func warningsAboutVideosAreWorkedOut() throws {
+        let folder = try self.makeFolder()
+        var settings = TapCapSettings()
+        settings.outputs = [.appStorePreview]
+        var record = TakeRecord(tapCapFile: "/a.tapcap.json", flow: "/a.yaml",
+                                device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
+                                recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
+                                runnerVersion: "2.14.0", deviceToolVersion: "27.2", tapCapVersion: "0.1.0", settings: settings)
+        record.duration = 153.4
+        record.exportedSettings = settings
+        record.warnings = ["No touches were found.", "The App Store preview is 153.4 seconds long. An older wording."]
+        try Take(folder: folder, record: record).save()
+
+        let original = Take.videoFolder(take: folder, output: nil)
+        try FileManager.default.createDirectory(at: original, withIntermediateDirectories: true)
+
+        for video in TakeVideo.allCases {
+            try Data("video".utf8).write(to: original.appendingPathComponent(video.fileName))
+        }
+
+        var take = try Take.load(folder: folder)
+        let tooLong = try #require(VideoOutput.appStorePreview.lengthWarning(duration: 153.4))
+        #expect(take.warnings == ["No touches were found.", tooLong])
+
+        take.record.exportedSettings?.outputs = []
+        #expect(take.warnings == ["No touches were found."])
+
+        #expect(VideoOutput.appStorePreview.lengthWarning(duration: 20) == nil)
+        #expect(VideoOutput.square.lengthWarning(duration: 153.4) == nil)
+    }
+
     // Format 1 takes' rendered videos are renamed to the current names when they're read.
     @Test func formatOneVideosAreRenamed() throws {
         let folder = try self.makeFolder()

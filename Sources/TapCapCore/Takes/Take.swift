@@ -80,6 +80,22 @@ public struct Take: Equatable, Sendable {
     /// Which copy of another take in its folder this is, from 1; nil for an original. Worked out by `scan`, not saved.
     public var copyNumber: Int?
 
+    /// What there is to warn about: what went wrong while it was recorded, and what's wrong with the videos it was
+    /// last rendered to.
+    public var warnings: [String] {
+        let platform = self.record.device.platform ?? .iOS
+        let outputs = self.isExported ? self.record.exportedSettings?.outputs ?? [] : []
+
+        let aboutVideos = outputs.compactMap { output -> String? in
+            guard output.isMade(platform: platform), let duration = self.record.duration else {
+                return nil
+            }
+
+            return output.lengthWarning(duration: duration)
+        }
+
+        return (self.record.warnings ?? []) + aboutVideos
+    }
 
     public var recordingURL: URL {
         return self.url(of: .recording)
@@ -172,13 +188,18 @@ public struct Take: Equatable, Sendable {
             return try Date(text, strategy: Self.dateFormat)
         }
 
-        let take: Take
+        var take: Take
 
         do {
             let upgraded = try JSONSerialization.data(withJSONObject: object)
             take = Take(folder: folder, record: try decoder.decode(TakeRecord.self, from: upgraded))
         } catch {
             throw TakeError.damaged(folder, String(describing: error))
+        }
+
+        // TapCap 1.0.0 and earlier saved this one, which `warnings` works out now.
+        take.record.warnings?.removeAll { warning in
+            return warning.hasPrefix("The App Store preview is ")
         }
 
         // Save an upgraded record, so the upgrade happens once.
