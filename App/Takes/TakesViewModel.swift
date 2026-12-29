@@ -125,6 +125,11 @@ final class TakesViewModel {
         return self.playingID != nil && !self.recording.isBusy
     }
 
+    /// Whether the style can go back to the playing take's: not while another take is being made, which locks it.
+    var canUsePlayingStyle: Bool {
+        return !self.recording.isTaking
+    }
+
     /// Whether takes can be rendered or moved to the Trash: not while one is being made.
     var canChangeTakes: Bool {
         return !self.recording.isBusy

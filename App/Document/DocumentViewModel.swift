@@ -656,6 +656,12 @@ final class DocumentViewModel {
     }
 
     private func show(file: TapCapFile) {
+
+        // Another project's style says nothing about this one's.
+        if file.url != self.openFile?.url {
+            self.editor.forgetHeldStyle()
+        }
+
         self.openFile = file
         self.knownDate = self.documentManager.modificationDate(of: file)
         self.saved = UndoableSettings(settings: file.settings)

@@ -13,6 +13,8 @@ import TapCapCore
 ///
 /// - **A rendered take is selected:** the style it was rendered in. The arrows show what would look different if it
 ///   were rendered again.
+/// - **A preview has been run since:** the same take's style, or if none was selected, the style there was when
+///   previewing began (`StyleEditorViewModel.previewBegan`). It counts as the take's here.
 /// - **No take is selected:** the preset the style came from: the person's own (`CustomPreset`) or a built-in one.
 ///   There's always one, so a change always shows, even before anything has been recorded.
 /// - **The take used another style or preset:** its settings are no guide (Pop's aren't Radar's), so only Style or
@@ -24,7 +26,7 @@ import TapCapCore
 struct StyleDifferences {
     let style: TouchStyle
 
-    /// The selected take's style, or nil with no rendered take selected.
+    /// The selected take's style, or the one held while previewing; nil with neither.
     let reference: TouchStyle?
 
     /// The person's own preset the style came from, or nil if it came from a built-in one.

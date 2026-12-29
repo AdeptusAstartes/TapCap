@@ -2019,6 +2019,18 @@
         }
       }
     },
+    "project.error.busy" : {
+      "comment" : "Alert, when a project is dropped on the window or opened from the Finder while a take, preview, or render is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap is busy with a take or a preview. Open the project again once that's done."
+          }
+        }
+      }
+    },
     "project.error.fileExists" : {
       "comment" : "Error after choosing a name for the project's file.",
       "extractionState" : "manual",
@@ -4372,6 +4384,18 @@
         }
       }
     },
+    "style.different.preview" : {
+      "comment" : "Beside the Style Editor's title, in place of style.different, when no take was selected before the first preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed while previewing"
+          }
+        }
+      }
+    },
     "style.distortion" : {
       "comment" : "Label of the menu of distortion effects.",
       "extractionState" : "manual",
@@ -4740,6 +4764,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Put every setting back to the style the selected take was rendered in."
+          }
+        }
+      }
+    },
+    "style.reset.previewHelp" : {
+      "comment" : "Tooltip of Reset Style, beside style.different.preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put every setting back to how it was before you started previewing."
           }
         }
       }

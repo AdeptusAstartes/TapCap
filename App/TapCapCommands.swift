@@ -49,21 +49,24 @@ struct TapCapCommands: Commands {
                 self.documentViewModel.chooseNewProject()
             }
             .keyboardShortcut("n")
+            .disabled(self.recordingViewModel.isBusy)
 
             Button(.commonNewManualRecording) {
                 self.documentViewModel.newManualRecording()
             }
             .keyboardShortcut("n", modifiers: [.command, .shift])
+            .disabled(self.recordingViewModel.isBusy)
 
             Button(.commonOpenProject) {
                 self.documentViewModel.chooseExistingProject()
             }
             .keyboardShortcut("o")
+            .disabled(self.recordingViewModel.isBusy)
 
             Menu(.menuOpenRecent) {
                 RecentPlacesItems(documentViewModel: self.documentViewModel)
             }
-            .disabled(self.documentViewModel.recentPlaces.isEmpty)
+            .disabled(self.documentViewModel.recentPlaces.isEmpty || self.recordingViewModel.isBusy)
 
             Divider()
 

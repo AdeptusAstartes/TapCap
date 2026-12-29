@@ -33,6 +33,7 @@ struct PlaybackView: View {
                     Button(.styleReset) {
                         self.takesViewModel.usePlayingStyle()
                     }
+                    .disabled(!self.takesViewModel.canUsePlayingStyle)
                     .help(.playbackResetStyleHelp)
 
                     Button(.takeRerender) {

@@ -166,6 +166,12 @@ final class AppViewModel {
                 return false
             }
 
+            // What's running belongs to the project that's open.
+            guard !self.recording.isBusy else {
+                self.recording.errorMessage = String(localized: .projectErrorBusy)
+                return false
+            }
+
             self.document.dropped(url: project)
             return true
         }
@@ -231,13 +237,29 @@ final class AppViewModel {
             return self?.takes.playingRenderedStyle
         }
 
+        self.styleEditor.isLocked = { [weak self] in
+            return self?.recording.isTaking ?? false
+        }
+
         // The center follows the take: selecting one shows it rendered (never a preview, which is chosen each
         // time), and with none selected it shows the device. A take starting stops playing, so it shows the device.
         self.takes.playingChanged = { [weak self] takeID in
+
+            // From here on, the style is compared with this take.
+            if takeID != nil {
+                self?.styleEditor.forgetHeldStyle()
+            }
+
             self?.centerLayout.show(mode: takeID == nil ? .device : .rendered)
         }
 
         self.recording.takeBegan = { [weak self] runner, isPreview in
+
+            // Before the take stops playing, while its style is still known.
+            if isPreview {
+                self?.styleEditor.previewBegan()
+            }
+
             self?.takes.stopPlaying()
 
             // Also when no take was playing, and the center was on one of a take's views.
