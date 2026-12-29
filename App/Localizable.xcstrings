@@ -3831,6 +3831,42 @@
         }
       }
     },
+    "settings.androidSDK" : {
+      "comment" : "Menu in Settings, under Tools: which Android SDK TapCap uses. A product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        }
+      }
+    },
+    "settings.androidSDK.chooseMessage" : {
+      "comment" : "In the panel for choosing an Android SDK. \"platform-tools\" is a name on disk, so it stays as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the Android SDK's folder. It has a platform-tools folder in it."
+          }
+        }
+      }
+    },
+    "settings.androidSDK.notFound" : {
+      "comment" : "Under Android SDK in Settings, when there is none on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found. It comes with Android Studio."
+          }
+        }
+      }
+    },
     "settings.appearance" : {
       "comment" : "Label in Settings: whether TapCap is light or dark. Use macOS's own word.",
       "extractionState" : "manual",
@@ -4059,6 +4095,30 @@
         }
       }
     },
+    "settings.maestro" : {
+      "comment" : "Menu in Settings, under Tools: which installed copy of Maestro, the tool that runs flows, TapCap uses. Not \"version\": two copies can be the same one. Maestro is a product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maestro Installation"
+          }
+        }
+      }
+    },
+    "settings.maestro.choose.message" : {
+      "comment" : "In the panel for choosing a copy of Maestro. \"maestro\" and \"bin\" are names on disk, so they stay as they are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the program named maestro, in the bin folder of a Maestro install."
+          }
+        }
+      }
+    },
     "settings.recording.title" : {
       "comment" : "Tab in Settings, with settings for what happens during a take.",
       "extractionState" : "manual",
@@ -4127,6 +4187,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settings.tool.automatic" : {
+      "comment" : "In a tool's menu in Settings: TapCap finds the tool by itself.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "settings.tool.choose" : {
+      "comment" : "In a tool's menu in Settings. Opens a panel to choose a copy of the tool.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        }
+      }
+    },
+    "settings.tool.custom" : {
+      "comment" : "In a tool's menu in Settings: the copy of the tool the person chose. Its path is shown beside it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        }
+      }
+    },
+    "settings.tools.title" : {
+      "comment" : "Tab in Settings, with settings for tools TapCap runs that aren't part of it, such as Maestro.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
           }
         }
       }

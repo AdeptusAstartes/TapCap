@@ -41,7 +41,7 @@ struct Gradle: Sendable {
         let gradlew = self.project.appendingPathComponent("gradlew").path
 
         // Through env for the variables, and sh because gradlew isn't always marked as executable.
-        let process = StreamingProcess(executable: "/usr/bin/env", arguments: await Self.variables(device: device)
+        let process = StreamingProcess(executable: "/usr/bin/env", arguments: try await Self.variables(device: device)
                                        + ["/bin/sh", gradlew, "--project-dir", self.project.path, "--console=plain"] + arguments)
 
         try process.start { text in
@@ -76,9 +76,10 @@ struct Gradle: Sendable {
         return rest[..<end].trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// What Gradle needs that an app started from Finder doesn't have: where the SDK is, and a Java.
+    /// What Gradle needs that an app started from Finder doesn't have: where the SDK is, and a Java. An SDK chosen in
+    /// Settings replaces the environment's, but a project's own local.properties still comes first.
     /// Android Studio comes with one, for when there's no other.
-    private static func variables(device: String?) async -> [String] {
+    private static func variables(device: String?) async throws -> [String] {
         let environment = ProcessInfo.processInfo.environment
         var variables: [String] = []
 
@@ -86,8 +87,13 @@ struct Gradle: Sendable {
             variables.append("ANDROID_SERIAL=\(device)")
         }
 
-        if environment["ANDROID_HOME"] == nil, let sdk = AndroidSDK.folder() {
+        if let sdk = try AndroidSDK.folder() {
             variables.append("ANDROID_HOME=\(sdk)")
+
+            // The older name for the same thing. Gradle fails if the two differ.
+            if environment["ANDROID_SDK_ROOT"] != nil {
+                variables.append("ANDROID_SDK_ROOT=\(sdk)")
+            }
         }
 
         if environment["JAVA_HOME"] == nil, await Self.installedJava() == nil, let java = Self.androidStudioJava() {

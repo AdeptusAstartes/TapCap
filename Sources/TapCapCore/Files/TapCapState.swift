@@ -38,6 +38,13 @@ public struct TapCapState: Codable, Sendable {
     /// see it, so it's here too.
     public var showsAgentTakes: Bool?
 
+    /// The `maestro` chosen in the app's Settings, or nil to find it. It's here for the same reason: a take has to run
+    /// the same Maestro however it's started.
+    public var maestroPath: String?
+
+    /// The Android SDK's folder chosen there, or nil to find it.
+    public var androidSDKPath: String?
+
     /// The frame rate to render at.
     public var frameRate: Int {
         return self.rendersAt60 == false ? 30 : 60
@@ -102,6 +109,20 @@ public struct TapCapState: Codable, Sendable {
     public static func remember(showsAgentTakes: Bool) {
         var state = Self.load()
         state.showsAgentTakes = showsAgentTakes
+        state.save()
+    }
+
+    /// Nil goes back to finding it.
+    public static func remember(maestroPath: String?) {
+        var state = Self.load()
+        state.maestroPath = maestroPath
+        state.save()
+    }
+
+    /// Nil goes back to finding it.
+    public static func remember(androidSDKPath: String?) {
+        var state = Self.load()
+        state.androidSDKPath = androidSDKPath
         state.save()
     }
 

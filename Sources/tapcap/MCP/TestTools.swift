@@ -37,7 +37,7 @@ enum TestTools {
             annotations: [.readOnly]
         )) { arguments, context in
             return try await MCPServer.answer { output in
-                return "Maestro \(try await Maestro.version()) is installed."
+                return "Maestro \(try await Maestro.version()) is installed, at \(try Maestro.executable())."
             }
         }
 

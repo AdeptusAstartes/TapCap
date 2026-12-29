@@ -53,6 +53,7 @@ final class SettingsViewModel {
         case general
         case liveView
         case recording
+        case tools
         case aiApps
 
         var title: LocalizedStringResource {
@@ -65,6 +66,9 @@ final class SettingsViewModel {
 
             case .recording:
                 return .settingsRecordingTitle
+
+            case .tools:
+                return .settingsToolsTitle
 
             case .aiApps:
                 return .settingsAiAppsTitle
@@ -88,6 +92,8 @@ final class SettingsViewModel {
     var tab = Tab.general
 
     let aiApps = AIAppsViewModel()
+    let maestro = MaestroViewModel()
+    let androidSDK = AndroidSDKViewModel()
 
     /// Light or dark, or as the Mac is set (the default). Set on the app itself, so every window follows it at
     /// once. SwiftUI's preferredColorScheme can force light or dark, but nil doesn't undo it: a window stays as

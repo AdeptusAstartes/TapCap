@@ -244,6 +244,12 @@ final class AppViewModel {
             return self?.takes.playingRenderedStyle
         }
 
+        self.settings.androidSDK.changed = { [weak self] in
+            Task {
+                await self?.refreshDevices()
+            }
+        }
+
         self.takes.customPresets = { [weak self] in
             return self?.styleEditor.customPresets ?? []
         }

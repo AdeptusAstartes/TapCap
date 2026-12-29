@@ -17,6 +17,9 @@ struct SettingsView: View {
     let updatesViewModel: UpdatesViewModel
 
     var body: some View {
+        @Bindable var maestro = self.viewModel.maestro
+        @Bindable var androidSDK = self.viewModel.androidSDK
+
         VStack(spacing: 0) {
             self.picker
                 .padding(.top, 16)
@@ -34,6 +37,12 @@ struct SettingsView: View {
             }
         }
         .frame(width: 600)
+        .errorAlert(message: $maestro.errorMessage)
+        .errorAlert(message: $androidSDK.errorMessage)
+        .task {
+            self.viewModel.androidSDK.load()
+            await self.viewModel.maestro.load()
+        }
         .task {
             await self.viewModel.aiApps.load()
         }
@@ -68,6 +77,9 @@ struct SettingsView: View {
 
             case .recording:
                 RecordingSettings(viewModel: self.viewModel)
+
+            case .tools:
+                ToolsSettings(maestro: self.viewModel.maestro, androidSDK: self.viewModel.androidSDK)
 
             case .aiApps:
                 AIAppsSettings(viewModel: self.viewModel.aiApps)
@@ -170,6 +182,53 @@ private struct RecordingSettings: View {
                 Text(.settingsRender60)
                 Text(.settingsRender60Explanation)
             }
+        }
+    }
+}
+
+/// The tools TapCap runs that aren't part of it. Where each one is shows under it: two installs often say they're the
+/// same version.
+private struct ToolsSettings: View {
+    @Bindable var maestro: MaestroViewModel
+    @Bindable var androidSDK: AndroidSDKViewModel
+
+    var body: some View {
+        Form {
+            ToolPicker(title: .settingsMaestro, details: self.maestro.details, isCustom: self.maestro.chosenPath != nil, choice: self.$maestro.choice)
+                .disabled(self.maestro.isChecking)
+
+            ToolPicker(title: .settingsAndroidSDK, details: self.androidSDK.details, isCustom: self.androidSDK.chosenPath != nil,
+                       choice: self.$androidSDK.choice)
+        }
+    }
+}
+
+/// A tool's menu: found by TapCap, or chosen.
+private struct ToolPicker: View {
+    let title: LocalizedStringResource
+    let details: String
+    let isCustom: Bool
+    @Binding var choice: ToolChoice
+
+    var body: some View {
+        Picker(selection: self.$choice) {
+            Text(.settingsToolAutomatic)
+                .tag(ToolChoice.automatic)
+
+            if self.isCustom {
+                Text(.settingsToolCustom)
+                    .tag(ToolChoice.custom)
+            }
+
+            Divider()
+
+            Text(.settingsToolChoose)
+                .tag(ToolChoice.choose)
+        } label: {
+            Text(self.title)
+
+            Text(self.details)
+                .textSelection(.enabled)
         }
     }
 }

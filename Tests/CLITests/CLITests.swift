@@ -326,7 +326,7 @@ struct CLITests {
         let project = self.repository.appendingPathComponent("TestBed/android")
 
         // Found from this process, whose home is the real one; tapcap's is the test's.
-        let sdk = try #require(AndroidSDK.folder())
+        let sdk = try #require(try AndroidSDK.folder())
         // No daemon, which would be left running after the tests.
         let tests = try await self.tapcap(arguments: ["tests", project.path],
                                           environment: ["ANDROID_HOME": sdk, "GRADLE_OPTS": "-Dorg.gradle.daemon=false"])
