@@ -126,20 +126,26 @@ final class RecordingViewModel {
         return self.isPreview && self.viewState == .taking(phase: .running) && self.document.file?.runner.canPause == true
     }
 
-    /// Whether the recording can be stopped: not once the take is stopping or rendering.
+    /// Whether the recording can be stopped: not while the touch server is starting, or once the take is stopping or
+    /// rendering.
     var canStop: Bool {
-        return self.isStarting || self.viewState == .taking(phase: .running)
+        return (self.isStarting && !self.isPreparing) || self.viewState == .taking(phase: .running)
     }
 
-    /// Whether the test's tool is starting up, or the recording is.
+    /// Whether the test's tool is starting up, or what it needs first, or the recording is.
     private var isStarting: Bool {
-        return self.viewState == .taking(phase: .starting) || self.viewState == .taking(phase: .recording)
+        return self.isPreparing || self.viewState == .taking(phase: .starting) || self.viewState == .taking(phase: .recording)
+    }
+
+    /// Whether the server the flow's scripts move the finger with is starting.
+    private var isPreparing: Bool {
+        return self.viewState == .taking(phase: .preparing)
     }
 
     /// What to say over the device while a take or preview waits: for its test to begin, or, paused, to go on. Nil
     /// while it runs.
     var waitingText: String? {
-        if self.isStarting && !self.isManual {
+        if self.isStarting && !self.isPreparing && !self.isManual {
             return String(localized: .recordWaitingTest(test: self.document.file?.targetName ?? String(localized: .commonTheTest)))
         }
 
@@ -178,6 +184,9 @@ final class RecordingViewModel {
 
         case .taking(.building):
             return String(localized: .recordStatusBuilding)
+
+        case .taking(.preparing):
+            return String(localized: .recordStatusStartingTouchServer)
 
         case .taking(.starting), .taking(.recording):
             if self.isManual {
@@ -468,7 +477,7 @@ final class RecordingViewModel {
     private func show(phase: TakePhase) {
         let isEnding = self.viewState == .taking(phase: .stopping) || self.viewState == .taking(phase: .rendering)
 
-        if isEnding && (phase == .starting || phase == .recording || phase == .running) {
+        if isEnding && (phase == .preparing || phase == .starting || phase == .recording || phase == .running) {
             return
         }
 

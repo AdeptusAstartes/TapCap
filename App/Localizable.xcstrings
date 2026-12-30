@@ -2475,6 +2475,18 @@
         }
       }
     },
+    "record.status.startingTouchServer" : {
+      "comment" : "In the status bar and over the device, for a few seconds before record.status.startingTest, when a flow's scripts move the finger themselves. The touch server is a part of Maestro.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting Maestro's touch server…"
+          }
+        }
+      }
+    },
     "record.status.stopping" : {
       "comment" : "In the status bar.",
       "extractionState" : "manual",

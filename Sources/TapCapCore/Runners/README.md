@@ -27,6 +27,15 @@ start another, and fails two minutes later with "iOS driver not ready in time". 
 
 Drivers are found by the simulator's UDID, so one on another simulator is left alone.
 
+## Flows that move the finger themselves
+
+Maestro's swipes are one straight move, and the screen coasts after them. A flow's scripts can do better by moving the
+finger one position at a time, through the web server that `maestro mcp` has for its viewer. `MaestroRunner` looks for
+`TAPCAP_TOUCH_PORT` in the flow and everything it runs, and only then starts that server (`MaestroTouchServer`), gives the
+flow its port, and stops it when the flow ends. It never makes a touch of its own.
+
+`TestBed/maestro/exact/` has an example.
+
 ## Adding a runner
 
 1. One file conforming to `TestRunner`. If it's a single command, `ProcessTestRun` runs it.

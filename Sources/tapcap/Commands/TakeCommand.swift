@@ -178,6 +178,9 @@ struct TakeCommand: AsyncParsableCommand {
         case .building:
             output.say(text: "Building the tests…")
 
+        case .preparing:
+            output.say(text: "Starting Maestro's touch server…")
+
         case .starting:
             output.say(text: "Starting \(file.targetName)…")
 

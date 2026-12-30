@@ -85,9 +85,20 @@ public enum Maestro {
 
     /// `maestro test --udid <udid> <flow>`, with its output streamed line by line.
     public static func test(flow: URL, udid: String) throws -> ProcessTestRun {
-        return ProcessTestRun(executable: try self.executable(), arguments: ["test", "--udid", udid, flow.path]) { line in
+        return try self.test(flow: flow, udid: udid, touchServer: nil)
+    }
+
+    /// - Parameter touchServer: for a flow whose scripts move the finger. It's stopped when the flow ends.
+    static func test(flow: URL, udid: String, touchServer: MaestroTouchServer?) throws -> ProcessTestRun {
+        let variables = touchServer.map { server in
+            return ["-e", "\(MaestroTouchServer.variable)=\(server.port)"]
+        } ?? []
+
+        return ProcessTestRun(executable: try self.executable(), arguments: ["test", "--udid", udid] + variables + [flow.path], testBegan: { line in
             return Self.saysFlowBegan(line: line)
-        }
+        }, ended: {
+            touchServer?.stop()
+        })
     }
 
     /// Whether a line of `maestro test`'s output says the flow has begun, once Maestro and its driver are up:

@@ -142,6 +142,7 @@ public final class TakeSession: @unchecked Sendable {
             report(taken)
         }
 
+        self.reportPreparing(event: event)
         try await self.check()
         async let runnerTool = self.runnerTool()
         let deviceTool = try await self.device.toolVersion()
@@ -245,6 +246,7 @@ public final class TakeSession: @unchecked Sendable {
     /// - Returns: whether the test passed, or nil if it was stopped.
     public func preview(event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Bool? {
         self.keep(event: event)
+        self.reportPreparing(event: event)
         try await self.check()
         async let runnerTool = self.runnerTool()
 
@@ -364,6 +366,13 @@ public final class TakeSession: @unchecked Sendable {
         }
     }
 
+    /// Says so at once if something is started before the test's tool, so that's never said to be starting first.
+    private func reportPreparing(event: @Sendable (TakeEvent) -> Void) {
+        if self.runner.prepares(device: self.device) {
+            event(.phase(.preparing))
+        }
+    }
+
     /// Records the test: starts listening for touches, then the recording and the test, and runs the test to
     /// its end, reporting its touches as they're read. A test that says when it begins (`announcesTest`) is
     /// started first, and recorded from that moment, so its tool's start-up (seconds of an unchanging
@@ -372,7 +381,7 @@ public final class TakeSession: @unchecked Sendable {
     private func record(recording: any ScreenRecording, source: any TouchSource, scale: Double,
                         event: @escaping @Sendable (TakeEvent) -> Void) async throws -> (Date, Bool?) {
         try await source.prepare()
-        let run = try self.runner.makeRun(device: self.device)
+        let run = try await self.runner.makeRun(device: self.device)
 
         if self.keep(run: run) {
             throw TakeSessionError.stoppedBeforeRecording

@@ -1,0 +1,21 @@
+# Three drags that each scroll the list exactly 200 points: see exact-drag.js. For iOS simulators.
+#
+# TapCap starts the part of Maestro that moves the finger. Without TapCap, start it yourself, open the address it
+# prints, choose the simulator there, and give this flow the port:
+#
+#     maestro mcp --viewer-port=7011
+#     maestro test -e TAPCAP_TOUCH_PORT=7011 exact-drags.yaml
+appId: com.example.gestures
+name: Scroll exactly
+---
+- runFlow: ../subflows/start.yaml
+- tapOn: "Swipe"
+- assertVisible:
+    id: swatchList
+- runScript:
+    file: exact-drag.js
+    env:
+      SCREEN: "440x956"
+      START: "220,700"
+      DIRECTION: up
+      DISTANCES: "200,200,200"
