@@ -151,7 +151,7 @@ Each version has a file, `ReleaseNotes/<version>.md`, which TapCap's update wind
 
 - Before that last pass, check the list against every commit since the last version's tag (`git log <last tag>..HEAD`), in case something was missed.
 - Include only what they'd notice: new features, changes, and fixes. Leave out refactoring, tests, CI, and code comments.
-- Write a short bulleted list, most important first, in plain words. Say what TapCap does now, not how the code changed. No heading: the version is already shown above it.
+- Write a short bulleted list, most important first, in plain words. Say what TapCap does now, not how the code changed. No title: the version is already shown above it. Group a long list under a few headings.
 - The maintainer has the last word on it before the release.
 
 ## Things to keep in mind
