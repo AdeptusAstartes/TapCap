@@ -39,9 +39,9 @@ struct IOSTakeTests {
     }
 
     /// The flow's script moves the finger itself, through the part of Maestro TapCap starts for it. Each of its three
-    /// drags has to stop exactly 200 points on, and TapCap has to draw it. Maestro doesn't document how it's asked, so
+    /// drags has to stop exactly 200 points on, and TapCap has to draw them, a tap, a swipe, and a pinch's two fingers. Maestro doesn't document how it's asked, so
     /// this is what says a new version changed it.
-    @Test func exactDrags() async throws {
+    @Test func scriptedTouches() async throws {
         let device = try await TestDevices.simulator()
         let screen = try await device.display()
         try #require(screen.width / screen.scale == 440 && screen.height / screen.scale == 956, "The flow is for an iPhone 18 Pro Max")
@@ -49,9 +49,9 @@ struct IOSTakeTests {
 
         var settings = TapCapSettings()
         settings.runner = .maestro
-        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/exact/exact-drags.yaml").path
+        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/scripted/scripted-touches.yaml").path
         let scroll = try await AppScrollLog.start(udid: device.id)
-        try await self.check(settings: settings, counts: [.tap: 1, .swipe: 3])
+        try await self.check(settings: settings, counts: [.tap: 2, .swipe: 6])
         let offset = try #require(await scroll.finish())
         #expect(abs(offset - 600) < 0.5, "The list stopped at \(offset)")
     }

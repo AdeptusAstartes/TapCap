@@ -26,7 +26,7 @@ public enum MaestroTouchError: Error, CustomStringConvertible {
 /// and the screen coasts after them; a script can slow down, or go back a little, so it stops exactly where it should.
 ///
 /// It's the web server `maestro mcp` has for its viewer. A script posts lines such as `touch Down 0.5,0.8` (fractions of
-/// the screen) to `/api/device/input`, on the port in `TAPCAP_TOUCH_PORT`. The flow makes every touch: TapCap only
+/// the screen, and a second point for a second finger) to `/api/device/input`, on the port in `TAPCAP_TOUCH_PORT`. The flow makes every touch: TapCap only
 /// starts the server, for the flows that use it, and stops it afterward.
 ///
 /// Maestro doesn't document these requests, so everything that depends on them is here.

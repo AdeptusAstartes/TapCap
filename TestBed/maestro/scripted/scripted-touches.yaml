@@ -1,0 +1,27 @@
+# Scrolls the list exactly 200 points, three times, then swipes and pinches the picture on the Zoom screen, all from a
+# script: see touches.js. For iOS simulators with an iPhone 18 Pro Max's screen.
+#
+# TapCap starts the part of Maestro that moves the finger. Without TapCap, start it yourself, open the address it
+# prints, choose the simulator there, and give this flow the port:
+#
+#     maestro mcp --viewer-port=7011
+#     maestro test -e TAPCAP_TOUCH_PORT=7011 scripted-touches.yaml
+appId: com.example.gestures
+name: Touches from a script
+---
+- runFlow: ../subflows/start.yaml
+- tapOn: "Swipe"
+- assertVisible:
+    id: swatchList
+- runScript:
+    file: touches.js
+    env:
+      SCREEN: "440x956"
+      TOUCHES: "drag 220,700 up 200; wait 0.1; drag 220,700 up 200; wait 0.1; drag 220,700 up 200; wait 0.5; tap 395,905"
+- assertVisible:
+    id: zoomPicture
+- runScript:
+    file: touches.js
+    env:
+      SCREEN: "440x956"
+      TOUCHES: "swipe 320,500 120,500 0.25; wait 0.5; pinch 220,500 80 240 0.5"

@@ -34,7 +34,7 @@ finger one position at a time, through the web server that `maestro mcp` has for
 `TAPCAP_TOUCH_PORT` in the flow and everything it runs, and only then starts that server (`MaestroTouchServer`), gives the
 flow its port, and stops it when the flow ends. It never makes a touch of its own.
 
-`TestBed/maestro/exact/` has an example.
+`TestBed/maestro/scripted/` has an example. `FingerScriptGuide` gives AI agents the same script, and a test checks that they match.
 
 ## Adding a runner
 

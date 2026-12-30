@@ -15,7 +15,7 @@ TapCap runs on a Mac with Apple silicon. In a cloud session, run these commands 
 2. A simulator (`xcrun simctl list devices booted`) or an emulator (`adb devices`) has to be running already. TapCap doesn't start one.
 3. For a Maestro flow, the app has to be installed on it already, and Maestro on the Mac. Xcode and Android tests are built and installed for you.
 
-TapCap records what a test does. **If there's no flow or test for what the person wants to show, run `tapcap guide` and follow it.** It says what to ask them, how to write a flow that's good to watch, and what to check.
+TapCap records what a test does. **Before you write or change a flow or test for a video, run `tapcap guide` and follow it.** It says what to ask the person, how to write a flow that's good to watch, and what to check. To record a flow or test as it is, you don't need it.
 
 ## Record a take
 

@@ -260,11 +260,17 @@ struct CLITests {
         let meta = #""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}"#
         let mcp = try await self.tapcap(arguments: ["mcp"], input: [
             #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"preview_guide",\#(meta)}}"#,
-            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"change_style","arguments":{"project":"\#(file.url.path)","statusBar":true},\#(meta)}}"#
-        ], answers: 2)
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"change_style","arguments":{"project":"\#(file.url.path)","statusBar":true},\#(meta)}}"#,
+            #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"finger_script_guide",\#(meta)}}"#
+        ], answers: 3)
 
         let guide = try await self.tapcap(arguments: ["guide"])
         #expect(guide.status == 0, "\(guide.errors)")
+
+        // The script agents copy is the one the test bed records.
+        let scripts = try await self.tapcap(arguments: ["guide", "finger-scripts"])
+        let script = try String(contentsOf: self.repository.appendingPathComponent("TestBed/maestro/scripted/touches.js"), encoding: .utf8)
+        #expect(scripts.output.contains(script.trimmingCharacters(in: .newlines)), "\(scripts.errors)")
 
         let texts = try mcp.output.split(separator: "\n").compactMap { line in
             let answer = try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
@@ -272,6 +278,7 @@ struct CLITests {
             return content?.first?["text"] as? String
         }
         #expect(texts.contains(guide.output.trimmingCharacters(in: .newlines)), "\(mcp.output.prefix(500))")
+        #expect(texts.contains(scripts.output.trimmingCharacters(in: .newlines)))
         #expect(try TapCapFile.load(url: file.url).settings.overrideStatusBar)
     }
 

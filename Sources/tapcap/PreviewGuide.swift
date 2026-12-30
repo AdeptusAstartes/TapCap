@@ -5,8 +5,8 @@
 //  Created on 12/23/26.
 //
 
-/// How an AI agent makes a video for someone who has no flow or test for it: what to ask, what to write, and what to
-/// check. The MCP server's `preview_guide` and `tapcap guide` both give it, so every agent gets the same one, and it
+/// How an AI agent makes a video for someone, or changes the flow or test they have for it: what to ask, what to write,
+/// and what to check. The MCP server's `preview_guide` and `tapcap guide` both give it, so every agent gets the same one, and it
 /// always matches this version of TapCap. Agents read all of it each time, so keep it short.
 enum PreviewGuide {
     static let text = """
@@ -19,10 +19,13 @@ enum PreviewGuide {
     write or change the flow or test, before each recording, and after each take, with how it turned out. If you're \
     trying again, say what was wrong and what you're changing. Leave out routine steps, like checking progress.
 
+    **If they already have a flow or test and want it changed, don't start over.** Read it, record it if there's no take \
+    yet, and agree on what to change. Then use sections 4 to 7.
+
     Tools are named as in TapCap's MCP server. On the command line: list_devices is `xcrun simctl list devices booted`, \
     check_maestro is `maestro --version`, list_tests is `tapcap tests` (Xcode and Android projects only), record_take \
-    is `tapcap take`, change_style is `tapcap style`, render_take is `tapcap overlay`, and \
-    delete_takes is `tapcap delete`.
+    is `tapcap take`, change_style is `tapcap style`, render_take is `tapcap overlay`, \
+    delete_takes is `tapcap delete`, and finger_script_guide is `tapcap guide finger-scripts`.
 
     ## 1. Get to know the app
     You need to read and write in the app's project folder. If you can't, ask the person to connect it. Without it, stop.
@@ -71,19 +74,22 @@ enum PreviewGuide {
     - **A Maestro flow** goes with their other flows, or in a new `.maestro` folder in the project if there are none.
     - **A UI test** goes in a new file in the UI test target's folder. If there's no such target, ask before adding one, \
     and offer Maestro instead. If list_tests doesn't show the new test, it isn't in the target yet.
-    - Never replace a file, or change a flow or test they already have. Copy it instead.
+    - Never replace a file. Change a flow or test they already have only if they ask you to. Otherwise, copy it.
 
     ## 4. Write one journey
     One flow, or one test, from start to finish. TapCap doesn't join or trim videos. Read the code for just the \
     screens in the plan, to find what to tap.
 
     - **An App Store preview is 15 to 30 seconds long: about 4 to 7 touches.** Maestro adds 1 to 2 seconds between \
-    steps by itself. If it's too long, take steps out.
+    steps by itself. If it's too long, take steps out, or make the slow taps faster (see below).
     - Show the best thing first, and end on a good screen: it stays up for about 3 seconds.
     - Start with launchApp. TapCap leaves the app opening out of the video. Don't use clearState \
     unless they agree: it erases sign-ins and content, and can bring back permission alerts.
     - Find things by ID if they have one. Text can change with the content or the language.
     - Scroll slowly: 500 to 600 ms for a list.
+    - **On an iOS simulator, a Maestro flow can also move the finger itself, from a script.** Use it when a tap takes too \
+    long, a scroll has to stop in an exact place, or you need a pinch, which Maestro can't do. Read finger_script_guide \
+    before you write one. Don't use it for steps that already work well.
     - Pause on a new screen, but not after every step. Maestro has no plain wait, so look for text that's never there:
 
     ```yaml
