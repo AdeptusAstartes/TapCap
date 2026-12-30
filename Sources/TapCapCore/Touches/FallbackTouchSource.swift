@@ -7,17 +7,21 @@
 
 import Foundation
 
-/// A Maestro take's touches on a simulator: from the simulator's touch log (every touch with its real path),
+/// A Maestro take's touches on a simulator: from backboardd's log (every touch the simulator gets, with its real path),
 /// with Maestro's driver log as the backup when that can't start or reads nothing (an Xcode whose log wording
 /// TapCap doesn't know yet). Both watch during the take, but only the one in use is shown live.
+///
+/// It isn't the recap log, which has only the touches made through XCTest: a flow's scripts can have other tools make
+/// some, such as the simulator-server that comes with Maestro.
 public final class FallbackTouchSource: TouchSource, @unchecked Sendable {
-    private let main: RecapTouchSource
+    private let main: BackBoardTouchSource
     private let backup: MaestroLogSource
     private let lock = NSLock()
     private var mainFailure: String?
 
-    public init(udid: String, display: DeviceDisplay) {
-        self.main = RecapTouchSource(udid: udid, display: display)
+    /// - Parameter display: the simulator's screen, for the backup's swipes in landscape. Nil if it isn't known.
+    public init(udid: String, display: DeviceDisplay?) {
+        self.main = BackBoardTouchSource(udid: udid)
         self.backup = MaestroLogSource(udid: udid, display: display)
     }
 

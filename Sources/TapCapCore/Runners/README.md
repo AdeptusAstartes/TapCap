@@ -13,7 +13,7 @@ the touches come from is the device's answer, since it depends on both (see `Dev
 | Runs on | iOS, Android | iOS | iOS, Android |
 | Runs | `maestro test` | `xcodebuild test-without-building` | nothing: records until stopped |
 | Builds first | no | yes | no |
-| Touches from (on iOS) | the recap log, backed by Maestro's driver log | the recap log | backboardd |
+| Touches from (on iOS) | backboardd, backed by Maestro's driver log | the recap log | backboardd |
 | Left behind | a driver that breaks the next take | nothing | nothing |
 
 ## Leftovers
