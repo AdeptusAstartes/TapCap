@@ -35,6 +35,9 @@ final class TakesViewModel {
     private(set) var playingID: String?
     private(set) var playingVideo: TakeVideo = .combined
 
+    /// The size it's playing at, or nil for the size it was recorded.
+    private(set) var playingOutput: VideoOutput?
+
     /// An error to show in an alert.
     var errorMessage: String?
 
@@ -75,9 +78,25 @@ final class TakesViewModel {
         return self.playing?.title
     }
 
-    /// Which of the take's videos the player is playing: "Combined", or nil.
+    /// Which of the take's videos the player is playing: "Combined", or for a take with other sizes, "Original · Combined".
+    /// Nil if none is.
     var playingVideoTitle: String? {
-        return self.playing == nil ? nil : String(localized: .core(name: self.playingVideo.title))
+        guard let playing = self.playing else {
+            return nil
+        }
+
+        let video = String(localized: .core(name: self.playingVideo.title))
+
+        if playing.outputs.isEmpty {
+            return video
+        }
+
+        return "\(Self.sizeTitle(output: self.playingOutput)) · \(video)"
+    }
+
+    /// What a size is called: "App Store Preview", or "Original" for the size a take was recorded.
+    static func sizeTitle(output: VideoOutput?) -> String {
+        return String(localized: .core(name: output?.title ?? Take.originalFolderName))
     }
 
     /// What the preview shows of the take: "In the current style", or nil.
@@ -200,8 +219,8 @@ final class TakesViewModel {
     }
 
     /// Plays one of a take's videos.
-    func play(take: TakeSummary, video: TakeVideo) {
-        self.selection = [Self.selectionID(take: take, video: video)]
+    func play(take: TakeSummary, video: TakeVideo, output: VideoOutput?) {
+        self.selection = [Self.selectionID(take: take, video: video, output: output)]
     }
 
     func stopPlaying() {
@@ -217,8 +236,13 @@ final class TakesViewModel {
     }
 
     /// The sidebar's selection for one of a take's videos: the video's path.
-    static func selectionID(take: TakeSummary, video: TakeVideo) -> String {
-        return take.url(of: video).path
+    static func selectionID(take: TakeSummary, video: TakeVideo, output: VideoOutput? = nil) -> String {
+        return take.url(of: video, output: output).path
+    }
+
+    /// The sidebar's selection for one of a take's sizes, which plays its combined video: the size's folder.
+    static func selectionID(take: TakeSummary, output: VideoOutput?) -> String {
+        return Take.videoFolder(take: take.folderURL, output: output).path
     }
 
     /// The sidebar's selection changed: work out the take and video, and play it.
@@ -227,6 +251,7 @@ final class TakesViewModel {
             let wasPlaying = self.playingID != nil
             self.playingID = nil
             self.playingVideo = .combined
+            self.playingOutput = nil
             self.playback.load(folder: nil, video: .combined)
             self.takePreview.load(folder: nil)
             self.recording.show(take: nil)
@@ -247,11 +272,15 @@ final class TakesViewModel {
         let video = TakeVideo.allCases.first { video in
             return takeID != selected && video.fileName == URL(fileURLWithPath: selected).lastPathComponent
         }
+        let output = VideoOutput.allCases.first { output in
+            return selected.hasPrefix(Take.videoFolder(take: URL(fileURLWithPath: takeID), output: output).path)
+        }
 
         let isOtherTake = takeID != self.playingID
         self.playingID = takeID
         self.playingVideo = video ?? .combined
-        self.playback.load(folder: URL(fileURLWithPath: takeID), video: self.playingVideo)
+        self.playingOutput = output
+        self.playback.load(folder: URL(fileURLWithPath: takeID), video: self.playingVideo, output: output)
         self.takePreview.load(folder: URL(fileURLWithPath: takeID))
 
         // Another of the same take's videos keeps the drawer, and the center, as they are.
@@ -261,12 +290,10 @@ final class TakesViewModel {
         }
     }
 
-    /// The take something selected belongs to: itself, or the take whose video it is.
+    /// The take something selected belongs to: itself, or the take whose size or video it is.
     private func takeID(of selected: String) -> String {
         let take = self.takes.first { take in
-            return take.id == selected || TakeVideo.allCases.contains { video in
-                return Self.selectionID(take: take, video: video) == selected
-            }
+            return take.id == selected || selected.hasPrefix(take.id + "/")
         }
 
         return take?.id ?? selected
@@ -311,7 +338,13 @@ final class TakesViewModel {
     /// A render has replaced the playing take's videos.
     func renderEnded() async {
         await self.refresh()
-        self.playback.reload()
+
+        // The size playing isn't made any more: back to the original.
+        if let playing = self.playing, let output = self.playingOutput, !playing.outputs.contains(output) {
+            self.play(take: playing)
+        } else {
+            self.playback.reload()
+        }
     }
 
     // MARK: - Copies

@@ -104,6 +104,22 @@ struct TakesTests {
         app.takes.selection = [TakesViewModel.selectionID(take: summary, video: .recording)]
         #expect(app.takes.playingID == take.path)
         #expect(app.takes.playingVideo == .recording)
+        #expect(app.takes.playingOutput == nil)
+
+        app.takes.selection = [TakesViewModel.selectionID(take: summary, video: .touchOverlay, output: .appStorePreview)]
+        #expect(app.takes.playingID == take.path)
+        #expect(app.takes.playingVideo == .touchOverlay)
+        #expect(app.takes.playingOutput == .appStorePreview)
+
+        // Clicking a size plays its combined video.
+        app.takes.selection = [TakesViewModel.selectionID(take: summary, output: .appStorePreview)]
+        #expect(app.takes.playingVideo == .combined)
+        #expect(app.takes.playingOutput == .appStorePreview)
+
+        // Clicking the take plays the original.
+        app.takes.selection = [take.path]
+        #expect(app.takes.playingVideo == .combined)
+        #expect(app.takes.playingOutput == nil)
     }
 
     /// Several selected takes go to the Trash together, with the Delete key.

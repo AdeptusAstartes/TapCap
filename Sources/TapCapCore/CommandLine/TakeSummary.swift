@@ -65,13 +65,21 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
         }
     }
 
-    /// A video at the size it was recorded.
-    public func url(of video: TakeVideo) -> URL {
-        return Take.videoFolder(take: self.folderURL, output: nil).appendingPathComponent(video.fileName)
+    /// The sizes it was last rendered at besides its own. One that was turned off since keeps its older videos in the
+    /// take's folder, but isn't here.
+    public var outputs: [VideoOutput] {
+        return (self.exportedSettings?.outputs ?? []).filter { output in
+            return self.has(video: .combined, output: output)
+        }
+    }
+
+    /// A video, at the size it was recorded or an output's.
+    public func url(of video: TakeVideo, output: VideoOutput? = nil) -> URL {
+        return Take.videoFolder(take: self.folderURL, output: output).appendingPathComponent(video.fileName)
     }
 
     /// Whether a video has been written (the recording always has; the others once rendered).
-    public func has(video: TakeVideo) -> Bool {
-        return FileManager.default.fileExists(atPath: self.url(of: video).path)
+    public func has(video: TakeVideo, output: VideoOutput? = nil) -> Bool {
+        return FileManager.default.fileExists(atPath: self.url(of: video, output: output).path)
     }
 }

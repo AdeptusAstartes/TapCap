@@ -9,7 +9,7 @@ import TapCapCore
 import SwiftUI
 
 /// The open flow's or test's takes in the sidebar, newest first. Each take expands to its videos and
-/// copies; clicking the take plays the combined video.
+/// copies; clicking the take plays the combined video, at the size it was recorded.
 struct TakesSection: View {
     let viewModel: TakesViewModel
 
@@ -35,20 +35,24 @@ struct TakesSection: View {
     }
 }
 
-/// A take in the sidebar, which expands to its videos, and then to its copies, which expand the same way.
+/// A take in the sidebar, which expands to its videos, and then to its copies, which expand the same way. With more sizes
+/// than its own, its videos are grouped by size.
 private struct TakeGroup: View {
     let take: TakeSummary
     let viewModel: TakesViewModel
 
     var body: some View {
         DisclosureGroup(isExpanded: self.isExpanded) {
-            ForEach(TakeVideo.allCases, id: \.self) { video in
-                TakeVideoRow(video: video, exists: self.take.has(video: video))
-                    .tag(TakesViewModel.selectionID(take: self.take, video: video))
-                    .dimmedWhenDisabled()
-                    .contextMenu {
-                        TakeVideoMenu(take: self.take, video: video, viewModel: self.viewModel)
-                    }
+            let outputs = self.take.outputs
+
+            if outputs.isEmpty {
+                TakeVideoRows(take: self.take, output: nil, viewModel: self.viewModel)
+            } else {
+                TakeSizeGroup(take: self.take, output: nil, viewModel: self.viewModel)
+
+                ForEach(outputs, id: \.self) { output in
+                    TakeSizeGroup(take: self.take, output: output, viewModel: self.viewModel)
+                }
             }
 
             ForEach(self.viewModel.copies(of: self.take)) { copy in
