@@ -1587,6 +1587,42 @@
         }
       }
     },
+    "outputs.clickTrack" : {
+      "comment" : "A checkbox in the list of outputs: whether the combined video has a click on each beat, like a metronome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Track"
+          }
+        }
+      }
+    },
+    "outputs.clickTrack.detail" : {
+      "comment" : "Under \"Click Track\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A click on each beat in the original combined video, to check the timing by ear. The other sizes stay silent."
+          }
+        }
+      }
+    },
+    "outputs.clickTrack.noBeat" : {
+      "comment" : "Under \"Click Track\", in place of its description, when it can't be turned on. BPM and env are written in the flow's file, so they aren't translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only for a Maestro flow with a beat: one that sets BPM in the env at its top."
+          }
+        }
+      }
+    },
     "outputs.help" : {
       "comment" : "Tooltip of the toolbar's Outputs button.",
       "extractionState" : "manual",
@@ -1707,6 +1743,18 @@
         }
       }
     },
+    "playback.clickTrackOutOfDate" : {
+      "comment" : "Above a video, when Click Track (a checkbox in Outputs) was turned on or off after the video was rendered. Beside it is a Re-render button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Track has changed since this video was rendered."
+          }
+        }
+      }
+    },
     "playback.notRendered.combined" : {
       "comment" : "In place of a take's combined video: the recording with the touches drawn in.",
       "extractionState" : "manual",
@@ -1762,7 +1810,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Render this take again in the current style."
+            "value" : "Render this take again with the current style and outputs."
           }
         }
       }
@@ -5556,6 +5604,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "UI Tests in %(name)@"
+          }
+        }
+      }
+    },
+    "undo.clickTrackOff" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Turn Off Click Track\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Click Track"
+          }
+        }
+      }
+    },
+    "undo.clickTrackOn" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Turn On Click Track\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Click Track"
           }
         }
       }

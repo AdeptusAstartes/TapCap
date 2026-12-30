@@ -10,7 +10,7 @@ import AVKit
 import SwiftUI
 
 /// One of a take's videos in SwiftUI's VideoPlayer, with a note when a rendered video was
-/// rendered in a different style than the current one. The touch overlay plays over a
+/// rendered in a different style than the current one, or before Click Track was changed. The touch overlay plays over a
 /// checkerboard, so its transparency shows.
 ///
 /// VideoPlayer is built on AppKit's AVPlayerView, so the target links AVKit explicitly
@@ -23,18 +23,22 @@ struct PlaybackView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if self.takesViewModel.isPlayingOutOfDate && self.viewModel.video != .recording {
+            let hasOtherStyle = self.takesViewModel.isPlayingOutOfDate && self.viewModel.video != .recording
+
+            if hasOtherStyle || self.takesViewModel.isClickTrackOutOfDate {
                 HStack {
-                    Label(.playbackOutOfDate, systemImage: "exclamationmark.triangle")
+                    Label(hasOtherStyle ? .playbackOutOfDate : .playbackClickTrackOutOfDate, systemImage: "exclamationmark.triangle")
                         .font(.callout)
 
                     Spacer()
 
-                    Button(.styleReset) {
-                        self.takesViewModel.usePlayingStyle()
+                    if hasOtherStyle {
+                        Button(.styleReset) {
+                            self.takesViewModel.usePlayingStyle()
+                        }
+                        .disabled(!self.takesViewModel.canUsePlayingStyle)
+                        .help(.playbackResetStyleHelp)
                     }
-                    .disabled(!self.takesViewModel.canUsePlayingStyle)
-                    .help(.playbackResetStyleHelp)
 
                     Button(.takeRerender) {
                         self.takesViewModel.render()

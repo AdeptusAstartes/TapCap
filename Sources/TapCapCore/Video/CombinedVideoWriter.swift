@@ -11,10 +11,12 @@ import CoreVideo
 /// Writes the combined video (`combined.mp4`): the indicators drawn over the footage.
 public enum CombinedVideoWriter {
 
-    /// - Parameter progress: called after each frame with (seconds done, total seconds).
+    /// - Parameters:
+    ///   - clicks: the clicks to hear in it; nil leaves its sound silent.
+    ///   - progress: called after each frame with (seconds done, total seconds).
     @concurrent
     public static func write(overlay: TouchOverlay, over recording: URL, fps: Int = 30, to url: URL,
-                             renderer: TouchRenderer, progress: ((Double, Double) -> Void)? = nil) async throws {
+                             renderer: TouchRenderer, clicks: ClickTrack? = nil, progress: ((Double, Double) -> Void)? = nil) async throws {
         let info = try await VideoInfo.load(url: recording)
         let footage = try await FootageReader(url: recording)
         let settings: [String: Any] = [
@@ -22,7 +24,7 @@ public enum CombinedVideoWriter {
             AVVideoWidthKey: info.width,
             AVVideoHeightKey: info.height
         ]
-        let writer = try FrameWriter(url: url, fileType: .mp4, settings: settings, info: info)
+        let writer = try FrameWriter(url: url, fileType: .mp4, settings: settings, info: info, sound: SoundTrack(clicks: clicks))
         try writer.start()
 
         // Written at a steady frame rate: each output frame shows the latest screen frame at that

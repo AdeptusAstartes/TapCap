@@ -55,6 +55,9 @@ take's only once all of them are done. Stopped or failed, a render leaves the ta
 Stop works on a stuck render too. Reading a video's frames waits for macOS, and once, macOS never answered. Code that's
 waiting like that can't notice it's been cancelled, so `TakeExporter` stops waiting for it instead.
 
+A Maestro flow can say its touches are on a beat (see `Beat`). The take keeps it, so the project's `clickTrack` can put a
+steady click in the combined video at any later render. The outputs for showing people stay silent.
+
 ## The parts
 
 | File | What it does |

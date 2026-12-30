@@ -28,6 +28,9 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     /// What the take's videos were last rendered with, so the app can tell they're out of date.
     public var exportedSettings: TapCapSettings?
 
+    /// Whether its flow had a beat, so its original combined video can have a click track.
+    public var hasBeat: Bool
+
     /// What there is to warn about: see `Take.warnings`.
     public var warnings: [String]?
 
@@ -49,6 +52,7 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
         self.touches = take.record.touches.count
         self.isExported = take.isExported
         self.exportedSettings = take.record.exportedSettings
+        self.hasBeat = take.record.beat != nil
         self.warnings = take.warnings
     }
 

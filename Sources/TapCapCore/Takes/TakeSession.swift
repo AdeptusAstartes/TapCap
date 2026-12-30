@@ -160,6 +160,9 @@ public final class TakeSession: @unchecked Sendable {
         let recording = self.device.makeRecording(to: original.appendingPathComponent(TakeVideo.recording.fileName))
         self.keep(event: event)
 
+        // Read now, as the flow is when it runs.
+        let beat = Beat.load(file: self.file)
+
         let overrodeStatusBar = await self.overrideStatusBar(event: event)
         var recordingStart: Date
         let passed: Bool?
@@ -215,7 +218,7 @@ public final class TakeSession: @unchecked Sendable {
 
         let record = TakeRecord(tapCapFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
                                 test: self.file.settings.test.isEmpty ? nil : self.file.settings.test, device: TakeDevice(device: self.device), scale: scale,
-                                recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
+                                recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, beat: beat, passed: passed,
                                 runnerVersion: await runnerTool.version, deviceToolVersion: deviceTool.version, tapCapVersion: TapCapVersion.current,
                                 settings: self.file.settings)
         var take = Take(folder: folder, record: record)

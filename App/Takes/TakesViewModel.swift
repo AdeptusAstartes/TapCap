@@ -129,6 +129,17 @@ final class TakesViewModel {
         return self.isRenderedInCurrentStyle == false
     }
 
+    /// Whether Click Track was turned on or off since the video playing was rendered. Only the original combined video
+    /// has clicks, and only if the take's flow had a beat.
+    var isClickTrackOutOfDate: Bool {
+        guard let take = self.playing, take.hasBeat, take.isExported, self.playingVideo == .combined, self.playingOutput == nil,
+              let rendered = take.exportedSettings else {
+            return false
+        }
+
+        return rendered.clickTrack != self.document.hasClickTrack
+    }
+
     /// Whether a preview in the current style would show something the take's rendered video doesn't. With nothing
     /// to compare, it would.
     var hasStyleChanges: Bool {
