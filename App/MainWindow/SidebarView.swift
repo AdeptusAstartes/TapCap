@@ -35,10 +35,14 @@ struct SidebarView: View {
             .disabled(self.recordingViewModel.isBusy)
 
             if self.documentViewModel.file != nil {
+                // The arrow keys still move through a list that's disabled.
                 TakesSection(viewModel: self.takesViewModel)
+                    .selectionDisabled(!self.takesViewModel.canPickTakes)
             }
         }
         .listStyle(.sidebar)
+        // On the list itself: on its rows, it still lets takes be clicked, and their menus open.
+        .disabled(!self.takesViewModel.canPickTakes)
         // With the focus, as after picking a take, the list keeps the spacebar from Take ▸ Play/Pause.
         .onKeyPress(.space) {
             self.takesViewModel.playOrPause(mode: self.layoutViewModel.mode)

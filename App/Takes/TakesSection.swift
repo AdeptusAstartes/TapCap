@@ -26,6 +26,7 @@ struct TakesSection: View {
 
             ForEach(self.viewModel.unreadableTakes) { take in
                 UnreadableTakeRow(take: take)
+                    .dimmedWhenDisabled()
                     .contextMenu {
                         UnreadableTakeMenu(take: take, viewModel: self.viewModel)
                     }
@@ -44,6 +45,7 @@ private struct TakeGroup: View {
             ForEach(TakeVideo.allCases, id: \.self) { video in
                 TakeVideoRow(video: video, exists: self.take.has(video: video))
                     .tag(TakesViewModel.selectionID(take: self.take, video: video))
+                    .dimmedWhenDisabled()
                     .contextMenu {
                         TakeVideoMenu(take: self.take, video: video, viewModel: self.viewModel)
                     }
@@ -55,6 +57,7 @@ private struct TakeGroup: View {
         } label: {
             self.row
                 .tag(self.take.id)
+                .dimmedWhenDisabled()
                 .contextMenu {
                     TakeMenu(take: self.take, viewModel: self.viewModel)
                 }

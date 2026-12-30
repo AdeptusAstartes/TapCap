@@ -142,6 +142,12 @@ final class TakesViewModel {
         return !self.recording.isTaking
     }
 
+    /// Whether a take can be picked in the sidebar: not during a take or a preview, since playing one would replace the
+    /// live view.
+    var canPickTakes: Bool {
+        return !self.recording.isTaking && !self.recording.isPreviewing
+    }
+
     /// Whether takes can be rendered or moved to the Trash: not while one is being made.
     var canChangeTakes: Bool {
         return !self.recording.isBusy

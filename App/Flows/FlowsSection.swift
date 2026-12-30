@@ -60,6 +60,7 @@ private struct FlowFolder<Content: View>: View {
                 Image(systemName: "folder")
                     .foregroundStyle(.raspberry)
             }
+            .dimmedWhenDisabled()
         }
     }
 
