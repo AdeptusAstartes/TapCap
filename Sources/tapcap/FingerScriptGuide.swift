@@ -19,8 +19,8 @@ enum FingerScriptGuide {
     ## When to use it
     Write the flow with Maestro's own commands first. Replace only the steps that need it:
 
-    - **A tap is slow.** Maestro waits for the screen to stop moving before and after each tap, up to 3 seconds each time. \
-    Next to an animation, a few taps can take 10 seconds. From a script they take as long as you say.
+    - **A tap is slow.** Maestro waits for the screen to settle before and after each tap. That can take several seconds, even \
+    with nothing moving on the screen. From a script, taps take as long as you say.
     - **A scroll has to stop in an exact place,** such as with a card's top at the top of the screen: use `drag`. Maestro's \
     swipes glide on, and stop somewhere a little different each time.
     - **Swipes have to follow each other quickly:** use `swipe`.
