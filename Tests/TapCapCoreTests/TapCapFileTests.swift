@@ -10,12 +10,7 @@ import Testing
 @testable import TapCapCore
 
 struct TapCapFileTests {
-
-    private func makeFolder() throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }
+    private let temporaryFolder = TemporaryFolder()
 
     private func write(json: String, in folder: URL, name: String = "demo.tapcap.json") throws -> URL {
         let url = folder.appendingPathComponent(name)
@@ -24,7 +19,7 @@ struct TapCapFileTests {
     }
 
     @Test func newFileIsExhaustiveAndRoundTrips() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let file = TapCapFile.makeProject(workspace: folder, runner: .maestro, url: folder.appendingPathComponent("App.tapcap.json"), takesFolder: folder.appendingPathComponent("takes"))
         try file.save()
 
@@ -40,7 +35,7 @@ struct TapCapFileTests {
 
     /// A project remembers the person's own preset its style came from. Files from before there were any have none.
     @Test func aCustomPresetsIDIsKept() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         var file = TapCapFile.makeProject(workspace: folder, runner: .maestro, url: folder.appendingPathComponent("App.tapcap.json"), takesFolder: folder.appendingPathComponent("takes"))
         file.settings.style.customPresetID = "a-preset"
         try file.save()
@@ -51,7 +46,7 @@ struct TapCapFileTests {
     }
 
     @Test func olderFilesRunMaestro() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 4, "flow": "a.yaml"}"#, in: folder)
         let file = try TapCapFile.load(url: url)
 
@@ -60,7 +55,7 @@ struct TapCapFileTests {
     }
 
     @Test func aTestHasToBeNamedInFull() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let incomplete = [
             #"{"tapcap": 5, "runner": "xcuitest", "project": "App.xcodeproj", "test": "AppUITests"}"#,
             #"{"tapcap": 5, "runner": "instrumented", "project": ".", "test": "com.example.app.JourneyTest"}"#,
@@ -77,7 +72,7 @@ struct TapCapFileTests {
     }
 
     @Test func missingSettingsGetDefaults() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 1, "flow": "flows/a.yaml", "style": {"touchSize": 200, "timing": {"hold": 1}}}"#, in: folder)
         let file = try TapCapFile.load(url: url)
 
@@ -89,7 +84,7 @@ struct TapCapFileTests {
     }
 
     @Test func badValueNamesTheSettingAndFile() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 1, "flow": "a.yaml", "style": {"timing": {"hold": "long"}}}"#, in: folder)
 
         do {
@@ -103,7 +98,7 @@ struct TapCapFileTests {
     }
 
     @Test func unknownIndicatorIsAnError() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 1, "flow": "a.yaml", "style": {"indicator": "circle"}}"#, in: folder)
 
         #expect(throws: TapCapFileError.self) {
@@ -112,7 +107,7 @@ struct TapCapFileTests {
     }
 
     @Test func badColorIsAnError() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 1, "flow": "a.yaml", "style": {"color": "orange"}}"#, in: folder)
 
         #expect(throws: TapCapFileError.self) {
@@ -121,7 +116,7 @@ struct TapCapFileTests {
     }
 
     @Test func unknownSettingsAreReported() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: ##"{"tapcap": 1, "flow": "a.yaml", "style": {"colr": "#FF0000"}}"##, in: folder)
         let file = try TapCapFile.load(url: url)
 
@@ -129,7 +124,7 @@ struct TapCapFileTests {
     }
 
     @Test func formatOneSizeBecomesTouchSize() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 1, "flow": "a.yaml", "style": {"size": 150}}"#, in: folder)
         let file = try TapCapFile.load(url: url)
 
@@ -139,7 +134,7 @@ struct TapCapFileTests {
     }
 
     @Test func formatFiveRingBurstBecomesRing() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 5, "flow": "a.yaml", "style": {"indicator": "ringBurst", "ringBurst": {"end": 3}}}"#, in: folder)
         let file = try TapCapFile.load(url: url)
 
@@ -150,7 +145,7 @@ struct TapCapFileTests {
     }
 
     @Test func formatSixHaloBecomesDisc() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 6, "flow": "a.yaml", "style": {"indicator": "halo", "fillOpacity": 0.1, "outlineOpacity": 0.4, "halo": {"width": 0.2, "softness": 0.25}}}"#, in: folder)
         let file = try TapCapFile.load(url: url)
 
@@ -161,7 +156,7 @@ struct TapCapFileTests {
     }
 
     @Test func formatTwoRippleBecomesPulse() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 2, "flow": "a.yaml", "style": {"ripple": {"enabled": false, "growth": 3}}}"#, in: folder)
         let file = try TapCapFile.load(url: url)
 
@@ -171,7 +166,7 @@ struct TapCapFileTests {
     }
 
     @Test func formatThreeEffectsAndStyleSettingsMoveToTheirGroups() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let json = #"{"tapcap": 3, "flow": "a.yaml", "style": {"indicator": "sonar", "neon": {"enabled": true, "wake": 0.3}, "settings": {"sonarRings": 7, "fireTravel": 0.9}}}"#
         let url = try self.write(json: json, in: folder)
         let file = try TapCapFile.load(url: url)
@@ -184,7 +179,7 @@ struct TapCapFileTests {
     }
 
     @Test func newerFormatIsRefused() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let url = try self.write(json: #"{"tapcap": 99, "flow": "a.yaml"}"#, in: folder)
 
         #expect(throws: TapCapFileError.self) {

@@ -14,7 +14,7 @@ import Testing
 /// it leaves. Each test gets a home folder of its own (`CFFIXED_USER_HOME`), with copies of the test beds in
 /// it, so nothing it does touches anyone's projects, takes, or what TapCap remembers. Only Xcode is needed:
 /// the one test that needs Android's tools skips itself without them.
-struct CLITests {
+final class CLITests {
 
     /// What a run printed and how it ended.
     struct Run {
@@ -43,6 +43,11 @@ struct CLITests {
                           source.appendingPathComponent("TestBed").path, self.repository.path]
         try copy.run()
         copy.waitUntilExit()
+    }
+
+    // Everything a test made, including the Gradle its own home folder downloads (about 800 MB).
+    deinit {
+        try? FileManager.default.removeItem(at: self.home)
     }
 
     // MARK: - Help and usage

@@ -11,6 +11,7 @@ import Testing
 
 /// Choosing an Android SDK. The SDKs are stand-ins: folders with an adb that does nothing.
 struct AndroidSDKTests {
+    private let temporaryFolder = TemporaryFolder()
 
     @Test func theChosenOneIsUsed() throws {
         let sdk = try self.makeSDK()
@@ -31,7 +32,7 @@ struct AndroidSDKTests {
     }
 
     private func makeSDK() throws -> String {
-        let sdk = FileManager.default.temporaryDirectory.appendingPathComponent("sdk-\(UUID().uuidString)")
+        let sdk = try self.temporaryFolder.makeFolder()
         let tools = sdk.appendingPathComponent("platform-tools")
         try FileManager.default.createDirectory(at: tools, withIntermediateDirectories: true)
         let adb = tools.appendingPathComponent("adb")

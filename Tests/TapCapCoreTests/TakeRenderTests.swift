@@ -12,6 +12,7 @@ import Testing
 
 /// Stopping a render always works, even when it's stuck, and never costs anyone a video.
 struct TakeRenderTests {
+    private let temporaryFolder = TemporaryFolder()
 
     // MARK: - Stopping
     @Test func aNewTakeStoppedWhileRenderingKeepsItsRecording() async throws {
@@ -132,7 +133,7 @@ struct TakeRenderTests {
 
     /// A take with two seconds of a gray screen and one tap, not rendered.
     private func makeTake() async throws -> Take {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)")
+        let folder = try self.temporaryFolder.makeFolder()
         try FileManager.default.createDirectory(at: Take.videoFolder(take: folder, output: nil), withIntermediateDirectories: true)
         let touch = Touch(kind: .tap, start: 0.5, from: VideoPoint(x: 128, y: 128), to: VideoPoint(x: 128, y: 128), move: 0)
         let record = TakeRecord(tapCapFile: "/a.tapcap", flow: "/a.yaml",

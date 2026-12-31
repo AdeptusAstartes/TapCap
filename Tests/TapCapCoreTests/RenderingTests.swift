@@ -77,6 +77,8 @@ enum Pixels {
 
 @Suite(.serialized)
 struct RenderingTests {
+    private let temporaryFolder = TemporaryFolder()
+
     let renderer: TouchRenderer
 
     // A tap in the middle of a 256 × 256 frame, held full size and opaque from 0.08 s to 0.2 s.
@@ -84,14 +86,6 @@ struct RenderingTests {
 
     init() throws {
         renderer = try TouchRenderer()
-    }
-
-    var temporaryFolder: URL {
-        get throws {
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("TapCapTests-\(UUID().uuidString)")
-            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-            return url
-        }
     }
 
     @Test func drawsTheFillAndOutlinePremultiplied() throws {
@@ -223,7 +217,7 @@ struct RenderingTests {
     }
 
     @Test func overlayKeepsItsAlphaThroughProRes() async throws {
-        let url = try temporaryFolder.appendingPathComponent("touches.mov")
+        let url = try self.temporaryFolder.makeFolder().appendingPathComponent("touches.mov")
         try await OverlayWriter.write(overlay: overlay, size: VideoInfo(width: 256, height: 256, duration: 1), to: url, renderer: renderer)
 
         let frames = try await Pixels.frames(of: url)
@@ -240,7 +234,7 @@ struct RenderingTests {
     }
 
     @Test func overlayIsTaggedPremultiplied() async throws {
-        let url = try temporaryFolder.appendingPathComponent("touches.mov")
+        let url = try self.temporaryFolder.makeFolder().appendingPathComponent("touches.mov")
         try await OverlayWriter.write(overlay: overlay, size: VideoInfo(width: 256, height: 256, duration: 0.2), to: url, renderer: renderer)
 
         let track = try #require(try await AVURLAsset(url: url).loadTracks(withMediaType: .video).first)
@@ -252,7 +246,7 @@ struct RenderingTests {
     }
 
     @Test func previewDrawsOverTheFootage() async throws {
-        let folder = try temporaryFolder
+        let folder = try self.temporaryFolder.makeFolder()
 
         // Footage: one second of mid-gray at 30 fps.
         let recording = folder.appendingPathComponent("recording.mov")
@@ -279,7 +273,7 @@ struct RenderingTests {
     }
 
     @Test func bothVideosAreTurnedLikeALandscapeRecording() async throws {
-        let folder = try temporaryFolder
+        let folder = try self.temporaryFolder.makeFolder()
 
         // The simulator stores a landscape take portrait, marked turned a quarter.
         let turned = CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: 256)

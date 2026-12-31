@@ -11,6 +11,7 @@ import Testing
 
 /// Choosing which Maestro runs flows. The programs are stand-ins: small scripts that print a line.
 struct MaestroTests {
+    private let temporaryFolder = TemporaryFolder()
 
     @Test func theChosenOneIsUsed() async throws {
         let program = try self.makeProgram(printing: "2.15.0-SNAPSHOT")
@@ -45,7 +46,7 @@ struct MaestroTests {
         ("- runScript: scripts/missing.js", false)
     ])
     func knowsWhichFlowsMoveTheFinger(step: String, uses: Bool) throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("flows-\(UUID().uuidString)")
+        let folder = try self.temporaryFolder.makeFolder()
         let files = [
             "main.yaml": "appId: com.example.app\n---\n\(step)\n",
             "scripts/drag.js": "http.post('http://127.0.0.1:' + TAPCAP_TOUCH_PORT)\n",
@@ -63,8 +64,7 @@ struct MaestroTests {
     }
 
     private func makeProgram(printing line: String) throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("maestro-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let folder = try self.temporaryFolder.makeFolder()
         let program = folder.appendingPathComponent("maestro")
         try "#!/bin/sh\necho '\(line)'\n".write(to: program, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)

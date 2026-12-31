@@ -10,15 +10,10 @@ import Testing
 @testable import TapCapCore
 
 struct TakeTests {
-
-    private func makeFolder() throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }
+    private let temporaryFolder = TemporaryFolder()
 
     @Test func takeRecordRoundTrips() throws {
-        let takesFolder = try self.makeFolder()
+        let takesFolder = try self.temporaryFolder.makeFolder()
         let folder = takesFolder.appendingPathComponent("2026-12-15 13.07.27")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let touch = Touch(kind: .tap, start: 1.5, from: VideoPoint(x: 10, y: 20), to: VideoPoint(x: 10, y: 20), move: 0)
@@ -41,7 +36,7 @@ struct TakeTests {
     // A take is selected by its path once it's recorded, so the list has to give the path it was
     // recorded with, not the one a symlink leads to.
     @Test func takesBehindASymlinkKeepTheirPath() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let real = folder.appendingPathComponent("real")
         let link = folder.appendingPathComponent("link")
         try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
@@ -57,7 +52,7 @@ struct TakeTests {
 
     // A UI test can't run on Android, and the take says so before it records anything.
     @Test func uiTestIsRefusedOnAnEmulator() async throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let project = folder.appendingPathComponent("App.xcodeproj")
         try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
         let file = TapCapFile.makeProject(workspace: project, runner: .maestro, url: folder.appendingPathComponent("App.tapcap.json"), takesFolder: folder)
@@ -73,7 +68,7 @@ struct TakeTests {
 
     // Takes from before Android don't say which platform they were recorded on.
     @Test func takeFromBeforePlatformsStillLoads() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let json = """
             {"format": 2, "tapCapFile": "/a.tapcap.json", "flow": "/a.yaml", "scale": 3, "touches": [], "recordingStart": "2026-12-16T15:35:26.125Z",
              "device": {"udid": "UDID", "name": "iPhone", "deviceType": "type"}, "maestroVersion": "2.14.0", "xcodeVersion": "27.2", "tapCapVersion": "0.1.0"}
@@ -91,7 +86,7 @@ struct TakeTests {
 
     // A take recorded before a setting existed must still load, with the default filled in.
     @Test func takeFromBeforeANewSettingStillLoads() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let record = TakeRecord(tapCapFile: "/a.tapcap.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
@@ -121,7 +116,7 @@ struct TakeTests {
 
     // A take whose saved style can't be read at all still loads, without it.
     @Test func unreadableSettingsCopyIsDropped() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let record = TakeRecord(tapCapFile: "/a.tapcap.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
@@ -140,7 +135,7 @@ struct TakeTests {
 
     // Folders that look like takes but can't be read are listed with a reason, not hidden.
     @Test func unreadableTakesAreListed() throws {
-        let takesFolder = try self.makeFolder()
+        let takesFolder = try self.temporaryFolder.makeFolder()
         let interrupted = takesFolder.appendingPathComponent("2026-12-16 09.00.00")
         let damaged = takesFolder.appendingPathComponent("2026-12-16 10.00.00")
         let unrelated = takesFolder.appendingPathComponent("notes")
@@ -162,7 +157,7 @@ struct TakeTests {
 
     // A take and its copies are told apart by when they were put in the folder, whatever the folders are called.
     @Test func copiesAreNumberedUnderTheirOriginal() throws {
-        let takesFolder = try self.makeFolder()
+        let takesFolder = try self.temporaryFolder.makeFolder()
         let original = takesFolder.appendingPathComponent("renamed original")
         let copy = takesFolder.appendingPathComponent("a better name")
         let secondCopy = takesFolder.appendingPathComponent("2026-12-16 09.00.00 copy")
@@ -189,7 +184,7 @@ struct TakeTests {
     // The App Store's length limit is checked when a take is read, so what's said is about the videos it has now,
     // whatever was saved with it.
     @Test func warningsAboutVideosAreWorkedOut() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         var settings = TapCapSettings()
         settings.outputs = [.appStorePreview]
         var record = TakeRecord(tapCapFile: "/a.tapcap.json", flow: "/a.yaml",
@@ -221,7 +216,7 @@ struct TakeTests {
 
     // Format 1 takes' rendered videos are renamed to the current names when they're read.
     @Test func formatOneVideosAreRenamed() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         var record = TakeRecord(tapCapFile: "/a.tapcap.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
@@ -240,7 +235,7 @@ struct TakeTests {
 
     // Up to format 3, the videos were beside .take.json; now they're in Original.
     @Test func formatThreeVideosMoveIntoOriginal() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         var record = TakeRecord(tapCapFile: "/a.tapcap.json", flow: "/a.yaml",
                                 device: TakeDevice(device: SimulatorDevice(udid: "UDID", name: "iPhone", deviceType: "type")), scale: 3,
                                 recordingStart: Date(timeIntervalSince1970: 1_000_000), driverLog: nil, touches: [], passed: true,
