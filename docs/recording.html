@@ -27,7 +27,7 @@
 <tr><td>Compose tests</td><td>Android emulator</td><td>No, but <a href="help.html#compose">there's another way</a></td></tr>
 <tr><td>Your own touches</td><td>iOS simulator or Android emulator</td><td>Yes</td></tr>
 </table>
-<p>TapCap draws taps, long presses, swipes, and pinches. A pinch is drawn as two touches, one for each finger. Maestro has no command for pinching, so use a UI test if you need one.</p>
+<p>TapCap draws taps, long presses, swipes, and pinches. A pinch is drawn as two touches, one for each finger. Maestro has no command for pinching, but on iOS a flow can <a href="precise-touches.html">do it from a script</a>.</p>
 <p>Compose tests are the ones written with Jetpack Compose's own test tools, such as <code>createComposeRule</code>. Apps built with Compose are fine.</p>
 <p>Espresso and UI Automator tests need an emulator with a Google APIs system image. See <a href="help.html#google-play">Android tests show no touches</a>.</p>
 </section>

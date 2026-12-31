@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precise Touches · TapCap</title>
+<link rel="icon" href="Media/Logo/icon.png">
+<link rel="apple-touch-icon" href="Media/Logo/touch-icon.png">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+</head>
+<body>
+<header class="site-header"><nav><a class="name" href="index.html"><img class="for-light" src="Media/Logo/header-light.png" srcset="Media/Logo/header-light@2x.png 2x" width="110" height="32" alt="TapCap"><img class="for-dark" src="Media/Logo/header-dark.png" srcset="Media/Logo/header-dark@2x.png 2x" width="110" height="32" alt="TapCap"></a><a href="getting-started.html" aria-current="page">Docs</a><a href="styles.html">Styles</a><a href="https://github.com/AdeptusAstartes/TapCap">GitHub</a><button class="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
+<div class="guide">
+<aside class="toc" aria-label="Contents"></aside>
+<main class="doc">
+<h1>Faster, more precise touches with Maestro</h1>
+<p class="lede">Quick taps, scrolls that stop exactly where you want, pinches, and even touches in time to music, on iOS.</p>
+
+<section id="why">
+<h2>Why you'd want this</h2>
+<p>If you've recorded a Maestro flow on iOS, you may have noticed that it pauses around every tap, or that a list never stops in quite the same place twice. That isn't your flow, and it isn't TapCap. It's Maestro's iOS driver, the part that does the touching:</p>
+<ul>
+<li><strong>It waits.</strong> Before and after each touch, it waits for the screen to stop moving. Sometimes that takes several seconds, even when nothing on the screen is moving.</li>
+<li><strong>It can't stop a scroll exactly.</strong> The list keeps gliding after the finger lifts, and it ends up somewhere a little different every time.</li>
+<li><strong>It can't pinch.</strong></li>
+<li><strong>It can't keep time.</strong> Its waits are never the same length, so touches can't land on a beat.</li>
+</ul>
+<p>That's fine for testing, but not for a video. So for the touches that matter, your flow can go around the driver. It runs a small script that sends them straight to the simulator, and you decide exactly where and when each one happens. TapCap draws them like any others, and the rest of your flow stays the way it is.</p>
+<p>It's precise enough to keep a beat. Set the tempo to 120 BPM, and your taps and scrolls land on it, one every half second, so you can cut the video to music. See <a href="#beat">Keeping a beat</a>.</p>
+<p><strong>It's more work, so use it only where you need it.</strong> Maestro finds a button by its name, even if it moves. A script taps a position on the screen, so if your layout changes, or you record on another device, you have to measure again. Keep Maestro's own commands for everything else. The exception is a flow on a beat, where every touch has to come from the script.</p>
+<p>This works on iOS simulators, with Maestro 2.6.0 or later. It's been tested with 2.14.0.</p>
+</section>
+
+<section id="agent">
+<h2>Ask your AI agent</h2>
+<p>If you've <a href="ai-agents.html#add">added TapCap to your agent</a>, it already knows how to do this. Tell it what you want to see, such as "Make the list stop with the third card at the top, the same way every time," or "Put the touches on a beat, at 120 BPM."</p>
+<p>The rest of this page is for doing it yourself.</p>
+</section>
+
+<section id="script">
+<h2>Adding it to a flow</h2>
+<ol>
+<li>Download <a href="https://github.com/AdeptusAstartes/TapCap/blob/master/TestBed/maestro/scripted/touches.js">touches.js</a> from GitHub, and save it in a folder named <code>scripts</code> beside your flow.</li>
+<li>Where you want the touches, add a step that runs it, and one that checks that it worked:
+<pre><code>- runScript:
+    file: scripts/touches.js
+    env:
+      SCREEN: "402x874"
+      TOUCHES: "drag 201,700 up 300; wait 0.5; tap 201,400"
+- extendedWaitUntil:
+    visible:
+      id: "detail-title"
+    timeout: 5000</code></pre></li>
+<li>Change the numbers to fit your app, and <code>detail-title</code> to something that's only on the screen the touches lead to. The script taps a spot without looking at what's there, so this is how you find out if it missed.</li>
+<li>Click Preview Take to try it, or Record Take to record it.</li>
+</ol>
+<p><code>SCREEN</code> is the size of the device's screen, in points. <code>TOUCHES</code> is what to do, in order, with a semicolon between steps:</p>
+<table>
+<tr><th>Step</th><th>What it does</th></tr>
+<tr><td><code>tap 201,400</code></td><td>Taps there.</td></tr>
+<tr><td><code>wait 0.5</code></td><td>Waits half a second.</td></tr>
+<tr><td><code>drag 201,700 up 300</code></td><td>Scrolls exactly 300 points, and stops. Use <code>up</code>, <code>down</code>, <code>left</code>, or <code>right</code>, whichever way the finger goes.</td></tr>
+<tr><td><code>swipe 340,500 100,500 0.25</code></td><td>Swipes from one spot to another in a quarter of a second. The screen glides on afterward.</td></tr>
+<tr><td><code>pinch 201,400 80 240 0.5</code></td><td>Zooms in around a spot, with two fingers going from 80 points apart to 240, in half a second. Switch the two distances to zoom out.</td></tr>
+</table>
+<p>Put touches that follow each other in the same script. An ordinary Maestro tap after it waits for the screen again.</p>
+</section>
+
+<section id="numbers">
+<h2>Finding the numbers</h2>
+<p>Positions are in points: across, then down, from the top left corner of the screen, with the device held upright. To get them from a screenshot, divide its pixels by 3, or by 2 on an iPad or an iPhone SE.</p>
+<p>For a drag, the distance is how far the list should move: from where something is now to where you want it to stop. The finger goes 18 points farther than that along the way, so leave it some room, and keep away from the edges of the screen.</p>
+<p>The numbers only fit one screen size. To record on another device, measure them again.</p>
+</section>
+
+<section id="beat">
+<h2>Keeping a beat</h2>
+<p>Set the tempo at the top of your flow, above the <code>---</code>. Every script in the flow uses it:</p>
+<pre><code>appId: com.example.app
+env:
+  BPM: "120"
+  TAP_EARLY: "0.15"
+  DRAG_EARLY: "0.25"
+  SWIPE_EARLY: "0.3"
+---</code></pre>
+<p>Then write one touch for each beat, without any <code>wait</code>:</p>
+<pre><code>TOUCHES: "drag 201,700 up 300; drag 201,700 up 300; tap 201,400; rest; tap 52,812"</code></pre>
+<ul>
+<li><strong><code>rest</code> skips a beat.</strong> Use it where a screen is still opening, or people need a moment to see something.</li>
+<li><strong>The beat carries on through the whole flow.</strong> If the flow has to wait for something to load, the next touch lands on the next beat.</li>
+<li><strong>120 is about the fastest.</strong> A drag takes half a second.</li>
+<li><strong>Every touch has to come from the script.</strong> Maestro's own taps and typing still take as long as they take.</li>
+</ul>
+<h3>Starting a little early</h3>
+<p>The screen always moves a moment after the finger does, and the screen is what people watch. The three <code>EARLY</code> settings start each kind of touch that many seconds before its beat, so that what moves on the screen is on time. You can leave them out, and touches start right on the beat.</p>
+<p>These numbers are a good place to start, but every app is different. If one screen opens slowly and looks late, start just that touch earlier: <code>tap 201,400 early 0.4</code>.</p>
+<h3 id="click-track">Checking it with Click Track</h3>
+<p>Click Track adds a click on each beat, with every fourth one higher, so you can hear whether your touches are on time.</p>
+<ol>
+<li>Click Outputs, in the toolbar, and turn on Click Track. It's dimmed unless your flow sets <code>BPM</code>.</li>
+<li>Record a take, or click Re-render on one you have. Takes recorded before TapCap 1.1.0 can't get clicks.</li>
+<li>Play the original combined video.</li>
+</ol>
+<p>For the clicks to line up, the first two touches in your flow have to be one beat apart, and the second can't have an <code>early</code> of its own.</p>
+<p>The other sizes never have clicks, the App Store preview included, so you can leave it on while you work. To take the clicks out of the original combined video, turn off Click Track and click Re-render.</p>
+</section>
+
+<section id="good-to-know">
+<h2>Good to know</h2>
+<ul>
+<li><strong>The finger goes back a little at the end of a drag.</strong> You'll see it in the video. That's what keeps the list from gliding on.</li>
+<li><strong>Use a swipe for a carousel that snaps to its cards.</strong> A drag stops first, and then the card jumps into place.</li>
+<li><strong>Run these flows with TapCap.</strong> It starts the part of Maestro that the script needs. By itself, <code>maestro test</code> stops at the script.</li>
+<li><strong>Don't click in the simulator during a take.</strong> Your own clicks get drawn, too.</li>
+<li><strong>Maestro doesn't document the part this uses,</strong> so an update to Maestro could break it.</li>
+</ul>
+</section>
+</main>
+</div>
+<footer class="site-footer">TapCap is open source, under the MIT license.</footer>
+<script src="site.js"></script>
+</body>
+</html>

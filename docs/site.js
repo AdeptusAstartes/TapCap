@@ -55,6 +55,7 @@ if (toc) {
         ["projects.html", "Projects"],
         ["interface.html", "The Interface"],
         ["recording.html", "Recording"],
+        ["precise-touches.html", "Precise Touches"],
         ["customizing.html", "Customizing"],
         ["styles.html", "Styles"],
         ["outputs.html", "Outputs"],
