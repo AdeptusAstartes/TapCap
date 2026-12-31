@@ -155,6 +155,7 @@ skips. The take tests need an Android emulator, which GitHub's Macs can't run, a
 the Mac's screen and record a take on an emulator, so neither runs in CI.
 
 A change that touches only the docs (`docs/`, `README.md`, `CONTRIBUTING.md`) doesn't run the tests.
+Neither does merging one of the maintainer's own pull requests, unless master has code its tests didn't cover.
 
 ## Pull requests
 

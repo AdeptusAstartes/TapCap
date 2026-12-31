@@ -1,4 +1,5 @@
-# Runs every test that doesn't need a running emulator, on every pull request and every push to master.
+# Runs every test that doesn't need a running emulator, on every pull request and every push to master, except the
+# merge of one of the maintainer's own pull requests, which just passed them.
 # GitHub's Xcode 27 image has what the tests that skip elsewhere need: Java, the Android SDK, and iOS
 # simulators. The take tests (Scripts/test-takes.sh) and the UI tests still need a person's Mac: Android
 # emulators don't run on these Apple-silicon machines.
@@ -27,6 +28,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       code: ${{ steps.check.outputs.code }}
     steps:
@@ -39,24 +41,48 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # On master, compared with the last commit whose tests really ran and passed. The push before could have
-          # been cancelled by this one, or have skipped its tests, and then its code would never be tested.
-          if [ -z "$BASE" ]; then
-            runs="repos/$GITHUB_REPOSITORY/actions"
+          # The newest commit whose tests really ran and passed, from the runs that match a query. A run can also pass
+          # by skipping its tests.
+          last_tested() {
+            local run commit passed
 
             while read -r run commit; do
-              passed=$(gh api "$runs/runs/$run/jobs" --jq '[.jobs[] | select(.conclusion == "success") | .name]
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '[.jobs[]
+                | select(.conclusion == "success") | .name]
                 | contains(["Package and command-line tests", "App tests"])' < /dev/null || true)
 
               if [ "$passed" = "true" ]; then
-                BASE=$commit
+                echo "$commit"
                 break
               fi
-            done < <(gh api "$runs/workflows/tests.yml/runs?branch=master&event=push&status=success&per_page=30" \
+            done < <(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?status=success&per_page=30&$1" \
               --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' || true)
+          }
 
-            echo "Last tested: ${BASE:-none found}"
+          # Merging one of the maintainer's own pull requests: its tests just ran, so they only run again if master has
+          # code they didn't cover. Anyone else's pull request is tested again once it's merged.
+          if [ -z "$BASE" ]; then
+            head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[]
+              | select(.base.ref == "master" and .user.login == env.GITHUB_REPOSITORY_OWNER
+                and .head.repo.full_name == env.GITHUB_REPOSITORY) | .head.sha][0] // ""') || head=""
+
+            if [ -n "$head" ]; then
+              BASE=$(last_tested "event=pull_request&head_sha=$head")
+            fi
+
+            # A squashed or rebased pull request's own commits aren't in master.
+            if [ -n "$BASE" ]; then
+              git fetch --quiet origin "$BASE" || true
+            fi
           fi
+
+          # Any other push to master is compared with the last commit tested there. The push before could have been
+          # cancelled by this one, or have skipped its tests, and then its code would never be tested.
+          if [ -z "$BASE" ]; then
+            BASE=$(last_tested "branch=master&event=push")
+          fi
+
+          echo "Compared with: ${BASE:-nothing}"
 
           # Anything that can't be compared runs the tests.
           code=true
@@ -69,7 +95,7 @@ jobs:
               | grep -vE '^(---|\+\+\+) |^[-+] *"(MARKETING_VERSION|CURRENT_PROJECT_VERSION)": "[0-9.]+",?$' || true)
 
             if [ -z "$files" ] || { [ "$files" = "TapCap.xcodeproj/project.xcproj" ] && [ -z "$project" ]; }; then
-              echo "Only the docs, the release notes, or the version changed, so the tests are skipped."
+              echo "Nothing but the docs, the release notes, or the version is new since then, so the tests are skipped."
               code=false
             fi
           fi
