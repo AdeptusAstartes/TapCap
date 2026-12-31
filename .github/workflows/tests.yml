@@ -1,5 +1,5 @@
-# Runs every test that doesn't need a running emulator, on every pull request and every push to master, except the
-# merge of one of the maintainer's own pull requests, which just passed them.
+# Runs every test that doesn't need a running emulator, on every pull request and every push to master, unless
+# nothing but the docs changed. Merging one of the maintainer's own pull requests doesn't repeat them, either.
 # GitHub's Xcode 27 image has what the tests that skip elsewhere need: Java, the Android SDK, and iOS
 # simulators. The take tests (Scripts/test-takes.sh) and the UI tests still need a person's Mac: Android
 # emulators don't run on these Apple-silicon machines.
@@ -39,12 +39,14 @@ jobs:
       - id: check
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          PULL_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PULL_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The newest commit whose tests really ran and passed, from the runs that match a query. A run can also pass
-          # by skipping its tests.
+          # The newest commit on a branch whose tests really ran and passed. A run can also pass by skipping its tests.
+          # The branch can be in a fork, for a pull request.
           last_tested() {
-            local run commit passed
+            local event=$1 branch=$2 repository=$3 run commit passed
 
             while read -r run commit; do
               passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '[.jobs[]
@@ -55,31 +57,37 @@ jobs:
                 echo "$commit"
                 break
               fi
-            done < <(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?status=success&per_page=30&$1" \
-              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' || true)
+            done < <(REPOSITORY=$repository gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs" \
+              -f status=success -f per_page=30 -f event="$event" -f branch="$branch" \
+              --jq '.workflow_runs[] | select(.head_repository.full_name == env.REPOSITORY) | "\(.id) \(.head_sha)"' || true)
           }
 
-          # Merging one of the maintainer's own pull requests: its tests just ran, so they only run again if master has
-          # code they didn't cover. Anyone else's pull request is tested again once it's merged.
-          if [ -z "$BASE" ]; then
-            head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[]
+          # What's new is whatever changed since the last commit tested on the same branch. The push before could have
+          # been cancelled by this one, or have skipped its tests, and then its code would never be tested.
+          if [ -n "$PULL_BRANCH" ]; then
+            tested=$(last_tested pull_request "$PULL_BRANCH" "$PULL_REPOSITORY")
+          else
+            # Merging one of the maintainer's own pull requests: its tests count as master's.
+            tested=""
+            merged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[]
               | select(.base.ref == "master" and .user.login == env.GITHUB_REPOSITORY_OWNER
-                and .head.repo.full_name == env.GITHUB_REPOSITORY) | .head.sha][0] // ""') || head=""
+                and .head.repo.full_name == env.GITHUB_REPOSITORY) | .head.ref][0] // ""') || merged=""
 
-            if [ -n "$head" ]; then
-              BASE=$(last_tested "event=pull_request&head_sha=$head")
+            if [ -n "$merged" ]; then
+              tested=$(last_tested pull_request "$merged" "$GITHUB_REPOSITORY")
             fi
 
-            # A squashed or rebased pull request's own commits aren't in master.
-            if [ -n "$BASE" ]; then
-              git fetch --quiet origin "$BASE" || true
+            if [ -z "$tested" ]; then
+              tested=$(last_tested push master "$GITHUB_REPOSITORY")
             fi
           fi
 
-          # Any other push to master is compared with the last commit tested there. The push before could have been
-          # cancelled by this one, or have skipped its tests, and then its code would never be tested.
-          if [ -z "$BASE" ]; then
-            BASE=$(last_tested "branch=master&event=push")
+          # A pull request that hasn't been tested yet is compared with master.
+          BASE=${tested:-$BASE}
+
+          # The commit may not be in this branch's history, after a rebase or a squash.
+          if [ -n "$BASE" ]; then
+            git fetch --quiet origin "$BASE" || true
           fi
 
           echo "Compared with: ${BASE:-nothing}"
