@@ -27,7 +27,7 @@
 <tr><td>Compose tests</td><td>Android emulator</td><td>No, but <a href="help.html#compose">there's another way</a></td></tr>
 <tr><td>Your own touches</td><td>iOS simulator or Android emulator</td><td>Yes</td></tr>
 </table>
-<p>TapCap draws taps, long presses, swipes, and pinches. A pinch is drawn as two touches, one for each finger. Maestro has no command for pinching, so use a UI test if you need one.</p>
+<p>TapCap draws taps, long presses, swipes, and pinches. A pinch is drawn as two touches, one for each finger. Maestro has no command for pinching, but on iOS a flow can <a href="precise-touches.html">do it from a script</a>.</p>
 <p>Compose tests are the ones written with Jetpack Compose's own test tools, such as <code>createComposeRule</code>. Apps built with Compose are fine.</p>
 <p>Espresso and UI Automator tests need an emulator with a Google APIs system image. See <a href="help.html#google-play">Android tests show no touches</a>.</p>
 </section>
@@ -49,8 +49,20 @@
 <li><strong>It draws the touches</strong> and opens the finished video in the center.</li>
 </ol>
 <p>To keep the launch in the video, choose File ▸ Project Settings…, turn off "Start the video once the app is open", and record again. Nothing is left out if your flow or test touches something before the app opens, if TapCap can't tell when the app opened, or if you're recording by hand.</p>
-<p>To end a take early, click Stop, or press ⌘. (Command-period). You keep what was recorded up to then, and TapCap draws the touches on it.</p>
+<p>To end a take early, click Stop Take, or press ⌘. (Command-period). You keep what was recorded up to then, and TapCap draws the touches on it.</p>
 <p>You can stop that part too. Click Stop beside the progress at the bottom of the window. Your take stays under Takes, marked "not rendered", and you can render it whenever you like. If you were rendering an older take again, it keeps the videos it already had.</p>
+</section>
+
+<section id="preview">
+<h2>Previewing a take</h2>
+<p>To see how a flow or test will look without recording it, click Preview Take, or press ⌥⌘R. TapCap runs it on the device you've chosen and draws its touches live in the center of the window, in your current style. No video is made, and no take is added to the sidebar.</p>
+<p>This is handy while you're still working on a flow. Change the flow, preview it, and record it once you like it. You can change the style while a preview is running, too. The touches that follow are drawn with the new look.</p>
+<ul>
+<li><strong>Pause Preview</strong> holds a Maestro flow before its next step, so you can take a closer look. If a touch is already under way, it finishes first. Your app itself isn't paused, so its animations and videos keep going. Click Resume Preview to go on.</li>
+<li><strong>Stop Preview</strong> ends it. You can also press ⌘. (Command-period).</li>
+</ul>
+<p>UI tests can be previewed but not paused. Android doesn't say what a UI test touched until the test is over, so a preview of one can't show its touches. Record a take to see them. A manual recording has nothing to preview, because you make the touches yourself.</p>
+<p>While a take or a preview is running, you can't pick another flow or test, or open another project.</p>
 </section>
 
 <section id="by-hand">
@@ -61,7 +73,7 @@
 <li>In TapCap, choose File ▸ New Manual Recording… (⇧⌘N), type a name, and save it.</li>
 <li>Click Record Take, and wait until the status line says "Recording."</li>
 <li>Use your app in the simulator's or emulator's <strong>own window</strong>. Click to tap, drag to swipe, and hold the mouse button down for a long press.</li>
-<li>Go back to TapCap and click Stop.</li>
+<li>Go back to TapCap and click Stop Take.</li>
 </ol>
 <p>Clicking the device inside TapCap doesn't do anything in your app. It's only for <a href="interface.html#center">trying out a style</a>.</p>
 <p>A manual recording is a project of its own, with its own style and takes. Click Record Take again for another try.</p>

@@ -12,6 +12,7 @@ import Testing
 
 /// Stopping a render always works, even when it's stuck, and never costs anyone a video.
 struct TakeRenderTests {
+    private let temporaryFolder = TemporaryFolder()
 
     // MARK: - Stopping
     @Test func aNewTakeStoppedWhileRenderingKeepsItsRecording() async throws {
@@ -53,6 +54,21 @@ struct TakeRenderTests {
         #expect(try self.files(of: take) == files)
         #expect(try Data(contentsOf: take.combinedURL) != before)
         #expect(try Take.load(folder: take.folder).record.exportedSettings == settings)
+    }
+
+    /// Only the combined video gets clicks, only if they're asked for, and only if the take's flow had a beat.
+    @Test func aClickTrackNeedsABeat() async throws {
+        var take = try await self.makeTake()
+        var settings = Self.settings
+
+        // Without clicks, there's still a silent track.
+        #expect(try await self.hasClicks(take: take, settings: settings) == false)
+        settings.clickTrack = true
+        #expect(try await self.hasClicks(take: take, settings: settings) == false)
+
+        take.record.beat = Beat(tempo: 120)
+        #expect(try await self.hasClicks(take: take, settings: settings))
+        #expect(try await self.loudest(video: take.url(of: .combined, output: .square)) == 0)
     }
 
     @Test func aRenderStoppedBeforeItBeginsNeverRuns() async throws {
@@ -117,7 +133,7 @@ struct TakeRenderTests {
 
     /// A take with two seconds of a gray screen and one tap, not rendered.
     private func makeTake() async throws -> Take {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)")
+        let folder = try self.temporaryFolder.makeFolder()
         try FileManager.default.createDirectory(at: Take.videoFolder(take: folder, output: nil), withIntermediateDirectories: true)
         let touch = Touch(kind: .tap, start: 0.5, from: VideoPoint(x: 128, y: 128), to: VideoPoint(x: 128, y: 128), move: 0)
         let record = TakeRecord(tapCapFile: "/a.tapcap", flow: "/a.yaml",
@@ -150,6 +166,42 @@ struct TakeRenderTests {
                 render.stop()
             }
         }
+    }
+
+    /// Renders a take, and says whether its combined video has clicks.
+    private func hasClicks(take: Take, settings: TapCapSettings) async throws -> Bool {
+        let exported = try await TakeRender().run(take: take, settings: settings, frameRate: 30, renderer: try TouchRenderer()) { fraction in
+        }
+
+        #expect(exported != nil)
+        return try await self.loudest(video: take.combinedURL) > 10_000
+    }
+
+    /// The loudest sample in a video's sound, of 32,767.
+    private func loudest(video: URL) async throws -> Int {
+        let asset = AVURLAsset(url: video)
+        let track = try #require(try await asset.loadTracks(withMediaType: .audio).first)
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
+            AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false
+        ])
+        reader.add(output)
+        reader.startReading()
+        var loudest = 0
+
+        while let piece = output.copyNextSampleBuffer() {
+            let data = try #require(piece.dataBuffer).dataBytes()
+            let samples = data.withUnsafeBytes { bytes in
+                return Array(bytes.bindMemory(to: Int16.self))
+            }
+
+            loudest = max(loudest, samples.map { sample in
+                return abs(Int(sample))
+            }.max() ?? 0)
+        }
+
+        return loudest
     }
 
     /// Everything in a take's folder, by its path there.

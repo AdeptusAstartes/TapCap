@@ -49,14 +49,15 @@ struct TakeVideoRow: View {
 struct TakeVideoMenu: View {
     let take: TakeSummary
     let video: TakeVideo
+    let output: VideoOutput?
     let viewModel: TakesViewModel
 
     var body: some View {
-        let exists = self.take.has(video: self.video)
-        let url = self.take.url(of: self.video)
+        let exists = self.take.has(video: self.video, output: self.output)
+        let url = self.take.url(of: self.video, output: self.output)
 
         Button {
-            self.viewModel.play(take: self.take, video: self.video)
+            self.viewModel.play(take: self.take, video: self.video, output: self.output)
         } label: {
             Label(.takePlay, systemImage: "play")
         }

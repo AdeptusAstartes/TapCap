@@ -15,10 +15,17 @@ final class CLIRun: Sendable {
     let events: AsyncStream<CommandEvent>
 
     private let stop: @Sendable () -> Void
+    private let pause: @Sendable (Bool) -> Void
 
-    init(events: AsyncStream<CommandEvent>, stop: @escaping @Sendable () -> Void) {
+    init(events: AsyncStream<CommandEvent>, pause: @escaping @Sendable (Bool) -> Void = { paused in }, stop: @escaping @Sendable () -> Void) {
         self.events = events
         self.stop = stop
+        self.pause = pause
+    }
+
+    /// Holds a preview before its next step, or lets it go on.
+    func set(paused: Bool) {
+        self.pause(paused)
     }
 
     /// What Ctrl-C would do: a take stops early and keeps what was recorded.

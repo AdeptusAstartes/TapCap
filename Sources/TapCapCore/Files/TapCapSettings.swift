@@ -64,6 +64,9 @@ public struct TapCapSettings: Equatable, Codable, Sendable {
     /// The color around the screen in an output whose shape it doesn't fill: "#RRGGBB".
     public var letterboxColor: String = "#000000"
 
+    /// Whether the combined video has a click on each beat, for a Maestro flow that says it has one (see `Beat`).
+    public var clickTrack: Bool = false
+
     public var style = TouchStyle()
 
     public init() {

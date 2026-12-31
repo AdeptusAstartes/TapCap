@@ -56,6 +56,10 @@ struct TakeCommand: AsyncParsableCommand {
     @Flag(help: .hidden)
     var stopRunningDriver = false
 
+    /// Only run it, reporting its touches, with nothing recorded. For the app's Preview Take, which draws them.
+    @Flag(help: .hidden)
+    var preview = false
+
     @OptionGroup
     var options: AppOptions
 
@@ -71,7 +75,6 @@ struct TakeCommand: AsyncParsableCommand {
             let device = try await Choosing.device(id: self.device, platforms: file.settings.runner.platforms, output: output)
             try await self.stopLeftover(runner: file.runner, device: device, output: output)
 
-            let renderer = try TouchRenderer()
             let session = TakeSession(file: file, device: device, frameRate: FrameRate.chosen(given: self.fps))
             let interrupts = Interrupts {
                 output.endProgress()
@@ -79,7 +82,29 @@ struct TakeCommand: AsyncParsableCommand {
                 session.interrupt()
             }
 
-            let take = try await session.run(renderer: renderer) { event in
+            if self.preview {
+
+                // From the app's Pause and Resume.
+                let pauses = Interrupts(signal: SIGUSR1) {
+                    session.pause()
+                }
+
+                let resumes = Interrupts(signal: SIGUSR2) {
+                    session.resume()
+                }
+
+                let passed = try await session.preview { event in
+                    self.report(event: event, file: file, device: device, output: output)
+                }
+
+                pauses.cancel()
+                resumes.cancel()
+                interrupts.cancel()
+                output.emit(event: .previewed(passed: passed))
+                return
+            }
+
+            let take = try await session.run(renderer: try TouchRenderer()) { event in
                 self.report(event: event, file: file, device: device, output: output)
             }
 
@@ -152,6 +177,12 @@ struct TakeCommand: AsyncParsableCommand {
         switch phase {
         case .building:
             output.say(text: "Building the tests…")
+
+        case .preparing:
+            output.say(text: "Starting Maestro's touch server…")
+
+        case .starting:
+            output.say(text: "Starting \(file.targetName)…")
 
         case .recording:
             output.say(text: "Recording \(device.name)…")

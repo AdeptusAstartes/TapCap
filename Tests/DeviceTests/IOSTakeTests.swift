@@ -38,6 +38,24 @@ struct IOSTakeTests {
         try await self.check(settings: settings, counts: [.tap: 11, .swipe: 5, .longPress: 1])
     }
 
+    /// The flow's script moves the finger itself, through the part of Maestro TapCap starts for it. Each of its three
+    /// drags has to stop exactly 200 points on, and TapCap has to draw them, a tap, a swipe, and a pinch's two fingers. Maestro doesn't document how it's asked, so
+    /// this is what says a new version changed it.
+    @Test func scriptedTouches() async throws {
+        let device = try await TestDevices.simulator()
+        let screen = try await device.display()
+        try #require(screen.width / screen.scale == 440 && screen.height / screen.scale == 956, "The flow is for an iPhone 18 Pro Max")
+        try await TestApps.onSimulator.value
+
+        var settings = TapCapSettings()
+        settings.runner = .maestro
+        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/scripted/scripted-touches.yaml").path
+        let scroll = try await AppScrollLog.start(udid: device.id)
+        try await self.check(settings: settings, counts: [.tap: 2, .swipe: 6])
+        let offset = try #require(await scroll.finish())
+        #expect(abs(offset - 600) < 0.5, "The list stopped at \(offset)")
+    }
+
     /// With two pinches: two fingers each.
     @Test func xcuitest() async throws {
         var settings = TapCapSettings()
@@ -46,6 +64,77 @@ struct IOSTakeTests {
         settings.scheme = "Gestures"
         settings.test = "GesturesUITests/JourneyUITests/testJourney"
         try await self.check(settings: settings, counts: [.tap: 11, .swipe: 9, .longPress: 1])
+    }
+
+    /// A preview reports the touches a take would, as they happen, and leaves no files.
+    @Test func preview() async throws {
+        try await TestApps.onSimulator.value
+        let folder = TestDevices.takesFolder.appendingPathComponent(UUID().uuidString)
+        var settings = TapCapSettings()
+        settings.runner = .maestro
+        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/scroll.yaml").path
+        settings.takesFolder = folder.path
+        let file = TapCapFile(url: folder.appendingPathComponent("test.tapcap.json"), settings: settings)
+        let session = TakeSession(file: file, device: try await TestDevices.simulator())
+        let (touches, reported) = AsyncStream<(Int, Touch)>.makeStream()
+
+        let passed = try await session.preview { event in
+            if case .touch(let touch, let id) = event {
+                reported.yield((id, touch))
+            }
+
+            if case .warning(let text) = event {
+                Issue.record("The preview warned: \(text)")
+            }
+        }
+
+        reported.finish()
+        var found: [Int: Touch.Kind] = [:]
+
+        for await (id, touch) in touches {
+            found[id] = touch.kind
+        }
+
+        #expect(passed == true)
+        #expect(Dictionary(grouping: found.values, by: { kind in
+            return kind
+        }).mapValues(\.count) == [.tap: 1, .swipe: 2])
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    /// Paused at its first touch, a preview makes no more until it's resumed, and then finishes.
+    @Test func pausedPreview() async throws {
+        try await TestApps.onSimulator.value
+        let folder = TestDevices.takesFolder.appendingPathComponent(UUID().uuidString)
+        var settings = TapCapSettings()
+        settings.runner = .maestro
+        settings.flow = TestDevices.testBed.appendingPathComponent("maestro/scroll.yaml").path
+        let file = TapCapFile(url: folder.appendingPathComponent("test.tapcap.json"), settings: settings)
+        let session = TakeSession(file: file, device: try await TestDevices.simulator())
+        let (touches, reported) = AsyncStream<Int>.makeStream()
+
+        async let preview = session.preview { event in
+            if case .touch(_, let id) = event {
+                reported.yield(id)
+            }
+        }
+
+        var iterator = touches.makeAsyncIterator()
+        #expect(await iterator.next() == 0)
+        session.pause()
+
+        let resumed = Task {
+            try await Task.sleep(for: .seconds(8))
+            session.resume()
+            return Date()
+        }
+
+        while await iterator.next() == 0 {
+        }
+
+        #expect(Date() > (try await resumed.value))
+        #expect(try await preview == true)
+        reported.finish()
     }
 
     /// Nothing can click in the simulator by itself, so Maestro makes the touches. A take by hand reads

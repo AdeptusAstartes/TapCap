@@ -118,6 +118,18 @@ public final class TakeSession: @unchecked Sendable {
         report?(.phase(.stopping))
     }
 
+    /// Holds a preview's test before its next step, if its runner can, until `resume`. A touch being made is finished,
+    /// and the device goes on.
+    public func pause() {
+        if self.runner.canPause {
+            self.currentRun()?.pause()
+        }
+    }
+
+    public func resume() {
+        self.currentRun()?.resume()
+    }
+
     /// Runs the take. Check for (and stop) anything left running on the device first: with
     /// something there, this throws `TakeSessionError.leftover`.
     ///
@@ -130,19 +142,9 @@ public final class TakeSession: @unchecked Sendable {
             report(taken)
         }
 
-        try self.runner.checkTarget()
-
-        let platforms = self.file.settings.runner.platforms
-
-        guard platforms.contains(self.device.platform) else {
-            throw TakeSessionError.wrongDevice(name: self.device.name, platform: self.device.platform, needed: platforms)
-        }
-
-        if let problem = await self.runner.leftoverProblem(device: self.device) {
-            throw TakeSessionError.leftover(problem)
-        }
-
-        let runnerTool = try await self.runner.toolVersion(device: self.device)
+        self.reportPreparing(event: event)
+        try await self.check()
+        async let runnerTool = self.runnerTool()
         let deviceTool = try await self.device.toolVersion()
 
         // Built before recording, so the build isn't in the video.
@@ -150,13 +152,16 @@ public final class TakeSession: @unchecked Sendable {
             try await self.build(event: event)
         }
 
-        let scale = self.file.settings.scale > 0 ? self.file.settings.scale : try await self.device.display().scale
+        let scale = try await self.scale()
         let source = try await self.device.makeTouchSource(for: self.file.settings.runner)
         let folder = try Take.makeFolder(in: self.file.takesFolderURL, date: Date())
         let original = Take.videoFolder(take: folder, output: nil)
         try FileManager.default.createDirectory(at: original, withIntermediateDirectories: true)
         let recording = self.device.makeRecording(to: original.appendingPathComponent(TakeVideo.recording.fileName))
         self.keep(event: event)
+
+        // Read now, as the flow is when it runs.
+        let beat = Beat.load(file: self.file)
 
         let overrodeStatusBar = await self.overrideStatusBar(event: event)
         var recordingStart: Date
@@ -194,7 +199,7 @@ public final class TakeSession: @unchecked Sendable {
         var info = try await VideoInfo.load(url: recording.url)
         var reading = await source.finish(recordingStart: recordingStart, duration: info.duration, scale: scale)
         await self.runner.cleanUp(device: self.device)
-        self.warn(about: reading, passed: passed, runner: runnerTool, event: event)
+        await self.warn(about: reading, passed: passed, runner: runnerTool, event: event)
 
         // From here on, the take is as if recording had begun when the app opened.
         if let opening = await self.opening(recordingStart: recordingStart, duration: info.duration, touches: reading.touches) {
@@ -213,8 +218,8 @@ public final class TakeSession: @unchecked Sendable {
 
         let record = TakeRecord(tapCapFile: self.file.url.path, runner: self.file.settings.runner, flow: self.file.targetURL?.path ?? "",
                                 test: self.file.settings.test.isEmpty ? nil : self.file.settings.test, device: TakeDevice(device: self.device), scale: scale,
-                                recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, passed: passed,
-                                runnerVersion: runnerTool.version, deviceToolVersion: deviceTool.version, tapCapVersion: TapCapVersion.current,
+                                recordingStart: recordingStart, duration: info.duration, driverLog: reading.log?.path, touches: reading.touches, beat: beat, passed: passed,
+                                runnerVersion: await runnerTool.version, deviceToolVersion: deviceTool.version, tapCapVersion: TapCapVersion.current,
                                 settings: self.file.settings)
         var take = Take(folder: folder, record: record)
         try self.saveOutput(take: take)
@@ -232,20 +237,90 @@ public final class TakeSession: @unchecked Sendable {
             for warning in exported?.warnings ?? [] {
                 event(.warning(warning))
             }
-
-            // The export saved the take too; this adds its warnings.
-            if exported?.warnings.isEmpty == false, let rendered = try? Take.load(folder: folder) {
-                take = rendered
-                take.record.warnings = self.savedWarnings
-                try take.save()
-            }
         }
 
         event(.phase(.done))
         return take
     }
 
+    /// Runs the test and reports its touches as they're read, as a take does, but records nothing and leaves no
+    /// files. Check for anything left running on the device first, as for `run`.
+    ///
+    /// - Returns: whether the test passed, or nil if it was stopped.
+    public func preview(event: @escaping @Sendable (TakeEvent) -> Void) async throws -> Bool? {
+        self.keep(event: event)
+        self.reportPreparing(event: event)
+        try await self.check()
+        async let runnerTool = self.runnerTool()
+
+        do {
+            if self.runner.builds {
+                try await self.build(event: event)
+            }
+
+            let scale = try await self.scale()
+            let source = try await self.device.makeTouchSource(for: self.file.settings.runner)
+            let overrodeStatusBar = await self.overrideStatusBar(event: event)
+            let start: Date
+            let passed: Bool?
+
+            do {
+                (start, passed) = try await self.record(recording: NoRecording(), source: source, scale: scale, event: event)
+            } catch {
+                source.stop()
+                await self.restoreStatusBar(overridden: overrodeStatusBar)
+                await self.runner.cleanUp(device: self.device)
+                throw error
+            }
+
+            // A stop asked for has already reported this.
+            if !self.wasStopped {
+                event(.phase(.stopping))
+            }
+
+            // Only for its warnings: the touches have been reported.
+            let reading = await source.finish(recordingStart: start, duration: Date().timeIntervalSince(start), scale: scale)
+            await self.restoreStatusBar(overridden: overrodeStatusBar)
+            await self.runner.cleanUp(device: self.device)
+            await self.warn(about: reading, passed: passed, runner: runnerTool, event: event)
+            event(.phase(.done))
+            return passed
+        } catch TakeSessionError.stoppedWhileBuilding, TakeSessionError.stoppedBeforeRecording {
+            // There was no take to lose, so stopping early is no error.
+            return nil
+        }
+    }
+
     // MARK: - Steps
+    /// Checks that the test exists and can run on the device, with nothing left running that would make it fail.
+    private func check() async throws {
+        try self.runner.checkTarget()
+        let platforms = self.file.settings.runner.platforms
+
+        guard platforms.contains(self.device.platform) else {
+            throw TakeSessionError.wrongDevice(name: self.device.name, platform: self.device.platform, needed: platforms)
+        }
+
+        if let problem = await self.runner.leftoverProblem(device: self.device) {
+            throw TakeSessionError.leftover(problem)
+        }
+    }
+
+    /// What runs the test, and its version. Maestro takes a second to say, so it's asked while the test starts up.
+    /// No answer is no reason to lose a take that's been recorded by then.
+    private func runnerTool() async -> ToolVersion {
+        return (try? await self.runner.toolVersion(device: self.device)) ?? ToolVersion(title: "the tool that runs it", version: "unknown")
+    }
+
+    /// Video pixels per screen point: what the TapCap file says, or else the device's own.
+    private func scale() async throws -> Double {
+        if self.file.settings.scale > 0 {
+            return self.file.settings.scale
+        }
+
+        return try await self.device.display().scale
+    }
+
     /// Builds the test, in a task `stop()` can cancel.
     private func build(event: @escaping @Sendable (TakeEvent) -> Void) async throws {
         event(.phase(.building))
@@ -294,6 +369,13 @@ public final class TakeSession: @unchecked Sendable {
         }
     }
 
+    /// Says so at once if something is started before the test's tool, so that's never said to be starting first.
+    private func reportPreparing(event: @Sendable (TakeEvent) -> Void) {
+        if self.runner.prepares(device: self.device) {
+            event(.phase(.preparing))
+        }
+    }
+
     /// Records the test: starts listening for touches, then the recording and the test, and runs the test to
     /// its end, reporting its touches as they're read. A test that says when it begins (`announcesTest`) is
     /// started first, and recorded from that moment, so its tool's start-up (seconds of an unchanging
@@ -302,7 +384,7 @@ public final class TakeSession: @unchecked Sendable {
     private func record(recording: any ScreenRecording, source: any TouchSource, scale: Double,
                         event: @escaping @Sendable (TakeEvent) -> Void) async throws -> (Date, Bool?) {
         try await source.prepare()
-        let run = try self.runner.makeRun(device: self.device)
+        let run = try await self.runner.makeRun(device: self.device)
 
         if self.keep(run: run) {
             throw TakeSessionError.stoppedBeforeRecording
@@ -313,7 +395,7 @@ public final class TakeSession: @unchecked Sendable {
 
         if run.announcesTest {
             let (began, signal) = AsyncStream<Void>.makeStream()
-            event(.phase(.running))
+            event(.phase(.starting))
 
             try run.start { line in
                 if run.saysTestBegan(line: line) {
@@ -494,11 +576,32 @@ public final class TakeSession: @unchecked Sendable {
         }
     }
 
+    private func currentRun() -> (any TestRun)? {
+        return self.lock.withLock {
+            return self.testRun
+        }
+    }
+
     /// Keeps the run so `stop()` can interrupt it; true if a stop was already asked for.
     private func keep(run: any TestRun) -> Bool {
         return self.lock.withLock {
             self.testRun = run
             return self.stopRequested
         }
+    }
+}
+
+/// Stands in for the recording in a preview, which has none: only the moment it began, for the touches' times.
+private struct NoRecording: ScreenRecording {
+    let url = URL(filePath: "/dev/null")
+
+    func start() async throws -> Date {
+        return Date()
+    }
+
+    func interrupt() {
+    }
+
+    func stop() async {
     }
 }

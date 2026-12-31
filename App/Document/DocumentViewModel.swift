@@ -599,6 +599,22 @@ final class DocumentViewModel {
         }
     }
 
+    /// Whether the combined video has a click on each beat. It only does if the flow has a beat (`hasBeat`).
+    var hasClickTrack: Bool {
+        return self.openFile?.settings.clickTrack ?? false
+    }
+
+    /// Whether the flow that's picked says its touches are on a beat.
+    var hasBeat: Bool {
+        return self.openFile.flatMap(Beat.load) != nil
+    }
+
+    func set(hasClickTrack: Bool) {
+        self.change(action: hasClickTrack ? .undoClickTrackOn : .undoClickTrackOff) { settings in
+            settings.clickTrack = hasClickTrack
+        }
+    }
+
     /// Changes a setting and writes the file now, after any style change still waiting to be, so each can be
     /// undone on its own.
     private func change(action: LocalizedStringResource, settings change: (inout TapCapSettings) -> Void) {
@@ -656,6 +672,12 @@ final class DocumentViewModel {
     }
 
     private func show(file: TapCapFile) {
+
+        // Another project's style says nothing about this one's.
+        if file.url != self.openFile?.url {
+            self.editor.forgetHeldStyle()
+        }
+
         self.openFile = file
         self.knownDate = self.documentManager.modificationDate(of: file)
         self.saved = UndoableSettings(settings: file.settings)
@@ -765,12 +787,14 @@ private struct UndoableSettings: Equatable {
     var outputs: [VideoOutput]
     var letterboxColor: String
     var overrideStatusBar: Bool
+    var clickTrack: Bool
 
     init(settings: TapCapSettings) {
         self.style = settings.style
         self.outputs = settings.outputs
         self.letterboxColor = settings.letterboxColor
         self.overrideStatusBar = settings.overrideStatusBar
+        self.clickTrack = settings.clickTrack
     }
 
     func apply(to settings: inout TapCapSettings) {
@@ -778,6 +802,7 @@ private struct UndoableSettings: Equatable {
         settings.outputs = self.outputs
         settings.letterboxColor = self.letterboxColor
         settings.overrideStatusBar = self.overrideStatusBar
+        settings.clickTrack = self.clickTrack
     }
 
     /// What the change from these settings to others is called in Edit ▸ Undo: "Change Color".
@@ -792,6 +817,10 @@ private struct UndoableSettings: Equatable {
 
         if self.overrideStatusBar != other.overrideStatusBar {
             return other.overrideStatusBar ? .undoStatusBarOn : .undoStatusBarOff
+        }
+
+        if self.clickTrack != other.clickTrack {
+            return other.clickTrack ? .undoClickTrackOn : .undoClickTrackOff
         }
 
         if self.style.indicator != other.style.indicator {

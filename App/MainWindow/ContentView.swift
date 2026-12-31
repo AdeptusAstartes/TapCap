@@ -21,7 +21,8 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, layoutViewModel: self.viewModel.centerLayout, takesViewModel: self.takes)
+            SidebarView(documentViewModel: self.document, devicesViewModel: self.viewModel.devices, recordingViewModel: self.recording,
+                        layoutViewModel: self.viewModel.centerLayout, takesViewModel: self.takes)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             // The style panel beside the center: a plain view of a fixed width, shown and hidden from the toolbar,
@@ -108,7 +109,7 @@ struct ContentView: View {
         .errorAlert(message: self.$takes.errorMessage)
         .errorAlert(message: self.$styleEditor.errorMessage)
         .alert(.recordLeftoverTitle, isPresented: self.$recording.isAskingToStopLeftover) {
-            Button(.recordLeftoverStop) {
+            Button(self.recording.isPreview ? .previewLeftoverStop : .recordLeftoverStop) {
                 self.recording.startTakeStoppingLeftover()
             }
 
@@ -181,7 +182,11 @@ struct ContentView: View {
             // doesn't separate items at the leading end.)
             ToolbarItem(placement: .navigation) {
                 RecordTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
-                    .buttonStyle(.glass)
+            }
+            .sharedBackgroundVisibility(.hidden)
+
+            ToolbarItem(placement: .navigation) {
+                PreviewTakeButton(recordingViewModel: self.recording, hasDevice: self.viewModel.devices.selectedID != nil)
             }
             .sharedBackgroundVisibility(.hidden)
         }

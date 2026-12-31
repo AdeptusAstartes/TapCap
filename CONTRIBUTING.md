@@ -154,7 +154,9 @@ runs the Package and App suites, on GitHub's macOS image with the newest release
 skips. The take tests need an Android emulator, which GitHub's Macs can't run, and the UI tests take over
 the Mac's screen and record a take on an emulator, so neither runs in CI.
 
-A change that touches only the docs (`docs/`, `README.md`, `CONTRIBUTING.md`) doesn't run the tests.
+Changes to only the docs (`docs/`, `README.md`, `CONTRIBUTING.md`), the release notes, or the version don't run the
+tests, on a pull request or on master. Merging one of the maintainer's own pull requests doesn't repeat the tests it
+passed, unless master has code they didn't cover.
 
 ## Pull requests
 

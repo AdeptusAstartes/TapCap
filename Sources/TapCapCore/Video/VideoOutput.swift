@@ -95,6 +95,18 @@ public enum VideoOutput: String, Codable, CaseIterable, Sendable {
         return self == .appStorePreview ? min(frameRate, 30) : frameRate
     }
 
+    /// What to say about a video this long, in seconds, or nil if it's fine: App Store Connect refuses previews that
+    /// are too short or too long.
+    public func lengthWarning(duration: Double) -> String? {
+        if self != .appStorePreview || (15...30).contains(duration) {
+            return nil
+        }
+
+        // A long one may be meant to be: people cut them down in an editor.
+        let advice = duration > 30 ? " If you're going to cut it down, that's fine." : ""
+        return String(format: "The App Store preview is %.1f seconds long. App Store Connect only takes previews 15 to 30 seconds long.", duration) + advice
+    }
+
     /// The output's size for a screen of this size, as it's shown (landscape wider than tall), or nil if
     /// there's no such output for the platform: the App Store's are for iOS only.
     public func size(screen: CGSize, platform: DevicePlatform) -> CGSize? {

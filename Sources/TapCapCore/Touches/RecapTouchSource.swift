@@ -42,7 +42,7 @@ public final class RecapTouchSource: TouchSource, @unchecked Sendable {
         try await self.stream.start()
     }
 
-    /// Feeds new events to a finger tracker every 50 ms and reports the touches that changed.
+    /// Feeds new events to a finger tracker as they arrive and reports the touches that changed.
     public func watch(recordingStart: Date, scale: Double, touch: @escaping @Sendable (Int, Touch) -> Void) async {
         let tracker = FingerTracker(recordingStart: recordingStart, scale: scale)
         var read = 0
@@ -50,7 +50,14 @@ public final class RecapTouchSource: TouchSource, @unchecked Sendable {
         var extraRead = 0
 
         while !Task.isCancelled {
+            try? await Task.sleep(for: Self.watchInterval)
             let items = self.stream.items(after: read)
+
+            // Most checks find nothing new.
+            if items.isEmpty {
+                continue
+            }
+
             read += items.count
             var events: [RecapEvent] = []
 
@@ -85,8 +92,6 @@ public final class RecapTouchSource: TouchSource, @unchecked Sendable {
             }) {
                 touch(id, found)
             }
-
-            try? await Task.sleep(for: .milliseconds(50))
         }
     }
 

@@ -54,6 +54,23 @@ final class StreamingProcess: @unchecked Sendable {
     func interrupt() {
         if self.process.isRunning {
             self.process.interrupt()
+
+            // Paused, it would never notice.
+            self.resume()
+        }
+    }
+
+    /// Freezes the process where it is.
+    func pause() {
+        if self.process.isRunning {
+            kill(self.process.processIdentifier, SIGSTOP)
+        }
+    }
+
+    /// Lets a paused process go on. Does nothing to one that's running.
+    func resume() {
+        if self.process.isRunning {
+            kill(self.process.processIdentifier, SIGCONT)
         }
     }
 

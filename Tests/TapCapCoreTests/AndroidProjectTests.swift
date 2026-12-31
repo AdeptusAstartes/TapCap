@@ -10,6 +10,7 @@ import Testing
 @testable import TapCapCore
 
 struct AndroidProjectTests {
+    private let temporaryFolder = TemporaryFolder()
 
     // MARK: - Reading code
 
@@ -132,7 +133,7 @@ struct AndroidProjectTests {
     /// Makes a project with an app, a library, and a module without device tests. Its `gradlew` leaves a
     /// file behind if anything runs it.
     func makeProject() throws -> URL {
-        let project = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let project = try self.temporaryFolder.makeFolder()
 
         func write(path: String, text: String) throws {
             let url = project.appendingPathComponent(path)

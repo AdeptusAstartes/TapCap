@@ -31,15 +31,30 @@ public protocol TestRunner: Sendable {
     /// Builds the test for the device; each line of output goes to `line`.
     func build(device: any Device, line: @escaping @Sendable (String) -> Void) async throws
 
+    /// Whether something the test needs is started first, by `makeRun`, which takes a few seconds.
+    func prepares(device: any Device) -> Bool
+
     /// The test, ready to start on a device.
-    func makeRun(device: any Device) throws -> any TestRun
+    func makeRun(device: any Device) async throws -> any TestRun
+
+    /// Whether a run can be paused. Only if its steps come from the Mac one at a time: a test that runs on the
+    /// device goes on without the tool that started it.
+    var canPause: Bool { get }
 
     /// Cleans up what the test left running on the device, after its touches are read.
     func cleanUp(device: any Device) async
 }
 
 extension TestRunner {
+    public var canPause: Bool {
+        return false
+    }
+
     public var builds: Bool {
+        return false
+    }
+
+    public func prepares(device: any Device) -> Bool {
         return false
     }
 
@@ -78,6 +93,10 @@ public protocol TestRun: Sendable {
     /// Stops the test, as Ctrl-C would.
     func interrupt()
 
+    /// Holds the test before its next step, if its runner can (`TestRunner.canPause`), until `resume`.
+    func pause()
+    func resume()
+
     /// Waits for the test to end; true if it passed.
     func wait() async -> Bool
 }
@@ -90,6 +109,12 @@ extension TestRun {
     public func saysTestBegan(line: String) -> Bool {
         return false
     }
+
+    public func pause() {
+    }
+
+    public func resume() {
+    }
 }
 
 /// A test run that's one command-line process (`maestro test`, `xcodebuild test-without-building`):
@@ -97,11 +122,15 @@ extension TestRun {
 public final class ProcessTestRun: TestRun {
     private let process: StreamingProcess
     private let testBegan: (@Sendable (String) -> Bool)?
+    private let ended: (@Sendable () -> Void)?
 
-    /// - Parameter testBegan: whether a line of the tool's output says the test has begun, if it says.
-    init(executable: String, arguments: [String], testBegan: (@Sendable (String) -> Bool)? = nil) {
+    /// - Parameters:
+    ///   - testBegan: whether a line of the tool's output says the test has begun, if it says.
+    ///   - ended: what to do once the tool has ended.
+    init(executable: String, arguments: [String], testBegan: (@Sendable (String) -> Bool)? = nil, ended: (@Sendable () -> Void)? = nil) {
         self.process = StreamingProcess(executable: executable, arguments: arguments)
         self.testBegan = testBegan
+        self.ended = ended
     }
 
     public var announcesTest: Bool {
@@ -120,7 +149,17 @@ public final class ProcessTestRun: TestRun {
         self.process.interrupt()
     }
 
+    public func pause() {
+        self.process.pause()
+    }
+
+    public func resume() {
+        self.process.resume()
+    }
+
     public func wait() async -> Bool {
-        return await self.process.wait() == 0
+        let status = await self.process.wait()
+        self.ended?()
+        return status == 0
     }
 }

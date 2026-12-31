@@ -33,10 +33,11 @@ reported again as it grows, so a long swipe can be drawn live while it's still h
 No single log is enough, so each **touch source** picks its own:
 
 - `RecapTouchSource`, for tests: the recap log, with the other fingers from XCTest's steps.
-- `BackBoardTouchSource`, for touches made by hand. It would see a test's touches too, so it's only
-  used when nothing else is touching the screen.
+- `BackBoardTouchSource`, for touches made by hand: every touch the simulator gets, whoever makes it.
 - `MaestroLogSource`: Maestro's driver log.
-- `FallbackTouchSource`, for Maestro's takes: the recap log, backed by the driver log, so an Xcode that rewords its log makes a take less exact instead of empty.
+- `FallbackTouchSource`, for Maestro's takes: backboardd's log, backed by the driver log, so an Xcode that rewords its log makes a take less exact instead of empty.
+  It isn't the recap log because a flow's scripts can have other tools make touches, and only the ones made through XCTest are in
+  that. The catch is that a click in the simulator during the take is drawn too.
 
 There's nowhere better to look. The Mac's side of the simulator (Device Hub and CoreSimulator) logs no
 positions at all, for tests or for mouse clicks.

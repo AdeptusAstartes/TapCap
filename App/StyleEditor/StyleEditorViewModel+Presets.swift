@@ -145,7 +145,7 @@ extension StyleEditorViewModel {
         self.importPresets(from: urls)
     }
 
-    /// Adds presets from files, and picks the first.
+    /// Adds presets from files, and picks the first, unless a take is being recorded.
     func importPresets(from urls: [URL]) {
         var first: CustomPreset?
 
@@ -156,7 +156,7 @@ extension StyleEditorViewModel {
             }
         }
 
-        if let first {
+        if let first, !self.isLocked() {
             self.style = first.style
         }
     }

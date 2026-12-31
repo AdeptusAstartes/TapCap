@@ -14,6 +14,9 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     public var folder: String
     public var recordingStart: Date
 
+    /// Which copy of another take this is, from 1; nil for an original.
+    public var copyNumber: Int?
+
     /// In seconds; nil for takes from before it was saved.
     public var duration: Double?
 
@@ -25,7 +28,10 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     /// What the take's videos were last rendered with, so the app can tell they're out of date.
     public var exportedSettings: TapCapSettings?
 
-    /// What TapCap warned about while recording it.
+    /// Whether its flow had a beat, so its original combined video can have a click track.
+    public var hasBeat: Bool
+
+    /// What there is to warn about: see `Take.warnings`.
     public var warnings: [String]?
 
     public var id: String {
@@ -39,13 +45,15 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
     public init(take: Take) {
         self.folder = take.folder.path
         self.recordingStart = take.record.recordingStart
+        self.copyNumber = take.copyNumber
         self.duration = take.record.duration
         self.device = take.record.device.name
         self.passed = take.record.passed
         self.touches = take.record.touches.count
         self.isExported = take.isExported
         self.exportedSettings = take.record.exportedSettings
-        self.warnings = take.record.warnings
+        self.hasBeat = take.record.beat != nil
+        self.warnings = take.warnings
     }
 
     /// What the test printed during the take, line by line; empty if it printed nothing.
@@ -61,13 +69,21 @@ public struct TakeSummary: Codable, Equatable, Identifiable, Sendable {
         }
     }
 
-    /// A video at the size it was recorded.
-    public func url(of video: TakeVideo) -> URL {
-        return Take.videoFolder(take: self.folderURL, output: nil).appendingPathComponent(video.fileName)
+    /// The sizes it was last rendered at besides its own. One that was turned off since keeps its older videos in the
+    /// take's folder, but isn't here.
+    public var outputs: [VideoOutput] {
+        return (self.exportedSettings?.outputs ?? []).filter { output in
+            return self.has(video: .combined, output: output)
+        }
+    }
+
+    /// A video, at the size it was recorded or an output's.
+    public func url(of video: TakeVideo, output: VideoOutput? = nil) -> URL {
+        return Take.videoFolder(take: self.folderURL, output: output).appendingPathComponent(video.fileName)
     }
 
     /// Whether a video has been written (the recording always has; the others once rendered).
-    public func has(video: TakeVideo) -> Bool {
-        return FileManager.default.fileExists(atPath: self.url(of: video).path)
+    public func has(video: TakeVideo, output: VideoOutput? = nil) -> Bool {
+        return FileManager.default.fileExists(atPath: self.url(of: video, output: output).path)
     }
 }

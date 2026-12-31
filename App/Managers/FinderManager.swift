@@ -51,14 +51,32 @@ final class FinderManager {
         return panel.runModal() == .OK ? panel.urls : []
     }
 
+    /// Asks for a command-line program. Nil if the person cancels.
+    func chooseProgram(startingAt url: URL, message: LocalizedStringResource) -> URL? {
+        let panel = NSOpenPanel()
+        panel.message = String(localized: message)
+        panel.prompt = String(localized: .commonChoose)
+        panel.directoryURL = Self.nearestFolder(to: url)
+
+        // They're often in hidden folders, such as ~/.maestro.
+        panel.showsHiddenFiles = true
+
+        // Homebrew's are links, to a folder named for the version, which is gone after an update.
+        panel.resolvesAliases = false
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
     /// Asks for a folder, which can be made in the panel. Nil if the person cancels.
-    func chooseFolder(startingAt url: URL, message: LocalizedStringResource) -> URL? {
+    ///
+    /// - Parameter showsHiddenFiles: for folders that are often in hidden ones, such as ~/Library.
+    func chooseFolder(startingAt url: URL, message: LocalizedStringResource, showsHiddenFiles: Bool = false) -> URL? {
         let panel = NSOpenPanel()
         panel.message = String(localized: message)
         panel.prompt = String(localized: .commonChoose)
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
+        panel.showsHiddenFiles = showsHiddenFiles
         panel.directoryURL = Self.nearestFolder(to: url)
         return panel.runModal() == .OK ? panel.url : nil
     }
@@ -72,6 +90,29 @@ final class FinderManager {
         }
 
         return folder
+    }
+
+    /// Copies a folder beside itself, named as the Finder would: "… copy", then "… copy 2". Not on the main thread: on
+    /// a disk that can't share the files' contents between copies, a take's videos take a while.
+    ///
+    /// - Returns: the copy.
+    @concurrent
+    nonisolated func duplicate(folder: URL) async throws -> URL {
+        let name = folder.lastPathComponent
+        let original = name.range(of: " copy").map { range in
+            return String(name[..<range.lowerBound])
+        } ?? name
+
+        var copy = folder.deletingLastPathComponent().appendingPathComponent("\(original) copy")
+        var number = 2
+
+        while FileManager.default.fileExists(atPath: copy.path) {
+            copy = folder.deletingLastPathComponent().appendingPathComponent("\(original) copy \(number)")
+            number += 1
+        }
+
+        try FileManager.default.copyItem(at: folder, to: copy)
+        return copy
     }
 
     /// Puts something back from the Trash where it was (Undo of Move to Trash).

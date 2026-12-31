@@ -10,12 +10,13 @@ import Testing
 @testable import TapCapCore
 
 struct MaestroWorkspaceTests {
+    private let temporaryFolder = TemporaryFolder()
 
     private static let flow = "appId: com.example.app\n---\n- launchApp\n"
 
     /// A workspace folder with these files (paths relative to it).
     private func makeWorkspace(files: [String: String]) throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-workspace-\(UUID().uuidString)")
+        let folder = try self.temporaryFolder.makeFolder()
 
         for (path, text) in files {
             let url = folder.appendingPathComponent(path)

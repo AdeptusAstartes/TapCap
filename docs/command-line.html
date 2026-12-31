@@ -104,6 +104,8 @@
 <tr><td><code>--size</code></td><td>The touches' size in video pixels, from 30 to 200.</td></tr>
 <tr><td><code>--effects</code></td><td>All the effects you want on, separated by commas, or <code>none</code>. Any you leave out are turned off. You can only have one distortion at a time.</td></tr>
 <tr><td><code>--outputs</code></td><td>All the <a href="outputs.html#sizes">extra sizes</a> you want, separated by commas, or <code>none</code>: <code>appStorePreview</code>, <code>square</code>, and <code>widescreen</code>.</td></tr>
+<tr><td><code>--status-bar</code></td><td>Records with a clean status bar: 9:41 on iOS or 12:00 on Android, with full battery and signal. <code>--no-status-bar</code> turns it off. It only changes new takes.</td></tr>
+<tr><td><code>--click-track</code></td><td>Puts a click on each beat in the combined video, for a Maestro flow that <a href="precise-touches.html#beat">sets <code>BPM</code></a>. <code>--no-click-track</code> turns it off. Run <code>tapcap overlay</code> to change a take you already have.</td></tr>
 <tr><td><code>--list</code></td><td>Lists the presets and effects.</td></tr>
 </table>
 <p>To change another project, add its project file or a Maestro flow in it, such as <code>tapcap style MyApp.tapcap --size 120</code>. Otherwise it's the last project you used.</p>
@@ -134,9 +136,18 @@
 <p><code>list</code>, <code>show</code>, and <code>edit</code> also take a Maestro flow, and with nothing given they use the last project used.</p>
 </section>
 
+<section id="guide">
+<h2>tapcap guide</h2>
+<p>Prints the instructions TapCap gives AI agents. You can read them, too, or give them to an agent that doesn't use TapCap's MCP server.</p>
+<p class="caption">How to plan and write a good video:</p>
+<pre><code>tapcap guide</code></pre>
+<p class="caption">How to make <a href="precise-touches.html">exact touches</a> in a Maestro flow, with the script to use:</p>
+<pre><code>tapcap guide finger-scripts</code></pre>
+</section>
+
 <section id="mcp">
 <h2>tapcap mcp</h2>
-<p>Lets an AI agent use TapCap, through the Model Context Protocol (MCP). You don't run this yourself: the agent starts it. It can find your devices, flows, and tests, record a take, change the style, render a take again, and look at frames of the video. It can't delete takes.</p>
+<p>Lets an AI agent use TapCap, through the Model Context Protocol (MCP). You don't run this yourself: the agent starts it. It can find your devices, flows, and tests, record a take, change the style, render a take again, and look at frames of the video. It can also move takes it just recorded to the Trash, and it's told to ask you first.</p>
 <p>See <a href="ai-agents.html">AI Agents</a> to add it to Claude, ChatGPT, Codex, or Claude Code.</p>
 </section>
 </main>

@@ -10,10 +10,11 @@ import Testing
 @testable import TapCapCore
 
 struct TapCapVersionTests {
+    private let temporaryFolder = TemporaryFolder()
 
     // The command-line tool has the version of the app it's in, even run through a symlink.
     @Test func toolHasItsAppsVersion() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)")
+        let folder = try self.temporaryFolder.makeFolder()
         let contents = folder.appendingPathComponent("TapCap.app/Contents")
         let tool = contents.appendingPathComponent("Helpers/tapcap")
         let link = folder.appendingPathComponent("tapcap")

@@ -60,5 +60,8 @@ enum Requirements {
         }
 
         setenv("GRADLE_USER_HOME", home + "/.gradle", 1)
+
+        // Gradle otherwise keeps a process running for hours, and the Dock shows TapCap as still running because of it.
+        setenv("GRADLE_OPTS", "-Dorg.gradle.daemon=false", 1)
     }
 }

@@ -35,11 +35,19 @@ final class TakesViewModel {
     private(set) var playingID: String?
     private(set) var playingVideo: TakeVideo = .combined
 
+    /// The size it's playing at, or nil for the size it was recorded.
+    private(set) var playingOutput: VideoOutput?
+
     /// An error to show in an alert.
     var errorMessage: String?
 
     /// Called when another take starts playing, or none (with its ID, or nil).
     @ObservationIgnored var playingChanged: ((String?) -> Void)?
+
+    /// The presets people made, for the names of the styles copies were rendered in. Set by the app.
+    @ObservationIgnored var customPresets: () -> [CustomPreset] = {
+        return []
+    }
 
     private let document: DocumentViewModel
     private let playback: PlaybackViewModel
@@ -51,6 +59,13 @@ final class TakesViewModel {
     /// The window's, for Edit ▸ Undo of Move to Trash. Set by the app.
     @ObservationIgnored weak var undoManager: UndoManager?
 
+    /// The takes that aren't copies of another, newest first.
+    var originalTakes: [TakeSummary] {
+        return self.takes.filter { take in
+            return take.copyNumber == nil
+        }
+    }
+
     /// The take playing.
     var playing: TakeSummary? {
         return self.takes.first { take in
@@ -58,14 +73,30 @@ final class TakesViewModel {
         }
     }
 
-    /// When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM", or nil.
+    /// When the take playing was recorded, as "Dec 16, 2026 at 10:35:26 AM", and whether it's a copy, or nil.
     var playingDate: String? {
-        return self.playing?.recordingStart.formatted(date: .abbreviated, time: .standard)
+        return self.playing?.title
     }
 
-    /// Which of the take's videos the player is playing: "Combined", or nil.
+    /// Which of the take's videos the player is playing: "Combined", or for a take with other sizes, "Original · Combined".
+    /// Nil if none is.
     var playingVideoTitle: String? {
-        return self.playing == nil ? nil : String(localized: .core(name: self.playingVideo.title))
+        guard let playing = self.playing else {
+            return nil
+        }
+
+        let video = String(localized: .core(name: self.playingVideo.title))
+
+        if playing.outputs.isEmpty {
+            return video
+        }
+
+        return "\(Self.sizeTitle(output: self.playingOutput)) · \(video)"
+    }
+
+    /// What a size is called: "App Store Preview", or "Original" for the size a take was recorded.
+    static func sizeTitle(output: VideoOutput?) -> String {
+        return String(localized: .core(name: output?.title ?? Take.originalFolderName))
     }
 
     /// What the preview shows of the take: "In the current style", or nil.
@@ -98,6 +129,17 @@ final class TakesViewModel {
         return self.isRenderedInCurrentStyle == false
     }
 
+    /// Whether Click Track was turned on or off since the video playing was rendered. Only the original combined video
+    /// has clicks, and only if the take's flow had a beat.
+    var isClickTrackOutOfDate: Bool {
+        guard let take = self.playing, take.hasBeat, take.isExported, self.playingVideo == .combined, self.playingOutput == nil,
+              let rendered = take.exportedSettings else {
+            return false
+        }
+
+        return rendered.clickTrack != self.document.hasClickTrack
+    }
+
     /// Whether a preview in the current style would show something the take's rendered video doesn't. With nothing
     /// to compare, it would.
     var hasStyleChanges: Bool {
@@ -123,6 +165,17 @@ final class TakesViewModel {
 
     var canRender: Bool {
         return self.playingID != nil && !self.recording.isBusy
+    }
+
+    /// Whether the style can go back to the playing take's: not while another take is being made, which locks it.
+    var canUsePlayingStyle: Bool {
+        return !self.recording.isTaking
+    }
+
+    /// Whether a take can be picked in the sidebar: not during a take or a preview, since playing one would replace the
+    /// live view.
+    var canPickTakes: Bool {
+        return !self.recording.isTaking && !self.recording.isPreviewing
     }
 
     /// Whether takes can be rendered or moved to the Trash: not while one is being made.
@@ -177,8 +230,8 @@ final class TakesViewModel {
     }
 
     /// Plays one of a take's videos.
-    func play(take: TakeSummary, video: TakeVideo) {
-        self.selection = [Self.selectionID(take: take, video: video)]
+    func play(take: TakeSummary, video: TakeVideo, output: VideoOutput?) {
+        self.selection = [Self.selectionID(take: take, video: video, output: output)]
     }
 
     func stopPlaying() {
@@ -194,8 +247,13 @@ final class TakesViewModel {
     }
 
     /// The sidebar's selection for one of a take's videos: the video's path.
-    static func selectionID(take: TakeSummary, video: TakeVideo) -> String {
-        return take.url(of: video).path
+    static func selectionID(take: TakeSummary, video: TakeVideo, output: VideoOutput? = nil) -> String {
+        return take.url(of: video, output: output).path
+    }
+
+    /// The sidebar's selection for one of a take's sizes, which plays its combined video: the size's folder.
+    static func selectionID(take: TakeSummary, output: VideoOutput?) -> String {
+        return Take.videoFolder(take: take.folderURL, output: output).path
     }
 
     /// The sidebar's selection changed: work out the take and video, and play it.
@@ -204,6 +262,7 @@ final class TakesViewModel {
             let wasPlaying = self.playingID != nil
             self.playingID = nil
             self.playingVideo = .combined
+            self.playingOutput = nil
             self.playback.load(folder: nil, video: .combined)
             self.takePreview.load(folder: nil)
             self.recording.show(take: nil)
@@ -224,11 +283,15 @@ final class TakesViewModel {
         let video = TakeVideo.allCases.first { video in
             return takeID != selected && video.fileName == URL(fileURLWithPath: selected).lastPathComponent
         }
+        let output = VideoOutput.allCases.first { output in
+            return selected.hasPrefix(Take.videoFolder(take: URL(fileURLWithPath: takeID), output: output).path)
+        }
 
         let isOtherTake = takeID != self.playingID
         self.playingID = takeID
         self.playingVideo = video ?? .combined
-        self.playback.load(folder: URL(fileURLWithPath: takeID), video: self.playingVideo)
+        self.playingOutput = output
+        self.playback.load(folder: URL(fileURLWithPath: takeID), video: self.playingVideo, output: output)
         self.takePreview.load(folder: URL(fileURLWithPath: takeID))
 
         // Another of the same take's videos keeps the drawer, and the center, as they are.
@@ -238,12 +301,10 @@ final class TakesViewModel {
         }
     }
 
-    /// The take something selected belongs to: itself, or the take whose video it is.
+    /// The take something selected belongs to: itself, or the take whose size or video it is.
     private func takeID(of selected: String) -> String {
         let take = self.takes.first { take in
-            return take.id == selected || TakeVideo.allCases.contains { video in
-                return Self.selectionID(take: take, video: video) == selected
-            }
+            return take.id == selected || selected.hasPrefix(take.id + "/")
         }
 
         return take?.id ?? selected
@@ -288,7 +349,53 @@ final class TakesViewModel {
     /// A render has replaced the playing take's videos.
     func renderEnded() async {
         await self.refresh()
-        self.playback.reload()
+
+        // The size playing isn't made any more: back to the original.
+        if let playing = self.playing, let output = self.playingOutput, !playing.outputs.contains(output) {
+            self.play(take: playing)
+        } else {
+            self.playback.reload()
+        }
+    }
+
+    // MARK: - Copies
+    /// A take's copies, oldest first. A copy has none: a copy of it is another of the original's.
+    func copies(of take: TakeSummary) -> [TakeSummary] {
+        guard take.copyNumber == nil else {
+            return []
+        }
+
+        return self.takes.filter { other in
+            return other.copyNumber != nil && other.recordingStart == take.recordingStart
+        }
+    }
+
+    /// The style a take was rendered in, "Disc, Pop · #FF0000 · Ripple", or that it hasn't been. Nil if it has, but
+    /// its style wasn't saved.
+    func styleTitle(of take: TakeSummary) -> String? {
+        guard take.isExported else {
+            return String(localized: .takeNotRendered)
+        }
+
+        guard let style = take.exportedSettings?.style else {
+            return nil
+        }
+
+        let customPreset = self.customPresets().first { preset in
+            return preset.id == style.customPresetID
+        }
+        let builtInName = style.startingPreset.map { preset in
+            return String(localized: .core(name: preset.name))
+        }
+        let look = [style.indicator.localizedTitle, customPreset?.name ?? builtInName].compactMap { name in
+            return name
+        }.joined(separator: ", ")
+
+        let effects = Effect.allCases.filter { effect in
+            return style.isOn(effect: effect)
+        }.map(\.localizedTitle)
+
+        return ([look] + (style.usesColor ? [style.color] : []) + effects).joined(separator: " · ")
     }
 
     // MARK: - The sidebar's menus
@@ -339,6 +446,41 @@ final class TakesViewModel {
         await self.delete(folders: takes.map { take in
             return take.folder
         })
+    }
+
+    /// Makes a copy of a take, with its recording, touches, and videos, and selects it. Rendered again in another
+    /// style, it leaves the original as it was.
+    func duplicate(take: TakeSummary) async {
+        guard self.canChangeTakes else {
+            return
+        }
+
+        do {
+            let copy = try await self.finderManager.duplicate(folder: take.folderURL)
+            await self.refresh()
+
+            // The copy is listed under the original, which may be closed.
+            let original = self.originalTakes.first { other in
+                return other.recordingStart == take.recordingStart
+            }
+
+            if let original {
+                self.setExpanded(take: original, expanded: true)
+            }
+
+            self.selection = [copy.path]
+
+            self.undoManager?.registerUndo(withTarget: self) { target in
+                Task {
+                    target.stopPlaying()
+                    await target.delete(folders: [copy.path])
+                }
+            }
+
+            self.undoManager?.setActionName(String(localized: .takeDuplicate))
+        } catch {
+            self.errorMessage = String(localized: .takeErrorDuplicate(reason: error.localizedDescription))
+        }
     }
 
     /// Moves a take that can't be read to the Trash.

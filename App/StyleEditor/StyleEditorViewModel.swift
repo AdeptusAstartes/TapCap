@@ -37,6 +37,15 @@ final class StyleEditorViewModel {
         return nil
     }
 
+    /// Whether a take is being recorded or rendered, which locks the style: the take keeps the one it started with.
+    /// Set by the app, and observed like `takeStyle`.
+    @ObservationIgnored var isLocked: () -> Bool = {
+        return false
+    }
+
+    /// The style changes are compared with once a preview has started, or nil (see `previewBegan`).
+    private(set) var heldStyle: HeldStyle?
+
     /// One-click colors: pure, full-strength colors, plus white and black.
     static let swatches: [(name: String, hex: String)] = [
         ("White", "#FFFFFF"),
@@ -74,9 +83,19 @@ final class StyleEditorViewModel {
         return self.kind.indicator.presetGroups
     }
 
-    /// What's been changed in the style, since the selected take or, with none, the preset.
+    /// What's been changed in the style, since the selected take, since previewing began, or with neither, the preset.
     var differences: StyleDifferences {
-        return StyleDifferences(style: self.style, reference: self.takeStyle(), customPreset: self.customPreset)
+        return StyleDifferences(style: self.style, reference: self.reference, customPreset: self.customPreset)
+    }
+
+    /// Whether changes are compared with a take, not with the style there was when previewing began.
+    var isComparedWithTake: Bool {
+        return self.takeStyle() != nil || self.heldStyle?.isTakes == true
+    }
+
+    /// The whole style that changes are compared with, and Reset Style goes back to; nil if there's only the preset.
+    private var reference: TouchStyle? {
+        return self.takeStyle() ?? self.heldStyle?.style
     }
 
     init(presetManager: PresetManager = PresetManager()) {
@@ -89,23 +108,40 @@ final class StyleEditorViewModel {
         return RenderManager.shared.picture(kind: kind, isDark: isDark)
     }
 
-    // MARK: - Undoing changes
-    /// Puts every setting back to the selected take's style.
-    func resetStyle() {
+    // MARK: - Previewing
+    /// A preview is starting, which deselects the take. Changes are still compared with that take, or with none, with
+    /// the style as it is now. Another preview changes nothing: trying a style out isn't deciding on it, so what's
+    /// been changed stays marked until a take is recorded or selected.
+    func previewBegan() {
         if let take = self.takeStyle() {
-            self.style = take
+            self.heldStyle = HeldStyle(style: take, isTakes: true)
+        } else if self.heldStyle == nil {
+            self.heldStyle = HeldStyle(style: self.style, isTakes: false)
+        }
+    }
+
+    /// A take was selected, or another project opened, so what was being previewed is no longer the comparison.
+    func forgetHeldStyle() {
+        self.heldStyle = nil
+    }
+
+    // MARK: - Undoing changes
+    /// Puts every setting back to the style they're compared with.
+    func resetStyle() {
+        if let reference = self.reference {
+            self.style = reference
         }
     }
 
     /// Puts what the preset decides back to the take's or, with no take, the preset's. That's everything for the
     /// person's own preset; a built-in one leaves color, size, and which effects are on.
     func resetPreset() {
-        if self.takeStyle() == nil, let customPreset = self.customPreset {
+        if self.reference == nil, let customPreset = self.customPreset {
             self.style = customPreset.style
             return
         }
 
-        guard var original = self.takeStyle() ?? self.style.startingPreset?.applied(keeping: self.style) else {
+        guard var original = self.reference ?? self.style.startingPreset?.applied(keeping: self.style) else {
             return
         }
 
@@ -356,4 +392,12 @@ final class StyleEditorViewModel {
             self.styleChanged?()
         }
     }
+}
+
+/// A style to compare changes with while previewing.
+struct HeldStyle {
+    let style: TouchStyle
+
+    /// Whether it's the style of the take that was selected.
+    let isTakes: Bool
 }

@@ -19,8 +19,8 @@ enum MCPServer {
     TapCap records a Maestro flow, an XCUITest, or an Android UI test on a running iOS Simulator or Android emulator \
     on the person's Mac, and draws every touch on the video. All paths are full paths on that Mac.
 
-    If someone wants an App Store preview or another video, and there's no flow or test that shows what they want, call \
-    preview_guide first: it says how to make one with them.
+    Before you write or change a flow or test for a video, such as an App Store preview, call preview_guide: it says how to \
+    do it with the person. To record a flow or test as it is, you don't need it.
 
     To record: list_devices, list_tests if you don't know the flow or test, then record_take. A build and a recording can take \
     minutes, so record_take returns early: call check_progress until it's finished. A take is rendered when it's \

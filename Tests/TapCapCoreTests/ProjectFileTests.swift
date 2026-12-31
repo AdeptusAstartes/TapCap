@@ -10,9 +10,10 @@ import Testing
 @testable import TapCapCore
 
 struct ProjectFileTests {
+    private let temporaryFolder = TemporaryFolder()
 
     private func makeFolder(named names: [String] = []) throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)").standardizedFileURL
+        let folder = try self.temporaryFolder.makeFolder()
 
         for name in [""] + names {
             try FileManager.default.createDirectory(at: folder.appendingPathComponent(name), withIntermediateDirectories: true)

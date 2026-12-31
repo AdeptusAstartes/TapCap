@@ -9,8 +9,8 @@ import TapCapCore
 import ColorSelector
 import SwiftUI
 
-/// What each take makes, in a popover from the toolbar's Outputs button: a checkbox for each output, and the
-/// letterbox color, around the screen where its shape doesn't fill the frame. Saved in the project's TapCap file.
+/// What each take makes, in a popover from the toolbar's Outputs button: a checkbox for each output, the letterbox
+/// color, around the screen where its shape doesn't fill the frame, and the click track. Saved in the project's TapCap file.
 struct OutputsPopover: View {
     let documentViewModel: DocumentViewModel
     let devicesViewModel: DevicesViewModel
@@ -45,6 +45,17 @@ struct OutputsPopover: View {
                 // No title: the row's own label names it.
                 ColorSelector(nsColor: self.letterboxColor, arrowEdge: .bottom)
             }
+
+            Divider()
+
+            Toggle(isOn: self.clickTrack) {
+                OutputChoiceLabel(title: .outputsClickTrack,
+                                  detail: self.documentViewModel.hasBeat ? .outputsClickTrackDetail : .outputsClickTrackNoBeat)
+            }
+            .toggleStyle(.checkbox)
+            .tint(.raspberry)
+            .disabled(!self.documentViewModel.hasBeat)
+            .accessibilityIdentifier("Click Track")
         }
         .padding(16)
         .frame(width: 320)
@@ -61,6 +72,17 @@ struct OutputsPopover: View {
                         self.documentViewModel.set(output: output, included: chosen.contains(output))
                     }
                 }
+            }
+        )
+    }
+
+    private var clickTrack: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.documentViewModel.hasClickTrack
+            },
+            set: { isOn in
+                self.documentViewModel.set(hasClickTrack: isOn)
             }
         )
     }

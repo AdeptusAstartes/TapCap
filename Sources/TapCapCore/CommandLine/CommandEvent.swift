@@ -35,6 +35,9 @@ public enum CommandEvent: Codable, Sendable {
     /// `passed` is nil for a take that was stopped.
     case recorded(folder: URL, passed: Bool?)
 
+    /// A preview, which leaves no take. `passed` is nil if it was stopped.
+    case previewed(passed: Bool?)
+
     /// Each take moved to the Trash, and where it is there, so the app can put it back (Undo).
     case deleted([TrashedTake])
     case takes([TakeSummary], unreadable: [UnreadableTake])

@@ -1,4 +1,5 @@
-# Runs every test that doesn't need a running emulator, on every pull request and every push to master.
+# Runs every test that doesn't need a running emulator, on every pull request and every push to master, unless
+# nothing but the docs changed. Merging one of the maintainer's own pull requests doesn't repeat them, either.
 # GitHub's Xcode 27 image has what the tests that skip elsewhere need: Java, the Android SDK, and iOS
 # simulators. The take tests (Scripts/test-takes.sh) and the UI tests still need a person's Mac: Android
 # emulators don't run on these Apple-silicon machines.
@@ -27,6 +28,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       code: ${{ steps.check.outputs.code }}
     steps:
@@ -37,26 +39,58 @@ jobs:
       - id: check
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          PULL_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PULL_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # On master, compared with the last commit whose tests really ran and passed. The push before could have
-          # been cancelled by this one, or have skipped its tests, and then its code would never be tested.
-          if [ -z "$BASE" ]; then
-            runs="repos/$GITHUB_REPOSITORY/actions"
+          # The newest commit on a branch whose tests really ran and passed. A run can also pass by skipping its tests.
+          # The branch can be in a fork, for a pull request.
+          last_tested() {
+            local event=$1 branch=$2 repository=$3 run commit passed
 
             while read -r run commit; do
-              passed=$(gh api "$runs/runs/$run/jobs" --jq '[.jobs[] | select(.conclusion == "success") | .name]
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '[.jobs[]
+                | select(.conclusion == "success") | .name]
                 | contains(["Package and command-line tests", "App tests"])' < /dev/null || true)
 
               if [ "$passed" = "true" ]; then
-                BASE=$commit
+                echo "$commit"
                 break
               fi
-            done < <(gh api "$runs/workflows/tests.yml/runs?branch=master&event=push&status=success&per_page=30" \
-              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' || true)
+            done < <(REPOSITORY=$repository gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs" \
+              -f status=success -f per_page=30 -f event="$event" -f branch="$branch" \
+              --jq '.workflow_runs[] | select(.head_repository.full_name == env.REPOSITORY) | "\(.id) \(.head_sha)"' || true)
+          }
 
-            echo "Last tested: ${BASE:-none found}"
+          # What's new is whatever changed since the last commit tested on the same branch. The push before could have
+          # been cancelled by this one, or have skipped its tests, and then its code would never be tested.
+          if [ -n "$PULL_BRANCH" ]; then
+            tested=$(last_tested pull_request "$PULL_BRANCH" "$PULL_REPOSITORY")
+          else
+            # Merging one of the maintainer's own pull requests: its tests count as master's.
+            tested=""
+            merged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[]
+              | select(.base.ref == "master" and .user.login == env.GITHUB_REPOSITORY_OWNER
+                and .head.repo.full_name == env.GITHUB_REPOSITORY) | .head.ref][0] // ""') || merged=""
+
+            if [ -n "$merged" ]; then
+              tested=$(last_tested pull_request "$merged" "$GITHUB_REPOSITORY")
+            fi
+
+            if [ -z "$tested" ]; then
+              tested=$(last_tested push master "$GITHUB_REPOSITORY")
+            fi
           fi
+
+          # A pull request that hasn't been tested yet is compared with master.
+          BASE=${tested:-$BASE}
+
+          # The commit may not be in this branch's history, after a rebase or a squash.
+          if [ -n "$BASE" ]; then
+            git fetch --quiet origin "$BASE" || true
+          fi
+
+          echo "Compared with: ${BASE:-nothing}"
 
           # Anything that can't be compared runs the tests.
           code=true
@@ -69,7 +103,7 @@ jobs:
               | grep -vE '^(---|\+\+\+) |^[-+] *"(MARKETING_VERSION|CURRENT_PROJECT_VERSION)": "[0-9.]+",?$' || true)
 
             if [ -z "$files" ] || { [ "$files" = "TapCap.xcodeproj/project.xcproj" ] && [ -z "$project" ]; }; then
-              echo "Only the docs, the release notes, or the version changed, so the tests are skipped."
+              echo "Nothing but the docs, the release notes, or the version is new since then, so the tests are skipped."
               code=false
             fi
           fi

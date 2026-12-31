@@ -13,7 +13,7 @@ the touches come from is the device's answer, since it depends on both (see `Dev
 | Runs on | iOS, Android | iOS | iOS, Android |
 | Runs | `maestro test` | `xcodebuild test-without-building` | nothing: records until stopped |
 | Builds first | no | yes | no |
-| Touches from (on iOS) | the recap log, backed by Maestro's driver log | the recap log | backboardd |
+| Touches from (on iOS) | backboardd, backed by Maestro's driver log | the recap log | backboardd |
 | Left behind | a driver that breaks the next take | nothing | nothing |
 
 ## Leftovers
@@ -26,6 +26,15 @@ start another, and fails two minutes later with "iOS driver not ready in time". 
   TapCap explains and **asks** before stopping it, since it may be someone's open session.
 
 Drivers are found by the simulator's UDID, so one on another simulator is left alone.
+
+## Flows that move the finger themselves
+
+Maestro's swipes are one straight move, and the screen coasts after them. A flow's scripts can do better by moving the
+finger one position at a time, through the web server that `maestro mcp` has for its viewer. `MaestroRunner` looks for
+`TAPCAP_TOUCH_PORT` in the flow and everything it runs, and only then starts that server (`MaestroTouchServer`), gives the
+flow its port, and stops it when the flow ends. It never makes a touch of its own.
+
+`TestBed/maestro/scripted/` has an example. `FingerScriptGuide` gives AI agents the same script, and a test checks that they match.
 
 ## Adding a runner
 

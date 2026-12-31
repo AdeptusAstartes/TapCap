@@ -162,7 +162,8 @@ public enum TakeExporter {
             report(0, Double(done) / Double(max(total, 1)))
         }
 
-        try await CombinedVideoWriter.write(overlay: overlay, over: take.recordingURL, fps: frameRate, to: rendered.combinedURL, renderer: renderer) { done, total in
+        try await CombinedVideoWriter.write(overlay: overlay, over: take.recordingURL, fps: frameRate, to: rendered.combinedURL, renderer: renderer,
+                                            clicks: self.clicks(of: take, settings: settings, touches: touches)) { done, total in
             report(1, done / max(total, 0.001))
         }
 
@@ -186,6 +187,16 @@ public enum TakeExporter {
         return Exported(outputs: outputs.map(\.output), warnings: warnings)
     }
 
+    /// The take's click track, if it's asked for and the take's flow had a beat. Only the combined video at the size it was
+    /// recorded gets it: the outputs are for showing people, so they stay silent.
+    private static func clicks(of take: Take, settings: TapCapSettings, touches: [Touch]) -> ClickTrack? {
+        guard settings.clickTrack, let beat = take.record.beat, let first = beat.first(touches: touches) else {
+            return nil
+        }
+
+        return ClickTrack(firstBeat: first, interval: beat.interval)
+    }
+
     /// The outputs the settings ask for that there are for this take, each with its size, and warnings about them.
     private static func outputs(of take: Take, settings: TapCapSettings, info: VideoInfo) -> ([(output: VideoOutput, size: CGSize)], [String]) {
         let platform = take.record.device.platform ?? .iOS
@@ -205,9 +216,8 @@ public enum TakeExporter {
 
             outputs.append((output, size))
 
-            if output == .appStorePreview && !(15...30).contains(info.duration) {
-                warnings.append(String(format: "The App Store preview is %.1f seconds long. App Store Connect only takes previews 15 to 30 seconds long.",
-                                       info.duration))
+            if let warning = output.lengthWarning(duration: info.duration) {
+                warnings.append(warning)
             }
         }
 

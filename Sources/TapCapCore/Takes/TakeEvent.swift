@@ -9,6 +9,12 @@ import Foundation
 
 public enum TakePhase: String, Codable, Sendable {
     case building
+
+    /// The server a flow's scripts move the finger with is starting (`MaestroTouchServer`), before the test's tool does.
+    case preparing
+
+    /// The test's tool is starting up, which can take several seconds. The test hasn't begun.
+    case starting
     case recording
     case running
     case stopping

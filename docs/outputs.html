@@ -25,14 +25,14 @@
 
 <section id="videos">
 <h2>The three videos</h2>
-<p>Every take makes three videos, at the size the simulator or emulator recorded, in the take's <code>Original</code> folder:</p>
+<p>Every take makes three videos, in a folder named <code>Original</code>. Original means the size: they're as big as the simulator's or emulator's own screen. It doesn't mean untouched, because one of the three has your touches drawn in.</p>
 <table>
 <tr><th>File</th><th>What it is</th><th>What it's for</th></tr>
 <tr><td><code>recording.mov</code></td><td>The simulator's or emulator's own recording, untouched.</td><td>The source. Edit it when you want the app on its own.</td></tr>
 <tr><td><code>touch-overlay.mov</code></td><td>The touches alone, on a transparent background (ProRes 4444 with alpha).</td><td>A track above the recording in a video editor, where you can move, retime, fade, or recolor the touches. <a href="#distortion">Distortion effects</a> are different.</td></tr>
-<tr><td><code>combined.mp4</code></td><td>The two together.</td><td>Uploading or sharing as it is, without an editor.</td></tr>
+<tr><td><code>combined.mp4</code></td><td>The two together.</td><td>Uploading, sharing, or editing, when you don't need to change the touches.</td></tr>
 </table>
-<p>They're three files because people finish videos differently. Some upload <code>combined.mp4</code> straight away. Others edit, and an editor needs the app and the touches apart: once touches are drawn into the picture, they can't be moved, retimed, or taken out. The touch layer lines up with the recording exactly, frame for frame.</p>
+<p>They're three files because people finish videos differently. For many videos, <code>combined.mp4</code> is all you need, whether you upload it as it is or edit it first. But once touches are drawn into the picture, they can't be moved, retimed, or taken out. If you want to do that, use the other two. The touch layer lines up with the recording exactly, frame for frame.</p>
 </section>
 
 <section id="sizes">
@@ -50,15 +50,39 @@
 <li><strong>An App Store preview does what Apple's iMovie does with one.</strong> An iPhone's screen is a little narrower than its preview's shape, so it's scaled to fill the frame and a few pixels come off the top and bottom. An iPad whose screen is a different shape from its preview (all but the 13-inch) would lose too much that way, so it's letterboxed.</li>
 </ul>
 <p>The touch layer is placed the same way, with clear bars, so it still lines up over the recording.</p>
-<p>App Store previews are H.264 at 30 frames a second with a silent stereo track, within <a href="https://developer.apple.com/help/app-store-connect/reference/app-preview-specifications">App Store Connect's requirements</a>. Apple takes previews from 15 to 30 seconds long, and TapCap says so when a take is outside that.</p>
+<p>App Store previews are H.264 at 30 frames a second with a silent stereo track, within <a href="https://developer.apple.com/help/app-store-connect/reference/app-preview-specifications">App Store Connect's requirements</a>. Apple takes previews from 15 to 30 seconds long, and TapCap says so when a take is outside that. If you're going to cut the video down in an editor, you can ignore that warning. The video is made either way, at its full length.</p>
 <p>Outputs are saved with the project, so <code>tapcap take</code> makes the same ones. Re-render makes them again in the current style. A folder from an output you've since unchecked is left where it is.</p>
+<p>Outputs also has Click Track, for Maestro flows with touches on a beat. It adds clicks to the combined video in <code>Original</code>, and never to the other sizes. See <a href="precise-touches.html#beat">Keeping a beat</a>.</p>
+</section>
+
+<section id="which">
+<h2>Which video to use</h2>
+<table>
+<tr><th>To…</th><th>Use</th></tr>
+<tr><td>Upload an App Store preview</td><td><code>combined.mp4</code> in <code>App Store</code></td></tr>
+<tr><td>Share a video, or put it on your website</td><td><code>combined.mp4</code> in <code>Original</code>, <code>Square</code>, or <code>16x9</code></td></tr>
+<tr><td>Edit it yourself</td><td><code>combined.mp4</code>. If you want to move, fade, or recolor the touches, use <code>recording.mov</code> and <code>touch-overlay.mov</code> from the same folder instead.</td></tr>
+</table>
+<p>When you click a take in TapCap, it plays the combined video in Original. To play another size, click the arrow beside the take, then click the size. The name above the video says which one you're watching.</p>
 </section>
 
 <section id="editor">
 <h2>In a video editor</h2>
 <p>TapCap isn't a video editor. To add title cards, labels, music, or transitions, bring its videos into one.</p>
-<p>Put <code>recording.mov</code> on one track and <code>touch-overlay.mov</code> on the track above it, both starting at the same frame. Final Cut Pro, Premiere, DaVinci Resolve, and other editors that read ProRes 4444 keep its transparency, so you see your app through it.</p>
+<p>The simplest way is to edit <code>combined.mp4</code>, with the touches already in it. To change the touches in your editor, keep them on a track of their own: put <code>recording.mov</code> on one track and <code>touch-overlay.mov</code> on the track above it, both starting at the same frame. Final Cut Pro, Premiere, DaVinci Resolve, and other editors that read ProRes 4444 keep its transparency, so you see your app through it.</p>
 <!-- Screenshot: the two tracks in an editor's timeline. -->
+</section>
+
+<section id="two-styles">
+<h2>Two styles in one video</h2>
+<p>To switch from one touch style to another partway through a video, use two copies of the same take:</p>
+<ol>
+<li>Right-click the take and choose Duplicate.</li>
+<li>With the copy selected, change the style and click Re-render.</li>
+<li>In your editor, put the take's <code>recording.mov</code> on the bottom track, and the <code>touch-overlay.mov</code> from each of the two above it, all starting at the same frame.</li>
+<li>Cut from one overlay to the other between touches.</li>
+</ol>
+<p>The touches line up because both copies come from one recording. Recording the automation a second time won't work, because its timing is never exactly the same twice.</p>
 </section>
 
 <section id="distortion">

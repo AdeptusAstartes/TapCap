@@ -77,6 +77,26 @@ public struct Take: Equatable, Sendable {
     public var folder: URL
     public var record: TakeRecord
 
+    /// Which copy of another take in its folder this is, from 1; nil for an original. Worked out by `scan`, not saved.
+    public var copyNumber: Int?
+
+    /// What there is to warn about: what went wrong while it was recorded, and what's wrong with the videos it was
+    /// last rendered to.
+    public var warnings: [String] {
+        let platform = self.record.device.platform ?? .iOS
+        let outputs = self.isExported ? self.record.exportedSettings?.outputs ?? [] : []
+
+        let aboutVideos = outputs.compactMap { output -> String? in
+            guard output.isMade(platform: platform), let duration = self.record.duration else {
+                return nil
+            }
+
+            return output.lengthWarning(duration: duration)
+        }
+
+        return (self.record.warnings ?? []) + aboutVideos
+    }
+
     public var recordingURL: URL {
         return self.url(of: .recording)
     }
@@ -168,13 +188,18 @@ public struct Take: Equatable, Sendable {
             return try Date(text, strategy: Self.dateFormat)
         }
 
-        let take: Take
+        var take: Take
 
         do {
             let upgraded = try JSONSerialization.data(withJSONObject: object)
             take = Take(folder: folder, record: try decoder.decode(TakeRecord.self, from: upgraded))
         } catch {
             throw TakeError.damaged(folder, String(describing: error))
+        }
+
+        // TapCap 1.0.0 and earlier saved this one, which `warnings` works out now.
+        take.record.warnings?.removeAll { warning in
+            return warning.hasPrefix("The App Store preview is ")
         }
 
         // Save an upgraded record, so the upgrade happens once.
@@ -274,14 +299,49 @@ public struct Take: Equatable, Sendable {
             }
         }
 
-        let sortedTakes = takes.sorted { first, second in
-            return first.record.recordingStart > second.record.recordingStart
-        }
+        let sortedTakes = Self.numberingCopies(takes: takes)
         let sortedUnreadable = unreadable.sorted { first, second in
             return first.name > second.name
         }
 
         return (sortedTakes, sortedUnreadable)
+    }
+
+    /// Sorts takes newest first, with each one's copies under it, numbered.
+    ///
+    /// Takes whose recordings started at the same thousandth of a second are copies of one take, whatever their folders
+    /// are called. The original is the one that was put in the folder first: the Finder gives a copy its original's
+    /// creation date, but not its Date Added.
+    private static func numberingCopies(takes: [Take]) -> [Take] {
+        let groups = Dictionary(grouping: takes) { take in
+            return take.record.recordingStart
+        }
+
+        return groups.sorted { first, second in
+            return first.key > second.key
+        }.flatMap { group in
+            let oldestFirst = group.value.map { take in
+                return (take: take, added: Self.dateAdded(folder: take.folder))
+            }.sorted { first, second in
+                if first.added == second.added {
+                    return first.take.name < second.take.name
+                }
+
+                return first.added < second.added
+            }
+
+            return oldestFirst.enumerated().map { index, item in
+                var take = item.take
+                take.copyNumber = index == 0 ? nil : index
+                return take
+            }
+        }
+    }
+
+    /// When a folder was put where it is. Disks that don't keep that give every folder the same date.
+    private static func dateAdded(folder: URL) -> Date {
+        let values = try? folder.resourceValues(forKeys: [.addedToDirectoryDateKey])
+        return values?.addedToDirectoryDate ?? .distantPast
     }
 
     /// Whether a folder is a take, readable or not: it has a record or a recording.

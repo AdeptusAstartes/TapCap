@@ -9,8 +9,9 @@ import TapCapCore
 import SwiftUI
 
 /// Every style setting, under a pinned preview that stays in view while the settings scroll. When the style
-/// differs from the take playing, a warning says so. Each setting that's been changed, from the take or,
-/// with none, from the preset, has a reset arrow (see `StyleDifferences`).
+/// differs from the take playing, or has been changed while previewing, a warning says so. Each setting that's been
+/// changed, or with nothing to compare with, differs from the preset, has a reset arrow (see `StyleDifferences`).
+/// It's all locked while a take is recorded.
 struct StyleEditorView: View {
     @Bindable var viewModel: StyleEditorViewModel
     @Bindable var previewViewModel: StylePreviewViewModel
@@ -21,6 +22,7 @@ struct StyleEditorView: View {
             PaneHeader(title: String(localized: .styleEditorTitle)) {
                 if self.viewModel.differences.isDifferent {
                     DifferenceWarning(viewModel: self.viewModel)
+                        .disabled(self.viewModel.isLocked())
                 }
             }
 
@@ -29,11 +31,13 @@ struct StyleEditorView: View {
             Divider()
 
             self.settings
+                .disabled(self.viewModel.isLocked())
 
             if self.viewModel.canSaveNewPreset {
                 Divider()
 
                 SavePresetBar(viewModel: self.viewModel)
+                    .disabled(self.viewModel.isLocked())
             }
         }
     }
@@ -123,20 +127,20 @@ struct StyleEditorView: View {
     }
 }
 
-/// Says that the style differs from the selected take's, with a button that resets everything. In the panel's
-/// header, so nothing below moves when it appears.
+/// Says that the style differs from the take's, or has been changed while previewing, with a button that resets
+/// everything. In the panel's header, so nothing below moves when it appears.
 private struct DifferenceWarning: View {
     let viewModel: StyleEditorViewModel
 
     var body: some View {
-        Text(.styleDifferent)
+        Text(self.viewModel.isComparedWithTake ? .styleDifferent : .styleDifferentPreview)
             .foregroundStyle(.orange)
 
         Button(.styleReset) {
             self.viewModel.resetStyle()
         }
         .buttonStyle(.link)
-        .help(.styleResetHelp)
+        .help(self.viewModel.isComparedWithTake ? .styleResetHelp : .styleResetPreviewHelp)
     }
 }
 

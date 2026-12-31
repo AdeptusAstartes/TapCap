@@ -43,6 +43,9 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     /// The touches read from the driver log at the end of the take, used once the log is gone.
     public var touches: [Touch]
 
+    /// The beat the flow said its touches were on, for a click track. Nil if it didn't.
+    public var beat: Beat? = nil
+
     /// Nil if the take was stopped before the flow finished.
     public var passed: Bool?
 
@@ -61,8 +64,8 @@ public struct TakeRecord: Equatable, Codable, Sendable {
     /// The settings the touch overlay and combined video were last rendered with; nil before that.
     public var exportedSettings: TapCapSettings?
 
-    /// What TapCap warned about while recording the take and first rendering it. The test's own output is
-    /// beside it, in `Take.outputFileName`.
+    /// What TapCap warned about while recording the take. Warnings about its videos aren't saved: `Take.warnings`
+    /// works them out. The test's own output is beside it, in `Take.outputFileName`.
     public var warnings: [String]?
 }
 

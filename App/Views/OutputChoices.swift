@@ -98,7 +98,7 @@ struct OutputChoices: View {
 }
 
 /// An output's name, with its size or what it is under it.
-private struct OutputChoiceLabel: View {
+struct OutputChoiceLabel: View {
     let title: LocalizedStringResource
     let detail: LocalizedStringResource
     var isDimmed = false

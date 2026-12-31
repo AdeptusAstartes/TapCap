@@ -81,7 +81,7 @@ The device's `LiveScreen` (TapCapCore) gives its screen as it is now, and `Metal
 touches on top, 60 times a second. Outside a take, the touches are the mouse's (`MouseTouches`), for
 trying out a style.
 
-During a take they're the test's. Those reach TapCap a little after they happen, so the live view can
-run behind the device by a set delay (none by default; it's in Settings). `ScreenHistory` keeps the
+During a take, or a preview of one, they're the test's. Those reach TapCap a little after they happen, so the
+live view can run behind the device by a set delay (none by default; it's in Settings). `ScreenHistory` keeps the
 frames in between, and each touch is then drawn on the frame it belongs to. The videos are never
 affected: they're rendered from the finished recording.

@@ -33,8 +33,26 @@ public struct MaestroRunner: TestRunner {
         return "A Maestro driver is already running on \(device.name) (from Maestro Studio, the Maestro MCP, or an earlier run). The take would fail with \"iOS driver not ready in time\" until it's stopped."
     }
 
-    public func makeRun(device: any Device) throws -> any TestRun {
-        return try Maestro.test(flow: self.file.flowURL, udid: device.id)
+    public var canPause: Bool {
+        return true
+    }
+
+    public func prepares(device: any Device) -> Bool {
+        return device.platform == .iOS && MaestroTouchServer.isUsed(by: self.file.flowURL)
+    }
+
+    public func makeRun(device: any Device) async throws -> any TestRun {
+        let flow = self.file.flowURL
+
+        guard MaestroTouchServer.isUsed(by: flow) else {
+            return try Maestro.test(flow: flow, udid: device.id)
+        }
+
+        guard device.platform == .iOS else {
+            throw MaestroTouchError.iOSOnly
+        }
+
+        return try Maestro.test(flow: flow, udid: device.id, touchServer: try await MaestroTouchServer.start(udid: device.id))
     }
 
     /// Stops the driver this take started, or the next take fails.

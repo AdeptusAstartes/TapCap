@@ -8,8 +8,8 @@
 import SwiftUI
 
 /// The bar under the panes. Clicking it opens or closes the output drawer. During a take
-/// or a render it shows what's happening, the touch count, and the output's newest line; after a failed
-/// take, that it failed, and after one with warnings, what they are.
+/// or a render it shows what's happening, the take's time so far, the touch count, and the output's newest line; after a failed
+/// take, that it failed, and after one with warnings, how many.
 struct StatusLine: View {
     let viewModel: RecordingViewModel
     let layoutViewModel: CenterLayoutViewModel
@@ -65,6 +65,10 @@ struct StatusLine: View {
             Text(self.viewModel.statusText)
                 .fontWeight(.medium)
 
+            if let clock = self.viewModel.clock {
+                TakeClockView(clock: clock)
+            }
+
             if self.viewModel.countsLiveTouches {
                 Text(.takeTouches(count: self.viewModel.liveTouches))
                     .foregroundStyle(.secondary)
@@ -72,11 +76,15 @@ struct StatusLine: View {
         } else if self.viewModel.lastTakeFailed {
             Label(.recordStatusFailed, systemImage: "xmark.octagon.fill")
                 .foregroundStyle(.red)
-        } else if let warning = self.viewModel.warningSummary {
-            Label(warning, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .lineLimit(1)
-                .truncationMode(.tail)
+        } else if !self.viewModel.warnings.isEmpty {
+            // Only how many: the drawer a click opens has them in full.
+            // Yellow like Xcode's, with the words in the usual color: yellow ones can't be read in light mode.
+            Label {
+                Text(.recordStatusWarnings(count: self.viewModel.warnings.count))
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.yellow)
+            }
         } else {
             Label(.outputTitle, systemImage: "terminal")
                 .foregroundStyle(.secondary)
@@ -94,6 +102,10 @@ private struct RenderStatus: View {
 
         Text(self.viewModel.statusText)
             .fontWeight(.medium)
+
+        if let clock = self.viewModel.clock {
+            TakeClockView(clock: clock)
+        }
 
         ProgressView(value: self.viewModel.progress)
             .tint(.raspberry)

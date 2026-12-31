@@ -10,15 +10,10 @@ import Testing
 @testable import TapCapCore
 
 struct XcodeProjectManagerTests {
-
-    private func makeFolder() throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tapcap-tests-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }
+    private let temporaryFolder = TemporaryFolder()
 
     @Test func findsProjectsNearTheTopOfAFolder() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
 
         for path in ["App.xcodeproj", "App.xcworkspace", "ios/Gestures.xcodeproj", "Pods/Pods.xcodeproj", "a/b/Deep.xcodeproj"] {
             try FileManager.default.createDirectory(at: folder.appendingPathComponent(path), withIntermediateDirectories: true)
@@ -33,7 +28,7 @@ struct XcodeProjectManagerTests {
     }
 
     @Test func fingerprintChangesOnlyWithContent() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let file = folder.appendingPathComponent("PreviewTests.swift")
         try Data("func testPreview() {}".utf8).write(to: file)
 
@@ -138,7 +133,7 @@ struct XcodeProjectManagerTests {
     }
 
     @Test func everythingIgnoresWhatXcodeHasOpen() throws {
-        let folder = try self.makeFolder()
+        let folder = try self.temporaryFolder.makeFolder()
         let project = folder.appendingPathComponent("App.xcodeproj")
         let state = project.appendingPathComponent("xcuserdata/someone.xcuserdatad/UserInterfaceState.xcuserstate")
         try FileManager.default.createDirectory(at: state.deletingLastPathComponent(), withIntermediateDirectories: true)

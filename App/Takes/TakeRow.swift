@@ -8,13 +8,17 @@
 import TapCapCore
 import SwiftUI
 
-/// A take: when it was recorded, whether its test passed, how long it is, its touches, and its device.
+/// A take: when it was recorded, whether its test passed, how long it is, its touches, its device, and the style it
+/// was rendered in.
 struct TakeRow: View {
     let take: TakeSummary
 
+    /// "Disc, Pop · #FF0000 · Ripple", or that it hasn't been rendered. Nil if it isn't known.
+    let style: String?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(self.take.recordingStart.formatted(date: .abbreviated, time: .standard))
+            Text(self.take.title)
 
             HStack(spacing: 6) {
                 // No tooltip: the row says how the take ended in words, and a tooltip in a list row is hosted in an
@@ -24,13 +28,11 @@ struct TakeRow: View {
                     .accessibilityLabel(self.resultHelp)
 
                 Text(self.details)
-
-                if !self.take.isExported {
-                    Text(verbatim: "· \(String(localized: .takeNotRendered))")
-                }
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+
+            TakeStyleLine(style: self.style)
         }
         .padding(.vertical, 2)
     }
@@ -121,6 +123,15 @@ struct TakeMenu: View {
             self.viewModel.render(take: self.take)
         } label: {
             Label(self.take.isExported ? .takeRerender : .takeRender, systemImage: "arrow.clockwise")
+        }
+        .disabled(!self.viewModel.canChangeTakes)
+
+        Button {
+            Task {
+                await self.viewModel.duplicate(take: self.take)
+            }
+        } label: {
+            Label(.takeDuplicate, systemImage: "plus.square.on.square")
         }
         .disabled(!self.viewModel.canChangeTakes)
 

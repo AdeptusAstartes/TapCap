@@ -64,7 +64,7 @@ public struct SimulatorDevice: Device, Equatable {
     public func makeTouchSource(for runner: RunnerKind) async throws -> any TouchSource {
         switch runner {
         case .maestro:
-            return await self.makeMaestroTouchSource()
+            return FallbackTouchSource(udid: self.udid, display: try? await self.display())
 
         case .xcuitest:
             return RecapTouchSource(udid: self.udid, display: try await self.display())
@@ -80,14 +80,5 @@ public struct SimulatorDevice: Device, Equatable {
     /// Maestro's driver and UI tests are both XCTest runners, and only one can run on a simulator.
     public func runningDriver() async -> MaestroDriver? {
         return try? await Maestro.driver(udid: self.udid)
-    }
-
-    /// The simulator's touch log needs the screen's size. Without it, there's only Maestro's driver log.
-    private func makeMaestroTouchSource() async -> any TouchSource {
-        guard let display = try? await self.display() else {
-            return MaestroLogSource(udid: self.udid, display: nil)
-        }
-
-        return FallbackTouchSource(udid: self.udid, display: display)
     }
 }

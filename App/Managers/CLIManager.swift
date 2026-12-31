@@ -25,10 +25,16 @@ final class CLIManager: Sendable {
     // MARK: - Takes
     /// Starts a take of a TapCap file on a simulator.
     ///
-    /// - Parameter stoppingLeftover: stop what's already running on the simulator (a Maestro driver)
-    ///   first. The person has to have agreed.
-    func take(file: URL, udid: String, stoppingLeftover: Bool) throws -> CLIRun {
+    /// - Parameters:
+    ///   - previewing: only run it and report its touches, without recording.
+    ///   - stoppingLeftover: stop what's already running on the simulator (a Maestro driver)
+    ///     first. The person has to have agreed.
+    func take(file: URL, udid: String, previewing: Bool, stoppingLeftover: Bool) throws -> CLIRun {
         var arguments = ["take", file.path, "--device", udid]
+
+        if previewing {
+            arguments.append("--preview")
+        }
 
         if stoppingLeftover {
             arguments.append("--stop-running-driver")
@@ -224,7 +230,11 @@ final class CLIManager: Sendable {
             throw CLIError(description: String(localized: .errorCliCantRun(path: self.executable.path, reason: error.localizedDescription)))
         }
 
-        return CLIRun(events: events) {
+        return CLIRun(events: events, pause: { paused in
+            if process.isRunning {
+                kill(process.processIdentifier, paused ? SIGUSR1 : SIGUSR2)
+            }
+        }) {
             if process.isRunning {
                 process.interrupt()
             }

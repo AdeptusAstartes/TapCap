@@ -14,16 +14,11 @@ import SwiftUI
 struct LiveSimulatorView: View {
     @Bindable var viewModel: LiveSimulatorViewModel
 
+    /// Says when a take is about to start, or a preview is paused.
+    let recordingViewModel: RecordingViewModel
+
     var body: some View {
         VStack(spacing: 0) {
-            if self.viewModel.isFollowingTake {
-                Label(self.viewModel.followingText, systemImage: "clock.arrow.circlepath")
-                    .font(.callout)
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.yellow.opacity(0.18))
-            }
-
             if let lateTouchesText = self.viewModel.lateTouchesText {
                 HStack(alignment: .top) {
                     Label(lateTouchesText, systemImage: "exclamationmark.triangle")
@@ -73,6 +68,13 @@ struct LiveSimulatorView: View {
                             .gesture(self.pressGesture(viewSize: geometry.size))
                     }
                 }
+                .overlay {
+                    if let text = self.recordingViewModel.waitingText {
+
+                        // Paused, it's light enough to still see where.
+                        WaitingView(text: text, darkness: self.recordingViewModel.isPaused ? 0.4 : 0.7)
+                    }
+                }
                 .aspectRatio(aspect, contentMode: .fit)
                 .padding(16)
             } else if self.viewModel.viewState == .loading {
@@ -84,7 +86,8 @@ struct LiveSimulatorView: View {
             Text(self.viewModel.statusText)
                 .font(.callout)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                // The same height whatever it says, so the screen above it stays put.
+                .lineLimit(2, reservesSpace: true)
 
             Spacer()
 

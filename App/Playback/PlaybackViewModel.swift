@@ -33,12 +33,16 @@ final class PlaybackViewModel {
     private(set) var folder: URL?
     private(set) var video: TakeVideo = .combined
 
+    /// The size it's at, or nil for the size it was recorded.
+    private var output: VideoOutput?
+
     /// Shows one of a take's videos, or nothing.
-    func load(folder: URL?, video: TakeVideo) {
+    func load(folder: URL?, video: TakeVideo, output: VideoOutput? = nil) {
         self.player?.pause()
         self.player = nil
         self.folder = folder
         self.video = video
+        self.output = output
 
         guard let folder else {
             self.viewState = .empty
@@ -48,7 +52,7 @@ final class PlaybackViewModel {
         do {
             let take = try Take.load(folder: folder)
 
-            guard take.has(video: video) else {
+            guard take.has(video: video, output: output) else {
                 if video == .recording {
                     self.viewState = .failed(message: String(localized: .playbackRecordingMissing(file: video.fileName)))
                 } else {
@@ -58,7 +62,7 @@ final class PlaybackViewModel {
                 return
             }
 
-            self.player = AVPlayer(url: take.url(of: video))
+            self.player = AVPlayer(url: take.url(of: video, output: output))
             self.viewState = .ready
         } catch {
             self.viewState = .failed(message: String(describing: error))
@@ -79,6 +83,6 @@ final class PlaybackViewModel {
 
     /// Loads the video again, after a render has replaced it.
     func reload() {
-        self.load(folder: self.folder, video: self.video)
+        self.load(folder: self.folder, video: self.video, output: self.output)
     }
 }

@@ -10,10 +10,22 @@ import Foundation
 public enum MaestroError: Error, CustomStringConvertible {
     case notInstalled
 
+    /// The one chosen in Settings isn't there anymore, or can't be run.
+    case chosenIsMissing(String)
+
+    /// What was picked in Settings doesn't answer as Maestro does.
+    case notMaestro(String)
+
     public var description: String {
         switch self {
         case .notInstalled:
             return "TapCap can't find Maestro. It looked on the PATH, in Homebrew's folders, and in ~/.maestro/bin."
+
+        case .chosenIsMissing(let path):
+            return "The Maestro chosen in TapCap's Settings can't be run: \(path). Choose another in Settings, under Tools, or go back to Automatic."
+
+        case .notMaestro(let path):
+            return "This doesn't seem to be Maestro: \(path). Running it with --version should print its version. Choose the program named maestro, in the bin folder of a Maestro install."
         }
     }
 }
@@ -34,8 +46,18 @@ public struct MaestroDriver: Equatable, Sendable {
 /// Finds and runs Maestro. TapCap never redirects Maestro's output or installs Maestro.
 public enum Maestro {
 
-    /// The `maestro` executable, on the PATH or in `~/.maestro/bin`.
-    public static func executable() throws -> String {
+    /// The `maestro` executable: the one chosen in Settings, or else the first on the PATH or in `~/.maestro/bin`.
+    ///
+    /// A chosen one that's gone is an error. Running another without a word would undo whatever it was chosen for.
+    public static func executable(chosen: String? = TapCapState.load().maestroPath) throws -> String {
+        if let chosen {
+            guard FileManager.default.isExecutableFile(atPath: chosen) else {
+                throw MaestroError.chosenIsMissing(chosen)
+            }
+
+            return chosen
+        }
+
         guard let path = Shell.find(executable: "maestro") else {
             throw MaestroError.notInstalled
         }
@@ -44,16 +66,39 @@ public enum Maestro {
     }
 
     public static func version() async throws -> String {
-        let output = try await Shell.run(executable: try self.executable(), arguments: ["--version"])
+        return try await self.version(executable: try self.executable())
+    }
+
+    /// The version of the `maestro` at a path, or an error if it isn't one.
+    public static func version(executable: String) async throws -> String {
+        let output = try await Shell.run(executable: executable, arguments: ["--version"])
         let lines = output.split(whereSeparator: \.isNewline)
-        return String(lines.last ?? "").trimmingCharacters(in: .whitespaces)
+        let version = String(lines.last ?? "").trimmingCharacters(in: .whitespaces)
+
+        // "2.14.0", or for one built from source, something like "2.15.0-SNAPSHOT".
+        guard version.first?.isNumber == true else {
+            throw MaestroError.notMaestro(executable)
+        }
+
+        return version
     }
 
     /// `maestro test --udid <udid> <flow>`, with its output streamed line by line.
     public static func test(flow: URL, udid: String) throws -> ProcessTestRun {
-        return ProcessTestRun(executable: try self.executable(), arguments: ["test", "--udid", udid, flow.path]) { line in
+        return try self.test(flow: flow, udid: udid, touchServer: nil)
+    }
+
+    /// - Parameter touchServer: for a flow whose scripts move the finger. It's stopped when the flow ends.
+    static func test(flow: URL, udid: String, touchServer: MaestroTouchServer?) throws -> ProcessTestRun {
+        let variables = touchServer.map { server in
+            return ["-e", "\(MaestroTouchServer.variable)=\(server.port)"]
+        } ?? []
+
+        return ProcessTestRun(executable: try self.executable(), arguments: ["test", "--udid", udid] + variables + [flow.path], testBegan: { line in
             return Self.saysFlowBegan(line: line)
-        }
+        }, ended: {
+            touchServer?.stop()
+        })
     }
 
     /// Whether a line of `maestro test`'s output says the flow has begun, once Maestro and its driver are up:

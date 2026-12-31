@@ -1084,7 +1084,7 @@
       }
     },
     "live.following.delay" : {
-      "comment" : "Above the device's screen during a take. The delay is a time: \"0.25 s\".",
+      "comment" : "Under the device's screen during a take. The delay is a time: \"0.25 s\".",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1096,7 +1096,7 @@
       }
     },
     "live.following.instrumented" : {
-      "comment" : "Above the device's screen while an Android test is recorded.",
+      "comment" : "Under the device's screen while an Android test is recorded.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1107,8 +1107,20 @@
         }
       }
     },
+    "live.following.instrumentedPreview" : {
+      "comment" : "Under the device's screen while an Android test is previewed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android only says what a test touched once it's over, so a preview can't draw its touches. Record a take to see them."
+          }
+        }
+      }
+    },
     "live.following.manual" : {
-      "comment" : "Above the device's screen while touches made by hand are recorded. The device's name (or common.theDevice), and the delay: \"0.25 s\".",
+      "comment" : "Under the device's screen while touches made by hand are recorded. The device's name (or common.theDevice), and the delay: \"0.25 s\".",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1119,14 +1131,14 @@
         }
       }
     },
-    "live.following.noDelay" : {
-      "comment" : "Above the device's screen during a take, with the live view delay set to none.",
+    "live.following.manualNoDelay" : {
+      "comment" : "Under the device's screen while touches made by hand are recorded, with the live view delay set to none. The device's name, or common.theDevice.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No live view delay: the screen shows as it is, and each touch is drawn when it reaches TapCap, a little after it happened."
+            "value" : "Make your touches in %(device)@'s own window. This view shows them drawn in your style."
           }
         }
       }
@@ -1575,6 +1587,42 @@
         }
       }
     },
+    "outputs.clickTrack" : {
+      "comment" : "A checkbox in the list of outputs: whether the combined video has a click on each beat, like a metronome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Track"
+          }
+        }
+      }
+    },
+    "outputs.clickTrack.detail" : {
+      "comment" : "Under \"Click Track\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A click on each beat in the original combined video, to check the timing by ear. The other sizes stay silent."
+          }
+        }
+      }
+    },
+    "outputs.clickTrack.noBeat" : {
+      "comment" : "Under \"Click Track\", in place of its description, when it can't be turned on. BPM and env are written in the flow's file, so they aren't translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only for a Maestro flow with a beat: one that sets BPM in the env at its top."
+          }
+        }
+      }
+    },
     "outputs.help" : {
       "comment" : "Tooltip of the toolbar's Outputs button.",
       "extractionState" : "manual",
@@ -1695,6 +1743,18 @@
         }
       }
     },
+    "playback.clickTrackOutOfDate" : {
+      "comment" : "Above a video, when Click Track (a checkbox in Outputs) was turned on or off after the video was rendered. Beside it is a Re-render button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Track has changed since this video was rendered."
+          }
+        }
+      }
+    },
     "playback.notRendered.combined" : {
       "comment" : "In place of a take's combined video: the recording with the touches drawn in.",
       "extractionState" : "manual",
@@ -1750,7 +1810,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Render this take again in the current style."
+            "value" : "Render this take again with the current style and outputs."
           }
         }
       }
@@ -1767,6 +1827,18 @@
         }
       }
     },
+    "preview.leftover.stop" : {
+      "comment" : "Button in the alert with the title record.leftover.title. Stops what's running, then starts the preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop It and Preview"
+          }
+        }
+      }
+    },
     "preview.noTake" : {
       "comment" : "In the Preview view with no take selected.",
       "extractionState" : "manual",
@@ -1775,6 +1847,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select a take to play it here."
+          }
+        }
+      }
+    },
+    "preview.pause" : {
+      "comment" : "Button beside Stop Preview during a preview. Holds the flow before its next step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Preview"
+          }
+        }
+      }
+    },
+    "preview.pause.help" : {
+      "comment" : "Tooltip of Pause and Resume.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold the preview before its next step, or let it go on"
+          }
+        }
+      }
+    },
+    "preview.resume" : {
+      "comment" : "The same button while a preview is paused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Preview"
+          }
+        }
+      }
+    },
+    "preview.status.paused" : {
+      "comment" : "In the status bar and over the device while a preview is paused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Paused"
+          }
+        }
+      }
+    },
+    "preview.status.running" : {
+      "comment" : "In the status bar while a flow or test is previewed. Its name, or common.theTest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previewing %(test)@…"
+          }
+        }
+      }
+    },
+    "preview.status.stopping" : {
+      "comment" : "In the status bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping the preview…"
+          }
+        }
+      }
+    },
+    "preview.stop" : {
+      "comment" : "Button beside Pause Preview during a preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Preview"
+          }
+        }
+      }
+    },
+    "preview.stop.help" : {
+      "comment" : "Tooltip of Stop during a preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the preview"
+          }
+        }
+      }
+    },
+    "preview.take" : {
+      "comment" : "Button beside Record Take, and an item in the Take menu. Runs the flow or test with its touches drawn live, without recording it. A verb.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Take"
+          }
+        }
+      }
+    },
+    "preview.take.byHand" : {
+      "comment" : "Tooltip of Preview Take while it's disabled, because the project is a recording made by hand.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A manual recording has no flow or test to preview"
+          }
+        }
+      }
+    },
+    "preview.take.help" : {
+      "comment" : "Tooltip of Preview Take. \"It\" is the flow or test picked in the sidebar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run it with its touches drawn live, without recording anything"
+          }
+        }
+      }
+    },
+    "preview.take.noDevice" : {
+      "comment" : "Tooltip of Preview Take while it's disabled, because no device is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a simulator or emulator to preview on"
           }
         }
       }
@@ -1847,6 +2063,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create"
+          }
+        }
+      }
+    },
+    "project.error.busy" : {
+      "comment" : "Alert, when a project is dropped on the window or opened from the Finder while a take, preview, or render is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TapCap is busy with a take or a preview. Open the project again once that's done."
           }
         }
       }
@@ -2236,13 +2464,13 @@
       }
     },
     "record.status.recordingByHand" : {
-      "comment" : "In the status bar while touches made by hand are recorded. The device's name, or common.theDevice. \"Stop\" has to match record.stop.",
+      "comment" : "In the status bar while touches made by hand are recorded. The device's name, or common.theDevice. \"Stop Take\" has to match record.stopTake.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recording. Use %(device)@, then click Stop."
+            "value" : "Recording. Use %(device)@, then click Stop Take."
           }
         }
       }
@@ -2272,13 +2500,37 @@
       }
     },
     "record.status.starting" : {
-      "comment" : "In the status bar.",
+      "comment" : "In the status bar and over the device, as a recording made by hand starts.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starting the recording…"
+          }
+        }
+      }
+    },
+    "record.status.startingTest" : {
+      "comment" : "In the status bar, from when a take or preview is started until its flow or test begins. Its name, or common.theTest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting %(test)@…"
+          }
+        }
+      }
+    },
+    "record.status.startingTouchServer" : {
+      "comment" : "In the status bar and over the device, for a few seconds before record.status.startingTest, when a flow's scripts move the finger themselves. The touch server is a part of Maestro.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting Maestro's touch server…"
           }
         }
       }
@@ -2308,7 +2560,7 @@
       }
     },
     "record.status.warnings" : {
-      "comment" : "In the status bar after a take with several warnings. Clicking it opens the output.",
+      "comment" : "In the status bar after a take with warnings. Clicking it opens the output, which lists them.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2317,13 +2569,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%(count)lld warning. Show the output to read it."
+                  "value" : "%(count)lld warning"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%(count)lld warnings. Show the output to read them."
+                  "value" : "%(count)lld warnings"
                 }
               }
             }
@@ -2332,7 +2584,7 @@
       }
     },
     "record.stop" : {
-      "comment" : "Button and Take menu item. Stops recording.",
+      "comment" : "Take menu item, and the button that stops a render.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2363,6 +2615,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop rendering. The recording is kept."
+          }
+        }
+      }
+    },
+    "record.stopTake" : {
+      "comment" : "What the Record Take button turns into during a take. Stops recording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Take"
           }
         }
       }
@@ -2399,6 +2663,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a simulator or emulator to record"
+          }
+        }
+      }
+    },
+    "record.waiting.test" : {
+      "comment" : "Over the device's screen, for as long as record.status.startingTest shows in the status bar. The name of the flow or test, or common.theTest, is on a line of its own.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting\n%(test)@"
           }
         }
       }
@@ -3615,6 +3891,42 @@
         }
       }
     },
+    "settings.androidSDK" : {
+      "comment" : "Menu in Settings, under Tools: which Android SDK TapCap uses. A product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        }
+      }
+    },
+    "settings.androidSDK.chooseMessage" : {
+      "comment" : "In the panel for choosing an Android SDK. \"platform-tools\" is a name on disk, so it stays as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the Android SDK's folder. It has a platform-tools folder in it."
+          }
+        }
+      }
+    },
+    "settings.androidSDK.notFound" : {
+      "comment" : "Under Android SDK in Settings, when there is none on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found. It comes with Android Studio."
+          }
+        }
+      }
+    },
     "settings.appearance" : {
       "comment" : "Label in Settings: whether TapCap is light or dark. Use macOS's own word.",
       "extractionState" : "manual",
@@ -3843,6 +4155,30 @@
         }
       }
     },
+    "settings.maestro" : {
+      "comment" : "Menu in Settings, under Tools: which installed copy of Maestro, the tool that runs flows, TapCap uses. Not \"version\": two copies can be the same one. Maestro is a product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maestro Installation"
+          }
+        }
+      }
+    },
+    "settings.maestro.choose.message" : {
+      "comment" : "In the panel for choosing a copy of Maestro. \"maestro\" and \"bin\" are names on disk, so they stay as they are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the program named maestro, in the bin folder of a Maestro install."
+          }
+        }
+      }
+    },
     "settings.recording.title" : {
       "comment" : "Tab in Settings, with settings for what happens during a take.",
       "extractionState" : "manual",
@@ -3911,6 +4247,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settings.tool.automatic" : {
+      "comment" : "In a tool's menu in Settings: TapCap finds the tool by itself.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "settings.tool.choose" : {
+      "comment" : "In a tool's menu in Settings. Opens a panel to choose a copy of the tool.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        }
+      }
+    },
+    "settings.tool.custom" : {
+      "comment" : "In a tool's menu in Settings: the copy of the tool the person chose. Its path is shown beside it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        }
+      }
+    },
+    "settings.tools.title" : {
+      "comment" : "Tab in Settings, with settings for tools TapCap runs that aren't part of it, such as Maestro.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
           }
         }
       }
@@ -4164,6 +4548,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Different from the take"
+          }
+        }
+      }
+    },
+    "style.different.preview" : {
+      "comment" : "Beside the Style Editor's title, in place of style.different, when no take was selected before the first preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed while previewing"
           }
         }
       }
@@ -4540,6 +4936,18 @@
         }
       }
     },
+    "style.reset.previewHelp" : {
+      "comment" : "Tooltip of Reset Style, beside style.different.preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put every setting back to how it was before you started previewing."
+          }
+        }
+      }
+    },
     "style.resetSetting" : {
       "comment" : "Read by VoiceOver for that button, with the setting's name.",
       "extractionState" : "manual",
@@ -4612,6 +5020,18 @@
         }
       }
     },
+    "take.copy" : {
+      "comment" : "A copy of a take, under the original in the sidebar, and after the date above its video. Its number, from 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy %(number)lld"
+          }
+        }
+      }
+    },
     "take.copyPath" : {
       "comment" : "Menu item. Copies a file's or folder's path.",
       "extractionState" : "manual",
@@ -4620,6 +5040,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy Path"
+          }
+        }
+      }
+    },
+    "take.duplicate" : {
+      "comment" : "Menu item for one take, and its name in Edit ▸ Undo. Use macOS's own wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        }
+      }
+    },
+    "take.error.duplicate" : {
+      "comment" : "Error when duplicating a take. The reason is a sentence from macOS.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't duplicate it: %(reason)@"
           }
         }
       }
@@ -5160,6 +5604,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "UI Tests in %(name)@"
+          }
+        }
+      }
+    },
+    "undo.clickTrackOff" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Turn Off Click Track\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Click Track"
+          }
+        }
+      }
+    },
+    "undo.clickTrackOn" : {
+      "comment" : "Name of a change in Edit ▸ Undo and Redo: \"Undo Turn On Click Track\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Click Track"
           }
         }
       }

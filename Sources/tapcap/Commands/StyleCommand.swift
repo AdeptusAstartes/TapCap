@@ -40,6 +40,9 @@ struct StyleCommand: AsyncParsableCommand {
     @Flag(inversion: .prefixedNo, help: "Record with a clean status bar: 9:41 (12:00 on Android), and full battery and signal. Only changes new takes.")
     var statusBar: Bool?
 
+    @Flag(inversion: .prefixedNo, help: "Put a click on each beat in the combined video, for a Maestro flow that sets BPM. Takes already recorded need rendering again.")
+    var clickTrack: Bool?
+
     @Flag(help: "List the presets and effects.")
     var list = false
 
@@ -53,7 +56,7 @@ struct StyleCommand: AsyncParsableCommand {
             }
 
             let editing = StyleEditing(style: StyleChange(preset: self.preset, color: self.color, size: self.size, effects: Self.names(in: self.effects)),
-                                       outputs: Self.names(in: self.outputs), statusBar: self.statusBar)
+                                       outputs: Self.names(in: self.outputs), statusBar: self.statusBar, clickTrack: self.clickTrack)
             output.say(text: StyleEditing.summary(file: try editing.run(file: self.file, output: output)))
         }
     }
