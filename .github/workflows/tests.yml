@@ -28,7 +28,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pull-requests: read
     outputs:
       code: ${{ steps.check.outputs.code }}
     steps:
@@ -43,10 +42,13 @@ jobs:
           PULL_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The newest commit on a branch whose tests really ran and passed. A run can also pass by skipping its tests.
-          # The branch can be in a fork, for a pull request.
-          last_tested() {
-            local event=$1 branch=$2 repository=$3 run commit passed
+          runs() {
+            gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs" -f status=success "$@" || true
+          }
+
+          # The first of these runs whose tests really ran and passed. A run can also pass by skipping its tests.
+          first_tested() {
+            local run commit passed
 
             while read -r run commit; do
               passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '[.jobs[]
@@ -57,29 +59,34 @@ jobs:
                 echo "$commit"
                 break
               fi
-            done < <(REPOSITORY=$repository gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs" \
-              -f status=success -f per_page=30 -f event="$event" -f branch="$branch" \
-              --jq '.workflow_runs[] | select(.head_repository.full_name == env.REPOSITORY) | "\(.id) \(.head_sha)"' || true)
+            done
           }
 
-          # What's new is whatever changed since the last commit tested on the same branch. The push before could have
-          # been cancelled by this one, or have skipped its tests, and then its code would never be tested.
+          # Only the runs whose commit is part of what's being tested now.
+          in_history() {
+            local run commit
+
+            while read -r run commit; do
+              if git merge-base --is-ancestor "$commit" "$GITHUB_SHA" 2>/dev/null; then
+                echo "$run $commit"
+              fi
+            done
+          }
+
+          # What's new is whatever changed since the last tested commit. The push before could have been cancelled by
+          # this one, or have skipped its tests, and then its code would never be tested.
           if [ -n "$PULL_BRANCH" ]; then
-            tested=$(last_tested pull_request "$PULL_BRANCH" "$PULL_REPOSITORY")
+            # The branch can be in a fork.
+            tested=$(runs -f per_page=30 -f event=pull_request -f branch="$PULL_BRANCH" \
+              | jq -r '.workflow_runs[] | select(.head_repository.full_name == env.PULL_REPOSITORY)
+                | "\(.id) \(.head_sha)"' | first_tested)
           else
-            # Merging one of the maintainer's own pull requests: its tests count as master's.
-            tested=""
-            merged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[]
-              | select(.base.ref == "master" and .user.login == env.GITHUB_REPOSITORY_OWNER
-                and .head.repo.full_name == env.GITHUB_REPOSITORY) | .head.ref][0] // ""') || merged=""
-
-            if [ -n "$merged" ]; then
-              tested=$(last_tested pull_request "$merged" "$GITHUB_REPOSITORY")
-            fi
-
-            if [ -z "$tested" ]; then
-              tested=$(last_tested push master "$GITHUB_REPOSITORY")
-            fi
+            # The tests of the maintainer's own pull requests count as master's, once they're merged.
+            tested=$(runs -f per_page=100 \
+              | jq -r '.workflow_runs[] | select(.head_repository.full_name == env.GITHUB_REPOSITORY)
+                | select((.event == "push" and .head_branch == "master")
+                  or (.event == "pull_request" and .actor.login == env.GITHUB_REPOSITORY_OWNER))
+                | "\(.id) \(.head_sha)"' | in_history | first_tested)
           fi
 
           # A pull request that hasn't been tested yet is compared with master.
