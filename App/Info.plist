@@ -19,6 +19,9 @@
 	<string>K/cq8mlzMkZ0ZUBwouhbVE6MiXysEDtSCNalZdr31U4=</string>
 	<key>SUVerifyUpdateBeforeExtraction</key>
 	<true/>
+	<!-- Never installs an update without asking, or people would miss what's new. -->
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
 	<!-- Loads the fonts in App/Fonts, which the build puts straight in Resources. -->
 	<key>ATSApplicationFontsPath</key>
 	<string>.</string>
