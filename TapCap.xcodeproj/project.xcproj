@@ -118,7 +118,7 @@
           "@executable_path/../Frameworks",
         ],
         "LOCALIZED_STRING_SWIFTUI_SUPPORT": "NO",
-        "MARKETING_VERSION": "1.1.0",
+        "MARKETING_VERSION": "1.1.1",
         "OTHER_LDFLAGS": [
           "$(inherited)",
           "-framework",
